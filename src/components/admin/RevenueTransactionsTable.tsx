@@ -28,7 +28,7 @@ function transactionDetail(txn: RevenueTransaction): DetailSpec {
     subtitle: `${txn.userName} · ${txn.userEmail}`,
     rows: [
       { label: refund ? "Refunded" : "Paid", value: formatMoney(txn.amount), tone: refund ? "bad" : "default" },
-      { label: "Whop fees", value: fee === undefined ? "—" : formatMoney(fee), tone: fee === undefined ? "muted" : "default" },
+      { label: "Fees and tax", value: fee === undefined ? "—" : formatMoney(fee), tone: fee === undefined ? "muted" : "default" },
       { label: "After fees", value: txn.net === undefined ? "—" : formatMoney(txn.net), tone: txn.net === undefined ? "muted" : "good" },
       { label: "Billing reason", value: txn.billingReason ?? (refund ? "Refund" : "Payment") },
       { label: "Currency", value: txn.currency.toUpperCase() },
@@ -57,7 +57,7 @@ export function RevenueTransactionsTable({ transactions }: { transactions: Reven
   return (
     <Panel
       title="Recent transactions"
-      description="Every payment and refund on Whop, newest first"
+      description="Every payment and refund, newest first"
       action={<SegmentedControl label="Filter transactions" items={filters} active={filter} onChange={setFilter} />}
       flush
     >

@@ -6,6 +6,7 @@ import { PricingCard } from "@/components/pricing/PricingCard";
 import { TURNSTILE_PENDING_MESSAGE, TurnstileWidget, useTurnstile } from "@/components/security/Turnstile";
 import { PricingFrequencyToggle } from "@/components/pricing/PricingFrequencyToggle";
 import { useResetOnPageRestore } from "@/lib/hooks/useResetOnPageRestore";
+import { startCheckout } from "@/lib/billing/checkout-client";
 
 function maxYearlyPercentOff(plans: PricingPlan[]): number {
   return plans.reduce((max, plan) => {
@@ -26,11 +27,11 @@ export function PricingTable({
   plans: PricingPlan[];
   /** Where logged-out visitors are sent instead of straight to checkout. */
   ctaHref?: string;
-  /** When true, ignores ctaHref and starts a Whop checkout for the signed-in user instead. */
+  /** When true, ignores ctaHref and starts checkout for the signed-in user instead. */
   authenticated?: boolean;
   /** The signed-in user's active plan id -- marks that card as current and disables its CTA. */
   currentPlanId?: string | null;
-  /** Whop's status for the current plan's membership -- recolors/relabels that card's badge. */
+  /** The current plan's subscription status -- recolors/relabels that card's badge. */
   subscriptionStatus?: string | null;
   /** The cycle the signed-in user is actually billed on -- opens the toggle on that cycle and gates the "Current Plan" badge so it never shows next to a price they didn't agree to. */
   subscriptionPeriod?: PricingFrequency | null;
@@ -54,29 +55,14 @@ export function PricingTable({
       return;
     }
     setCheckingOutPlanId(plan.id);
-    try {
-      const res = await fetch("/api/checkout/subscription", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          planId: plan.id,
-          period: frequency === "yearly" ? "yearly" : "monthly",
-          turnstileToken: turnstile.consume(),
-        }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        setError(data.error ?? "Could not start checkout");
-        setCheckingOutPlanId(null);
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
-      setError("Could not start checkout. Please try again.");
-      setCheckingOutPlanId(null);
-    }
+    const result = await startCheckout({
+      kind: "subscription",
+      planId: plan.id,
+      period: frequency === "yearly" ? "yearly" : "monthly",
+      turnstileToken: turnstile.consume(),
+    });
+    setCheckingOutPlanId(null);
+    if (!result.ok) setError(result.error);
   }
 
   const savePercent = maxYearlyPercentOff(plans);

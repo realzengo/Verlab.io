@@ -32,9 +32,8 @@ export function CurrentPlanRow() {
           .eq("id", authUser.id)
           .single();
 
-        // "canceling" is Whop's status for "cancellation requested, access
-        // continues until the period ends" -- see the same distinction in
-        // SubscriptionTab.tsx.
+        // "canceling" means "cancellation requested, access continues until
+        // the period ends" -- see the same distinction in SubscriptionTab.tsx.
         setIsEnding(profile?.subscription_status === "canceling");
 
         // `profile.plan` alone isn't enough -- it can still hold the last

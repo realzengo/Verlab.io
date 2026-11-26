@@ -2,12 +2,8 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhopWebhookEnabled } from "@/lib/server/whop-sync";
-import { findSubscriptionPlanByPlanId } from "@/lib/config/whop";
-import { getWhopMoney } from "@/lib/server/whop-revenue";
 import { PRICING_PLANS } from "@/lib/mock/pricing";
 import { CANCELLATION_REASONS } from "@/lib/cancellation";
-import { PAYMENT_FAILED_NOTICE_TYPE } from "@/lib/server/payment-failed";
 import { JOB_TYPE_LABEL } from "@/components/admin/job-labels";
 import { formatCurrency } from "@/lib/utils";
 import type {
@@ -20,7 +16,6 @@ import type {
   CreditsAdminUser,
   CreditsOverview,
   FailedPayment,
-  FailedPaymentEmailStatus,
   FailedPaymentKind,
   FeatureFlag,
   AdminUserStatus,
@@ -39,10 +34,10 @@ import type {
 } from "@/lib/types";
 
 // Real, DB-backed replacements for src/lib/mock/admin.ts. Revenue/MRR/churn
-// (getRevenueData below) is driven by Whop's webhook event log and the
-// profiles.subscription_status columns from the 20260729120000_whop_billing
-// migration -- real numbers, honestly zero until the Whop webhook is
-// registered and the first event lands (see WHOP_WEBHOOK_SECRET).
+// (getRevenueData below) is driven by the billing_transactions ledger the
+// billing webhook writes (src/lib/server/billing/sync.ts) and the profiles'
+// subscription columns -- real numbers, honestly zero until the first
+// payment lands (see PADDLE_WEBHOOK_SECRET).
 
 const TOOL_LABELS: Record<AdminToolKey, string> = {
   bend: "Niche Bending",
@@ -88,22 +83,21 @@ const PAYING_STATUSES = new Set(["active", "past_due"]);
  * with nothing ever billed, and a past payment on an older, canceled
  * membership (the owner's August test) doesn't make today's free one paid.
  * So a user counts only when the membership on their profile has at least
- * one payment above zero. Every Whop payment is logged with its membership
- * in whop_webhook_events, by the webhook or the 10-minute whop-sync cron.
+ * one payment above zero. Every payment is logged with its subscription in
+ * billing_transactions by the billing webhook.
  */
 // Wrapped in React's cache(): one admin render often reaches this from
 // several queries (the overview did four times), and it should cost one read.
 const getPaidUserIds = cache(async (): Promise<Set<string>> => {
   const admin = createAdminClient();
   const [{ data: payments }, { data: profiles }] = await Promise.all([
-    selectAllRows((from, to, opts) =>
+    selectAllRows<{ subscription_id: string | null }>((from, to, opts) =>
       admin
-        .from("whop_webhook_events")
-        .select(
-          "id, membership_id:payload->data->membership->>id, usd_total:payload->data->>usd_total, total:payload->data->>total, settlement_amount:payload->data->>settlement_amount",
-          opts,
-        )
-        .eq("type", "payment.succeeded")
+        .from("billing_transactions")
+        .select("id, subscription_id", opts)
+        .eq("kind", "payment")
+        .gt("amount", 0)
+        .not("subscription_id", "is", null)
         .order("id")
         .range(from, to),
     ),
@@ -112,15 +106,11 @@ const getPaidUserIds = cache(async (): Promise<Set<string>> => {
     ),
   ]);
 
-  const chargedMemberships = new Set<string>();
-  for (const row of payments as { membership_id: string | null; usd_total: string | null; total: string | null; settlement_amount: string | null }[]) {
-    const amount = Number(row.usd_total ?? row.total ?? row.settlement_amount ?? 0);
-    if (row.membership_id && amount > 0) chargedMemberships.add(row.membership_id);
-  }
+  const chargedSubscriptions = new Set(payments.map((row) => row.subscription_id).filter((id): id is string => !!id));
 
   return new Set(
     (profiles as { id: string; subscription_id: string }[])
-      .filter((p) => chargedMemberships.has(p.subscription_id))
+      .filter((p) => chargedSubscriptions.has(p.subscription_id))
       .map((p) => p.id),
   );
 });
@@ -385,13 +375,13 @@ export async function getActivityLog(limit = 10): Promise<ActivityLogEntry[]> {
   }));
 }
 
-// subscription_status values (Polar's or Whop's vocabulary, per the check
-// constraint) -> the admin dashboard's coarser status. "suspended" is never
+// subscription_status values (see the profiles check constraint) -> the
+// admin dashboard's coarser status. "suspended" is never
 // written here -- it's an admin-applied moderation flag the UsersTable
 // toggles client-side only, unrelated to billing state.
 function mapSubscriptionStatus(status: string | null, paid: boolean): AdminUserStatus {
   // Never charged (a 100%-off promo, the owner's own test membership): the
-  // admin treats it as a free account, whatever state Whop holds it in.
+  // admin treats it as a free account, whatever state billing holds it in.
   if (!paid) return "free";
   if (status === "active") return "active";
   if (status === "trialing") return "trialing";
@@ -405,7 +395,7 @@ function mapSubscriptionStatus(status: string | null, paid: boolean): AdminUserS
 
 // profiles.plan defaults to "core" at signup and keeps its last paid value
 // after a subscription lapses (see migrations/20260716120001_profiles.sql
-// and whop-sync.ts's cancellation handler) -- it does NOT mean the account
+// and applySubscription in billing/sync.ts) -- it does NOT mean the account
 // is or ever was actually paying. An account with no subscription_status at
 // all has never subscribed, including one that only ever received an admin
 // credit grant (adjustCreditsAsAdmin only touches profiles.credits), so it
@@ -808,7 +798,7 @@ function planRowToPricingPlan(row: PlanDefinitionRow): PricingPlan {
  * PRICING_PLANS fallback.
  *
  * Falls back to the static PRICING_PLANS until the plan_definitions
- * migration is applied and payment (Whop) is wired up.
+ * migration is applied.
  */
 const PLAN_DEFINITION_SELECT =
   "id, name, info, price_monthly, price_yearly, recommended, monthly_only, cta, features, limits, sort_order, credits_per_period";
@@ -998,76 +988,69 @@ export async function getUsersForCreditsAdmin(): Promise<CreditsAdminUser[]> {
   });
 }
 
-interface WhopWebhookEventRow {
+/** One row of billing_transactions, the ledger the billing webhook writes. */
+interface LedgerRow {
   id: string;
-  type: string;
-  created_at: string;
-  // Shape mirrors @whop/sdk's webhook event types (payment.succeeded's `data`
-  // is a Payment, refund.created's `data` is RefundCreatedWebhookEvent.Data)
-  // -- the whole unwrapped event is stored as-is by
-  // src/app/api/webhooks/whop/route.ts, so this stays loose rather than
-  // re-declaring the SDK's types here.
-  payload: { data?: Record<string, unknown> } | null;
+  kind: "payment" | "refund" | "failed";
+  object_id: string;
+  user_id: string | null;
+  subscription_id: string | null;
+  plan: string | null;
+  period: string | null;
+  pack: string | null;
+  item_label: string | null;
+  reason: string;
+  amount: number | string;
+  net: number | string | null;
+  currency: string;
+  failure_reason: string | null;
+  attempts: number | null;
+  occurred_at: string;
 }
 
-// Whop's PaymentsAPI.BillingReasons values.
+const LEDGER_SELECT =
+  "id, kind, object_id, user_id, subscription_id, plan, period, pack, item_label, reason, amount, net, currency, failure_reason, attempts, occurred_at";
+
 const BILLING_REASON_LABEL: Record<string, string> = {
-  one_time: "Credit top-up",
-  subscription_create: "New subscription",
-  subscription_cycle: "Renewal",
-  subscription_update: "Plan change",
-  subscription: "Subscription",
-  manual: "Manual charge",
+  new_subscription: "New subscription",
+  renewal: "Renewal",
+  credit_pack: "Credit top-up",
+  other: "Other",
 };
 
-// Whop reports amounts as decimals in the payment's currency (e.g. 10.43 for
-// $10.43) -- no /100 conversion needed here.
-function parseRevenueTransaction(row: WhopWebhookEventRow): RevenueTransaction | null {
-  const data = row.payload?.data;
-  if (!data) return null;
+/** "Pro, monthly" or "3,000 credits", from our own catalog columns. */
+function ledgerItemLabel(row: Pick<LedgerRow, "plan" | "period" | "pack" | "item_label">): string | null {
+  if (row.plan) return `${PLAN_LABEL[row.plan] ?? row.plan}${row.period ? `, ${row.period}` : ""}`;
+  if (row.pack) return `${Number(row.pack).toLocaleString("en-US")} credits`;
+  return row.item_label;
+}
 
-  if (row.type === "refund.created") {
-    const payment = data.payment as { product?: { title?: string | null } | null } | null | undefined;
-    return {
-      id: row.id,
-      type: "order.refunded",
-      userName: "Unknown",
-      userEmail: "N/A",
-      itemLabel: payment?.product?.title ?? "Refund",
-      billingReason: null,
-      amount: -((data.amount as number | undefined) ?? 0),
-      currency: ((data.currency as string | undefined) ?? "usd").toUpperCase(),
-      createdAt: row.created_at,
-    };
-  }
+/** Name and email for each user behind a set of ledger rows. */
+async function getLedgerPeople(rows: { user_id: string | null }[]): Promise<(userId: string | null) => { name: string; email: string }> {
+  const ids = [...new Set(rows.map((r) => r.user_id).filter((id): id is string => !!id))];
+  const [emails, { data: profiles }] = ids.length
+    ? await Promise.all([getEmailsById(ids), createAdminClient().from("profiles").select("id, full_name").in("id", ids)])
+    : [new Map<string, string>(), { data: [] as { id: string; full_name: string | null }[] }];
+  const nameById = new Map((profiles ?? []).map((p) => [p.id as string, (p.full_name as string | null)?.trim() || null]));
+  return (userId) => {
+    const email = (userId && emails.get(userId)) || "N/A";
+    const name = (userId && nameById.get(userId)) || (email !== "N/A" ? email : "Unknown");
+    return { name, email };
+  };
+}
 
-  const user = data.user as { name?: string | null; email?: string | null } | null | undefined;
-  const product = data.product as { title?: string | null } | null | undefined;
-  const billingReason = data.billing_reason as string | null | undefined;
-  // Webhook payloads carry settlement_amount; a payment read back from
-  // Whop's API by a reconcile sweep doesn't, but has the same figure as its
-  // USD total.
-  const settlementAmount =
-    (data.settlement_amount as number | undefined) ??
-    (data.usd_total as number | undefined) ??
-    (data.total as number | undefined) ??
-    0;
-  // Name the plan from our own config: Whop product titles go stale (Core's
-  // still reads "legacy $19" after the move to $25).
-  const planId = (data.plan as { id?: string } | null | undefined)?.id;
-  const plan = planId ? findSubscriptionPlanByPlanId(planId) : null;
-  const planLabel = plan ? `${PLAN_LABEL[plan.planId]}, ${plan.period}` : null;
-
+function toRevenueTransaction(row: LedgerRow, person: { name: string; email: string }): RevenueTransaction {
   return {
-    id: row.id,
-    type: "order.paid",
-    userName: user?.name || user?.email || "Unknown",
-    userEmail: user?.email ?? "N/A",
-    itemLabel: planLabel ?? product?.title ?? (data.membership ? "Subscription" : "Credits"),
-    billingReason: billingReason ? (BILLING_REASON_LABEL[billingReason] ?? billingReason) : null,
-    amount: settlementAmount,
-    currency: ((data.currency as string | undefined) ?? "usd").toUpperCase(),
-    createdAt: row.created_at,
+    id: row.object_id,
+    type: row.kind === "refund" ? "order.refunded" : "order.paid",
+    userName: person.name,
+    userEmail: person.email,
+    itemLabel: ledgerItemLabel(row) ?? (row.kind === "refund" ? "Refund" : "Payment"),
+    billingReason: BILLING_REASON_LABEL[row.reason] ?? null,
+    amount: Number(row.amount),
+    net: row.net === null ? undefined : Number(row.net),
+    currency: row.currency,
+    createdAt: row.occurred_at,
   };
 }
 
@@ -1075,7 +1058,7 @@ function parseRevenueTransaction(row: WhopWebhookEventRow): RevenueTransaction |
  * Subscribers, MRR and the per-plan split, from our own profiles. Only the
  * handful of profiles that ever subscribed are read: an account without a
  * subscription status can't be paying. Shared by the overview (which needs
- * just these figures, not Whop's) and the revenue page.
+ * just these figures) and the revenue page.
  */
 const getSubscriptionSummary = cache(async () => {
   const [subscribers, planDefs, paidUserIds] = await Promise.all([
@@ -1122,122 +1105,72 @@ const getSubscriptionSummary = cache(async () => {
 });
 
 const FAILED_PAYMENT_KIND: Record<string, FailedPaymentKind> = {
-  subscription_cycle: "renewal",
-  subscription: "renewal",
-  subscription_update: "renewal",
-  subscription_create: "new_signup",
-  one_time: "credit_pack",
+  renewal: "renewal",
+  new_subscription: "new_signup",
+  credit_pack: "credit_pack",
 };
 
-interface FailedPaymentData {
-  id?: string;
-  billing_reason?: string | null;
-  metadata?: { user_id?: unknown } | null;
-  membership?: { id?: string } | null;
-  plan?: { id?: string } | null;
-  user?: { name?: string | null; email?: string | null } | null;
-  usd_total?: number | null;
-  total?: number | null;
-  failure_message?: string | null;
-  decline_code?: string | null;
-  payments_failed?: number | null;
-}
-
 /**
- * payment.failed deliveries from the last 90 days. Whop sends one per
- * attempt, reusing the payment id, so rows collapse to the latest attempt
- * per payment. A failure counts as recovered once a payment.succeeded on the
- * same membership, or by the same user, is logged after it (by the webhook or
- * the sync cron) -- a declined checkout retried successfully often lands on a
- * fresh membership.
+ * Failed charges from the last 90 days, one row per charge (the webhook
+ * updates it with each new attempt). A failure counts as recovered once a
+ * payment on the same subscription, or by the same user, lands after it --
+ * a declined checkout retried successfully often lands on a fresh
+ * subscription.
  */
 export async function getFailedPayments(): Promise<FailedPayment[]> {
   const admin = createAdminClient();
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [{ data: failedRows, error }, { data: noticeRows }, { data: successRows }] = await Promise.all([
+  const [{ data: failedRows, error }, { data: successRows }] = await Promise.all([
     admin
-      .from("whop_webhook_events")
-      .select("id, payload, created_at")
-      .eq("type", "payment.failed")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
+      .from("billing_transactions")
+      .select(LEDGER_SELECT)
+      .eq("kind", "failed")
+      .gte("occurred_at", since)
+      .order("occurred_at", { ascending: false })
       .limit(500),
     admin
-      .from("whop_webhook_events")
-      .select("payment_id:payload->data->>id, status:payload->data->>status")
-      .eq("type", PAYMENT_FAILED_NOTICE_TYPE)
-      .gte("created_at", since)
-      .limit(1000),
-    admin
-      .from("whop_webhook_events")
-      .select("membership_id:payload->data->membership->>id, user_id:payload->data->metadata->>user_id, created_at")
-      .eq("type", "payment.succeeded")
-      .gte("created_at", since)
+      .from("billing_transactions")
+      .select("subscription_id, user_id, occurred_at")
+      .eq("kind", "payment")
+      .gte("occurred_at", since)
       .limit(5000),
   ]);
   if (error) throw error;
 
-  const latestByPayment = new Map<string, { data: FailedPaymentData; createdAt: string }>();
-  for (const row of failedRows ?? []) {
-    const data = (row.payload as { data?: FailedPaymentData } | null)?.data;
-    if (!data?.id || latestByPayment.has(data.id)) continue; // rows are newest first
-    latestByPayment.set(data.id, { data, createdAt: row.created_at });
-  }
-  if (latestByPayment.size === 0) return [];
+  const failures = (failedRows ?? []) as LedgerRow[];
+  if (failures.length === 0) return [];
 
-  const emailStatus = new Map<string, FailedPaymentEmailStatus>();
-  for (const row of (noticeRows ?? []) as { payment_id: string | null; status: string | null }[]) {
-    if (row.payment_id && (row.status === "sent" || row.status === "failed" || row.status === "sending")) {
-      emailStatus.set(row.payment_id, row.status);
-    }
-  }
-
-  // Latest successful payment per membership and per user, keyed "m:<id>" / "u:<id>".
-  const lastSuccess = new Map<string, string>();
-  const noteSuccess = (key: string, at: string) => {
-    const prev = lastSuccess.get(key);
-    if (!prev || at > prev) lastSuccess.set(key, at);
+  // Latest successful payment per subscription and per user, keyed "s:<id>" / "u:<id>".
+  const lastSuccess = new Map<string, number>();
+  const noteSuccess = (key: string, at: number) => {
+    if (at > (lastSuccess.get(key) ?? 0)) lastSuccess.set(key, at);
   };
-  for (const row of (successRows ?? []) as { membership_id: string | null; user_id: string | null; created_at: string }[]) {
-    if (row.membership_id) noteSuccess(`m:${row.membership_id}`, row.created_at);
-    if (row.user_id) noteSuccess(`u:${row.user_id}`, row.created_at);
+  for (const row of (successRows ?? []) as { subscription_id: string | null; user_id: string | null; occurred_at: string }[]) {
+    const at = Date.parse(row.occurred_at);
+    if (row.subscription_id) noteSuccess(`s:${row.subscription_id}`, at);
+    if (row.user_id) noteSuccess(`u:${row.user_id}`, at);
   }
 
-  const userIdOf = (data: FailedPaymentData) =>
-    typeof data.metadata?.user_id === "string" ? data.metadata.user_id : null;
-  const userIds = [...latestByPayment.values()].map((v) => userIdOf(v.data)).filter((id): id is string => !!id);
-  const [emails, { data: profiles }] = await Promise.all([
-    getEmailsById(userIds),
-    userIds.length
-      ? admin.from("profiles").select("id, full_name").in("id", [...new Set(userIds)])
-      : Promise.resolve({ data: [] as { id: string; full_name: string | null }[] }),
-  ]);
-  const nameById = new Map((profiles ?? []).map((p) => [p.id, p.full_name]));
+  const personOf = await getLedgerPeople(failures);
 
-  return [...latestByPayment.entries()].map(([paymentId, { data, createdAt }]) => {
-    const userId = userIdOf(data);
-    const email = (userId && emails.get(userId)) || data.user?.email || "N/A";
-    const name = (userId && nameById.get(userId)) || data.user?.name || (email !== "N/A" ? email : "Unknown");
-    const plan = data.plan?.id ? findSubscriptionPlanByPlanId(data.plan.id) : null;
-    const membershipId = data.membership?.id;
-    const paidAfter = (key: string | null) => {
-      const at = key ? lastSuccess.get(key) : undefined;
-      return !!at && at > createdAt;
-    };
+  return failures.map((row) => {
+    const { name, email } = personOf(row.user_id);
+    const failedAt = Date.parse(row.occurred_at);
+    const paidAfter = (key: string | null) => !!key && (lastSuccess.get(key) ?? 0) > failedAt;
     return {
-      paymentId,
-      userId,
+      paymentId: row.object_id,
+      userId: row.user_id,
       userName: name,
       userEmail: email,
-      kind: FAILED_PAYMENT_KIND[data.billing_reason ?? ""] ?? "other",
-      planLabel: plan ? `${PLAN_LABEL[plan.planId]}, ${plan.period}` : null,
-      amount: data.usd_total ?? data.total ?? 0,
-      reason: data.failure_message || data.decline_code || null,
-      attempts: Math.max(data.payments_failed ?? 1, 1),
-      failedAt: createdAt,
-      recovered: paidAfter(membershipId ? `m:${membershipId}` : null) || paidAfter(userId ? `u:${userId}` : null),
-      emailStatus: emailStatus.get(paymentId) ?? "not_sent",
+      kind: FAILED_PAYMENT_KIND[row.reason] ?? "other",
+      planLabel: ledgerItemLabel(row),
+      amount: Number(row.amount),
+      reason: row.failure_reason,
+      attempts: Math.max(row.attempts ?? 1, 1),
+      failedAt: row.occurred_at,
+      recovered:
+        paidAfter(row.subscription_id ? `s:${row.subscription_id}` : null) || paidAfter(row.user_id ? `u:${row.user_id}` : null),
     };
   });
 }
@@ -1246,77 +1179,73 @@ export async function getRevenueData(): Promise<RevenueData> {
   const admin = createAdminClient();
   const since30 = new Date();
   since30.setUTCDate(since30.getUTCDate() - 29);
+  since30.setUTCHours(0, 0, 0, 0);
+  const since30Iso = since30.toISOString();
   const days = last30Days();
 
-  // Whop's API runs alongside the database reads rather than after them.
-  // Money comes from Whop itself whenever Whop answers; the webhook rows
-  // below are only the fallback.
-  const [summary, { data: cancellationRows }, { data: eventRows }, webhookEnabled, whopMoney, failedPayments] = await Promise.all([
-    getSubscriptionSummary(),
-    admin
-      .from("cancellation_feedback")
-      .select("reason, outcome, offer_shown, offer_accepted")
-      .order("created_at", { ascending: false })
-      .limit(500),
-    admin
-      .from("whop_webhook_events")
-      .select("id, type, payload, created_at")
-      .in("type", ["payment.succeeded", "refund.created", "membership.activated", "membership.deactivated"])
-      .order("created_at", { ascending: false })
-      .limit(300),
-    getWhopWebhookEnabled(),
-    getWhopMoney(days).catch((error) => {
-      console.error("[admin/revenue] Whop API unavailable, falling back to webhook rows:", error);
-      return null;
-    }),
-    getFailedPayments().catch((error) => {
-      console.error("[admin/revenue] Failed payments unavailable:", error);
-      return [] as FailedPayment[];
-    }),
-  ]);
+  const [summary, { data: cancellationRows }, { data: windowRows }, { data: latestRows }, { data: churnedRows }, failedPayments] =
+    await Promise.all([
+      getSubscriptionSummary(),
+      admin
+        .from("cancellation_feedback")
+        .select("reason, outcome")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      selectAllRows<LedgerRow>((from, to, opts) =>
+        admin
+          .from("billing_transactions")
+          .select(LEDGER_SELECT, opts)
+          .in("kind", ["payment", "refund"])
+          .gte("occurred_at", since30Iso)
+          .order("id")
+          .range(from, to),
+      ),
+      admin
+        .from("billing_transactions")
+        .select(LEDGER_SELECT)
+        .in("kind", ["payment", "refund"])
+        .order("occurred_at", { ascending: false })
+        .limit(100),
+      // Access ended in the window: applySubscription sets the period end to
+      // when a canceled subscription stopped.
+      admin
+        .from("profiles")
+        .select("id")
+        .eq("subscription_status", "canceled")
+        .gte("subscription_current_period_end", since30Iso)
+        .limit(5000),
+      getFailedPayments().catch((error) => {
+        console.error("[admin/revenue] Failed payments unavailable:", error);
+        return [] as FailedPayment[];
+      }),
+    ]);
   const { mrr, activeSubscribers, trialingCount, pastDueCount, planBuckets, paidUserIds } = summary;
 
-  // A payment can be logged twice: once by a reconcile sweep (while the
-  // webhook was down) and again if Whop's delivery lands later. Keep one row
-  // per Whop object, by type and the object's own id.
-  const seenObjects = new Set<string>();
-  const events = (eventRows ?? []).filter((row) => {
-    const objectId = (row.payload as { data?: { id?: unknown } } | null)?.data?.id;
-    if (typeof objectId !== "string") return true;
-    const key = `${row.type}:${objectId}`;
-    if (seenObjects.has(key)) return false;
-    seenObjects.add(key);
-    return true;
-  });
-  const byPayer = (e: (typeof events)[number]) => {
-    const userId = (e.payload as { data?: { metadata?: { user_id?: unknown } } } | null)?.data?.metadata?.user_id;
-    return typeof userId === "string" && paidUserIds.has(userId);
-  };
-  const recent = (e: (typeof events)[number]) => e.created_at >= since30.toISOString();
-  const churnedLast30d = events.filter((e) => e.type === "membership.deactivated" && recent(e) && byPayer(e)).length;
-  const newSubscribersLast30d = events.filter((e) => e.type === "membership.activated" && recent(e) && byPayer(e)).length;
+  const churnedLast30d = (churnedRows ?? []).filter((row) => paidUserIds.has(row.id as string)).length;
+  const newSubscribersLast30d = new Set(
+    windowRows
+      .filter((row) => row.kind === "payment" && row.reason === "new_subscription" && Number(row.amount) > 0 && row.user_id)
+      .map((row) => row.user_id),
+  ).size;
 
+  // Net of the provider's fees and tax where it reports them; refunds are
+  // stored as negative amounts.
   const byDay = new Map(days.map((d) => [d, 0]));
-  for (const row of events) {
-    if (row.type !== "payment.succeeded" && row.type !== "refund.created") continue;
-    const day = row.created_at.slice(0, 10);
+  for (const row of windowRows) {
+    const day = new Date(row.occurred_at).toISOString().slice(0, 10);
     if (!byDay.has(day)) continue;
-    const txn = parseRevenueTransaction(row);
-    if (txn) byDay.set(day, (byDay.get(day) ?? 0) + txn.amount);
+    const value = row.kind === "payment" && row.net !== null ? Number(row.net) : Number(row.amount);
+    byDay.set(day, (byDay.get(day) ?? 0) + value);
   }
-  const webhookSeries = days.map((date) => ({ date, collected: Math.round((byDay.get(date) ?? 0) * 100) / 100 }));
-  const dailySeries = whopMoney?.dailySeries ?? webhookSeries;
-  const netCollectedLast30d = whopMoney?.netLast30d ?? webhookSeries.reduce((s, p) => s + p.collected, 0);
+  const dailySeries = days.map((date) => ({ date, collected: Math.round((byDay.get(date) ?? 0) * 100) / 100 }));
+  const netCollectedLast30d = dailySeries.reduce((sum, point) => sum + point.collected, 0);
 
-  const recentTransactions = whopMoney?.transactions ?? events
-    .filter((e) => e.type === "payment.succeeded" || e.type === "refund.created")
-    .slice(0, 100)
-    .map(parseRevenueTransaction)
-    .filter((t): t is RevenueTransaction => t !== null);
+  const latest = (latestRows ?? []) as LedgerRow[];
+  const personOf = await getLedgerPeople(latest);
+  const recentTransactions = latest.map((row) => toRevenueTransaction(row, personOf(row.user_id)));
 
-  const cancellations = cancellationRows ?? [];
   const reasonCounts: Record<string, number> = {};
-  for (const row of cancellations) {
+  for (const row of cancellationRows ?? []) {
     if (row.outcome !== "canceled") continue;
     reasonCounts[row.reason] = (reasonCounts[row.reason] ?? 0) + 1;
   }
@@ -1326,9 +1255,6 @@ export async function getRevenueData(): Promise<RevenueData> {
     count: reasonCounts[r.id] ?? 0,
     tone: CANCELLATION_REASON_TONE[r.id],
   })).filter((entry) => entry.count > 0);
-
-  const retentionOffersShown = cancellations.filter((r) => r.offer_shown).length;
-  const retentionOffersAccepted = cancellations.filter((r) => r.offer_accepted).length;
 
   return {
     mrr: Math.round(mrr),
@@ -1341,8 +1267,6 @@ export async function getRevenueData(): Promise<RevenueData> {
     newSubscribersLast30d,
     churnRatePct: Number(((churnedLast30d / (activeSubscribers + churnedLast30d || 1)) * 100).toFixed(1)),
     netCollectedLast30d: Math.round(netCollectedLast30d * 100) / 100,
-    whopBalance: whopMoney?.balance ?? null,
-    moneySource: whopMoney ? "whop" : "webhooks",
     planBreakdown: (["core", "pro", "scale"] as const).map((plan) => ({
       plan,
       label: PLAN_LABEL[plan],
@@ -1353,11 +1277,8 @@ export async function getRevenueData(): Promise<RevenueData> {
     dailySeries,
     recentTransactions,
     failedPayments,
-    webhookConfigured: !!process.env.WHOP_WEBHOOK_SECRET,
-    webhookEnabled,
+    webhookConfigured: !!process.env.PADDLE_WEBHOOK_SECRET,
     cancellationBreakdown,
-    retentionOffersShown,
-    retentionOfferAcceptRatePct: retentionOffersShown ? Number(((retentionOffersAccepted / retentionOffersShown) * 100).toFixed(1)) : 0,
   };
 }
 
@@ -1391,7 +1312,7 @@ async function getCreditsSpentToday(): Promise<number> {
 /**
  * Exactly what the overview shows, each figure from its cheapest source:
  * counts instead of row reads, the few subscriber profiles instead of every
- * profile, and no Whop API call (MRR and subscriber counts come from our own
+ * profile, and no billing API call (MRR and subscriber counts come from our own
  * tables, as they always did). It used to assemble the users, credits and
  * revenue pages' full datasets just to read a handful of numbers off them.
  */
@@ -1569,22 +1490,22 @@ export async function getWeekOverWeekCounts(): Promise<{
     countRows("profiles", (q) => q.gte("created_at", twoWeeksAgo).lt("created_at", weekAgo)),
     countRows("usage_events", (q) => q.gte("created_at", weekAgo)),
     countRows("usage_events", (q) => q.gte("created_at", twoWeeksAgo).lt("created_at", weekAgo)),
-    // A subscription's first charge. One row per payment id: the webhook and
-    // the sync cron can both log the same payment.
+    // A subscription's first charge.
     createAdminClient()
-      .from("whop_webhook_events")
-      .select("payment_id:payload->data->>id, created_at")
-      .eq("type", "payment.succeeded")
-      .eq("payload->data->>billing_reason", "subscription_create")
-      .gte("created_at", twoWeeksAgo)
+      .from("billing_transactions")
+      .select("object_id, occurred_at")
+      .eq("kind", "payment")
+      .eq("reason", "new_subscription")
+      .gt("amount", 0)
+      .gte("occurred_at", twoWeeksAgo)
       .limit(1000),
   ]);
 
+  const weekAgoMs = Date.parse(weekAgo);
   const paidNow = new Set<string>();
   const paidBefore = new Set<string>();
-  for (const row of (paidRows ?? []) as { payment_id: string | null; created_at: string }[]) {
-    if (!row.payment_id) continue;
-    (row.created_at >= weekAgo ? paidNow : paidBefore).add(row.payment_id);
+  for (const row of (paidRows ?? []) as { object_id: string; occurred_at: string }[]) {
+    (Date.parse(row.occurred_at) >= weekAgoMs ? paidNow : paidBefore).add(row.object_id);
   }
 
   return {
@@ -1622,12 +1543,10 @@ async function getActivitySources(): Promise<ActivityLogEntry[]> {
     getActivityLog(FEED_PER_SOURCE),
     admin.from("profiles").select("id, full_name, created_at").order("created_at", { ascending: false }).limit(FEED_PER_SOURCE),
     admin
-      .from("whop_webhook_events")
-      .select(
-        "id, type, created_at, amount:payload->data->>usd_total, email:payload->data->user->>email, name:payload->data->user->>name, plan:payload->data->plan->>id"
-      )
-      .in("type", ["payment.succeeded", "payment.failed"])
-      .order("created_at", { ascending: false })
+      .from("billing_transactions")
+      .select(LEDGER_SELECT)
+      .in("kind", ["payment", "failed"])
+      .order("occurred_at", { ascending: false })
       .limit(FEED_PER_SOURCE),
   ]);
 
@@ -1643,18 +1562,21 @@ async function getActivitySources(): Promise<ActivityLogEntry[]> {
     };
   });
 
-  type PaymentRow = { id: string; type: string; created_at: string; amount: string | null; email: string | null; name: string | null; plan: string | null };
-  const billing = ((payments ?? []) as PaymentRow[]).map((row): ActivityLogEntry => {
-    const who = row.name?.trim() || row.email || "A customer";
-    const amount = row.amount ? formatCurrency(Number(row.amount)) : null;
-    const plan = row.plan ? findSubscriptionPlanByPlanId(row.plan) : null;
-    const paid = row.type === "payment.succeeded";
+  const ledger = (payments ?? []) as LedgerRow[];
+  const personOf = await getLedgerPeople(ledger);
+  const billing = ledger.map((row): ActivityLogEntry => {
+    const person = personOf(row.user_id);
+    const amountValue = Math.abs(Number(row.amount));
+    const amount = amountValue > 0 ? formatCurrency(amountValue) : null;
+    const paid = row.kind === "payment";
     return {
       id: `payment-${row.id}`,
       type: "billing",
-      message: paid ? `${who} paid${amount ? ` ${amount}` : ""}` : `${who}'s payment was declined${amount ? ` (${amount})` : ""}`,
-      actor: plan ? `${PLAN_LABEL[plan.planId] ?? plan.planId}, ${plan.period}` : (row.email ?? "Whop"),
-      timestamp: row.created_at,
+      message: paid
+        ? `${person.name} paid${amount ? ` ${amount}` : ""}`
+        : `${person.name}'s payment was declined${amount ? ` (${amount})` : ""}`,
+      actor: ledgerItemLabel(row) ?? person.email,
+      timestamp: row.occurred_at,
     };
   });
 

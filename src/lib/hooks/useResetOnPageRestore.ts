@@ -15,7 +15,7 @@ import { useEffect } from "react";
  * browser that decides the page isn't bfcache-eligible), so it still left
  * the button stuck for some users. `visibilitychange` back to "visible" is
  * a second, more universal signal for "the user is looking at this tab
- * again" -- if checkout had actually succeeded, the Whop redirect would
+ * again" -- if checkout had actually succeeded, the success redirect would
  * have done a fresh top-level navigation back with the flag naturally
  * unset, so there's no legitimate case where the tab becomes visible again
  * with a stale in-flight flag still true.

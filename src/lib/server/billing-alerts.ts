@@ -1,17 +1,18 @@
 import "server-only";
 import { PostHog } from "posthog-node";
 
-export type BillingAlertSource = "whop_webhook" | "whop_sync_cron" | "payment_failed_email";
+/** Where a billing failure happened: the provider webhook, or a user-triggered billing action (cancel, portal). */
+export type BillingAlertSource = "billing_webhook" | "billing_action";
 
 export interface BillingAlert {
   source: BillingAlertSource;
   /** What was being attempted, e.g. "process_event", "log_event", "reconcile". */
   stage: string;
   error: unknown;
-  /** Whop's webhook delivery id (msg_...), when there is one. */
+  /** The provider's webhook event id, when there is one. */
   eventId?: string | null;
   eventType?: string | null;
-  /** The Whop object the failure concerns (pay_..., mem_..., ...). */
+  /** The provider object the failure concerns (a transaction, subscription, ...). */
   objectId?: string | null;
   /** Our user id, when known, so the error links to that person in PostHog. */
   userId?: string | null;
@@ -19,8 +20,8 @@ export interface BillingAlert {
 }
 
 /**
- * Billing failures that are caught and swallowed (the webhook always answers
- * Whop 200; the sync cron keeps going past one bad object) never reach
+ * Billing failures that are caught and handled (the webhook answers the
+ * provider with a retryable status instead of throwing) never reach
  * instrumentation.ts's onRequestError, so they'd only exist in Vercel logs.
  * This logs them and sends each one to PostHog -> Error tracking as an
  * exception tagged `billing_alert`, carrying the event id, type and message,
@@ -54,9 +55,9 @@ export async function reportBillingError(alert: BillingAlert): Promise<void> {
       billing_alert: true,
       billing_source: alert.source,
       billing_stage: alert.stage,
-      whop_event_id: alert.eventId ?? null,
-      whop_event_type: alert.eventType ?? null,
-      whop_object_id: alert.objectId ?? null,
+      billing_event_id: alert.eventId ?? null,
+      billing_event_type: alert.eventType ?? null,
+      billing_object_id: alert.objectId ?? null,
       error_message: error.message,
       ...alert.extra,
     });

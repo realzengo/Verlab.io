@@ -129,7 +129,8 @@ underneath don't need to change.
 - No real authentication — `MOCK_USER` ("Zengo") is hardcoded.
 - No persistence — nothing written by the UI is saved anywhere.
 - The sidebar's ⌘K search box is a static visual, not a functional command palette.
-- Whop billing in `/app/settings` is a mock — no real billing provider is connected.
+- Billing goes through `src/lib/server/billing` (provider-neutral) with a Paddle adapter; checkout stays
+  unavailable until the Paddle env vars in `.env.example` are set.
 - The MCP tab in `/app/settings/api` shows a static config snippet; there's no real MCP
   server yet.
 - `/app/scripts`'s "Generate" cycles through mock scripts rather than calling a model.

@@ -323,7 +323,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
 
           <Note>
             Saving updates the price on <span className="font-medium text-body">/pricing</span> and every upgrade prompt
-            straight away. What checkout actually charges comes from the plan in Whop, so change both when you reprice.
+            straight away. What checkout actually charges comes from the price in Paddle, so change both when you reprice.
           </Note>
         </Panel>
 

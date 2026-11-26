@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { FailedPayment, FailedPaymentEmailStatus, FailedPaymentKind } from "@/lib/types";
+import type { FailedPayment, FailedPaymentKind } from "@/lib/types";
 import { Badge } from "@/components/ui/Badge";
 import { Table, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui/Table";
 import { UserAvatar } from "@/components/admin/UserAvatar";
@@ -23,13 +23,6 @@ const KIND_LABEL: Record<FailedPaymentKind, string> = {
   other: "Other",
 };
 
-const EMAIL_LABEL: Record<FailedPaymentEmailStatus, { label: string; variant: "success" | "danger" | "neutral" }> = {
-  sent: { label: "Emailed", variant: "success" },
-  failed: { label: "Email failed", variant: "danger" },
-  sending: { label: "Sending", variant: "neutral" },
-  not_sent: { label: "—", variant: "neutral" },
-};
-
 /** Local date and time, for the dialog (rendered on the client only). */
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -44,7 +37,6 @@ function failedPaymentDetail(p: FailedPayment): DetailSpec {
       { label: "Amount", value: formatMoney(p.amount) },
       { label: "Status", value: p.recovered ? "Recovered, paid later" : "Unpaid", tone: p.recovered ? "good" : "bad" },
       { label: "Attempts", value: String(p.attempts) },
-      { label: "Customer email", value: EMAIL_LABEL[p.emailStatus].label === "—" ? "Not sent" : EMAIL_LABEL[p.emailStatus].label, tone: p.emailStatus === "failed" ? "bad" : p.emailStatus === "sent" ? "good" : "muted" },
       { label: "Last attempt", value: when(p.failedAt) },
       { label: "Payment ID", value: p.paymentId, mono: true },
     ],
@@ -75,7 +67,7 @@ export function FailedPaymentsTable({ payments }: { payments: FailedPayment[] })
   return (
     <Panel
       title="Failed payments"
-      description="Declined Whop charges in the last 90 days. Renewal customers get one email per failed payment."
+      description="Declined charges in the last 90 days. The payment provider emails the customer and retries renewals."
       action={<SegmentedControl label="Filter failed payments" items={filters} active={filter} onChange={setFilter} />}
       flush
     >
@@ -97,7 +89,6 @@ export function FailedPaymentsTable({ payments }: { payments: FailedPayment[] })
                 <TableHeaderCell className="text-right">Amount</TableHeaderCell>
                 <TableHeaderCell>Reason</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell>Email</TableHeaderCell>
                 <TableHeaderCell className="pr-5 text-right">Last attempt</TableHeaderCell>
               </TableRow>
             </TableHead>
@@ -132,13 +123,6 @@ export function FailedPaymentsTable({ payments }: { payments: FailedPayment[] })
                     <Badge variant={p.recovered ? "success" : p.kind === "renewal" ? "danger" : "warning"}>
                       {p.recovered ? "Recovered" : "Unpaid"}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {p.emailStatus === "not_sent" ? (
-                      <span className="text-subtle">—</span>
-                    ) : (
-                      <Badge variant={EMAIL_LABEL[p.emailStatus].variant}>{EMAIL_LABEL[p.emailStatus].label}</Badge>
-                    )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap pr-5 text-right text-body">{formatDate(p.failedAt)}</TableCell>
                 </TableRow>

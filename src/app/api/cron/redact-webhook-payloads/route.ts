@@ -12,21 +12,15 @@ function isAuthorized(request: NextRequest): boolean {
   return Boolean(secret) && auth === `Bearer ${secret}`;
 }
 
-// whop_webhook_events.payload embeds customer PII (name, email, billing
-// metadata) inside Whop's raw webhook JSON. The admin revenue dashboard
-// (getRevenueData in src/lib/server/admin-queries.ts) only ever reads the
-// last ~30 days of these for MRR/churn series and the last 20 transactions,
-// so nothing live depends on payload surviving past that. RETENTION_DAYS is
-// set well beyond that -- long enough to cover a full fiscal year of
-// accounting reconciliation plus card-network chargeback windows (typically
-// <=180 days) -- short of "forever."
+// billing_webhook_events.payload keeps the billing provider's raw webhook
+// JSON, which can carry customer details. Nothing live reads it: the admin
+// revenue pages read the normalized billing_transactions ledger the webhook
+// writes. RETENTION_DAYS covers a full fiscal year of accounting
+// reconciliation plus card-network chargeback windows (typically <=180
+// days) -- short of "forever."
 //
 // Only the payload is scrubbed; id/type/created_at/processed_at are left
-// alone, so webhook delivery dedup (ON CONFLICT (id) DO NOTHING in
-// /api/webhooks/whop) and the historical event timeline keep working
-// unchanged. parseRevenueTransaction already treats a payload with no
-// `.data` as "skip this row" (returns null), so a redacted row quietly
-// drops out of analytics instead of crashing anything if it's ever queried.
+// alone, so webhook dedup on the event id keeps working unchanged.
 const RETENTION_DAYS = 400;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -38,7 +32,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
   const { data, error } = await admin
-    .from("whop_webhook_events")
+    .from("billing_webhook_events")
     .update({ payload: { redacted: true }, payload_redacted_at: new Date().toISOString() })
     .lt("created_at", cutoff)
     .is("payload_redacted_at", null)

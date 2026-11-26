@@ -15,7 +15,7 @@ export const maxDuration = 300;
  * /api/cron/video-poll and /api/cron/clips-poll are the backstops for
  * missed/failed deliveries. Replaces /api/webhooks/fal.
  *
- * Not behind Supabase auth (same as /api/webhooks/whop) -- Replicate has
+ * Not behind Supabase auth (same as /api/webhooks/paddle) -- Replicate has
  * no session to present. Signature
  * verification (Replicate signs webhooks per
  * https://replicate.com/docs/topics/webhooks/verify-webhook, using a

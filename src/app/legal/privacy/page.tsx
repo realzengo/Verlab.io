@@ -25,9 +25,8 @@ const SERVICE_PROVIDERS: { name: string; purpose: string }[] = [
   { name: "Supabase", purpose: "Sign-in, our database and file storage." },
   { name: "Vercel", purpose: "Hosting the website, the app and our scheduled jobs." },
   { name: "Railway", purpose: "Servers that render your clips." },
-  { name: "Our payment provider", purpose: "Checkout, subscriptions and payments, plus a conversion-tracking pixel on our website." },
+  { name: "Our payment provider", purpose: "Checkout, subscriptions, payments, invoices and refunds." },
   { name: "PostHog", purpose: "Product analytics and error reports." },
-  { name: "Resend", purpose: "Sending billing emails, such as a notice that a payment failed." },
   { name: "Anthropic", purpose: "AI writing, such as scripts and creator analysis." },
   { name: "OpenRouter", purpose: "Access to AI language models for niche research, analysis and prompt suggestions." },
   { name: "Replicate", purpose: "AI video models, voice cloning (with MiniMax models) and speech-to-text for clipping." },
@@ -238,7 +237,6 @@ const SECTIONS: LegalSection[] = [
       <ul className={LEGAL_LIST}>
         <li>Necessary cookies keep you signed in and remember settings such as light or dark mode.</li>
         <li>Analytics (PostHog) helps us understand how Verlab is used.</li>
-        <li>Our payment provider&apos;s pixel measures whether a visit leads to a purchase.</li>
       </ul>
     ),
   },

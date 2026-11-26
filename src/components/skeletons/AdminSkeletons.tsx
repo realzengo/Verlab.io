@@ -206,7 +206,7 @@ export function AdminUsersSkeleton() {
 export function AdminRevenueSkeleton() {
   return (
     <Shell>
-      <SkHeader title="Revenue" description="MRR, subscribers and transactions, straight from Whop billing." chip />
+      <SkHeader title="Revenue" description="MRR, subscribers and transactions from billing." chip />
       <SkKpis />
       <SkPanel hero>
         <SkChart />

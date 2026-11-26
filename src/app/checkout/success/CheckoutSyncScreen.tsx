@@ -22,14 +22,9 @@ const TIMEOUT_MS = 30_000;
  * proxy.ts's paywall gate would otherwise bounce a paying user back to
  * /pricing for that brief window. See src/proxy.ts's /checkout carve-out.
  *
- * The DB update is normally webhook-driven, but that's not guaranteed --
- * confirmed in production that a real payment/membership can go through on
- * Whop's side with zero webhook ever reaching us (see
- * 20260802170000_whop_payment_dedup.sql). So this also fires POST
- * /api/checkout/reconcile, which asks Whop directly and self-heals if the
- * webhook hasn't landed -- once right away, and again at the timeout as a
- * last resort before giving up. It's dedupe-safe to call any number of
- * times, including after the real webhook eventually does land.
+ * The update itself arrives by the billing provider's webhook, which the
+ * provider retries until it lands, so this only ever waits; it never asks
+ * the provider directly.
  */
 export function CheckoutSyncScreen({ initial }: { initial: ProfileSnapshot }) {
   const router = useRouter();
@@ -37,7 +32,6 @@ export function CheckoutSyncScreen({ initial }: { initial: ProfileSnapshot }) {
 
   useEffect(() => {
     let cancelled = false;
-    const reconcile = () => fetch("/api/checkout/reconcile", { method: "POST" }).catch(() => {});
     const hasChanged = (current: ProfileSnapshot) =>
       current.credits !== initial.credits ||
       current.plan !== initial.plan ||
@@ -48,18 +42,14 @@ export function CheckoutSyncScreen({ initial }: { initial: ProfileSnapshot }) {
       return (await res.json()) as ProfileSnapshot;
     };
 
-    reconcile();
-
     const cancelPoll = pollUntilSettled(fetchStatus, hasChanged, (current) => {
       if (hasChanged(current)) router.push("/settings/credits");
     }, {
       intervalMs: POLL_INTERVAL_MS,
       timeoutMs: TIMEOUT_MS,
       onTimeout: () => {
-        // Last resort: ask Whop directly, then check our own DB exactly once
-        // more before giving up on the loading screen.
-        reconcile()
-          .then(fetchStatus)
+        // Check once more before giving up on the loading screen.
+        fetchStatus()
           .then((current) => {
             if (cancelled) return;
             if (hasChanged(current)) router.push("/settings/credits");

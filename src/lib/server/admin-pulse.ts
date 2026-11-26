@@ -1,5 +1,4 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
 import { JOB_TYPE_LABEL } from "@/components/admin/job-labels";
 import {
   getApiErrorRate,
@@ -9,7 +8,6 @@ import {
   getRenderHealth,
   getWeekOverWeekCounts,
 } from "@/lib/server/admin-queries";
-import { getWhopWebhookEnabled } from "@/lib/server/whop-sync";
 import { transcriptionOutage } from "@/lib/server/clips/transcription-status";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import type { AdminPulse, PulseItem } from "@/lib/types";
@@ -27,9 +25,6 @@ const MAX_ITEMS = 4;
 const WORKER_STALE_MS = 2 * 60 * 1000;
 /** A render waiting this long means the worker is behind (or stuck). */
 const QUEUE_SLOW_MS = 10 * 60 * 1000;
-
-// Whop's API is the slow, rate-limited source and its answer rarely changes.
-const whopWebhookEnabled = unstable_cache(getWhopWebhookEnabled, ["admin-pulse-whop-webhook"], { revalidate: 600 });
 
 const plural = (n: number, word: string) => `${word}${n === 1 ? "" : "s"}`;
 
@@ -68,7 +63,6 @@ export async function getAdminPulse(): Promise<AdminPulse> {
     getApiErrorRate(),
     getFailedPayments(),
     getLatestHealthCheck(),
-    whopWebhookEnabled(),
     getRenderHealth(),
     transcriptionOutage(),
   ]);
@@ -80,9 +74,8 @@ export async function getAdminPulse(): Promise<AdminPulse> {
   const apiErrors = ok(results[2]);
   const failedPayments = ok(results[3]);
   const health = ok(results[4]);
-  const webhookOn = ok(results[5]);
-  const renders = ok(results[6]);
-  const transcriptionDown = ok(results[7]);
+  const renders = ok(results[5]);
+  const transcriptionDown = ok(results[6]);
   const now = Date.now();
   const problems: PulseItem[] = [];
 
@@ -94,10 +87,6 @@ export async function getAdminPulse(): Promise<AdminPulse> {
       detail: `Clipping can't transcribe · since ${ago(now - new Date(transcriptionDown.since).getTime())}`,
       href: "/admin/system",
     });
-  }
-
-  if (webhookOn === false) {
-    problems.push({ id: "whop-webhook", tone: "critical", title: "Whop webhook is off", detail: "New payments aren't recorded", href: "/admin/revenue" });
   }
 
   if (health) {

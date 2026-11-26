@@ -450,19 +450,16 @@ export interface RevenueTransaction {
   billingReason: string | null;
   /** What the customer paid (negative for a refund). */
   amount: number;
-  /** What reached the Whop balance after Whop's fees, when known. */
+  /** What reached us after the provider's fees and tax, when known. */
   net?: number;
   currency: string;
   createdAt: string;
 }
 
-/** What a failed Whop charge was for, from Whop's billing_reason. */
+/** What a failed charge was for. */
 export type FailedPaymentKind = "renewal" | "new_signup" | "credit_pack" | "other";
 
-/** Whether the customer was emailed about a failed payment (renewals only). */
-export type FailedPaymentEmailStatus = "sent" | "failed" | "sending" | "not_sent";
-
-/** One failed Whop charge, latest attempt, for the admin revenue page. */
+/** One failed charge, latest attempt, for the admin revenue page. */
 export interface FailedPayment {
   paymentId: string;
   userId: string | null;
@@ -471,21 +468,13 @@ export interface FailedPayment {
   kind: FailedPaymentKind;
   planLabel: string | null;
   amount: number;
-  /** Whop's customer-facing decline message, else its decline code. */
+  /** The provider's decline code, when it gave one. */
   reason: string | null;
-  /** How many times Whop has tried this charge. */
+  /** How many times the provider has tried this charge. */
   attempts: number;
   failedAt: string;
-  /** A later successful payment landed on the same membership. */
+  /** A later successful payment landed on the same subscription or account. */
   recovered: boolean;
-  emailStatus: FailedPaymentEmailStatus;
-}
-
-/** The Whop account balance, as the Whop dashboard shows it. */
-export interface WhopBalance {
-  available: number;
-  pending: number;
-  total: number;
 }
 
 export interface PlanMrrBreakdown {
@@ -519,21 +508,14 @@ export interface RevenueData {
   newSubscribersLast30d: number;
   churnRatePct: number;
   netCollectedLast30d: number;
-  /** null when Whop couldn't be asked; the money figures then come from webhook rows. */
-  whopBalance: WhopBalance | null;
-  /** Where the collected figures, chart and transactions came from. */
-  moneySource: "whop" | "webhooks";
   planBreakdown: PlanMrrBreakdown[];
   dailySeries: RevenueDailyPoint[];
   recentTransactions: RevenueTransaction[];
   /** Failed charges in the last 90 days, newest first, one row per payment. */
   failedPayments: FailedPayment[];
+  /** Whether the billing webhook secret is set. */
   webhookConfigured: boolean;
-  /** Whether Whop is delivering to our endpoint right now; null if Whop couldn't be asked. */
-  webhookEnabled: boolean | null;
   cancellationBreakdown: CancellationReasonBreakdown[];
-  retentionOffersShown: number;
-  retentionOfferAcceptRatePct: number;
 }
 
 export interface SignupPoint {

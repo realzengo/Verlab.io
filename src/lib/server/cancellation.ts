@@ -1,18 +1,15 @@
 // Backend for the in-app cancellation flow (Settings > Subscription > Cancel
-// subscription): a short exit survey plus one retention offer, used by
-// POST /api/billing/cancel/offer and POST /api/billing/cancel. Whop's own
-// Membership.cancel_option/cancellation_reason fields are read-only (set by
-// Whop's hosted cancel UI, not the API), so cancellation_feedback is our own
-// record of *why* someone tried to cancel and whether the offer worked --
-// the membership mutation itself still goes through the Whop SDK so billing
-// state stays authoritative there, synced back inline the same way
-// /api/checkout/reconcile does rather than waiting on webhook delivery.
+// subscription), used by POST /api/billing/cancel. The cancellation itself
+// goes through the billing provider so billing state stays authoritative
+// there, and the result is synced onto the profile in the same request
+// rather than waiting for the webhook. cancellation_feedback is our own
+// record of why someone cancelled.
+import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getWhopClient } from "@/lib/config/whop";
-import { syncMembershipState, whopTimestampToIso } from "@/lib/server/whop-sync";
+import { getBillingProvider } from "@/lib/server/billing/provider";
+import { applySubscription } from "@/lib/server/billing/sync";
 import { capturePostHogEvent } from "@/lib/server/posthog";
-import { RETENTION_OFFER_FREE_DAYS, type CancellationReason } from "@/lib/cancellation";
-import type { Membership } from "@whop/sdk/resources/shared";
+import type { CancellationReason } from "@/lib/cancellation";
 
 export { isCancellationReason } from "@/lib/cancellation";
 
@@ -31,65 +28,16 @@ export class NoActiveSubscriptionError extends Error {
   }
 }
 
-async function loadSubscriberProfile(
-  admin: ReturnType<typeof createAdminClient>,
-  userId: string
-): Promise<{ subscriptionId: string; plan: string | null }> {
-  const { data } = await admin.from("profiles").select("subscription_id, plan").eq("id", userId).single();
-  if (!data?.subscription_id) {
-    throw new NoActiveSubscriptionError();
-  }
-  return { subscriptionId: data.subscription_id, plan: data.plan };
-}
-
-function periodEndIso(membership: Membership): string | null {
-  return whopTimestampToIso(membership.renewal_period_end);
-}
-
-export interface RetentionOfferResult {
-  freeDays: number;
-  newPeriodEnd: string | null;
-}
-
 /**
- * Accepts the "more time to decide" retention offer shown before a
- * cancellation is finalized: extends the current billing period by
- * RETENTION_OFFER_FREE_DAYS via Whop, syncs the resulting membership onto
- * the profile immediately, and logs the attempt as 'retained' so it still
- * shows up in churn analytics even though nothing was actually canceled.
+ * The profile's subscription was created by a billing provider we no longer
+ * use, so it can't be cancelled from here. The route tells the user to
+ * contact support.
  */
-export async function applyRetentionOffer(
-  userId: string,
-  reason: CancellationReason,
-  reasonDetail?: string
-): Promise<RetentionOfferResult> {
-  const admin = createAdminClient();
-  const profile = await loadSubscriberProfile(admin, userId);
-
-  const membership = await getWhopClient().memberships.addFreeDays(profile.subscriptionId, {
-    free_days: RETENTION_OFFER_FREE_DAYS,
-  });
-  await syncMembershipState(admin, membership as Membership);
-
-  await admin.from("cancellation_feedback").insert({
-    user_id: userId,
-    subscription_id: profile.subscriptionId,
-    plan: profile.plan,
-    reason,
-    reason_detail: truncateFeedback(reasonDetail),
-    offer_shown: true,
-    offer_accepted: true,
-    free_days_granted: RETENTION_OFFER_FREE_DAYS,
-    outcome: "retained",
-  });
-
-  await capturePostHogEvent({
-    distinctId: userId,
-    event: "cancellation_retention_offer_accepted",
-    properties: { reason, freeDays: RETENTION_OFFER_FREE_DAYS },
-  });
-
-  return { freeDays: RETENTION_OFFER_FREE_DAYS, newPeriodEnd: periodEndIso(membership as Membership) };
+export class UnmanagedSubscriptionError extends Error {
+  constructor() {
+    super("This subscription can't be managed in the app");
+    this.name = "UnmanagedSubscriptionError";
+  }
 }
 
 export interface CancellationResult {
@@ -97,31 +45,43 @@ export interface CancellationResult {
 }
 
 /**
- * Finalizes a cancellation: schedules the Whop membership to cancel at the
- * end of the current billing period (access is kept through the period
- * already paid for -- see hasActiveSubscription()'s CANCELED_STATUSES
- * handling), syncs the result inline, and logs the full exit-survey trail.
+ * Schedules the subscription to cancel at the end of the current billing
+ * period (access is kept through the period already paid for -- see
+ * hasActiveSubscription()'s CANCELED_STATUSES handling), syncs the result
+ * inline, and logs the exit-survey answer.
  */
 export async function submitCancellation(
   userId: string,
-  input: { reason: CancellationReason; reasonDetail?: string; additionalFeedback?: string; offerShown: boolean }
+  input: { reason: CancellationReason; reasonDetail?: string; additionalFeedback?: string }
 ): Promise<CancellationResult> {
   const admin = createAdminClient();
-  const profile = await loadSubscriberProfile(admin, userId);
+  const { data: profile } = await admin.from("profiles").select("subscription_id, plan").eq("id", userId).single();
+  if (!profile?.subscription_id) {
+    throw new NoActiveSubscriptionError();
+  }
 
-  const membership = await getWhopClient().memberships.cancel(profile.subscriptionId, {
-    cancellation_mode: "at_period_end",
-  });
-  await syncMembershipState(admin, membership as Membership);
+  const provider = getBillingProvider();
+  if (!provider.ownsSubscription(profile.subscription_id)) {
+    throw new UnmanagedSubscriptionError();
+  }
+
+  const snapshot = await provider.cancelAtPeriodEnd(profile.subscription_id);
+  try {
+    await applySubscription(admin, { ...snapshot, userId });
+  } catch (error) {
+    // The cancel itself went through; the subscription.updated webhook
+    // writes the same state shortly, so don't tell the user it failed.
+    console.error("[cancellation] Cancelled with the provider but couldn't sync the profile:", error);
+  }
 
   await admin.from("cancellation_feedback").insert({
     user_id: userId,
-    subscription_id: profile.subscriptionId,
+    subscription_id: profile.subscription_id,
     plan: profile.plan,
     reason: input.reason,
     reason_detail: truncateFeedback(input.reasonDetail),
     additional_feedback: truncateFeedback(input.additionalFeedback),
-    offer_shown: input.offerShown,
+    offer_shown: false,
     offer_accepted: false,
     free_days_granted: 0,
     outcome: "canceled",
@@ -130,8 +90,8 @@ export async function submitCancellation(
   await capturePostHogEvent({
     distinctId: userId,
     event: "subscription_canceled",
-    properties: { reason: input.reason, offerShown: input.offerShown },
+    properties: { reason: input.reason, provider: provider.id },
   });
 
-  return { effectiveDate: periodEndIso(membership as Membership) };
+  return { effectiveDate: snapshot.currentPeriodEnd };
 }

@@ -9,6 +9,8 @@ import { Portal } from "@/components/ui/Portal";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { CODE_MAX, isValidCode } from "@/lib/validation";
 import { useResetOnPageRestore } from "@/lib/hooks/useResetOnPageRestore";
+import { startCheckout } from "@/lib/billing/checkout-client";
+import type { CreditPackId } from "@/lib/billing/catalog";
 
 interface TopUpModalProps {
   isOpen: boolean;
@@ -17,7 +19,7 @@ interface TopUpModalProps {
   onRedeemed?: () => void;
 }
 
-export type PackId = "500" | "1000" | "3000" | "10000";
+export type PackId = CreditPackId;
 type Badge = { label: string; tone: "primary" | "neutral" };
 
 export const PACKS: { id: PackId; creditsNum: number; priceUsd: number; credits: string; price: string; perK: string; badge?: Badge }[] = [
@@ -85,25 +87,11 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
       return;
     }
     setIsCheckingOut(true);
-    try {
-      const res = await fetch("/api/checkout/credits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId: selectedPack, turnstileToken: turnstile.consume() }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        setCheckoutError(data.error ?? "Could not start checkout");
-        setRequiresSubscription(data.code === "no_active_subscription");
-        setIsCheckingOut(false);
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
-      setCheckoutError("Could not start checkout. Please try again.");
-      setIsCheckingOut(false);
+    const result = await startCheckout({ kind: "credits", packId: selectedPack, turnstileToken: turnstile.consume() });
+    setIsCheckingOut(false);
+    if (!result.ok) {
+      setCheckoutError(result.error);
+      setRequiresSubscription(result.code === "no_active_subscription");
     }
   }
 

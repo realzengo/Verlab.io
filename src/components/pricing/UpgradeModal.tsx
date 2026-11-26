@@ -16,13 +16,10 @@ import { PRICING_PLANS } from "@/lib/mock/pricing";
 import { fetchPricingPlans } from "@/lib/pricing-plans";
 import type { PricingFrequency, PricingPlan } from "@/lib/types";
 import { useResetOnPageRestore } from "@/lib/hooks/useResetOnPageRestore";
+import { startCheckout } from "@/lib/billing/checkout-client";
 import { cn } from "@/lib/utils";
 
 type Tab = PlanTopupTab;
-
-function goToCheckoutUrl(url: string) {
-  window.location.href = url;
-}
 
 function maxYearlyPercentOff(plans: PricingPlan[]): number {
   return plans.reduce((max, plan) => {
@@ -153,25 +150,9 @@ export function UpgradeModal({
       return;
     }
     setCheckingOutPlanId(plan.id);
-    try {
-      const res = await fetch("/api/checkout/subscription", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: plan.id, period: frequency, turnstileToken: turnstile.consume() }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        setPlanError(data.error ?? "Could not start checkout");
-        setCheckingOutPlanId(null);
-        return;
-      }
-
-      goToCheckoutUrl(data.url);
-    } catch {
-      setPlanError("Could not start checkout. Please try again.");
-      setCheckingOutPlanId(null);
-    }
+    const result = await startCheckout({ kind: "subscription", planId: plan.id, period: frequency, turnstileToken: turnstile.consume() });
+    setCheckingOutPlanId(null);
+    if (!result.ok) setPlanError(result.error);
   }
 
   async function handleCheckoutPack(packId: PackId) {
@@ -181,32 +162,17 @@ export function UpgradeModal({
       return;
     }
     setCheckingOutTopupId(packId);
-    try {
-      const res = await fetch("/api/checkout/credits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId, turnstileToken: turnstile.consume() }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        // No plan to attach extra credits to -- send them to the plan tab
-        // instead of leaving them stuck on a topup pack they can't buy.
-        // planError (not packError) since that's the tab now on screen.
-        if (data.code === "no_active_subscription") {
-          setTab("plan");
-          setPlanError(data.error ?? "Could not start checkout");
-        } else {
-          setPackError(data.error ?? "Could not start checkout");
-        }
-        setCheckingOutTopupId(null);
-        return;
-      }
-
-      goToCheckoutUrl(data.url);
-    } catch {
-      setPackError("Could not start checkout. Please try again.");
-      setCheckingOutTopupId(null);
+    const result = await startCheckout({ kind: "credits", packId, turnstileToken: turnstile.consume() });
+    setCheckingOutTopupId(null);
+    if (result.ok) return;
+    // No plan to attach extra credits to -- send them to the plan tab
+    // instead of leaving them stuck on a topup pack they can't buy.
+    // planError (not packError) since that's the tab now on screen.
+    if (result.code === "no_active_subscription") {
+      setTab("plan");
+      setPlanError(result.error);
+    } else {
+      setPackError(result.error);
     }
   }
 

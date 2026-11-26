@@ -9,6 +9,7 @@ import { PRICING_PLANS } from "@/lib/mock/pricing";
 import { fetchPricingPlans } from "@/lib/pricing-plans";
 import type { PricingFrequency, PricingPlan } from "@/lib/types";
 import { useResetOnPageRestore } from "@/lib/hooks/useResetOnPageRestore";
+import { startCheckout } from "@/lib/billing/checkout-client";
 
 function maxYearlyPercentOff(plans: PricingPlan[]): number {
   return plans.reduce((max, plan) => {
@@ -52,25 +53,14 @@ export function PaywallPricing({ hasNeverPaid }: { hasNeverPaid: boolean }) {
       return;
     }
     setCheckingOutPlanId(plan.id);
-    try {
-      const res = await fetch("/api/checkout/subscription", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: plan.id, period: frequency, turnstileToken: turnstile.consume() }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.url) {
-        setError(data.error ?? "Could not start checkout");
-        setCheckingOutPlanId(null);
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
-      setError("Could not start checkout. Please try again.");
-      setCheckingOutPlanId(null);
-    }
+    const result = await startCheckout({
+      kind: "subscription",
+      planId: plan.id,
+      period: frequency,
+      turnstileToken: turnstile.consume(),
+    });
+    setCheckingOutPlanId(null);
+    if (!result.ok) setError(result.error);
   }
 
   const savePercent = maxYearlyPercentOff(plans);

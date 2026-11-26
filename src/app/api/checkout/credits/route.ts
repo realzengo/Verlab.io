@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getCreditPacks, getWhopClient, type CreditPackId } from "@/lib/config/whop";
+import { isCreditPackId } from "@/lib/billing/catalog";
+import { getBillingProvider } from "@/lib/server/billing/provider";
 import { capturePostHogEvent } from "@/lib/server/posthog";
 import { hasActiveSubscription } from "@/lib/subscription-status";
 import { guardCheckout } from "@/lib/server/abuse-guards";
 
+/** Starts a credit-pack checkout. Same contract as /api/checkout/subscription. */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const supabase = await createClient();
   const {
@@ -36,9 +38,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const packs = getCreditPacks();
-  const packId = body.packId as CreditPackId | undefined;
-  if (!packId || !(packId in packs)) {
+  const { packId } = body;
+  if (!isCreditPackId(packId)) {
     return NextResponse.json({ error: "Invalid packId" }, { status: 400 });
   }
 
@@ -46,23 +47,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const blocked = await guardCheckout({ request, user, turnstileToken: body.turnstileToken });
   if (blocked) return blocked;
 
-  const redirectUrl = process.env.WHOP_CHECKOUT_SUCCESS_URL;
-  if (!redirectUrl) {
-    return NextResponse.json({ error: "Checkout not configured" }, { status: 500 });
+  const checkout = getBillingProvider().buildCheckout({
+    item: { kind: "credits", packId },
+    userId: user.id,
+    email: user.email ?? null,
+    successUrl: new URL("/checkout/success", request.nextUrl.origin).toString(),
+  });
+  if (!checkout) {
+    return NextResponse.json(
+      { error: "Checkout is temporarily unavailable. Please try again soon.", code: "billing_unavailable" },
+      { status: 503 },
+    );
   }
 
-  try {
-    // metadata.user_id is copied onto the resulting payment by Whop -- the
-    // webhook handler reads it back to know who to grant credits to.
-    const checkout = await getWhopClient().checkoutConfigurations.create({
-      plan_id: packs[packId].whopPlanId,
-      metadata: { user_id: user.id },
-      redirect_url: redirectUrl,
-    });
-    after(() => capturePostHogEvent({ distinctId: user.id, event: "checkout_started", properties: { kind: "credits", packId } }));
-    return NextResponse.json({ url: checkout.purchase_url });
-  } catch (error) {
-    console.error("[checkout/credits] Whop checkout creation failed:", error);
-    return NextResponse.json({ error: "Could not start checkout" }, { status: 500 });
-  }
+  after(() => capturePostHogEvent({ distinctId: user.id, event: "checkout_started", properties: { kind: "credits", packId } }));
+  return NextResponse.json({ checkout });
 }

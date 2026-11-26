@@ -55,7 +55,7 @@ function FireIcon(props: { className?: string }) {
 // total moved into the subtext ("per month, billed at $X per year").
 // The plan's first feature is its credit line ("1,250 Credits (Across every
 // AI tool)"), written per month. A yearly plan grants the whole year's
-// credits at once (12x, see findSubscriptionPlanByPlanId in config/whop.ts),
+// credits at once (12x, see creditsPerPeriod in lib/billing/catalog.ts),
 // so the yearly toggle shows that real amount instead of the monthly figure.
 const CREDITS_FEATURE = /^[\d,]+\s+Credits\b/i;
 
@@ -93,7 +93,7 @@ export function PricingCard({
   compact?: boolean;
   /** The plan the signed-in user is already subscribed to — swaps the CTA for a disabled "Current Plan" state so they can't re-purchase it. */
   isCurrentPlan?: boolean;
-  /** Whop's status for the current plan's membership -- only meaningful when isCurrentPlan, recolors/relabels the badge for "canceling" (still active, ending at period end) and "past_due" (payment failed). */
+  /** The current plan's subscription status -- only meaningful when isCurrentPlan, recolors/relabels the badge for "canceling" (still active, ending at period end) and "past_due" (payment failed). */
   subscriptionStatus?: string | null;
 }) {
   const yearlyUnavailable = plan.monthlyOnly && frequency === "yearly";

@@ -10,14 +10,14 @@
 // Server-only helpers built on top of it live in src/lib/server/subscription.ts.
 
 // How long a past_due subscriber keeps access after their billing period
-// ended, before Whop's payment retries are given up on. Matches Whop's own
-// dunning window (a handful of retry attempts over a few days).
+// ended, while the billing provider retries the failed payment (a handful of
+// attempts over a few days).
 export const PAST_DUE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
-// A subscription the user has scheduled to cancel ("canceling", Whop's
-// vocabulary; "canceled" kept for rows written before the Polar->Whop
-// migration) still owes access through the period already paid for -- only
-// lapsed once subscription_current_period_end has passed.
+// A subscription the user has scheduled to cancel ("canceling") still owes
+// access through the period already paid for -- only lapsed once
+// subscription_current_period_end has passed. "canceled" is included for
+// the same reason: its period end is when access actually stopped.
 export const CANCELED_STATUSES = new Set(["canceled", "canceling"]);
 
 export interface SubscriptionProfile {

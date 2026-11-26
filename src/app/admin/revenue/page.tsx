@@ -10,11 +10,10 @@ import { FailedPaymentsTable } from "@/components/admin/FailedPaymentsTable";
 import { TimeSeriesChart } from "@/components/admin/charts/TimeSeriesChart";
 import { ShareBar } from "@/components/admin/charts/ShareBar";
 import { BarList } from "@/components/admin/charts/BarList";
-import { Meter } from "@/components/admin/charts/Meter";
 import { formatCurrency } from "@/lib/utils";
 import { shareDetail } from "@/components/admin/details";
 
-/** Cents shown, like the Whop dashboard: $23.62, not $24. */
+/** Cents shown: $23.62, not $24. */
 const formatMoney = (value: number) =>
   value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -43,36 +42,23 @@ export default async function AdminRevenuePage() {
     recentTransactions,
     failedPayments,
     webhookConfigured,
-    webhookEnabled,
-    whopBalance,
-    moneySource,
     cancellationBreakdown,
-    retentionOffersShown,
-    retentionOfferAcceptRatePct,
   } = await getRevenueData();
 
   const netSubscribers = newSubscribersLast30d - churnedLast30d;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Revenue" description="MRR, subscribers and transactions, straight from Whop billing.">
+      <PageHeader title="Revenue" description="MRR, subscribers and transactions from billing.">
         <LiveIndicator />
       </PageHeader>
 
       {!webhookConfigured && (
-        <Callout icon={<TriangleAlert className="h-4 w-4" />} title="The Whop webhook isn't registered yet">
-          Checkout, MRR and subscriber status only update from Whop&apos;s webhook. Everything below stays at zero until{" "}
-          <code className="rounded bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">WHOP_WEBHOOK_SECRET</code> is set
-          and <code className="rounded bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">/api/webhooks/whop</code> is
-          registered against a public URL.
-        </Callout>
-      )}
-
-      {webhookConfigured && webhookEnabled === false && (
-        <Callout icon={<TriangleAlert className="h-4 w-4" />} title="Whop has switched the webhook off">
-          Whop disables an endpoint after repeated failed deliveries. The sync job turns it back on and catches up
-          payments every 10 minutes, so this should clear by itself; if it stays, check the webhook in Whop&apos;s
-          developer settings.
+        <Callout icon={<TriangleAlert className="h-4 w-4" />} title="Paddle isn't connected yet">
+          Payments, MRR and subscriber status update from Paddle&apos;s webhook. New figures stay at zero until{" "}
+          <code className="rounded bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">PADDLE_WEBHOOK_SECRET</code> is set
+          and a Paddle notification destination points at{" "}
+          <code className="rounded bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">/api/webhooks/paddle</code>.
         </Callout>
       )}
 
@@ -109,28 +95,8 @@ export default async function AdminRevenuePage() {
         />
       </KpiStrip>
 
-      {/* The figure is the card's header, with the Whop balance across from it. */}
       <Panel>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-          <HeroFigure
-            value={formatMoney(netCollectedLast30d)}
-            unit="collected"
-            caption={
-              moneySource === "whop"
-                ? "Last 30 days, after Whop's fees and refunds"
-                : "Last 30 days · Whop couldn't be reached, so this is what the webhook recorded"
-            }
-          />
-          {whopBalance && (
-            <div className="text-left sm:text-right">
-              <p className="text-[12px] text-subtle">Whop balance</p>
-              <p className="text-lg font-semibold tabular-nums tracking-[-0.01em] text-heading">{formatMoney(whopBalance.total)}</p>
-              <p className="text-[12px] tabular-nums text-subtle">
-                {formatMoney(whopBalance.available)} available · {formatMoney(whopBalance.pending)} pending
-              </p>
-            </div>
-          )}
-        </div>
+        <HeroFigure value={formatMoney(netCollectedLast30d)} unit="collected" caption="Last 30 days, after refunds, and after fees and tax where the provider reports them" />
         <TimeSeriesChart
           dates={dailySeries.map((p) => p.date)}
           series={[{ label: "Collected", values: dailySeries.map((p) => p.collected) }]}
@@ -179,40 +145,19 @@ export default async function AdminRevenuePage() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Panel
-          className="xl:col-span-2"
-          title="Cancellation reasons"
-          description="From subscribers who finished the exit survey"
-          bodyClassName="flex flex-col"
-        >
-          <BarList
-            items={cancellationBreakdown
-              .map((r) => ({
-                label: r.label,
-                value: r.count,
-                detail: shareDetail(r.label, r.count, sumOf(cancellationBreakdown.map((x) => x.count)), "Cancellations"),
-              }))
-              .sort((a, b) => b.value - a.value)}
-            emptyLabel="No cancellations recorded yet"
-            fill
-          />
-        </Panel>
-
-        <Panel title="Retention offer" description="7 free days, shown before a cancellation is final" bodyClassName="flex flex-col">
-          <div className="grid grid-cols-2 gap-3">
-            <MiniStat label="Shown" value={formatStat(retentionOffersShown)} />
-            <MiniStat label="Accepted" value={`${retentionOfferAcceptRatePct}%`} />
-          </div>
-          <div className="mt-auto pt-5">
-            <div className="mb-2 flex items-center justify-between text-[12px]">
-              <span className="text-subtle">Save rate</span>
-              <span className="font-medium tabular-nums text-heading">{retentionOfferAcceptRatePct}%</span>
-            </div>
-            <Meter value={retentionOfferAcceptRatePct} label="Retention offer acceptance rate" />
-          </div>
-        </Panel>
-      </div>
+      <Panel title="Cancellation reasons" description="From subscribers who finished the exit survey" bodyClassName="flex flex-col">
+        <BarList
+          items={cancellationBreakdown
+            .map((r) => ({
+              label: r.label,
+              value: r.count,
+              detail: shareDetail(r.label, r.count, sumOf(cancellationBreakdown.map((x) => x.count)), "Cancellations"),
+            }))
+            .sort((a, b) => b.value - a.value)}
+          emptyLabel="No cancellations recorded yet"
+          fill
+        />
+      </Panel>
 
       <FailedPaymentsTable payments={failedPayments} />
 
