@@ -24,6 +24,7 @@ export const UNTHEMED_APP_HOST_PREFIXES = [
   "/login",
   "/signup",
   "/checkout",
+  "/pay",
   "/oauth",
   "/auth",
   "/api",

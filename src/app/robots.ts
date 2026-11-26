@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/app", "/admin", "/checkout", "/oauth", "/login", "/signup", "/update-password"],
+      disallow: ["/app", "/admin", "/checkout", "/pay", "/oauth", "/login", "/signup", "/update-password"],
     },
     sitemap: "https://verlab.io/sitemap.xml",
   };

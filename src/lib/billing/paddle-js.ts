@@ -28,12 +28,31 @@ declare global {
   }
 }
 
-/** Listeners for the overlay closing, so callers can reset their buttons. */
-const closeListeners = new Set<() => void>();
+type PaddleEventListener = (event: PaddleEventData) => void;
+
+/** Everyone listening to Paddle.js events on this page (see onPaddleEvent). */
+const eventListeners = new Set<PaddleEventListener>();
+
+/**
+ * Subscribes to Paddle.js events ("checkout.completed", "checkout.closed",
+ * ...). Returns the unsubscribe function. Paddle.js only takes one
+ * eventCallback per page, so this fans it out.
+ */
+export function onPaddleEvent(listener: PaddleEventListener): () => void {
+  eventListeners.add(listener);
+  return () => {
+    eventListeners.delete(listener);
+  };
+}
 
 let ready: Promise<PaddleGlobal> | null = null;
 
-function loadPaddle(): Promise<PaddleGlobal> {
+/**
+ * Loads and initializes Paddle.js (once per page). On a page whose URL has
+ * `?_ptxn=txn_...`, initializing is all it takes: Paddle.js then opens that
+ * transaction's checkout by itself (see src/app/pay).
+ */
+export function loadPaddle(): Promise<PaddleGlobal> {
   const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
   if (!token) return Promise.reject(new Error("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN is not set"));
 
@@ -49,7 +68,7 @@ function loadPaddle(): Promise<PaddleGlobal> {
       paddle.Initialize({
         token,
         eventCallback: (event) => {
-          if (event.name === "checkout.closed") closeListeners.forEach((listener) => listener());
+          eventListeners.forEach((listener) => listener(event));
         },
       });
       resolve(paddle);
@@ -81,11 +100,11 @@ function loadPaddle(): Promise<PaddleGlobal> {
 export async function openPaddleCheckout(checkout: PaddleCheckoutDescriptor, onClose?: () => void): Promise<void> {
   const paddle = await loadPaddle();
   if (onClose) {
-    const listener = () => {
-      closeListeners.delete(listener);
+    const unsubscribe = onPaddleEvent((event) => {
+      if (event.name !== "checkout.closed") return;
+      unsubscribe();
       onClose();
-    };
-    closeListeners.add(listener);
+    });
   }
   paddle.Checkout.open({
     items: [{ priceId: checkout.priceId, quantity: 1 }],

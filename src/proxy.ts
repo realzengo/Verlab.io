@@ -46,6 +46,9 @@ const APP_HOST_PASSTHROUGH_PREFIXES = [
   "/admin",
   "/auth",
   "/checkout",
+  // Paddle's default payment link (src/app/pay). Public: no auth check below,
+  // since customers arrive from Paddle emails, possibly signed out.
+  "/pay",
   "/oauth",
   "/login",
   "/signup",
@@ -61,7 +64,7 @@ const APP_HOST_PASSTHROUGH_PREFIXES = [
 
 // Paths that belong to "the app" and must never render on the marketing
 // root domain -- redirected across to app.verlab.io instead.
-const APP_ONLY_PREFIXES = ["/admin", "/checkout", "/oauth", "/login", "/signup", "/update-password", "/app"];
+const APP_ONLY_PREFIXES = ["/admin", "/checkout", "/pay", "/oauth", "/login", "/signup", "/update-password", "/app"];
 
 function matchesPrefix(pathname: string, prefixes: string[]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
