@@ -12,6 +12,13 @@ type State = "loading" | "open" | "closed" | "completed" | "failed" | "invalid";
 // spinning and say so.
 const OPEN_TIMEOUT_MS = 15_000;
 
+// The /app/... form on purpose: the proxy only maps the clean dashboard URLs
+// (/, /settings/...) onto /app/... on app.verlab.io, while /app/... works on
+// any host (on app.verlab.io it redirects to the clean URL). /pay is also
+// opened elsewhere, e.g. through a dev tunnel, where "/settings" is a 404.
+const DASHBOARD_HREF = "/app";
+const SUBSCRIPTION_SETTINGS_HREF = "/app/settings/subscription";
+
 /**
  * Starts Paddle.js and lets it open the checkout for the `_ptxn` in the URL.
  * It does that by itself on initialize, so this never calls Checkout.open
@@ -77,7 +84,7 @@ export function PayScreen({ hasTransaction }: { hasTransaction: boolean }) {
             title="All done"
             body="Thanks, that's taken care of. Any change to your plan or credits shows up on your account within a minute."
           />
-          <Button href="/" variant="primary">
+          <Button href={DASHBOARD_HREF} variant="primary">
             Go to dashboard
           </Button>
         </>
@@ -93,7 +100,7 @@ export function PayScreen({ hasTransaction }: { hasTransaction: boolean }) {
             <Button onClick={reload} variant="primary">
               Reopen checkout
             </Button>
-            <Button href="/" variant="ghost">
+            <Button href={DASHBOARD_HREF} variant="ghost">
               Go to dashboard
             </Button>
           </div>
@@ -125,7 +132,7 @@ export function PayScreen({ hasTransaction }: { hasTransaction: boolean }) {
             title="This payment link isn't complete"
             body="Open the link from your email again, or manage your plan from your account settings."
           />
-          <Button href="/settings" variant="primary">
+          <Button href={SUBSCRIPTION_SETTINGS_HREF} variant="primary">
             Go to settings
           </Button>
         </>
