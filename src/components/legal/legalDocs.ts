@@ -1,7 +1,7 @@
 import { FileText, RefreshCw, ShieldCheck, type LucideIcon } from "lucide-react";
 
 /** The date every legal document was last revised, shown as "Last updated". */
-export const LEGAL_LAST_UPDATED = "November 26, 2026";
+export const LEGAL_LAST_UPDATED = "November 29, 2026";
 
 export type LegalDoc = {
   href: string;

@@ -4,7 +4,7 @@ import { Database, Lock, UserCheck } from "lucide-react";
 import { LegalPageLayout, type LegalSection } from "@/components/legal/LegalPageLayout";
 import { LEGAL_LAST_UPDATED } from "@/components/legal/legalDocs";
 import { LEGAL_LINK, LEGAL_LIST, LegalSubheading } from "@/components/legal/prose";
-import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_COUNTRY, OPERATOR_NAME } from "@/lib/constants";
+import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_NAME, OPERATOR_STATEMENT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Verlab",
@@ -46,8 +46,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          The data controller is {OPERATOR_NAME}, operating Verlab (verlab.io), an individual based in{" "}
-          {OPERATOR_COUNTRY}. Contact: <Email />.
+          {OPERATOR_STATEMENT} {OPERATOR_NAME} is the data controller for the personal data described in this
+          policy. Contact: <Email />.
         </p>
         <p>
           We handle personal data in line with Moroccan Law No. 09-08 on the protection of individuals with regard to
@@ -247,6 +247,16 @@ const SECTIONS: LegalSection[] = [
       <p>
         Verlab is not for anyone under 16, and we don&apos;t knowingly collect data from them. If you believe a child
         has given us personal data, email <Email /> and we&apos;ll delete it.
+      </p>
+    ),
+  },
+  {
+    id: "governing-law",
+    title: "Governing law",
+    body: (
+      <p>
+        This policy is governed by the laws of Morocco. Nothing in it takes away rights you have under the privacy and
+        data protection laws of the country where you live.
       </p>
     ),
   },
