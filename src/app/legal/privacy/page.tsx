@@ -4,7 +4,7 @@ import { Database, Lock, UserCheck } from "lucide-react";
 import { LegalPageLayout, type LegalSection } from "@/components/legal/LegalPageLayout";
 import { LEGAL_LAST_UPDATED } from "@/components/legal/legalDocs";
 import { LEGAL_LINK, LEGAL_LIST, LegalSubheading } from "@/components/legal/prose";
-import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_COUNTRY, OPERATOR_NAME } from "@/lib/constants";
+import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_NAME, OPERATOR_STATEMENT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Verlab",
@@ -25,9 +25,9 @@ const SERVICE_PROVIDERS: { name: string; purpose: string }[] = [
   { name: "Supabase", purpose: "Sign-in, our database and file storage." },
   { name: "Vercel", purpose: "Hosting the website, the app and our scheduled jobs." },
   { name: "Railway", purpose: "Servers that render your clips." },
-  { name: "Our payment provider", purpose: "Checkout, subscriptions and payments, plus a conversion-tracking pixel on our website." },
+  { name: "Our payment provider", purpose: "Checkout, subscriptions, payments, invoices and refunds." },
   { name: "PostHog", purpose: "Product analytics and error reports." },
-  { name: "Resend", purpose: "Sending billing emails, such as a notice that a payment failed." },
+  { name: "Resend", purpose: "Sending billing emails, such as a notice when a payment fails." },
   { name: "Anthropic", purpose: "AI writing, such as scripts and creator analysis." },
   { name: "OpenRouter", purpose: "Access to AI language models for niche research, analysis and prompt suggestions." },
   { name: "Replicate", purpose: "AI video models, voice cloning (with MiniMax models) and speech-to-text for clipping." },
@@ -47,8 +47,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          The data controller is {OPERATOR_NAME}, operating Verlab (verlab.io), an individual based in{" "}
-          {OPERATOR_COUNTRY}. Contact: <Email />.
+          {OPERATOR_STATEMENT} {OPERATOR_NAME} is the data controller for the personal data described in this
+          policy. Contact: <Email />.
         </p>
         <p>
           We handle personal data in line with Moroccan Law No. 09-08 on the protection of individuals with regard to
@@ -238,7 +238,6 @@ const SECTIONS: LegalSection[] = [
       <ul className={LEGAL_LIST}>
         <li>Necessary cookies keep you signed in and remember settings such as light or dark mode.</li>
         <li>Analytics (PostHog) helps us understand how Verlab is used.</li>
-        <li>Our payment provider&apos;s pixel measures whether a visit leads to a purchase.</li>
       </ul>
     ),
   },
@@ -249,6 +248,16 @@ const SECTIONS: LegalSection[] = [
       <p>
         Verlab is not for anyone under 16, and we don&apos;t knowingly collect data from them. If you believe a child
         has given us personal data, email <Email /> and we&apos;ll delete it.
+      </p>
+    ),
+  },
+  {
+    id: "governing-law",
+    title: "Governing law",
+    body: (
+      <p>
+        This policy is governed by the laws of Morocco. Nothing in it takes away rights you have under the privacy and
+        data protection laws of the country where you live.
       </p>
     ),
   },
