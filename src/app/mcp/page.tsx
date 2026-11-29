@@ -37,7 +37,7 @@ const CAPABILITIES = [
   {
     icon: Mic,
     title: "Generate voiceovers",
-    description: "Narrate any script with ElevenLabs voices or your own cloned voice, playable right in chat.",
+    description: "Narrate any script with natural AI voices or your own cloned voice, playable right in chat.",
   },
   {
     icon: ImageIcon,
