@@ -4,7 +4,7 @@ import { Database, Lock, UserCheck } from "lucide-react";
 import { LegalPageLayout, type LegalSection } from "@/components/legal/LegalPageLayout";
 import { LEGAL_LAST_UPDATED } from "@/components/legal/legalDocs";
 import { LEGAL_LINK, LEGAL_LIST, LegalSubheading } from "@/components/legal/prose";
-import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_NAME, OPERATOR_STATEMENT } from "@/lib/constants";
+import { APP_URL, CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_COUNTRY, OPERATOR_NAME, OPERATOR_STATEMENT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Verlab",
@@ -46,8 +46,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          {OPERATOR_STATEMENT} {OPERATOR_NAME} is the data controller for the personal data described in this
-          policy. Contact: <Email />.
+          {OPERATOR_STATEMENT} The data controller is {OPERATOR_NAME}, operating Verlab (verlab.io), an
+          individual based in {OPERATOR_COUNTRY}. Contact: <Email />.
         </p>
         <p>
           We handle personal data in line with Moroccan Law No. 09-08 on the protection of individuals with regard to
