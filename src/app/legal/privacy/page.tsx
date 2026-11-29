@@ -18,25 +18,34 @@ const Email = () => (
   </a>
 );
 
-// Every provider here is one the code actually calls (see the Step 0 audit
-// of 2026-11-26). Add a row when a new provider is wired in, remove it when
-// one is taken out.
+// Categories only, on purpose: the policy doesn't name individual vendors, so
+// competitors can't read our stack off it. The named list is given on request
+// (see the end of the section). Keep the categories in step with the code.
 const SERVICE_PROVIDERS: { name: string; purpose: string }[] = [
-  { name: "Supabase", purpose: "Sign-in, our database and file storage." },
-  { name: "Vercel", purpose: "Hosting the website, the app and our scheduled jobs." },
-  { name: "Railway", purpose: "Servers that render your clips." },
-  { name: "Our payment provider", purpose: "Checkout, subscriptions, payments, invoices and refunds." },
-  { name: "PostHog", purpose: "Product analytics and error reports." },
-  { name: "Anthropic", purpose: "AI writing, such as scripts and creator analysis." },
-  { name: "OpenRouter", purpose: "Access to AI language models for niche research, analysis and prompt suggestions." },
-  { name: "Replicate", purpose: "AI video models, voice cloning (with MiniMax models) and speech-to-text for clipping." },
-  { name: "fal", purpose: "AI image and video models, and AI voiceovers." },
-  { name: "ElevenLabs", purpose: "Searching the voice library used for voiceovers." },
-  { name: "Cloudflare", purpose: "AI image generation, and Turnstile bot checks when you sign up, sign in or check out." },
-  { name: "ScrapeCreators, SociaVault and Apify", purpose: "Public video, transcript and channel data from TikTok, Instagram and YouTube." },
-  { name: "Google (YouTube Data API)", purpose: "Public information about YouTube videos and channels." },
-  { name: "video-download-api.com", purpose: "Fetching the YouTube video you link to, so AI clipping can cut and caption it." },
-  { name: "Google (MediaPipe)", purpose: "Face-tracking models that run inside your browser. Your video is not sent to Google." },
+  {
+    name: "Hosting and infrastructure providers",
+    purpose: "hosting the website and app, storing data and files, running our servers and scheduled jobs.",
+  },
+  { name: "Authentication and database providers", purpose: "sign-in and storing your account data." },
+  { name: "Payment provider", purpose: "checkout, subscriptions and payments." },
+  { name: "Analytics providers", purpose: "understanding how the product is used and fixing errors." },
+  { name: "Email providers", purpose: "sending account and billing emails." },
+  { name: "Security providers", purpose: "bot protection when you sign up, sign in or check out." },
+  {
+    name: "AI model providers",
+    purpose:
+      "generating the scripts, images, videos, voiceovers, cloned voices, transcripts and analysis you request.",
+  },
+  { name: "Social media data providers", purpose: "publicly available information about videos, creators and trends." },
+  {
+    name: "Video processing providers",
+    purpose: "fetching and processing the video you submit or link so we can create clips and captions.",
+  },
+  {
+    name: "On-device processing",
+    purpose:
+      "some features (like face tracking in the clip editor) run inside your browser, and that processing doesn't send your video to any third party.",
+  },
 ];
 
 const SECTIONS: LegalSection[] = [
@@ -65,7 +74,7 @@ const SECTIONS: LegalSection[] = [
         <LegalSubheading>Account details</LegalSubheading>
         <p>
           Your email address and password (stored only in hashed form by our sign-in provider). If you sign in with
-          Google, we also receive your name and profile picture from Google.
+          a third-party account, we also receive your name and profile picture from that account.
         </p>
         <LegalSubheading>Billing details</LegalSubheading>
         <p>
@@ -162,6 +171,9 @@ const SECTIONS: LegalSection[] = [
           We may also share data when the law requires it, to protect the rights and safety of our users or of
           Verlab, or as part of a sale or transfer of the Service.
         </p>
+        <p>
+          A list of our service providers is available on request at <Email />.
+        </p>
       </>
     ),
   },
@@ -236,7 +248,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul className={LEGAL_LIST}>
         <li>Necessary cookies keep you signed in and remember settings such as light or dark mode.</li>
-        <li>Analytics (PostHog) helps us understand how Verlab is used.</li>
+        <li>Analytics cookies help us understand how Verlab is used.</li>
       </ul>
     ),
   },
