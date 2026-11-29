@@ -43,7 +43,7 @@ export function LegalPageLayout({
   sections,
 }: LegalPageLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-app">
+    <div className="flex min-h-screen flex-col bg-white">
       <Nav />
       <main className="flex-1">
         <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-32 sm:px-8 sm:pt-40">

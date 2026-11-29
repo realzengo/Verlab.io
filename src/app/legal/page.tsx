@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function LegalHubPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-app">
+    <div className="flex min-h-screen flex-col bg-white">
       <Nav />
       <main className="flex-1">
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-4 pb-24 pt-32 sm:px-8 sm:pt-40 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:gap-16">
