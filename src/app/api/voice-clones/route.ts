@@ -153,7 +153,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     if (!previewText) return badRequest("Add a line of preview text.");
     if (!isSafeFreeText(previewText, CLONE_PREVIEW_TEXT_MAX)) return badRequest(`Preview text must be plain text, at most ${CLONE_PREVIEW_TEXT_MAX} characters.`);
 
-    if (body.consent !== true) return badRequest("Confirm you own this voice or have permission to clone it.");
+    if (body.consent !== true) return badRequest("Confirm this is your own voice or that you have the speaker's written permission to clone it.");
     const noiseReduction = body.noiseReduction !== false;
 
     const existing = await listClones(user.id);

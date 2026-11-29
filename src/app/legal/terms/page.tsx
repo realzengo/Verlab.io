@@ -24,6 +24,12 @@ const RefundPolicyLink = () => (
   </Link>
 );
 
+const AiSafetyPolicyLink = () => (
+  <Link href="/ai-safety" className={LEGAL_LINK}>
+    AI Safety Policy
+  </Link>
+);
+
 const SECTIONS: LegalSection[] = [
   {
     id: "who-we-are",
@@ -49,8 +55,8 @@ const SECTIONS: LegalSection[] = [
           Our{" "}
           <Link href="/legal/privacy" className={LEGAL_LINK}>
             Privacy Policy
-          </Link>{" "}
-          and <RefundPolicyLink /> are part of these Terms.
+          </Link>
+          , <RefundPolicyLink /> and <AiSafetyPolicyLink /> are part of these Terms.
         </p>
       </>
     ),
@@ -197,6 +203,10 @@ const SECTIONS: LegalSection[] = [
         <p>
           We may remove content, stop a job, or suspend or close an account that breaks these rules. Where the law
           requires it, we may also report illegal content to the authorities.
+        </p>
+        <p>
+          Our <AiSafetyPolicyLink /> explains these rules in more detail, including what you can make with real
+          people&apos;s likenesses and cloned voices, how we enforce them, and how to report misuse.
         </p>
       </>
     ),

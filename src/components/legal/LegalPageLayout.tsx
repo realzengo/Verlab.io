@@ -24,6 +24,8 @@ type LegalPageLayoutProps = {
   activeHref: string;
   title: string;
   description: string;
+  /** Optional line under the description, e.g. who the document applies to. */
+  intro?: ReactNode;
   effectiveDate: string;
   updatedDate: string;
   highlights: LegalHighlight[];
@@ -34,6 +36,7 @@ export function LegalPageLayout({
   activeHref,
   title,
   description,
+  intro,
   effectiveDate,
   updatedDate,
   highlights,
@@ -54,6 +57,7 @@ export function LegalPageLayout({
                 {title}
               </h1>
               <p className="mt-3 text-lg leading-7 text-subtle">{description}</p>
+              {intro && <p className="mt-4 text-sm leading-6 text-subtle">{intro}</p>}
             </div>
             <dl className="grid w-fit grid-cols-[auto_auto] gap-x-6 gap-y-1.5 text-sm lg:pb-2">
               <dt className="text-subtle">Effective</dt>

@@ -1,4 +1,4 @@
-import { FileText, RefreshCw, ShieldCheck, type LucideIcon } from "lucide-react";
+import { FileText, RefreshCw, ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
 
 /** The date every legal document was last revised, shown as "Last updated". */
 export const LEGAL_LAST_UPDATED = "November 29, 2026";
@@ -28,5 +28,11 @@ export const LEGAL_DOCS: LegalDoc[] = [
     label: "Refund Policy",
     icon: RefreshCw,
     description: "14-day refunds, cancelling, and what happens after",
+  },
+  {
+    href: "/ai-safety",
+    label: "AI Safety Policy",
+    icon: ShieldAlert,
+    description: "What you can't make with Verlab, and how to report misuse",
   },
 ];

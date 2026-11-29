@@ -52,7 +52,7 @@ export const CLONE_PREVIEW_TEXT_MAX = 200;
 export const CLONE_DEFAULT_PREVIEW_TEXT = "Hello, this is my cloned voice.";
 
 // Recorded with each clone, so we can show what the owner agreed to.
-export const CLONE_CONSENT_TEXT = "I own this voice or have explicit permission to clone and use it.";
+export const CLONE_CONSENT_TEXT = "I confirm this is my own voice or I have the speaker's written permission to clone it.";
 
 // The languages MiniMax's speech-2.6-turbo can be told to favour
 // (`language_boost`). Stored on the clone and sent with every generation in

@@ -28,6 +28,7 @@ const LINK_GROUPS: LinkGroup[] = [
       { label: "Terms of Service", href: "/legal/terms" },
       { label: "Privacy Policy", href: "/legal/privacy" },
       { label: "Refund Policy", href: "/legal/refunds" },
+      { label: "AI Safety", href: "/ai-safety" },
       { label: "Contact", href: "/contact" },
       { label: "Affiliates", href: "/affiliates" },
     ],

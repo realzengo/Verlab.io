@@ -11,7 +11,7 @@ import { CONTACT_EMAIL, CONTACT_MAILTO, OPERATOR_STATEMENT } from "@/lib/constan
 
 export const metadata: Metadata = {
   title: "Legal | Verlab",
-  description: "Verlab's Terms of Service, Privacy Policy and Refund Policy, written in plain language.",
+  description: "Verlab's Terms of Service, Privacy Policy, Refund Policy and AI Safety Policy, written in plain language.",
 };
 
 export default function LegalHubPage() {
