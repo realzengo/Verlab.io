@@ -46,7 +46,7 @@ export default function DiscordPage() {
       <div className="mt-8 w-full rounded-2xl border border-hairline bg-surface p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-hairline bg-accent">
-            <Image src="/discord/verlab-logo.png" alt={GUILD_NAME} width={48} height={48} className="h-full w-full object-cover" />
+            <Image src="/discord/verlab-icon.jpg" alt={GUILD_NAME} width={48} height={48} className="h-full w-full object-cover" />
           </div>
 
           <div className="min-w-0 flex-1">
