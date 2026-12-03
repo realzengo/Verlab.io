@@ -123,7 +123,7 @@ function ToolIcon({ tool, className }: { tool: CloneToolId; className?: string }
 const CARD_SHAPE =
   "relative flex h-[168px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed text-center outline-none transition-colors duration-200";
 const ROW_SHAPE =
-  "relative flex min-h-[76px] w-full items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left outline-none transition-colors duration-200";
+  "relative flex min-h-[76px] w-full items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left outline-none transition-colors duration-200 nest-r-16 nest-b-1 nest-p-3";
 
 /** A phone row's label: what goes here, and its limit or current state. */
 function RowText({ title, subtitle }: { title: string; subtitle: ReactNode }) {
@@ -350,7 +350,7 @@ export function CloneComposer({
                     setPreview({ kind: "video", src: source.previewUrl, label: "Your video" });
                   }}
                   aria-label="Preview your video"
-                  className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-white/[0.05]"
+                  className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-nested-12 bg-slate-100 dark:bg-white/[0.05]"
                 >
                   <video src={source.previewUrl} muted loop autoPlay playsInline className="h-full w-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -405,7 +405,7 @@ export function CloneComposer({
                     event.stopPropagation();
                     setPreview({ kind: "image", src: images[0], label: "Your character" });
                   }}
-                  className="h-[52px] w-[52px] shrink-0 cursor-zoom-in rounded-xl bg-slate-50 object-cover dark:bg-white/[0.03]"
+                  className="h-[52px] w-[52px] shrink-0 cursor-zoom-in rounded-nested-12 bg-slate-50 object-cover dark:bg-white/[0.03]"
                 />
                 <RowText title="Your character" subtitle={tool.imagesSubtitle ?? "Photo added"} />
                 <RowRemove label="Remove character" onClick={() => onImagesChange([])} />
@@ -415,7 +415,7 @@ export function CloneComposer({
               // always visible since there's no hover on touch.
               <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
                 {images.map((image, index) => (
-                  <div key={index} className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-white/10">
+                  <div key={index} className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-nested-12 ring-1 ring-slate-200 dark:ring-white/10">
                     {/* eslint-disable-next-line @next/next/no-img-element -- data URL preview, not a static asset */}
                     <img
                       src={image}
@@ -451,7 +451,7 @@ export function CloneComposer({
                     }}
                     disabled={isProcessingImages}
                     aria-label="Add image"
-                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 text-slate-400 dark:border-zinc-700 dark:text-slate-500"
+                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-nested-12 border border-dashed border-slate-300 text-slate-400 dark:border-zinc-700 dark:text-slate-500"
                   >
                     {isProcessingImages ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
                   </button>
@@ -674,7 +674,7 @@ export function CloneComposer({
                 role="menuitem"
                 disabled={!canAddMore}
                 onClick={() => handlePlusAction(item.action)}
-                className={cn(MENU_ITEM_BASE, MENU_ITEM_IDLE)}
+                className={cn("nest-r-12 nest-p-2.5", MENU_ITEM_BASE, MENU_ITEM_IDLE)}
               >
                 <span className={MENU_ICON_TILE}>
                   <item.icon className="h-4 w-4" />

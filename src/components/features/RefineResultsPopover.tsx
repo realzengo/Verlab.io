@@ -193,14 +193,14 @@ export function RefineResultsPopover({
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between">
+            <div className="mt-5 flex items-center justify-between nest-r-24 nest-b-1 nest-p-5">
               <button type="button" onClick={handleClear} className="text-sm font-medium text-subtle hover:text-body">
                 Clear
               </button>
               <button
                 type="button"
                 onClick={handleApply}
-                className="rounded-lg bg-success px-5 py-2 text-sm font-bold text-white transition-colors hover:brightness-95"
+                className="rounded-nested-8 bg-success px-5 py-2 text-sm font-bold text-white transition-colors hover:brightness-95"
               >
                 Apply
               </button>

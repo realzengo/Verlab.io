@@ -40,7 +40,7 @@ export const GLASS_PANEL =
  * (the image generator's settings tray). Hover is a neutral fill; an open
  * chip lifts onto a white surface. No blue until something is chosen. */
 export const TRAY_CHIP =
-  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[13px] font-medium text-body outline-none transition-colors duration-150 hover:bg-[var(--app-fill-strong)] hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-nested-10 px-2.5 text-[13px] font-medium text-body outline-none transition-colors duration-150 hover:bg-[var(--app-fill-strong)] hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const TRAY_CHIP_OPEN =
   "bg-white text-heading shadow-[0_0_0_1px_#E6E8EC,0_1px_2px_rgba(16,24,40,0.06)] hover:bg-white dark:bg-white/[0.08] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)] dark:hover:bg-white/[0.08]";
@@ -50,7 +50,7 @@ export const TRAY_PANEL =
 
 /** A row in a TRAY_PANEL menu. */
 export const TRAY_MENU_ITEM =
-  "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[13px] font-medium text-body transition-colors duration-150 hover:bg-[var(--app-fill)] hover:text-heading disabled:pointer-events-none disabled:opacity-50";
+  "flex w-full items-center gap-2.5 rounded-nested-10 px-2.5 py-2 text-left text-[13px] font-medium text-body transition-colors duration-150 hover:bg-[var(--app-fill)] hover:text-heading disabled:pointer-events-none disabled:opacity-50";
 
 /** A quiet ghost button inside a composer's white sheet (attach references). */
 export const SHEET_BUTTON =
@@ -234,7 +234,7 @@ export function PillDropdown({
             exit={{ opacity: 0, y: openUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute left-0 z-50 max-h-80 w-max min-w-[11rem] overflow-y-auto rounded-2xl p-1.5",
+              "absolute left-0 z-50 max-h-80 w-max min-w-[11rem] overflow-y-auto rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5",
               openUp
                 ? "bottom-full mb-2 origin-bottom-left"
                 : "top-full mt-2 origin-top-left",
@@ -254,10 +254,10 @@ export function PillDropdown({
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full min-w-0 items-center text-left transition-colors duration-150",
+                    "flex w-full min-w-0 items-center text-left transition-colors duration-150 nest-r-9 nest-p-2.5",
                     tray
                       ? cn(
-                          "gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px]",
+                          "gap-2.5 rounded-nested-10 px-2.5 py-2 text-[13px]",
                           selected
                             ? "bg-[var(--app-fill)] font-medium text-heading"
                             : "text-body hover:bg-[var(--app-fill)] hover:text-heading",
@@ -274,7 +274,7 @@ export function PillDropdown({
                     <span
                       className={
                         tray
-                          ? cn(TRAY_ICON_TILE, "h-7 w-7 rounded-lg")
+                          ? cn(TRAY_ICON_TILE, "h-7 w-7 rounded-nested-8")
                           : cn(
                               "flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1",
                               selected

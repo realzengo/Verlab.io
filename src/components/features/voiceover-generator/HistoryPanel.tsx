@@ -171,7 +171,7 @@ function FilterChip({
         <div
           role="listbox"
           className={cn(
-            "absolute top-full z-50 mt-1.5 max-h-64 w-44 overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)]",
+            "absolute top-full z-50 mt-1.5 max-h-64 w-44 overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)] nest-r-12 nest-b-1 nest-p-1",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -188,7 +188,7 @@ function FilterChip({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+                  "flex w-full items-center gap-2 rounded-nested-8 px-2.5 py-1.5 text-left text-xs transition-colors",
                   selected ? "bg-(--app-fill-strong) font-medium text-heading" : "text-body hover:bg-(--app-fill)"
                 )}
               >
@@ -485,7 +485,7 @@ export function HistoryPanel({
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 items-center gap-0.5">
+                        <div className="flex shrink-0 items-center gap-0.5 nest-r-8 nest-p-2.5">
                           {isSelecting ? (
                             <Loader2 className="mt-1 h-3.5 w-3.5 animate-spin text-primary" />
                           ) : (

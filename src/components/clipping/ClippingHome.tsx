@@ -202,7 +202,7 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
             />
             <PlasticButton
               type="submit"
-              className="mb-1 h-11 shrink-0"
+              className="mb-1 h-11 shrink-0 rounded-nested-16"
               text="Generate"
               trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
               loading={submitting}
@@ -316,10 +316,10 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
 // (gray rim, white sheet), so the two read as one piece: thumbnail left and
 // title right on wider screens, stacked on phones.
 const PREVIEW_RIM =
-  "clip-preview-in mt-4 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 text-left dark:border-white/[0.06] dark:bg-white/[0.025]";
+  "clip-preview-in mt-4 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 text-left dark:border-white/[0.06] dark:bg-white/[0.025] nest-r-22 nest-b-1 nest-p-1.5";
 const PREVIEW_SHEET =
-  "flex flex-col gap-4 rounded-2xl border border-[#E6E8EC] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] sm:flex-row sm:items-stretch sm:gap-5 sm:p-2.5 dark:border-white/[0.07] dark:bg-[#0E0E10]";
-const PREVIEW_THUMB_BOX = "relative aspect-video w-full shrink-0 overflow-hidden rounded-xl sm:w-[288px]";
+  "flex flex-col gap-4 rounded-nested-16 border border-[#E6E8EC] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] sm:flex-row sm:items-stretch sm:gap-5 sm:p-2.5 dark:border-white/[0.07] dark:bg-[#0E0E10] nest-r-15 nest-b-1 nest-p-2 sm:nest-p-2.5";
+const PREVIEW_THUMB_BOX = "relative aspect-video w-full shrink-0 overflow-hidden rounded-nested-12 sm:w-[288px] nest-r-8 nest-p-2";
 const PREVIEW_THUMB = cn(
   PREVIEW_THUMB_BOX,
   "bg-(--app-fill-strong) ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06]"
@@ -345,7 +345,7 @@ function VideoPreviewCard({
             alt=""
             className={cn("h-full w-full object-cover", problem && "opacity-60 grayscale")}
           />
-          <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[12px] font-medium tabular-nums text-white">
+          <span className="absolute bottom-2 right-2 rounded-nested-6 bg-black/75 px-1.5 py-0.5 font-mono text-[12px] font-medium tabular-nums text-white">
             {formatClock(video.durationSeconds)}
           </span>
         </div>
@@ -445,7 +445,7 @@ function ProjectCard({
   return (
     <div className={cn("group relative", className)}>
       <button type="button" onClick={onOpen} className="block w-full text-left outline-none">
-        <div className="relative aspect-video overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06]">
+        <div className="relative aspect-video overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06] nest-r-14 nest-p-2">
           {project.thumbnailUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail
             <img
@@ -454,7 +454,7 @@ function ProjectCard({
               className={cn("h-full w-full object-cover", failed && "opacity-50 grayscale")}
             />
           )}
-          <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
+          <span className="absolute bottom-2 right-2 rounded-nested-6 bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
             {formatClock(project.durationSeconds)}
           </span>
         </div>

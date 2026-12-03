@@ -58,7 +58,7 @@ const THEME_OPTIONS = [
 // hover, icons in the muted text role. The only accent is Upgrade's icon
 // and the credits meter.
 const ITEM =
-  "font-ui group flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-medium text-body outline-none transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:bg-(--app-fill) focus-visible:text-heading";
+  "font-ui group flex h-9 w-full items-center gap-2.5 rounded-nested-8 px-2.5 text-[14px] font-medium text-body outline-none transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:bg-(--app-fill) focus-visible:text-heading";
 const ITEM_ICON = "h-4 w-4 shrink-0 text-subtle transition-colors group-hover:text-body group-focus-visible:text-body";
 
 function Separator() {
@@ -164,7 +164,7 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
       </button>
 
       {isOpen && (
-        <div className="animate-menu-pop absolute top-full right-0 z-50 mt-2 w-68 rounded-[14px] border border-hairline bg-surface p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(16,24,40,0.2)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
+        <div className="animate-menu-pop absolute top-full right-0 z-50 mt-2 w-68 rounded-[14px] border border-hairline bg-surface p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(16,24,40,0.2)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)] nest-r-14 nest-b-1 nest-p-1.5">
           <div className="flex items-center gap-3 px-2.5 py-2">
             <Avatar name={name} src={avatarUrl(user)} size="md" className="shrink-0" />
             <div className="min-w-0">
@@ -174,7 +174,7 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
           </div>
 
           {!isPaywalled && (
-            <div className="mt-1 rounded-lg bg-(--app-fill) px-2.5 pb-3 pt-2.5">
+            <div className="mt-1 rounded-nested-8 bg-(--app-fill) px-2.5 pb-3 pt-2.5">
               <p className="text-[12px] leading-4 text-subtle">Credits</p>
               {summary == null ? (
                 <Skeleton className="mt-1 h-6 w-36 rounded" />

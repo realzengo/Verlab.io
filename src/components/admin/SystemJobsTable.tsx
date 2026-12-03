@@ -95,7 +95,7 @@ export function SystemJobsTable({ jobs, nowIso }: { jobs: SystemJob[]; nowIso: s
   ];
 
   return (
-    <Panel
+    <Panel className="nest-r-14 nest-b-1"
       title="Job queue"
       description="Every tool run: Niche Bend, transcripts, downloads, clipping, creator analysis, niche reports and generations. Stuck = no result after an hour."
       action={
@@ -112,7 +112,7 @@ export function SystemJobsTable({ jobs, nowIso }: { jobs: SystemJob[]; nowIso: s
         </p>
       ) : (
         <>
-        <Table>
+        <Table className="rounded-nested-14">
           <TableHead>
             <TableRow>
               <TableHeaderCell className="pl-5">Job</TableHeaderCell>

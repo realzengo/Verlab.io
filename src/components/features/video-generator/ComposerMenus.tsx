@@ -21,7 +21,7 @@ export const MENU_ITEM_BASE =
 export const MENU_ITEM_IDLE = "hover:bg-slate-100 focus-visible:bg-slate-100 dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]";
 export const MENU_ITEM_SELECTED = "bg-slate-100 dark:bg-white/[0.06]";
 export const MENU_ICON_TILE =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-12 bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300";
 
 /** Click-outside / Escape handling shared by every popover in a bar. */
 export function usePopover() {
@@ -170,7 +170,7 @@ export function ChoicePill({
               onChange(option.value);
               setOpen(false);
             }}
-            className={cn(MENU_ITEM_BASE, option.value === value ? MENU_ITEM_SELECTED : MENU_ITEM_IDLE)}
+            className={cn("nest-r-12 nest-p-2.5", MENU_ITEM_BASE, option.value === value ? MENU_ITEM_SELECTED : MENU_ITEM_IDLE)}
           >
             {option.icon && <span className={MENU_ICON_TILE}>{option.icon}</span>}
             <span className="min-w-0 flex-1">

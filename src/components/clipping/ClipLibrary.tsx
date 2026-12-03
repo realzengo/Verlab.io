@@ -513,7 +513,7 @@ function VideoTile({
   return (
     <div className="group/video relative min-w-0">
       <button type="button" onClick={onOpen} className="block w-full text-left outline-none">
-        <div className="relative aspect-video overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] group-focus-visible/video:ring-2 group-focus-visible/video:ring-primary/50 dark:ring-white/[0.06]">
+        <div className="relative aspect-video overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] group-focus-visible/video:ring-2 group-focus-visible/video:ring-primary/50 dark:ring-white/[0.06] nest-r-14 nest-p-2">
           {project.thumbnailUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail
             <img
@@ -522,7 +522,7 @@ function VideoTile({
               className={cn("h-full w-full object-cover", failed && "opacity-50 grayscale")}
             />
           )}
-          <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
+          <span className="absolute bottom-2 right-2 rounded-nested-6 bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
             {formatClock(project.durationSeconds)}
           </span>
         </div>
@@ -687,9 +687,9 @@ function VideoPage({
                     <button
                       type="button"
                       onClick={() => onOpenProject(clip.id)}
-                      className="group/moment flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors hover:bg-(--app-fill)/60 focus-visible:bg-(--app-fill) sm:gap-4 sm:px-5"
+                      className="group/moment flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors hover:bg-(--app-fill)/60 focus-visible:bg-(--app-fill) sm:gap-4 sm:px-5 nest-r-20 nest-b-1 nest-p-4 sm:nest-p-5"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-(--app-fill-strong) text-[14px] font-semibold tabular-nums text-heading">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-nested-12 bg-(--app-fill-strong) text-[14px] font-semibold tabular-nums text-heading">
                         {clip.score}
                       </span>
                       <span className="min-w-0 flex-1">

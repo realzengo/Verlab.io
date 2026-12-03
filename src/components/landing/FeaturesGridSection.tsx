@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   type ComponentType,
+  type CSSProperties,
   type SVGProps,
 } from "react";
 import { ArrowRight, ArrowUpRight, AudioLines, PenLine } from "lucide-react";
@@ -128,8 +129,8 @@ function HeroToolCard({ title, description, href, video, poster }: HeroTool) {
       href={href}
       className="group relative flex h-full flex-col overflow-hidden rounded-card border border-hairline bg-surface transition-all duration-200 sm:hover:-translate-y-0.5"
     >
-      <div className="flex flex-1 flex-col p-2.5">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-card-sm bg-white">
+      <div className="flex flex-1 flex-col p-2.5 nest-r-20 nest-b-1 nest-p-2.5">
+        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-nested-16 bg-white">
           <video
             ref={videoRef}
             src={video}
@@ -149,8 +150,8 @@ function HeroToolCard({ title, description, href, video, poster }: HeroTool) {
           <p className="mt-0 mb-1 text-xs font-semibold leading-relaxed text-slate-500 lg:text-xs">{description}</p>
         </div>
       </div>
-      <div className="mt-auto px-2.5 pb-2.5">
-        <span className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1E5CFE] py-2 text-sm font-semibold text-white transition-colors lg:py-2.5">
+      <div className="mt-auto px-2.5 pb-2.5 nest-r-20 nest-b-1 nest-p-2.5">
+        <span className="flex w-full items-center justify-center gap-1.5 rounded-nested-12 bg-[#1E5CFE] py-2 text-sm font-semibold text-white transition-colors lg:py-2.5">
           <span className="transition-transform duration-200 sm:group-hover:-translate-x-0.5">Get Started</span>
           <ArrowRight className="h-3 w-3 translate-x-0 opacity-100 transition-all duration-200 sm:-translate-x-1 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100" />
         </span>
@@ -173,10 +174,10 @@ function FeatureLinkCard({ title, subtitle, href, badge, logo, icon: Icon, iconC
         ) : null}
       </span>
       <span className="relative block">
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2 nest-r-18 nest-p-4 sm:nest-p-5">
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-[#0f172a] sm:text-[17px]">{title}</span>
           {badge && (
-            <span className="inline-flex -skew-x-12 items-center rounded-[4px] border border-[#8fa8ff] bg-[linear-gradient(155deg,#6d8dff_0%,#335cff_55%,#1c3fd6_100%)] px-1.5 py-[3px] shadow-[0_3px_8px_-3px_rgba(51,92,255,0.7),inset_0_1px_0_rgba(255,255,255,0.35)]">
+            <span className="inline-flex -skew-x-12 items-center rounded-nested-4 border border-[#8fa8ff] bg-[linear-gradient(155deg,#6d8dff_0%,#335cff_55%,#1c3fd6_100%)] px-1.5 py-[3px] shadow-[0_3px_8px_-3px_rgba(51,92,255,0.7),inset_0_1px_0_rgba(255,255,255,0.35)]">
               <span className="inline-block skew-x-12 text-[9.5px] font-extrabold italic uppercase leading-none tracking-wide text-white">
                 {badge}
               </span>
@@ -194,19 +195,31 @@ function FeatureLinkCard({ title, subtitle, href, badge, logo, icon: Icon, iconC
 // the card's bottom-right. CHROME is the frame's banded polished-metal face;
 // KEYCAP stacks 1px offsets into a visible metal side wall, then a soft drop
 // shadow onto the card.
+//
+// Each tile is its own hover target: the static outer span catches the
+// pointer (so the hit area never moves), the inner key animates. Hover lifts
+// the key off the card, eases its tilt, and spreads its drop shadow (the side
+// wall stays 7px: the key itself doesn't get thicker). Press sinks the key so
+// the wall nearly disappears. All three shadow lists have the same shape so
+// box-shadow interpolates cleanly.
 const CHROME =
   "linear-gradient(145deg,#ffffff 0%,#d3d8e0 16%,#f8f9fb 32%,#a3abb8 52%,#eef0f4 70%,#bcc3ce 86%,#ffffff 100%)";
-const KEYCAP = [
-  "0 1px 0 #d5dae1",
-  "0 2px 0 #c4cad3",
-  "0 3px 0 #b3bac5",
-  "0 4px 0 #a3abb7",
-  "0 5px 0 #959eab",
-  "0 6px 0 #8a93a1",
-  "0 7px 1px #7d8796",
+const WALL_COLORS = ["#d5dae1", "#c4cad3", "#b3bac5", "#a3abb7", "#959eab", "#8a93a1", "#7d8796"];
+const keycap = (wall: number[], drop: [string, string]) =>
+  [...wall.map((y, i) => `0 ${y}px ${i === 6 ? 1 : 0}px ${WALL_COLORS[i]}`), ...drop].join(",");
+const KEYCAP_REST = keycap([1, 2, 3, 4, 5, 6, 7], [
   "0 26px 34px -12px rgba(15,23,42,0.5)",
   "0 10px 16px -8px rgba(15,23,42,0.25)",
-].join(",");
+]);
+const KEYCAP_LIFT = keycap([1, 2, 3, 4, 5, 6, 7], [
+  "0 40px 44px -14px rgba(15,23,42,0.42)",
+  "0 18px 24px -10px rgba(15,23,42,0.22)",
+]);
+const KEYCAP_PRESS = keycap([1, 1, 2, 2, 2, 3, 3], [
+  "0 12px 16px -10px rgba(15,23,42,0.45)",
+  "0 4px 8px -4px rgba(15,23,42,0.25)",
+]);
+const KEY_EASE = "ease-[cubic-bezier(0.19,1,0.22,1)]";
 const STUDIO_TILES = [
   { src: "/landing/studio/hero-green.jpg", left: 26, top: 22, size: 117, rotate: -10 },
   { src: "/landing/studio/hero-red.jpg", left: 158, top: 68, size: 84, rotate: 9 },
@@ -248,16 +261,38 @@ function StudioCard() {
           {STUDIO_TILES.map((t) => (
             <span
               key={t.src}
-              className="absolute rounded-[24px] p-[6px] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] group-hover:-translate-y-1"
-              style={{ left: t.left, top: t.top, width: t.size, height: t.size, rotate: `${t.rotate}deg`, backgroundImage: CHROME, boxShadow: KEYCAP }}
+              className={`group/tile pointer-events-auto absolute transition-transform duration-500 ${KEY_EASE} group-hover:-translate-y-1 hover:z-10`}
+              style={{ left: t.left, top: t.top, width: t.size, height: t.size, rotate: `${t.rotate}deg` }}
             >
-              {/* bevel: lit top edge, shaded bottom edge */}
-              <span className="pointer-events-none absolute inset-0 rounded-[24px] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_2px_rgba(15,23,42,0.28),inset_1px_0_1px_rgba(255,255,255,0.55)]" />
-              <span className="relative block h-full w-full overflow-hidden rounded-[18px]">
-                <Image src={t.src} alt="" fill sizes="240px" className="object-cover" />
-                {/* a faint glass reflection and a recessed inner edge */}
-                <span className="absolute inset-0 bg-[linear-gradient(150deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0.04)_30%,transparent_45%)]" />
-                <span className="absolute inset-0 rounded-[18px] shadow-[inset_0_2px_5px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(15,23,42,0.4)]" />
+              <span
+                className={`relative block h-full w-full rounded-[24px] p-[6px] [box-shadow:var(--kc-rest)] transition-[translate,scale,rotate,box-shadow] duration-500 ${KEY_EASE} group-hover/tile:-translate-y-2 group-hover/tile:scale-[1.06] group-hover/tile:[rotate:var(--kc-tilt)] group-hover/tile:[box-shadow:var(--kc-lift)] group-active/tile:translate-y-px group-active/tile:scale-[1.02] group-active/tile:[box-shadow:var(--kc-press)] group-active/tile:duration-150 motion-reduce:transition-none`}
+                style={
+                  {
+                    backgroundImage: CHROME,
+                    "--kc-rest": KEYCAP_REST,
+                    "--kc-lift": KEYCAP_LIFT,
+                    "--kc-press": KEYCAP_PRESS,
+                    // ease ~60% of the tilt out while lifted
+                    "--kc-tilt": `${-t.rotate * 0.6}deg`,
+                  } as CSSProperties
+                }
+              >
+                {/* bevel: lit top edge, shaded bottom edge */}
+                <span className="pointer-events-none absolute inset-0 rounded-[24px] shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-2px_2px_rgba(15,23,42,0.28),inset_1px_0_1px_rgba(255,255,255,0.55)]" />
+                <span className="relative block h-full w-full overflow-hidden rounded-[18px]">
+                  <Image
+                    src={t.src}
+                    alt=""
+                    fill
+                    sizes="240px"
+                    className={`object-cover transition-transform duration-700 ${KEY_EASE} group-hover/tile:scale-[1.07] motion-reduce:transition-none`}
+                  />
+                  {/* a faint glass reflection and a recessed inner edge */}
+                  <span className="absolute inset-0 bg-[linear-gradient(150deg,rgba(255,255,255,0.2)_0%,rgba(255,255,255,0.04)_30%,transparent_45%)]" />
+                  {/* light sweep across the glass on hover; snaps back unseen on leave */}
+                  <span className="absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,0.12)_41%,rgba(255,255,255,0.5)_49%,rgba(255,255,255,0.14)_57%,transparent_68%)] [transition:none] group-hover/tile:translate-x-full group-hover/tile:[transition:translate_900ms_cubic-bezier(0.45,0,0.2,1)_60ms] motion-reduce:hidden" />
+                  <span className="absolute inset-0 rounded-[18px] shadow-[inset_0_2px_5px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(15,23,42,0.4)]" />
+                </span>
               </span>
             </span>
           ))}

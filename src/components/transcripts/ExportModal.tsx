@@ -46,7 +46,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
           className="w-full max-w-md rounded-card border border-hairline bg-surface p-6 shadow-[0_24px_48px_-12px_rgba(16,24,40,0.28)]"
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-4 nest-r-20 nest-b-1 nest-p-6">
             <div>
               <h2 id={titleId} className="text-base font-semibold leading-6 text-heading">
                 Export transcripts
@@ -59,7 +59,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -101,11 +101,11 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
             })}
           </div>
 
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 flex gap-2 nest-r-20 nest-b-1 nest-p-6">
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 flex-1 items-center justify-center rounded-lg border border-hairline text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary"
+              className="flex h-10 flex-1 items-center justify-center rounded-nested-8 border border-hairline text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary"
             >
               Cancel
             </button>
@@ -113,7 +113,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
               type="button"
               onClick={handleExport}
               disabled={count === 0}
-              className="flex h-10 flex-1 items-center justify-center rounded-lg bg-btn-primary text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
+              className="flex h-10 flex-1 items-center justify-center rounded-nested-8 bg-btn-primary text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
             >
               Export .{selectedFormat.toLowerCase()}
             </button>

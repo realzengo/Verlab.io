@@ -381,34 +381,34 @@ export function ScriptBendingPage() {
         />
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
-          <Card hoverLift className="flex flex-col gap-0">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-chip bg-accent">
+          <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
               <Type className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Title Level</h3>
             <p className="mt-2 text-sm leading-[1.6] text-subtle">
               Proven title structures work across almost any topic. Swap the blank and the formula still lands.
             </p>
-            <ul className="mt-4 flex flex-col gap-2">
+            <ul className="mt-4 flex flex-col gap-2 nest-r-20 nest-b-1 nest-p-6">
               {TITLE_FORMULAS.map((f) => (
-                <li key={f} className="rounded-xl border border-hairline bg-app px-3 py-2 text-xs font-medium text-heading">
+                <li key={f} className="rounded-nested-12 border border-hairline bg-app px-3 py-2 text-xs font-medium text-heading">
                   {f}
                 </li>
               ))}
             </ul>
           </Card>
 
-          <Card hoverLift className="flex flex-col gap-0">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-chip bg-accent">
+          <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
               <ImageIcon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Thumbnail Level</h3>
             <p className="mt-2 text-sm leading-[1.6] text-subtle">
               Two familiar elements combined into a formula you can reuse with a new subject every time.
             </p>
-            <ul className="mt-4 flex flex-col gap-2.5">
+            <ul className="mt-4 flex flex-col gap-2.5 nest-r-20 nest-b-1 nest-p-6">
               {THUMBNAIL_FORMULAS.map((f) => (
-                <li key={f.combo} className="rounded-xl border border-hairline bg-app px-3 py-2">
+                <li key={f.combo} className="rounded-nested-12 border border-hairline bg-app px-3 py-2">
                   <span className="text-xs font-bold text-heading">{f.combo}</span>
                   <p className="mt-0.5 text-[11px] leading-snug text-subtle">{f.note}</p>
                 </li>
@@ -416,8 +416,8 @@ export function ScriptBendingPage() {
             </ul>
           </Card>
 
-          <Card hoverLift className="flex flex-col gap-0">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-chip bg-accent">
+          <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
               <FileText className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Script Structure Level</h3>
@@ -456,14 +456,14 @@ export function ScriptBendingPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
           {IDEATION_METHODS.map((method) => (
-            <Card key={method.title} hoverLift className="flex flex-col gap-0">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-chip bg-accent">
+            <Card key={method.title} hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
                 <method.icon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
               </div>
               <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">{method.title}</h3>
               <p className="mt-2 text-sm leading-[1.6] text-subtle">{method.description}</p>
               {method.detail && (
-                <p className="mt-3 rounded-xl border border-hairline bg-app px-3.5 py-2.5 text-xs italic leading-relaxed text-subtle">
+                <p className="mt-3 rounded-nested-12 border border-hairline bg-app px-3.5 py-2.5 text-xs italic leading-relaxed text-subtle">
                   {method.detail}
                 </p>
               )}

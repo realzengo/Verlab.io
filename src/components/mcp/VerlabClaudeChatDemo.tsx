@@ -181,7 +181,7 @@ export function VerlabClaudeChatDemo({ className }: { className?: string }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: EASE }}
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-4 nest-r-24 nest-b-1 nest-p-6 sm:nest-r-28 sm:nest-p-10"
             >
               <div className="flex justify-end">
                 <motion.div
@@ -219,8 +219,8 @@ export function VerlabClaudeChatDemo({ className }: { className?: string }) {
                     className="rounded-2xl border border-black/[0.06] bg-white px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_20px_-12px_rgba(15,23,42,0.12)] dark:border-white/[0.08] dark:bg-white/[0.03]"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-2 text-[13px]">
-                        <Image src="/logo-icon.png" alt="" width={16} height={16} className="h-4 w-4 shrink-0 rounded-[5px]" />
+                      <div className="flex min-w-0 items-center gap-2 text-[13px] nest-r-16 nest-b-1 nest-p-4">
+                        <Image src="/logo-icon.png" alt="" width={16} height={16} className="h-4 w-4 shrink-0 rounded-nested-5" />
                         <span className="shrink-0 text-slate-500 dark:text-slate-400">Verlab</span>
                         <span className="truncate font-mono text-[13px] font-semibold text-heading">
                           {scenario.tool}
@@ -267,10 +267,10 @@ export function VerlabClaudeChatDemo({ className }: { className?: string }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, transition: { duration: 0.25, ease: EASE } }}
                     transition={{ duration: 0.4, ease: EASE, layout: { duration: 0.4, ease: EASE } }}
-                    className="flex items-center gap-3.5 rounded-2xl bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_20px_-12px_rgba(15,23,42,0.12)] dark:bg-white/[0.03]"
+                    className="flex items-center gap-3.5 rounded-nested-16 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_20px_-12px_rgba(15,23,42,0.12)] dark:bg-white/[0.03] nest-r-13 nest-p-4 sm:nest-r-15"
                   >
                     {scenario.resultImage ? (
-                      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-nested-12 bg-slate-100">
                         <Image
                           src={scenario.resultImage}
                           alt=""
@@ -282,7 +282,7 @@ export function VerlabClaudeChatDemo({ className }: { className?: string }) {
                     ) : (
                       <span
                         className={cn(
-                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
+                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-nested-12",
                           TONE_CHIP[scenario.tone]
                         )}
                       >

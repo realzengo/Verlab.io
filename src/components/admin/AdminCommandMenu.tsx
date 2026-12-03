@@ -179,13 +179,13 @@ export function AdminCommandMenu({ open, onOpenChange }: { open: boolean; onOpen
                   onPointerMove={() => setActive(i)}
                   onClick={cmd.run}
                   className={cn(
-                    "flex h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors",
+                    "flex h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors nest-r-8 nest-p-3",
                     selected ? "bg-(--admin-fill-strong) text-heading" : "text-body"
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-nested-6 transition-colors",
                       selected ? "admin-tile text-primary" : "text-subtle"
                     )}
                   >

@@ -189,7 +189,7 @@ export default async function AdminOverviewPage() {
             </div>
             <Meter value={paidConversionPct} label="Share of accounts on a paid subscription" />
           </div>
-          <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
+          <div className="mt-auto grid grid-cols-2 gap-3 pt-5 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6">
             <MiniStat label="Paying" value={formatStat(payingUsers)} />
             <MiniStat label="Trialing" value={formatStat(activeTrials)} />
           </div>

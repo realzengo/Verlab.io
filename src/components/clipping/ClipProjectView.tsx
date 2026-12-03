@@ -373,7 +373,7 @@ function MomentFrame({
   return (
     <span
       className={cn(
-        "relative aspect-video w-[120px] shrink-0 overflow-hidden rounded-[12px] bg-zinc-900 transition-shadow",
+        "relative aspect-video w-[120px] shrink-0 overflow-hidden rounded-nested-12 bg-zinc-900 transition-shadow nest-r-10 nest-p-1.5",
         active
           ? "ring-2 ring-primary ring-offset-2 ring-offset-surface dark:ring-offset-[#18181b]"
           : "ring-1 ring-black/[0.06] dark:ring-white/[0.08]"
@@ -398,7 +398,7 @@ function MomentFrame({
       )}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
       <ScoreChip score={clip.score} size="xs" className="absolute left-1.5 top-1.5" />
-      <span className="absolute bottom-1.5 right-1.5 rounded-[5px] bg-black/60 px-1 py-[2px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-white backdrop-blur-sm">
+      <span className="absolute bottom-1.5 right-1.5 rounded-nested-5 bg-black/60 px-1 py-[2px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-white backdrop-blur-sm">
         {lengthLabel(clip.end - clip.start)}
       </span>
       <span
@@ -554,7 +554,7 @@ function ChooseStep({
                     }}
                     aria-current={active ? "true" : undefined}
                     aria-label={`Preview “${clip.title}”`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-[18px] p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-[18px] p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40 nest-r-18 nest-p-2"
                   >
                     <MomentFrame clip={clip} thumb={thumbs[clip.id]} fallback={project.thumbnailUrl} active={active} />
                     <span className="min-w-0 flex-1">
@@ -599,9 +599,9 @@ function ChooseStep({
               );
             })}
           </ul>
-          <div className={cn("relative border-t p-4 max-lg:hidden", LINE)}>
+          <div className={cn("relative border-t p-4 max-lg:hidden nest-r-24 nest-b-1 nest-p-4.25", LINE)}>
             <PlasticButton
-              className="h-12 w-full rounded-[18px] text-[15px]"
+              className="h-12 w-full rounded-nested-18 text-[15px]"
               text={selected.length > 1 ? `Create ${selected.length} videos` : "Create video"}
               trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
               onClick={() => {
@@ -782,8 +782,8 @@ function ProcessingState({ project }: { project: ClipProject }) {
         {/* where the clips will land */}
         <div className={cn("relative flex flex-col gap-1 border-t p-2", LINE)} aria-hidden>
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="flex items-center gap-3 p-2.5">
-              <Skeleton className="h-11 w-11 shrink-0 rounded-[14px]" />
+            <div key={index} className="flex items-center gap-3 p-2.5 nest-r-24 nest-b-1 nest-p-4.75">
+              <Skeleton className="h-11 w-11 shrink-0 rounded-nested-14" />
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-3.5 w-4/5 rounded-full" />
                 <Skeleton className="h-3 w-16 rounded-full" />

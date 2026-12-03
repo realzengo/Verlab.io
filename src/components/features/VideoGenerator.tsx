@@ -1625,7 +1625,7 @@ export function VideoGenerator() {
             <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:flex-row lg:items-start">
               {/* Mode rail -- desktop */}
               {/* The composer's rim and sheet, at the rail's size: radius 22 = the item's 16 + 6px padding. */}
-              <div className="hidden shrink-0 flex-col gap-1 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03] lg:flex">
+              <div className="hidden shrink-0 flex-col gap-1 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03] lg:flex nest-r-22 nest-b-1 nest-p-1.5">
                 {MODE_TABS.map((tab) => {
                   const active = tab.id === activeTab;
                   return (
@@ -1637,7 +1637,7 @@ export function VideoGenerator() {
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.1 }}
                       className={cn(
-                        "relative flex w-[72px] flex-col items-center gap-1 rounded-2xl py-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                        "relative flex w-[72px] flex-col items-center gap-1 rounded-nested-16 py-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary/40 nest-r-15",
                         active ? "text-heading" : "text-subtle transition-colors duration-150 hover:text-heading"
                       )}
                     >
@@ -1645,7 +1645,7 @@ export function VideoGenerator() {
                         <motion.span
                           layoutId="mode-tab-desktop-active"
                           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute inset-0 rounded-2xl border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06)] dark:border-white/[0.07] dark:bg-[#141417] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                          className="absolute inset-0 rounded-nested-16 border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06)] dark:border-white/[0.07] dark:bg-[#141417] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
                         />
                       )}
                       <span className="relative z-10 flex flex-col items-center gap-1">
@@ -1780,7 +1780,7 @@ export function VideoGenerator() {
                   <div className="relative isolate z-20 hidden lg:block">
                     <div className={COMPOSER_RIM}>
                       <div className={cn(COMPOSER_SHEET, "px-5 pt-4 pb-3")}>
-                        <div className="flex items-stretch gap-4">
+                        <div className="flex items-stretch gap-4 nest-r-21 nest-b-1 nest-p-5">
                           <SourceVideoPicker
                             source={
                               editSource
@@ -1826,7 +1826,7 @@ export function VideoGenerator() {
                             onChange={setEditReferenceImages}
                             max={editModelConfig.maxReferenceImages}
                           />
-                          <div className="ml-auto flex items-center gap-3">
+                          <div className="ml-auto flex items-center gap-3 nest-r-21 nest-b-1 nest-p-5">
                             <SubmitHint
                               hint={
                                 editHint === "source" && !editSource
@@ -1841,7 +1841,7 @@ export function VideoGenerator() {
                               loading={editIsGenerating}
                               onClick={submitEdit}
                               trailing={<CreditCost amount={estimatedEditCost} className="text-blue-200/80" />}
-                              className="shrink-0 !px-5 !py-2.5 font-semibold"
+                              className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                             />
                           </div>
                         </div>
@@ -2007,7 +2007,7 @@ export function VideoGenerator() {
                           {model.supportsReferenceImages && (
                             <ReferencesPicker className="-ml-2" images={referenceImages} onChange={setReferenceImages} max={model.maxReferenceImages ?? 4} />
                           )}
-                          <div className="ml-auto flex items-center gap-3">
+                          <div className="ml-auto flex items-center gap-3 nest-r-21 nest-b-1 nest-p-5">
                             <SubmitHint
                               hint={createHint && !prompt.trim() && !startFrame.dataUrl && !endFrame.dataUrl ? "Describe the video first" : null}
                             />
@@ -2016,13 +2016,13 @@ export function VideoGenerator() {
                               loading={isGenerating}
                               onClick={submitCreate}
                               trailing={<CreditCost amount={estimatedCost} className="text-blue-200/80" />}
-                              className="shrink-0 !px-5 !py-2.5 font-semibold"
+                              className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                             />
                           </div>
                         </div>
                       </div>
 
-                      <div className={COMPOSER_TRAY}>
+                      <div className={`${COMPOSER_TRAY} nest-r-28 nest-b-1 nest-p-4.25`}>
                         <VideoModelPicker
                           value={selectedModel}
                           onChange={setSelectedModel}
@@ -2300,14 +2300,14 @@ export function VideoGenerator() {
                     />
 
                     <div
-                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 backdrop-blur-xl"
+                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 backdrop-blur-xl nest-r-16 nest-b-1 nest-p-1.5"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <button
                         type="button"
                         disabled={downloadingId === previewItem.id}
                         onClick={() => downloadVideo(previewItem.id)}
-                        className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
+                        className="flex items-center gap-1.5 rounded-nested-12 px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
                       >
                         {downloadingId === previewItem.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2342,7 +2342,7 @@ export function VideoGenerator() {
                             recreateFromHistory(previewItem);
                           }
                         }}
-                        className="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-black transition-colors hover:bg-white/90"
+                        className="flex items-center gap-1.5 rounded-nested-12 bg-white px-3.5 py-2 text-xs font-semibold text-black transition-colors hover:bg-white/90"
                       >
                         <RotateCcw className="h-3.5 w-3.5" /> Recreate
                       </button>

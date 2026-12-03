@@ -155,12 +155,12 @@ export function PromoCodesManager({ initialCodes }: { initialCodes: PromoCode[] 
         />
       </KpiStrip>
 
-      <Panel flush>
+      <Panel className="nest-r-14 nest-b-1" flush>
         {codes.length === 0 ? (
           <p className="px-5 py-12 text-center text-[13px] text-subtle">No promo codes yet. Create one to grant credits or a discount.</p>
         ) : (
           <>
-          <Table>
+          <Table className="rounded-nested-14">
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Code</TableHeaderCell>

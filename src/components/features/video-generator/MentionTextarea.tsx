@@ -313,7 +313,7 @@ export function MentionTextarea({ value, onChange, images, placeholder, classNam
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
             style={{ top: mention.coords.top + mention.coords.height + 4, left: mention.coords.left }}
-            className={cn("absolute z-50 w-48 origin-top-left overflow-hidden rounded-2xl p-1.5", GLASS_PANEL)}
+            className={cn("absolute z-50 w-48 origin-top-left overflow-hidden rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5", GLASS_PANEL)}
           >
             {matches.map((item, index) => (
               <button
@@ -323,7 +323,7 @@ export function MentionTextarea({ value, onChange, images, placeholder, classNam
                 onClick={() => insertMention(item)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-medium transition-colors duration-100",
+                  "flex w-full items-center gap-2.5 rounded-nested-12 px-2.5 py-2 text-left text-sm font-medium transition-colors duration-100",
                   index === safeActiveIndex ? "bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" : "text-slate-700 dark:text-slate-200"
                 )}
               >

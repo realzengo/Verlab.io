@@ -31,8 +31,8 @@ export function AdminToolsGrid({ items }: { items: AdminToolCardData[] }) {
           href={item.href}
           className="admin-card group flex min-w-0 flex-col gap-3 rounded-card border border-hairline p-4 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-[color-mix(in_srgb,var(--color-hairline),var(--color-heading)_10%)] hover:shadow-card-hover"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="admin-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-subtle transition-colors group-hover:text-primary">
+          <div className="flex items-center gap-2.5 nest-r-14 nest-b-1 nest-p-4">
+            <span className="admin-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors group-hover:text-primary">
               <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <p className="truncate text-[13px] font-semibold text-heading">{item.label}</p>

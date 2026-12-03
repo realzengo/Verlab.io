@@ -217,8 +217,8 @@ export function AffiliatePage() {
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {STEPS.map((step, i) => (
-            <div key={step.title} className="rounded-card border border-hairline bg-surface p-4 shadow-card sm:p-[22px]">
-              <div className="relative mb-4 h-[150px] overflow-hidden rounded-2xl border border-accent-line bg-accent sm:mb-[18px] sm:h-[160px]">
+            <div key={step.title} className="rounded-card border border-hairline bg-surface p-4 shadow-card sm:p-[22px] nest-r-20 nest-b-1 nest-p-4 sm:nest-p-5.5">
+              <div className="relative mb-4 h-[150px] overflow-hidden rounded-nested-16 border border-accent-line bg-accent sm:mb-[18px] sm:h-[160px]">
                 <step.art />
               </div>
               <div className="inline-flex items-center gap-2 text-[15px] font-bold text-heading">
@@ -243,8 +243,8 @@ export function AffiliatePage() {
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
           {BENEFITS.map((benefit) => (
-            <Card key={benefit.title} hoverLift className="flex flex-col gap-0">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-chip bg-accent">
+            <Card key={benefit.title} hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
                 <benefit.icon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
               </div>
               <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">{benefit.title}</h3>

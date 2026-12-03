@@ -55,7 +55,7 @@ export function RevenueTransactionsTable({ transactions }: { transactions: Reven
   ];
 
   return (
-    <Panel
+    <Panel className="nest-r-14 nest-b-1"
       title="Recent transactions"
       description="Every payment and refund, newest first"
       action={<SegmentedControl label="Filter transactions" items={filters} active={filter} onChange={setFilter} />}
@@ -69,7 +69,7 @@ export function RevenueTransactionsTable({ transactions }: { transactions: Reven
         </p>
       ) : (
         <>
-        <Table>
+        <Table className="rounded-nested-14">
           <TableHead>
             <TableRow>
               <TableHeaderCell className="pl-5">Customer</TableHeaderCell>

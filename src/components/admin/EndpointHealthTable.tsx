@@ -16,13 +16,13 @@ export function EndpointHealthTable({ rows }: { rows: ApiEndpointHealth[] }) {
   const [selected, setSelected] = useState<ApiEndpointHealth | null>(null);
 
   return (
-    <Panel title="API & MCP endpoints" description="Calls, latency and error rate per endpoint, today" flush>
+    <Panel className="nest-r-14 nest-b-1" title="API & MCP endpoints" description="Calls, latency and error rate per endpoint, today" flush>
       {rows.length === 0 ? (
         <p className="border-t border-hairline px-5 py-12 text-center text-[13px] text-subtle">
           Instrumentation is live. Per-endpoint latency and error rates appear once traffic reaches the tracked routes.
         </p>
       ) : (
-        <Table>
+        <Table className="rounded-nested-14">
           <TableHead>
             <TableRow>
               <TableHeaderCell className="pl-5">Endpoint</TableHeaderCell>

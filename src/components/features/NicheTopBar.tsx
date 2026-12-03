@@ -96,7 +96,7 @@ const TOOLBAR_BUTTON_ICON = "h-4 w-4 shrink-0 text-subtle";
 
 const MENU_PANEL = "absolute top-[calc(100%+6px)] z-30 rounded-xl border border-hairline bg-surface p-1 shadow-card-hover";
 const MENU_ROW =
-  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-(--app-fill)";
+  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-nested-6 px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-(--app-fill)";
 
 function useClickOutside(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg bg-(--app-fill) p-[3px]",
+        "inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg bg-(--app-fill) p-[3px] nest-r-8 nest-p-0.75",
         stretchBelowXl && "order-last w-full @xl:order-none @xl:w-auto"
       )}
     >
@@ -148,7 +148,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
             className={cn(
-              "relative flex h-full cursor-pointer items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium",
+              "relative flex h-full cursor-pointer items-center whitespace-nowrap rounded-nested-6 px-3 text-[13px] font-medium nest-r-5",
               stretchBelowXl && "flex-1 justify-center @xl:flex-none"
             )}
           >
@@ -156,7 +156,7 @@ export function SegmentedControl<T extends string>({
               <motion.span
                 layoutId={`${layoutId}-active`}
                 transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                className="absolute inset-0 rounded-md bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_1px_rgba(16,24,40,0.04)] dark:bg-white/[0.1] dark:shadow-none"
+                className="absolute inset-0 rounded-nested-6 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_1px_rgba(16,24,40,0.04)] dark:bg-white/[0.1] dark:shadow-none"
               />
             )}
             <span
@@ -493,7 +493,7 @@ function CountryFilterCard({
         </DropdownTrigger>
 
         {open && (
-          <div className="absolute left-0 top-[calc(100%+6px)] z-30 max-h-56 w-full overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-card-hover">
+          <div className="absolute left-0 top-[calc(100%+6px)] z-30 max-h-56 w-full overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-card-hover nest-r-12 nest-b-1 nest-p-1">
             {COUNTRY_OPTIONS.map((c) => {
               const isActive = selected.includes(c.code);
               return (
@@ -503,7 +503,7 @@ function CountryFilterCard({
                   aria-pressed={isActive}
                   onClick={() => toggle(c.code)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium transition-colors",
+                    "flex w-full items-center justify-between gap-2 rounded-nested-8 px-2.5 py-1.5 text-left text-sm font-medium transition-colors",
                     isActive ? "bg-app text-heading" : "text-body hover:bg-app hover:text-heading"
                   )}
                 >
@@ -571,7 +571,7 @@ function PublishingDateCard({
         </DropdownTrigger>
 
         {open && (
-          <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-full overflow-hidden rounded-xl border border-hairline bg-surface p-1 shadow-card-hover">
+          <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-full overflow-hidden rounded-xl border border-hairline bg-surface p-1 shadow-card-hover nest-r-12 nest-b-1 nest-p-1">
             {PUBLISHING_DATE_OPTIONS.map((o) => (
               <button
                 key={o.id}
@@ -581,7 +581,7 @@ function PublishingDateCard({
                   setOpen(false);
                 }}
                 className={cn(
-                  "w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors",
+                  "w-full rounded-nested-8 px-3 py-2 text-left text-sm font-semibold transition-colors",
                   o.id === value ? "bg-app text-heading" : "text-body hover:bg-app hover:text-heading"
                 )}
               >
@@ -831,7 +831,7 @@ function PresetsDropdown() {
       </button>
 
       {open && (
-        <div className={cn(MENU_PANEL, "left-0 max-h-80 w-60 overflow-y-auto")}>
+        <div className={cn(MENU_PANEL, "left-0 max-h-80 w-60 overflow-y-auto nest-r-12 nest-b-1 nest-p-1")}>
           <div className="flex items-center justify-between px-2.5 pb-1 pt-1.5">
             <p className="text-xs font-medium text-subtle">Niches</p>
             {activeNiche && (
@@ -902,7 +902,7 @@ function SortDropdown({ sort, onSortChange }: { sort: VideoSort; onSortChange: (
       </button>
 
       {open && (
-        <div className={cn(MENU_PANEL, "right-0 w-44")}>
+        <div className={cn(MENU_PANEL, "right-0 w-44 nest-r-12 nest-b-1 nest-p-1")}>
           {SORT_OPTIONS.map((option) => (
             <button
               key={option.id}

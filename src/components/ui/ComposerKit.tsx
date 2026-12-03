@@ -8,11 +8,11 @@ import { useSyncExternalStore } from "react";
 // foot (PillDropdown variant="tray" chips).
 
 export const COMPOSER_RIM =
-  "rounded-[28px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]";
+  "rounded-[28px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03] nest-r-28 nest-b-1 nest-p-1.5";
 
 /** The white sheet without a focus state -- for a rim that holds settings rather than a prompt. */
 export const COMPOSER_SHEET_STATIC =
-  "rounded-[22px] border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#141417] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
+  "rounded-nested-22 border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#141417] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 
 /** The white prompt sheet; pair with px-5 so the tray's chips land on its text column. */
 export const COMPOSER_SHEET =

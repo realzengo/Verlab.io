@@ -129,7 +129,7 @@ export default async function AdminSystemPage() {
               { label: "Queued", info: statusInfo("queued", "Queued jobs"), value: queued, color: "var(--viz-neutral)", icon: <Clock3 className="h-4 w-4" /> },
             ]}
           />
-          <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
+          <div className="mt-auto grid grid-cols-2 gap-3 pt-5 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6">
             <MiniStat label="Typical run" value={medianRun != null ? formatDuration(medianRun) : "—"} hint="Median, succeeded" />
             <MiniStat
               label="Longest run"

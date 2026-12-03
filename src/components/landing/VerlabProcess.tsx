@@ -61,8 +61,8 @@ function CardShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col rounded-[24px] border-[3px] border-[#EEF0F3] bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_14px_28px_-20px_rgba(15,23,42,0.14)] sm:rounded-[28px] sm:border-[4px]">
-      <div className="flex flex-1 flex-col overflow-hidden rounded-[20px]">
+    <div className="flex h-full flex-col rounded-[24px] border-[3px] border-[#EEF0F3] bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_14px_28px_-20px_rgba(15,23,42,0.14)] sm:rounded-[28px] sm:border-[4px] nest-r-24 nest-b-3 nest-p-1 sm:nest-r-28 sm:nest-b-4">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-nested-20">
         <div
           className="relative shrink-0 overflow-hidden bg-[linear-gradient(180deg,#eaedf3_0%,#f3f5f9_58%,#ffffff_100%)]"
           style={{ aspectRatio: STAGE_ASPECT }}

@@ -59,7 +59,7 @@ function SkPanel({ className, children, hero = false }: { className?: string; ch
 }
 
 function SkChart({ height = 200 }: { height?: number }) {
-  return <Skeleton className="w-full rounded-lg" style={{ height }} />;
+  return <Skeleton className="w-full rounded-nested-8" style={{ height }} />;
 }
 
 function SkBars({ rows = 5 }: { rows?: number }) {
@@ -150,7 +150,7 @@ export function AdminOverviewSkeleton() {
       <SkHeader title="Overview" description="Accounts, revenue, product usage and job health across the workspace." chip />
       <SkKpis />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <SkPanel className="xl:col-span-2" hero>
+        <SkPanel className="xl:col-span-2 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0" hero>
           <SkChart />
         </SkPanel>
         <SkPanel>
@@ -161,7 +161,7 @@ export function AdminOverviewSkeleton() {
         </SkPanel>
       </div>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <SkPanel>
+        <SkPanel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
           <SkChart height={180} />
         </SkPanel>
         <SkPanel>
@@ -186,7 +186,7 @@ export function AdminUsersSkeleton() {
       <SkHeader title="Users" description="Every account, its plan and how much it uses the product." />
       <SkKpis />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <SkPanel className="xl:col-span-2">
+        <SkPanel className="xl:col-span-2 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
           <SkChart />
         </SkPanel>
         <div className="flex flex-col gap-6">
@@ -208,7 +208,7 @@ export function AdminRevenueSkeleton() {
     <Shell>
       <SkHeader title="Revenue" description="MRR, subscribers and transactions from billing." chip />
       <SkKpis />
-      <SkPanel hero>
+      <SkPanel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0" hero>
         <SkChart />
       </SkPanel>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -230,7 +230,7 @@ export function AdminCreditsSkeleton() {
     <Shell>
       <SkHeader title="Credits" description="Balances, daily spend and manual grants across every account." />
       <SkKpis />
-      <SkPanel hero>
+      <SkPanel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0" hero>
         <SkChart />
       </SkPanel>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -251,11 +251,11 @@ export function AdminUsageSkeleton() {
     <Shell>
       <SkHeader title="Usage & tools" description="Which tools people run, how often, and who runs them most." />
       <SkKpis />
-      <SkPanel>
+      <SkPanel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
         <SkChart height={220} />
       </SkPanel>
-      <SkPanel>
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-hairline bg-(--color-hairline) sm:grid-cols-2 xl:grid-cols-4">
+      <SkPanel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-nested-12 border border-hairline bg-(--color-hairline) sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="flex flex-col bg-surface px-4 pb-4 pt-3.5 sm:px-5 sm:pt-4">
               <div className="flex justify-between gap-3">
@@ -343,8 +343,8 @@ export function AdminPlansSkeleton() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <SkPanel key={i}>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-9 w-full rounded-lg" />
+            <div className="flex flex-col gap-3 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
+              <Skeleton className="h-9 w-full rounded-nested-8" />
               <Skeleton className="h-9 w-full rounded-lg" />
               <Skeleton className="h-20 w-full rounded-lg" />
               <SkBars rows={4} />

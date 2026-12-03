@@ -66,7 +66,7 @@ function HeartButton({ voiceName, saved, onToggle }: { voiceName: string; saved:
   );
 }
 
-const CARD = "flex w-full items-center gap-3 rounded-2xl border p-3 text-left outline-none transition-colors";
+const CARD = "flex w-full items-center gap-3 rounded-nested-16 border p-3 text-left outline-none transition-colors";
 
 function cardState(selected: boolean): string {
   return selected
@@ -133,7 +133,7 @@ function VoiceCard({
 // A pasted id that's still being checked, or that fal can't speak with.
 function VoiceIdCard({ voiceId, status, onRetry }: { voiceId: string; status: "checking" | "unavailable" | "error"; onRetry: () => void }) {
   return (
-    <div className={cn(CARD, "border-hairline bg-surface")}>
+    <div className={cn(CARD, "border-hairline bg-surface nest-r-16 nest-b-1 nest-p-3")}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center">
         {status === "checking" && <Loader2 className="h-4 w-4 animate-spin text-subtle" />}
       </span>
@@ -143,7 +143,7 @@ function VoiceIdCard({ voiceId, status, onRetry }: { voiceId: string; status: "c
       </div>
       {status === "unavailable" && <span className="shrink-0 pr-2 text-sm font-semibold text-danger">Unavailable</span>}
       {status === "error" && (
-        <button type="button" onClick={onRetry} className="shrink-0 rounded-md px-2 py-1 text-sm font-semibold text-danger hover:bg-danger-tint">
+        <button type="button" onClick={onRetry} className="shrink-0 rounded-nested-6 px-2 py-1 text-sm font-semibold text-danger hover:bg-danger-tint">
           Try again
         </button>
       )}
@@ -597,7 +597,7 @@ export function VoiceLibraryModal({
               ) : visibleClones.length === 0 ? (
                 <p className="text-[15px] text-subtle">None of your cloned voices match that search.</p>
               ) : (
-              <div className={grid}>
+              <div className={`${grid} nest-r-24 nest-p-5 sm:nest-p-6`}>
                 {visibleClones.map((clone) => {
                   const selected = `clone:${clone.id}` === selectedVoiceId;
                   return (
@@ -637,21 +637,21 @@ export function VoiceLibraryModal({
                         </p>
                       </div>
                       {confirmingDeleteId === clone.id ? (
-                        <div className="flex shrink-0 items-center gap-1" onClick={(event) => event.stopPropagation()}>
+                        <div className="flex shrink-0 items-center gap-1 nest-r-13 nest-b-1 nest-p-3" onClick={(event) => event.stopPropagation()}>
                           <button
                             type="button"
                             onClick={() => {
                               setConfirmingDeleteId(null);
                               onDeleteClone(clone);
                             }}
-                            className="rounded-lg px-2.5 py-1.5 text-sm font-semibold text-danger transition-colors hover:bg-danger-tint"
+                            className="rounded-nested-8 px-2.5 py-1.5 text-sm font-semibold text-danger transition-colors hover:bg-danger-tint"
                           >
                             Delete
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmingDeleteId(null)}
-                            className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
+                            className="rounded-nested-8 px-2.5 py-1.5 text-sm font-medium text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
                           >
                             Cancel
                           </button>

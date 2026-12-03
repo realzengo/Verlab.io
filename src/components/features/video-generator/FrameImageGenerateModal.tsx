@@ -550,8 +550,8 @@ export function FrameImageGenerateModal({
               {historyLoading ? (
                 <div className="flex flex-col gap-1">
                   {Array.from({ length: 6 }, (_, index) => (
-                    <div key={index} className="flex items-center gap-2.5 p-2">
-                      <span className="h-11 w-11 shrink-0 animate-pulse rounded-lg bg-(--app-fill-strong)" />
+                    <div key={index} className="flex items-center gap-2.5 p-2 nest-r-16 nest-p-4 sm:nest-r-24">
+                      <span className="h-11 w-11 shrink-0 animate-pulse rounded-nested-8 bg-(--app-fill-strong)" />
                       <span className="flex-1 space-y-1.5">
                         <span className="block h-3 w-full animate-pulse rounded bg-(--app-fill-strong)" />
                         <span className="block h-3 w-1/2 animate-pulse rounded bg-(--app-fill-strong)" />
@@ -568,7 +568,7 @@ export function FrameImageGenerateModal({
                   <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Images you generate collect here, ready to reuse.</p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-0.5 nest-r-16 nest-p-2 sm:nest-r-24">
                   {sidebarRows.map((row, index) => {
                     if (row.kind === "header") {
                       return (
@@ -583,8 +583,8 @@ export function FrameImageGenerateModal({
 
                     if (row.kind === "pending") {
                       return (
-                        <div key="pending" className="flex items-center gap-2.5 rounded-xl bg-slate-100 p-2 dark:bg-white/[0.06]">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-white/[0.06]">
+                        <div key="pending" className="flex items-center gap-2.5 rounded-nested-12 bg-slate-100 p-2 dark:bg-white/[0.06] nest-r-8 nest-p-2 sm:nest-r-16">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-nested-8 bg-white dark:bg-white/[0.06]">
                             <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -602,7 +602,7 @@ export function FrameImageGenerateModal({
                         type="button"
                         onClick={() => void openHistoryItem(row.item)}
                         className={cn(
-                          "flex items-center gap-2.5 rounded-xl p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50",
+                          "flex items-center gap-2.5 rounded-nested-12 p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50 nest-r-8 nest-p-2 sm:nest-r-16",
                           active ? "bg-slate-100 dark:bg-white/[0.07]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
                         )}
                       >
@@ -612,7 +612,7 @@ export function FrameImageGenerateModal({
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="h-11 w-11 shrink-0 rounded-lg bg-slate-100 object-cover dark:bg-white/[0.05]"
+                          className="h-11 w-11 shrink-0 rounded-nested-8 bg-slate-100 object-cover dark:bg-white/[0.05]"
                         />
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-[13px] font-medium leading-snug text-slate-800 dark:text-slate-100">{row.item.prompt}</span>
@@ -723,12 +723,12 @@ export function FrameImageGenerateModal({
             )}
 
             {/* Prompt bar */}
-            <div className="shrink-0 px-3 pb-3 sm:px-4 sm:pb-4">
-              <div className="rounded-[22px] border border-slate-200 bg-white p-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(51,92,255,0.12)] dark:border-white/[0.08] dark:bg-white/[0.02] dark:focus-within:border-blue-500/70">
+            <div className="shrink-0 px-3 pb-3 sm:px-4 sm:pb-4 nest-r-16 nest-p-3 sm:nest-r-24 sm:nest-p-4">
+              <div className="rounded-nested-22 border border-slate-200 bg-white p-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(51,92,255,0.12)] dark:border-white/[0.08] dark:bg-white/[0.02] dark:focus-within:border-blue-500/70">
                 {refImages.length > 0 && (
-                  <div className="flex gap-2 px-1.5 pb-1 pt-1">
+                  <div className="flex gap-2 px-1.5 pb-1 pt-1 nest-r-10 nest-b-1 nest-p-4 sm:nest-r-13">
                     {refImages.map((image, index) => (
-                      <div key={index} className="group/ref relative h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-white/10">
+                      <div key={index} className="group/ref relative h-14 w-14 shrink-0 overflow-hidden rounded-nested-12 ring-1 ring-slate-200 dark:ring-white/10">
                         {/* eslint-disable-next-line @next/next/no-img-element -- attached image held as a data URL */}
                         <img src={image} alt={`Attached image ${index + 1}`} className="h-full w-full object-cover" />
                         <button

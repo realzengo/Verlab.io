@@ -237,12 +237,12 @@ export function AnnouncementsManager({
         </Callout>
       )}
 
-      <Panel flush>
+      <Panel className="nest-r-14 nest-b-1" flush>
         {announcements.length === 0 ? (
           <p className="px-5 py-12 text-center text-[13px] text-subtle">No announcements yet. Post one to show a bar at the top of the app.</p>
         ) : (
           <>
-            <Table>
+            <Table className="rounded-nested-14">
               <TableHead>
                 <TableRow>
                   <TableHeaderCell>Announcement</TableHeaderCell>

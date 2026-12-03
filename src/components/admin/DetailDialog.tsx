@@ -79,7 +79,7 @@ export function DetailNote({ label, text, tone = "default" }: { label: string; t
   return (
     <div
       className={cn(
-        "rounded-xl px-4 py-3",
+        "rounded-nested-12 px-4 py-3",
         tone === "bad"
           ? "bg-danger-tint shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-danger)_16%,transparent)]"
           : "bg-(--admin-fill) shadow-[inset_0_0_0_1px_var(--color-hairline)]"
@@ -148,9 +148,9 @@ export function DetailDialog({
     >
       {spec && (
         <>
-          <div className="flex flex-col gap-4 px-6 pb-6 pt-5">
+          <div className="flex flex-col gap-4 px-6 pb-6 pt-5 nest-r-20 nest-p-6">
             {spec.series && (
-              <div className="rounded-xl border border-hairline bg-surface px-3 pt-3 dark:bg-white/[0.02]">
+              <div className="rounded-nested-12 border border-hairline bg-surface px-3 pt-3 dark:bg-white/[0.02]">
                 <TimeSeriesChart
                   dates={spec.series.dates}
                   series={[{ label: spec.series.label, values: spec.series.values }]}

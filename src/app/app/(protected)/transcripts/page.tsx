@@ -274,7 +274,7 @@ export default function TranscriptsPage() {
                     its box), so the face and lip center in the row together. */}
                 <PlasticButton
                   type="submit"
-                  className="mb-1 h-11 shrink-0"
+                  className="mb-1 h-11 shrink-0 rounded-nested-16"
                   text="Extract"
                   trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   loading={submitting}

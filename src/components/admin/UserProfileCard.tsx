@@ -114,15 +114,15 @@ export function UserIdentity({
           >
             <UserBoard name={user.name} className="h-[76px] rounded-t-[18px]" />
 
-            <div className="px-4 pb-4">
+            <div className="px-4 pb-4 nest-r-18 nest-p-4">
               <div className="-mt-8 flex items-end justify-between gap-3">
                 <span className="rounded-full bg-(--admin-float) p-[3px]">
                   <UserAvatar name={user.name} size="xl" className="h-14 w-14" />
                 </span>
-                <span className="flex items-center gap-1.5 pb-0.5">
+                <span className="flex items-center gap-1.5 pb-0.5 nest-r-18 nest-p-4.5">
                   {/* A free account's status already says "Free". */}
                   {user.status !== "free" && (
-                    <span className="rounded-md bg-(--admin-fill-strong) px-1.5 py-0.5 text-[12px] font-medium text-body">
+                    <span className="rounded-nested-6 bg-(--admin-fill-strong) px-1.5 py-0.5 text-[12px] font-medium text-body">
                       {PLAN_LABEL[user.plan]}
                     </span>
                   )}
@@ -146,7 +146,7 @@ export function UserIdentity({
 
               <a
                 href={`mailto:${user.email}`}
-                className="mt-4 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-surface text-[13px] font-medium text-heading shadow-[0_0_0_1px_var(--color-hairline),0_1px_2px_rgba(10,10,30,0.05)] transition-colors hover:bg-(--admin-fill-strong) dark:bg-white/[0.05]"
+                className="mt-4 flex h-9 items-center justify-center gap-1.5 rounded-nested-8 bg-surface text-[13px] font-medium text-heading shadow-[0_0_0_1px_var(--color-hairline),0_1px_2px_rgba(10,10,30,0.05)] transition-colors hover:bg-(--admin-fill-strong) dark:bg-white/[0.05]"
               >
                 <Mail className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
                 Email {user.name.split(" ")[0]}

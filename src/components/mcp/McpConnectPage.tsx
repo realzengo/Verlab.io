@@ -185,8 +185,8 @@ export function McpConnectPage() {
 
       {/* Setup -- a double-bezel panel: a tinted shell around a crisp inner card */}
       <section className="mx-auto mt-14 w-full max-w-6xl sm:mt-20">
-        <div className="rounded-[30px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025]">
-          <div className="overflow-hidden rounded-[24px] border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="rounded-[30px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025] nest-r-30 nest-b-1 nest-p-1.5">
+          <div className="overflow-hidden rounded-nested-24 border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-8">
               <div role="tablist" aria-label="Choose your assistant" className="inline-flex items-center gap-0.5 rounded-full bg-(--app-fill) p-1">
                 {(Object.keys(ASSISTANTS) as AssistantId[]).map((id) => {

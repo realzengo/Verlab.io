@@ -93,7 +93,7 @@ function captionWithoutHashtags(title: string): string {
 const PRIMARY_BUTTON =
   "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-btn-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-btn-primary-hover disabled:pointer-events-none disabled:opacity-60";
 const SECONDARY_BUTTON =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-hairline bg-surface px-3.5 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) dark:bg-white/[0.03]";
+  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-nested-8 border border-hairline bg-surface px-3.5 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) dark:bg-white/[0.03]";
 
 /** A separator in the header's meta line -- its own flex item, so the row's
  * gap spaces it evenly on both sides. */
@@ -354,7 +354,7 @@ export function VideoDetailModal({
               </span>
             </a>
 
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6 nest-r-16 nest-b-1 nest-p-5 sm:nest-p-8">
               <div className="flex flex-col gap-2.5">
                 <p className="text-lg font-semibold leading-snug text-pretty text-heading">{caption}</p>
                 {hashtags.length > 0 && caption !== video.title && (
@@ -399,7 +399,7 @@ export function VideoDetailModal({
 
               {/* Derived metrics. One number leads -- how far this video beat
                   its own creator's usual -- and the rest are rows. */}
-              <section aria-label="Outlier score" className="rounded-xl border border-hairline">
+              <section aria-label="Outlier score" className="rounded-nested-12 border border-hairline">
                 <p className="border-b border-hairline px-4 py-3 text-[13px] font-semibold text-heading">Outlier score</p>
                 {insightsError ? (
                   <p className="px-4 py-6 text-[13px] text-subtle">Couldn&apos;t load outlier stats.</p>
@@ -491,7 +491,7 @@ export function VideoDetailModal({
             {ideasResult && (
               <div className="mt-5 grid grid-cols-1 gap-3 @3xl:grid-cols-2">
                 {ideasResult.ideas.map((idea, i) => (
-                  <article key={i} className="flex flex-col rounded-xl border border-hairline p-4">
+                  <article key={i} className="flex flex-col rounded-xl border border-hairline p-4 nest-r-12 nest-b-1 nest-p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-xs text-subtle">Idea {i + 1}</p>
@@ -547,7 +547,7 @@ export function VideoDetailModal({
           {related.length > 0 && (
             <section className="border-t border-hairline px-5 py-6 sm:px-8">
               <p className="mb-4 text-sm font-semibold text-heading">More in {video.niche}</p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-6 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6 nest-r-16 nest-b-1 nest-p-6 sm:nest-p-8">
                 {related.map((v) => (
                   <TrendingVideoCard key={v.id} video={v} onOpen={onSelectVideo} />
                 ))}

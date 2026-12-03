@@ -118,7 +118,7 @@ export function TrendingVideoCard({ video, onOpen }: { video: TrendingVideo; onO
         }
       }}
       aria-label={`View details for "${video.title}"`}
-      className="group/card @container flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-xl outline-none"
+      className="group/card @container flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-nested-12 outline-none"
     >
       {/* The cover sits straight on the page -- no card around it, the way
           TikTok and YouTube lay out a grid of shorts. The inset ring is drawn

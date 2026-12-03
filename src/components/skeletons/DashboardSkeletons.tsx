@@ -27,8 +27,8 @@ export function HomeSkeleton() {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="flex flex-col rounded-3xl border border-(--rail-line) bg-white p-4 dark:bg-[#101115]">
-              <div className="flex items-start justify-between gap-2">
-                <Skeleton className="h-7 w-7 rounded-lg" />
+              <div className="flex items-start justify-between gap-2 nest-r-24 nest-b-1 nest-p-4">
+                <Skeleton className="h-7 w-7 rounded-nested-8" />
                 <Skeleton className="mt-px h-4 w-11 rounded-full" />
               </div>
               <Skeleton className="mt-7 h-3.5 w-28 rounded-full" />
@@ -49,12 +49,12 @@ export function HomeSkeleton() {
         </div>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex flex-col rounded-2xl border border-hairline bg-surface p-5">
-              <Skeleton className="h-12 w-12 rounded-[14px]" />
+            <div key={i} className="flex flex-col rounded-2xl border border-hairline bg-surface p-5 nest-r-16 nest-b-1 nest-p-5">
+              <Skeleton className="h-12 w-12 rounded-nested-14" />
               <Skeleton className="mt-4 h-4 w-28 rounded-full" />
               <Skeleton className="mt-2.5 h-3 w-full rounded-full" />
               <Skeleton className="mt-1.5 h-3 w-3/4 rounded-full" />
-              <Skeleton className="mt-5 h-10 w-full rounded-xl" />
+              <Skeleton className="mt-5 h-10 w-full rounded-nested-12" />
             </div>
           ))}
         </div>
@@ -79,16 +79,16 @@ export function ToolsSkeleton() {
             key={i}
             className="flex flex-col overflow-hidden rounded-card border border-hairline bg-surface shadow-card dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <div className="flex flex-1 flex-col p-2.5">
-              <Skeleton className="aspect-video w-full rounded-card-sm" />
+            <div className="flex flex-1 flex-col p-2.5 nest-r-20 nest-b-1 nest-p-2.5">
+              <Skeleton className="aspect-video w-full rounded-nested-16" />
               <div className="flex flex-col gap-2 pt-2.5 lg:pt-3.5">
                 <Skeleton className="h-4 w-32 rounded-full" />
                 <Skeleton className="h-3 w-full rounded-full" />
                 <Skeleton className="h-3 w-2/3 rounded-full" />
               </div>
             </div>
-            <div className="px-2.5 pb-2.5 pt-1">
-              <Skeleton className="h-9 w-full rounded-xl lg:h-10" />
+            <div className="px-2.5 pb-2.5 pt-1 nest-r-20 nest-b-1 nest-p-2.5">
+              <Skeleton className="h-9 w-full rounded-nested-12 lg:h-10" />
             </div>
           </div>
         ))}
@@ -288,8 +288,8 @@ export function McpSkeleton() {
       </div>
 
       {/* Setup panel: tinted shell, header row with tabs, three steps */}
-      <div className="mx-auto mt-14 w-full max-w-6xl rounded-[30px] border border-hairline bg-(--app-fill) p-1.5 sm:mt-20">
-        <div className="overflow-hidden rounded-[24px] border border-hairline bg-surface">
+      <div className="mx-auto mt-14 w-full max-w-6xl rounded-[30px] border border-hairline bg-(--app-fill) p-1.5 sm:mt-20 nest-r-30 nest-b-1 nest-p-1.5">
+        <div className="overflow-hidden rounded-nested-24 border border-hairline bg-surface">
           <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-8">
             <Skeleton className="h-9 w-52 rounded-full" />
             <Skeleton className="hidden h-3 w-44 rounded-full sm:block" />

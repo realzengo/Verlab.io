@@ -83,8 +83,8 @@ function ToolCard({ title, description, art }: ToolCardData) {
       {/* The art's 400x225 canvas scales up to 1.4x at most, so the slot caps at
           that height (315px) -- wide two-up cards get gray side margins instead
           of an empty band under the canvas. */}
-      <div className="mt-auto p-3 pt-4">
-        <div className="relative aspect-video max-h-[315px] w-full overflow-hidden rounded-lg">{art}</div>
+      <div className="mt-auto p-3 pt-4 nest-r-12 nest-b-1 nest-p-3">
+        <div className="relative aspect-video max-h-[315px] w-full overflow-hidden rounded-nested-8">{art}</div>
       </div>
     </div>
   );

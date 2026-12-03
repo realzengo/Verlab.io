@@ -25,7 +25,7 @@ function GlassCard({
       <div className={tilt}>
         <div
           className={cn(
-            "relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900/80 p-4",
+            "relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900/80 p-4 nest-r-16 nest-b-1",
             className
           )}
           style={{
@@ -36,7 +36,7 @@ function GlassCard({
           {children}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 via-white/0 to-transparent"
+            className="pointer-events-none absolute inset-0 rounded-nested-16 bg-gradient-to-br from-white/20 via-white/0 to-transparent"
           />
         </div>
       </div>

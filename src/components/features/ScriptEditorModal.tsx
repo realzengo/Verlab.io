@@ -386,12 +386,12 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 </button>
               </div>
 
-              <div className="flex rounded-lg bg-slate-100 p-1 text-xs font-semibold dark:bg-zinc-900">
+              <div className="flex rounded-lg bg-slate-100 p-1 text-xs font-semibold dark:bg-zinc-900 nest-r-8 nest-p-1">
                 <button
                   type="button"
                   onClick={switchToLine}
                   className={cn(
-                    "rounded-md px-3 py-1.5 transition-colors",
+                    "rounded-nested-6 px-3 py-1.5 transition-colors",
                     viewMode === "line"
                       ? "bg-white text-heading shadow-sm dark:bg-zinc-800"
                       : "text-slate-500 dark:text-zinc-400"
@@ -403,7 +403,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                   type="button"
                   onClick={switchToFull}
                   className={cn(
-                    "rounded-md px-3 py-1.5 transition-colors",
+                    "rounded-nested-6 px-3 py-1.5 transition-colors",
                     viewMode === "full"
                       ? "bg-white text-heading shadow-sm dark:bg-zinc-800"
                       : "text-slate-500 dark:text-zinc-400"

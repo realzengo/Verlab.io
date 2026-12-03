@@ -176,7 +176,7 @@ export function ReferencesPicker({ images, onChange, max, className }: Reference
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className={cn("absolute left-0 top-full z-50 mt-2 w-60 origin-top-left rounded-2xl p-1.5", TRAY_PANEL)}
+            className={cn("absolute left-0 top-full z-50 mt-2 w-60 origin-top-left rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5", TRAY_PANEL)}
           >
             {atMax ? (
               <p className="px-3 py-4 text-center text-xs text-subtle">You&apos;ve attached the max of {max} references</p>

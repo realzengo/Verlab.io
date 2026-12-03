@@ -37,14 +37,14 @@ export function CreditLedgerTable({ entries }: { entries: CreditLedgerEntry[] })
   const [selected, setSelected] = useState<CreditLedgerEntry | null>(null);
 
   return (
-    <Panel title="Ledger" description={`Latest ${formatNumber(entries.length)} entries across all users`} flush>
+    <Panel className="nest-r-14 nest-b-1" title="Ledger" description={`Latest ${formatNumber(entries.length)} entries across all users`} flush>
       {entries.length === 0 ? (
         <p className="border-t border-hairline px-5 py-12 text-center text-[13px] text-subtle">
           Credit charges, refunds and manual adjustments will show up here.
         </p>
       ) : (
         <>
-          <Table>
+          <Table className="rounded-nested-14">
             <TableHead>
               <TableRow>
                 <TableHeaderCell className="pl-5">User</TableHeaderCell>
