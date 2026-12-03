@@ -242,11 +242,11 @@ export function EarnArt() {
             </span>
           </span>
 
-          <div className="mt-auto flex h-[60px] items-end justify-between px-1">
+          <div className="mt-auto flex h-[60px] items-end justify-between px-1 nest-r-16 nest-p-4">
             {PAST_MONTHS.map((h, i) => (
               <motion.span
                 key={i}
-                className="block w-6 rounded-[5px] bg-[#dbe2ff]"
+                className="block w-6 rounded-nested-5 bg-[#dbe2ff]"
                 style={{ height: h, originY: 1 }}
                 variants={{
                   hidden: { scaleY: 0 },
@@ -255,14 +255,14 @@ export function EarnArt() {
               />
             ))}
             <motion.span
-              className="block"
+              className="block nest-r-16 nest-p-4"
               style={{ originY: 1 }}
               variants={{
                 hidden: { scaleY: 0 },
                 show: { scaleY: 1, transition: { delay: 0.55, duration: 0.6, ease: EASE } },
               }}
             >
-              <span className="affiliate-art-bar relative block w-6 rounded-[5px] bg-[linear-gradient(180deg,#5b7cff_0%,#335cff_100%)] shadow-[0_6px_14px_-6px_rgba(51,92,255,0.8)]">
+              <span className="affiliate-art-bar relative block w-6 rounded-nested-5 bg-[linear-gradient(180deg,#5b7cff_0%,#335cff_100%)] shadow-[0_6px_14px_-6px_rgba(51,92,255,0.8)]">
                 <span className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2">
                   <span className={cn(TAG_CLASS, "affiliate-art-commission h-[18px] whitespace-nowrap rounded-md px-1.5 text-[9.5px]")}>
                     +$29.70

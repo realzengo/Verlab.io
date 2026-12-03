@@ -73,7 +73,7 @@ export function FailedPaymentsTable({ payments }: { payments: FailedPayment[] })
   ];
 
   return (
-    <Panel
+    <Panel className="nest-r-14 nest-b-1"
       title="Failed payments"
       description="Declined Whop charges in the last 90 days. Renewal customers get one email per failed payment."
       action={<SegmentedControl label="Filter failed payments" items={filters} active={filter} onChange={setFilter} />}
@@ -89,7 +89,7 @@ export function FailedPaymentsTable({ payments }: { payments: FailedPayment[] })
         </p>
       ) : (
         <>
-          <Table>
+          <Table className="rounded-nested-14">
             <TableHead>
               <TableRow>
                 <TableHeaderCell className="pl-5">Customer</TableHeaderCell>

@@ -116,7 +116,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
     return (
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-2xl bg-black ring-1 ring-slate-200 dark:ring-white/10",
+          "relative shrink-0 overflow-hidden rounded-nested-16 bg-black ring-1 ring-slate-200 dark:ring-white/10",
           lg ? "aspect-square w-full" : "h-[168px] w-[200px]"
         )}
       >
@@ -192,7 +192,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute left-0 top-full z-50 mt-2 w-56 origin-top-left rounded-2xl border p-1.5",
+              "absolute left-0 top-full z-50 mt-2 w-56 origin-top-left rounded-2xl border p-1.5 nest-r-16 nest-b-1 nest-p-1.5",
               "border-slate-200/70 bg-white/95 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl",
               "dark:border-white/[0.08] dark:bg-zinc-900/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.03)]"
             )}
@@ -200,7 +200,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-2.5 rounded-nested-12 px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/[0.06]"
             >
               <Upload className="h-4 w-4 text-slate-400 dark:text-slate-500" />
               Upload video
@@ -269,7 +269,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                     {library.length === 0 ? (
                       <p className="py-10 text-center text-sm text-slate-400">No generated videos yet.</p>
                     ) : (
-                      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 nest-r-16 nest-p-5">
                         {library.map((item) => (
                           <button
                             key={item.id}
@@ -278,7 +278,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                               onSelect(item.id);
                               setLibraryModalOpen(false);
                             }}
-                            className="group relative aspect-[9/16] overflow-hidden rounded-xl bg-black ring-1 ring-slate-200 transition-all hover:ring-2 hover:ring-blue-400 dark:ring-white/10"
+                            className="group relative aspect-[9/16] overflow-hidden rounded-nested-12 bg-black ring-1 ring-slate-200 transition-all hover:ring-2 hover:ring-blue-400 dark:ring-white/10"
                           >
                             <video
                               src={`/api/library/video/${item.id}`}

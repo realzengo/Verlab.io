@@ -129,7 +129,7 @@ export function ConsentScreen({ clientName, requestedHost, accountEmail, request
           </ul>
         </div>
 
-        <form method="POST" action="/api/oauth/authorize" className="grid grid-cols-2 gap-3 border-t border-[#EEF0F2] px-6 pb-6 pt-5 sm:px-8">
+        <form method="POST" action="/api/oauth/authorize" className="grid grid-cols-2 gap-3 border-t border-[#EEF0F2] px-6 pb-6 pt-5 sm:px-8 nest-r-23 nest-b-1 nest-p-6 sm:nest-p-8">
           <input type="hidden" name="client_id" value={request.clientId} />
           <input type="hidden" name="redirect_uri" value={request.redirectUri} />
           <input type="hidden" name="code_challenge" value={request.codeChallenge} />
@@ -142,11 +142,11 @@ export function ConsentScreen({ clientName, requestedHost, accountEmail, request
             type="submit"
             name="decision"
             value="deny"
-            className="h-11 rounded-2xl border border-[#E3E5E9] bg-white text-sm font-bold text-heading shadow-[0_4px_0_0_#E3E5E9] transition-[transform,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#FAFAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:translate-y-1 active:shadow-[0_0_0_0_#E3E5E9] active:duration-100"
+            className="h-11 rounded-nested-16 border border-[#E3E5E9] bg-white text-sm font-bold text-heading shadow-[0_4px_0_0_#E3E5E9] transition-[transform,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#FAFAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:translate-y-1 active:shadow-[0_0_0_0_#E3E5E9] active:duration-100"
           >
             Deny
           </button>
-          <PlasticButton type="submit" name="decision" value="approve" text="Allow" className="h-11 w-full" />
+          <PlasticButton type="submit" name="decision" value="approve" text="Allow" className="h-11 w-full rounded-nested-16" />
         </form>
       </BezelPanel>
     </main>

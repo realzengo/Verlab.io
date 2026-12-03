@@ -280,7 +280,7 @@ function PackRow({
 
       {/* Fixed-width column so every price lines up on the right edge and
           every Purchase button is the same size. */}
-      <div className="hidden w-[208px] shrink-0 flex-col items-end gap-4 sm:flex">
+      <div className="hidden w-[208px] shrink-0 flex-col items-end gap-4 sm:flex nest-r-20 nest-p-4 sm:nest-r-24 sm:nest-p-7">
         <div className="flex items-center justify-end gap-2">
           {percent > 0 && (
             <span className={cn("text-base font-medium tabular-nums line-through", strike)}>{formatUsd(list)}</span>
@@ -295,7 +295,7 @@ function PackRow({
           loading={loading}
           disabled={disabled}
           onClick={checkout}
-          className="h-12 rounded-2xl text-[15px]"
+          className="h-12 rounded-nested-16 text-[15px]"
         />
       </div>
     </div>

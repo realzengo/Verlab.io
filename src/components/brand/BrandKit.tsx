@@ -60,9 +60,9 @@ export const INK_BUTTON =
  * then the PlasticButton.
  */
 export const BEZEL_FIELD =
-  "rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025]";
+  "rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025] nest-r-22 nest-b-1 nest-p-1.5";
 export const BEZEL_FIELD_ROW =
-  "flex items-center gap-2 rounded-2xl border border-[#E6E8EC] bg-white py-2 pl-3 pr-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 sm:gap-3 sm:pl-4 dark:border-white/[0.07] dark:bg-[#0E0E10]";
+  "flex items-center gap-2 rounded-nested-16 border border-[#E6E8EC] bg-white py-2 pl-3 pr-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] transition-[border-color,box-shadow] duration-150 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 sm:gap-3 sm:pl-4 dark:border-white/[0.07] dark:bg-[#0E0E10] nest-r-15 nest-b-1 nest-p-2";
 
 /** A mono step chip: "01", "02". */
 export function MonoChip({ children, className }: { children: ReactNode; className?: string }) {
@@ -96,13 +96,13 @@ export function BezelPanel({
   return (
     <div
       className={cn(
-        "rounded-[30px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025]",
+        "rounded-[30px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.025] nest-r-30 nest-b-1 nest-p-1.5",
         className
       )}
     >
       <div
         className={cn(
-          "overflow-hidden rounded-[24px] border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+          "overflow-hidden rounded-nested-24 border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] dark:border-white/[0.07] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
           innerClassName
         )}
       >

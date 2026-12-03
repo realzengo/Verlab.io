@@ -172,7 +172,7 @@ export function Hero() {
             white page background instead of hard-cutting at the corner. */}
         <div
           className={cn(
-            "relative overflow-hidden rounded-lg bg-surface sm:rounded-[22px]",
+            "relative overflow-hidden rounded-lg bg-surface sm:rounded-[22px] nest-r-8 sm:nest-r-22",
             "[mask-image:none] sm:[mask-image:linear-gradient(to_bottom,black_0%,black_92%,transparent_100%)]",
             "[-webkit-mask-image:none] sm:[-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_92%,transparent_100%)]",
           )}
@@ -187,7 +187,7 @@ export function Hero() {
             controlsList="nodownload noremoteplayback"
             disablePictureInPicture
             onContextMenu={(event) => event.preventDefault()}
-            className="w-full rounded-lg sm:rounded-[20px]"
+            className="w-full rounded-nested-8 sm:rounded-nested-20"
           />
         </div>
       </div>

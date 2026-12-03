@@ -160,7 +160,7 @@ export default async function AdminRevenuePage() {
           description="Trials, at-risk renewals and churn this period"
           bodyClassName="flex flex-col"
         >
-          <div className="grid flex-1 grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid flex-1 grid-cols-2 gap-3 lg:grid-cols-4 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6">
             <MiniStat label="Trialing" value={formatStat(trialingCount)} hint="Not yet billed" />
             <MiniStat label="New (30d)" value={formatStat(newSubscribersLast30d)} hint={`Net ${signed(netSubscribers)} after churn`} />
             <MiniStat

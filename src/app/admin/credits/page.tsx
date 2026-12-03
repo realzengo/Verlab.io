@@ -71,13 +71,13 @@ export default async function AdminCreditsPage() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-2" title="Top spenders" description="Ranked by credits spent, last 30 days" flush>
+        <Panel className="xl:col-span-2 nest-r-14 nest-b-1" title="Top spenders" description="Ranked by credits spent, last 30 days" flush>
           {topSpenders.length === 0 ? (
             <p className="border-t border-hairline px-5 py-12 text-center text-[13px] text-subtle">
               Top spenders appear once people start using credit-metered tools.
             </p>
           ) : (
-            <Table>
+            <Table className="rounded-nested-14">
               <TableHead>
                 <TableRow>
                   <TableHeaderCell className="pl-5">User</TableHeaderCell>

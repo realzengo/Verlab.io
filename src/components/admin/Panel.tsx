@@ -146,7 +146,7 @@ export function MiniStat({
   // A column, so a tile stretched by its grid row keeps the label on top and
   // the figure on the bottom edge instead of a gap under the figure.
   return (
-    <div className="flex min-w-0 flex-col rounded-[10px] bg-(--admin-fill) px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--admin-fill)]">
+    <div className="flex min-w-0 flex-col rounded-nested-10 bg-(--admin-fill) px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--admin-fill)]">
       <p className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-subtle">
         {tone !== "default" && (
           <span

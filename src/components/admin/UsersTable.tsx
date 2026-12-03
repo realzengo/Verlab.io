@@ -207,7 +207,7 @@ export function UsersTable({ users, nowIso }: { users: AdminUser[]; nowIso: stri
 
   return (
     <div ref={shellRef} style={narrowed && heldHeight ? { minHeight: heldHeight } : undefined}>
-    <Panel
+    <Panel className="nest-r-14 nest-b-1"
       title="All users"
       description={
         filtered.length === users.length
@@ -272,7 +272,7 @@ export function UsersTable({ users, nowIso }: { users: AdminUser[]; nowIso: stri
         </p>
       ) : (
         <>
-        <Table>
+        <Table className="rounded-nested-14">
           <TableHead>
             <TableRow>
               <TableHeaderCell className="pl-5">

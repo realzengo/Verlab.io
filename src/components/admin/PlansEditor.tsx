@@ -56,7 +56,7 @@ function FieldError({ message }: { message?: string }) {
 /** A quiet aside under a group of fields. */
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-[10px] bg-(--admin-fill) px-3.5 py-3 text-[12.5px] leading-[1.5] text-subtle">
+    <div className="flex items-start gap-2.5 rounded-nested-10 bg-(--admin-fill) px-3.5 py-3 text-[12.5px] leading-[1.5] text-subtle">
       <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </div>
@@ -179,7 +179,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
           title="Plans"
           description={`${plans.length} tiers · ${recommendedName ? `${recommendedName} is recommended` : "none recommended"} · pick one to edit`}
         >
-          <div className={cn("grid grid-cols-1 gap-3", plans.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+          <div className={cn("grid grid-cols-1 gap-3 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6", plans.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             {plans.map((p) => {
               const isActive = p.id === activeId;
               const hasError = Object.keys(errorsByPlan.get(p.id) ?? {}).length > 0;
@@ -190,7 +190,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
                   onClick={() => setActiveId(p.id)}
                   aria-pressed={isActive}
                   className={cn(
-                    "flex min-w-0 flex-col rounded-xl px-4 py-3.5 text-left outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "flex min-w-0 flex-col rounded-nested-12 px-4 py-3.5 text-left outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-primary/40",
                     isActive
                       ? "bg-[color-mix(in_srgb,var(--viz-1)_7%,transparent)] shadow-[inset_0_0_0_1.5px_var(--viz-1)]"
                       : "bg-(--admin-fill) shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:bg-(--admin-fill-strong)"
@@ -276,7 +276,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
           </div>
         </Panel>
 
-        <Panel title="Pricing" description="Shown on the pricing page and every in-app upgrade prompt" bodyClassName="flex flex-col gap-5">
+        <Panel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6" title="Pricing" description="Shown on the pricing page and every in-app upgrade prompt" bodyClassName="flex flex-col gap-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="plan-monthly">Monthly price</label>
@@ -356,7 +356,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
           </div>
         </Panel>
 
-        <Panel
+        <Panel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6"
           title="Features"
           description={`Checklist on the ${active.name || "plan"} card, in this order`}
           action={
@@ -367,7 +367,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
         >
           <FieldError message={activeErrors.features} />
           {active.features.length === 0 ? (
-            <p className="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-hairline text-center text-[13px] text-subtle">
+            <p className="flex min-h-24 items-center justify-center rounded-nested-12 border border-dashed border-hairline text-center text-[13px] text-subtle">
               No features yet. Add the first one.
             </p>
           ) : (
@@ -456,7 +456,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
       </div>
 
       <Panel
-        className="xl:sticky xl:top-6 xl:self-start"
+        className="xl:sticky xl:top-6 xl:self-start nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6"
         title="Live preview"
         description="The card exactly as visitors see it"
         action={
@@ -473,7 +473,7 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
         bodyClassName="flex flex-col gap-3"
       >
         {/* The marketing site always renders light, so the preview does too. */}
-        <div className="overflow-hidden rounded-xl border border-hairline bg-[#eef0f4]">
+        <div className="overflow-hidden rounded-nested-12 border border-hairline bg-[#eef0f4]">
           <div className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
             <span className="h-2 w-2 rounded-full bg-black/15" />
             <span className="h-2 w-2 rounded-full bg-black/15" />

@@ -65,8 +65,8 @@ function AvatarCardSkeleton() {
   return (
     <div className={CARD_SHELL}>
       <Skeleton className="aspect-[4/5] w-full" />
-      <div className="border-t border-slate-100 px-3.5 py-3 dark:border-white/[0.06]">
-        <Skeleton className="h-4 w-2/3 rounded-md" />
+      <div className="border-t border-slate-100 px-3.5 py-3 dark:border-white/[0.06] nest-r-16 nest-b-1 nest-p-3.5">
+        <Skeleton className="h-4 w-2/3 rounded-nested-6" />
       </div>
     </div>
   );

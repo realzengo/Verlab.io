@@ -131,7 +131,7 @@ export function StepAnalyze({
                     its box), so the face and lip center in the row together. */}
                 <PlasticButton
                   type="submit"
-                  className="mb-1 h-11 shrink-0"
+                  className="mb-1 h-11 shrink-0 rounded-nested-16"
                   text="Analyze"
                   trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   loading={analyzeState === "submitting"}

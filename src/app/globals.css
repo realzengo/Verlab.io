@@ -188,6 +188,75 @@ html {
   --font-logo: var(--font-geist-sans), "Open Sauce One", sans-serif;
 }
 
+/* ---------------------------------------------------------------------------
+   Concentric border radius: nested rounded corners share one centre.
+   Same formula as concentricRadius() in src/lib/concentric-radius.ts.
+
+   The container declares its own geometry, next to the classes it mirrors:
+     nest-r-{px}   its border-radius in px        rounded-[14px] → nest-r-14
+     nest-b-{px}   its border width in px          border        → nest-b-1
+     nest-p-{n}    gap to the inner, spacing units p-1.5         → nest-p-1.5
+                   (add any wrapper padding in between: p-2 + p-1 → nest-p-3)
+   The nested element uses rounded-nested-{px}, where {px} is its normal radius.
+
+     gap ≤ R/2       → R − gap
+     R/2 < gap < 2R  → eases from R/2 back to its own radius
+     gap ≥ 2R        → its own radius
+
+   Responsive: set the context per breakpoint next to the padding it mirrors
+   (p-4 sm:p-6 → nest-p-4 sm:nest-p-6); the inner radius follows on its own.
+   The context is set on the container's children, not the container, so an
+   element can be nested (reads its parent's context) and be a container too.
+   A rounded-nested element with no container context uses its own radius,
+   and it clears the context for its own children so it never leaks deeper.
+   --------------------------------------------------------------------------- */
+@utility nest-r-* {
+  & > * {
+    --nest-r: --value(number, [number]);
+  }
+  /* border/padding default to 0 for this container (zero specificity, so an
+     explicit nest-b-* / nest-p-* on the same element always wins) */
+  :where(&) > * {
+    --nest-b: 0;
+    --nest-p: 0;
+  }
+}
+@utility nest-b-* {
+  & > * {
+    --nest-b: --value(number, [number]);
+  }
+}
+@utility nest-p-* {
+  & > * {
+    --nest-p: calc(--value(number, [number]) * 4);
+  }
+}
+@utility rounded-nested-* {
+  --nest-own: --value(number, [number]);
+  --nest-in-r: var(--nest-r, 0);
+  --nest-in-gap: calc(var(--nest-b, 0) + var(--nest-p, 0));
+  --nest-in-t: clamp(0, (var(--nest-in-gap) - var(--nest-in-r) / 2) / max(var(--nest-in-r) * 1.5, 0.001), 1);
+  --nest-in-v: calc(
+    max(var(--nest-in-r) - var(--nest-in-gap), var(--nest-in-r) / 2) +
+      (var(--nest-own) - var(--nest-in-r) / 2) * var(--nest-in-t)
+  );
+  /* no container context (--nest-r unset → 0) → fall back to the own radius */
+  --nest-in-px: calc((var(--nest-own) + (var(--nest-in-v) - var(--nest-own)) * clamp(0, var(--nest-in-r) * 1000, 1)) * 1px);
+  /* doubled class: beats a plain rounded-* on the same element, e.g. a
+     component's built-in radius when the call site passes rounded-nested-* */
+  && {
+    border-radius: var(--nest-in-px);
+    @supports (width: round(1px, 1px)) {
+      border-radius: round(var(--nest-in-px), 1px);
+    }
+  }
+  :where(&) > * {
+    --nest-r: initial;
+    --nest-b: initial;
+    --nest-p: initial;
+  }
+}
+
 html {
   overflow-x: clip;
   overscroll-behavior-y: none;

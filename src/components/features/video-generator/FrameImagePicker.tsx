@@ -229,7 +229,7 @@ function FrameBox({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className={cn("absolute right-0 top-full z-50 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl p-1.5", TRAY_PANEL)}
+            className={cn("absolute right-0 top-full z-50 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5", TRAY_PANEL)}
           >
             <button
               type="button"

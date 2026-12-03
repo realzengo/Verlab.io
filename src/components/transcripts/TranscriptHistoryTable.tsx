@@ -51,7 +51,7 @@ const MENU_SURFACE =
   "rounded-xl border border-hairline bg-surface p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(16,24,40,0.2)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]";
 
 const MENU_ITEM =
-  "flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] font-medium text-body outline-none transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:bg-(--app-fill) disabled:pointer-events-none disabled:opacity-40";
+  "flex h-8 w-full items-center gap-2 rounded-nested-8 px-2.5 text-left text-[13px] font-medium text-body outline-none transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:bg-(--app-fill) disabled:pointer-events-none disabled:opacity-40";
 
 function downloadTxt(row: TranscriptRow) {
   if (!row.lines?.length) return;
@@ -115,7 +115,7 @@ function FilterMenu<T extends string>({
         <ChevronDown className="ml-0.5 h-3.5 w-3.5 text-subtle" />
       </button>
       {open && (
-        <div role="listbox" aria-label={label} className={cn(MENU_SURFACE, "animate-menu-pop absolute left-0 z-20 mt-1.5 w-44 [transform-origin:top_left]")}>
+        <div role="listbox" aria-label={label} className={cn(MENU_SURFACE, "animate-menu-pop absolute left-0 z-20 mt-1.5 w-44 [transform-origin:top_left] nest-r-12 nest-b-1 nest-p-1")}>
           {options.map((option) => (
             <button
               key={option.value}
@@ -218,7 +218,7 @@ function RowMenu({ row, onOpen, onDelete }: { row: TranscriptRow; onOpen: () => 
       {open &&
         style &&
         createPortal(
-          <div ref={menuRef} role="menu" style={style} className={cn(MENU_SURFACE, "w-48")}>
+          <div ref={menuRef} role="menu" style={style} className={cn(MENU_SURFACE, "w-48 nest-r-12 nest-b-1 nest-p-1")}>
             <button
               type="button"
               role="menuitem"

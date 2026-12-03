@@ -162,7 +162,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
       >
         <div className="shrink-0 px-5 pt-3 sm:px-6 sm:pt-6">
           <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-hairline sm:hidden" />
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-4 nest-r-24 nest-b-1 nest-p-5 sm:nest-p-6">
             <div>
               <h2 id={titleId} className="text-xl font-semibold leading-7 tracking-[-0.01em] text-heading">
                 Top up credits
@@ -175,7 +175,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+              className="-mr-2 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>

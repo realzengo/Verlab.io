@@ -166,7 +166,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
         className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-hairline bg-surface shadow-[0_24px_48px_-12px_rgba(16,24,40,0.28)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-hairline p-5">
+        <div className="flex items-start justify-between gap-4 border-b border-hairline p-5 nest-r-24 nest-b-1 nest-p-5.25">
           <div className="min-w-0">
             <h2 className="truncate text-lg font-semibold text-heading">{sop?.content.title ?? "SOP"}</h2>
             {sop?.content.subtitle && <p className="mt-0.5 truncate text-sm text-body">{sop.content.subtitle}</p>}
@@ -175,7 +175,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+            className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -199,13 +199,13 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-hairline p-4">
-          <div className="relative">
+        <div className="flex items-center justify-end gap-2 border-t border-hairline p-4 nest-r-24 nest-b-1 nest-p-4">
+          <div className="relative nest-r-24 nest-b-1 nest-p-4.25">
             <button
               type="button"
               onClick={handleDownload}
               disabled={!sop || downloading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary disabled:opacity-50"
             >
               {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <FileDown className="h-4 w-4 shrink-0" />}
               Download DOCX
@@ -220,7 +220,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
             type="button"
             onClick={handleCopy}
             disabled={!sop}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-btn-primary px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 bg-btn-primary px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
           >
             {copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
             {copied ? "Copied" : "Copy"}

@@ -130,7 +130,7 @@ function writePendingGeneration(id: string | null): void {
 const PRIMARY_BUTTON =
   "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-btn-primary px-4 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.15),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-btn-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-45";
 const SECONDARY_BUTTON =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-body ring-1 ring-inset ring-hairline transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-nested-8 px-3 text-xs font-medium text-body ring-1 ring-inset ring-hairline transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 const FIELD =
   "w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-heading outline-none transition-colors hover:bg-(--app-fill) focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/15";
 const SECTION_LABEL = "text-[13px] font-medium text-heading";
@@ -1241,7 +1241,7 @@ export function VoiceoverGenerator() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_372px]">
           {/* ── Left column: main workspace, in the composer bezel ─────── */}
-          <div className={cn(COMPOSER_RIM, "flex")}>
+          <div className={cn(COMPOSER_RIM, "flex nest-r-28 nest-b-1 nest-p-1.5")}>
           <div className={cn(COMPOSER_SHEET, "relative flex min-h-[600px] flex-1 flex-col overflow-hidden")}>
             {view !== "editor" && (
               <>
@@ -1296,7 +1296,7 @@ export function VoiceoverGenerator() {
                       </span>
                     )}
                   </span>
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-3 nest-r-21 nest-b-1 nest-p-3">
                     <SubmitHint hint={scriptHint && !script.trim() ? "Write a script first" : null} />
                     <PlasticButton
                       text="Generate"
@@ -1304,7 +1304,7 @@ export function VoiceoverGenerator() {
                       loadingText="Generating…"
                       onClick={submitScript}
                       trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="text-blue-200/80" /> : undefined}
-                      className="shrink-0 !px-5 !py-2.5 font-semibold"
+                      className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                     />
                   </div>
                 </div>
@@ -1313,7 +1313,7 @@ export function VoiceoverGenerator() {
 
             {view === "editor" && generationId && (
               <>
-                <div className="flex items-start justify-between gap-3 px-6 pt-6">
+                <div className="flex items-start justify-between gap-3 px-6 pt-6 nest-r-21 nest-b-1 nest-p-6">
                   <div className="min-w-0">
                     <h2 className="truncate text-xl font-semibold tracking-[-0.02em] text-heading">{title || "Untitled script"}</h2>
                     <p className="mt-0.5 text-xs text-subtle">
@@ -1370,7 +1370,7 @@ export function VoiceoverGenerator() {
                       <span className="font-mono text-xs tabular-nums text-subtle">
                         {charCount.toLocaleString()} / {MAX_SCRIPT_CHARS.toLocaleString()}
                       </span>
-                      <div className="flex shrink-0 items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-3 nest-r-21 nest-b-1 nest-p-3">
                         <PlasticButton
                           text="Regenerate"
                           loading={isGenerating}
@@ -1378,19 +1378,19 @@ export function VoiceoverGenerator() {
                           disabled={!script.trim()}
                           onClick={handleGenerate}
                           trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="text-blue-200/80" /> : undefined}
-                          className="shrink-0 !px-5 !py-2.5 font-semibold"
+                          className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                         />
                       </div>
                     </div>
                   </>
                 ) : (
                   <div className="flex flex-1 flex-col">
-                    <div className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
+                    <div className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 nest-r-21 nest-b-1 nest-p-3">
                       {segments.map((segment, index) => (
                         <div
                           key={index}
                           className={cn(
-                            "group/segment flex items-center gap-2 rounded-lg py-1 pl-2 pr-1 transition-colors",
+                            "group/segment flex items-center gap-2 rounded-nested-8 py-1 pl-2 pr-1 transition-colors",
                             playingIndex === index ? "bg-(--app-fill-strong)" : "hover:bg-(--app-fill)"
                           )}
                         >
@@ -1407,10 +1407,10 @@ export function VoiceoverGenerator() {
                             aria-label={`Segment ${index + 1} text`}
                             className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1.5 text-sm text-heading outline-none transition-colors focus:bg-surface focus:ring-1 focus:ring-hairline disabled:opacity-60"
                           />
-                          <div className="flex shrink-0 items-center gap-0.5">
+                          <div className="flex shrink-0 items-center gap-0.5 nest-r-10 nest-p-1">
                             <div
                               className={cn(
-                                "flex items-center gap-0.5 transition-opacity group-hover/segment:opacity-100 group-focus-within/segment:opacity-100",
+                                "flex items-center gap-0.5 transition-opacity group-hover/segment:opacity-100 group-focus-within/segment:opacity-100 nest-r-10 nest-p-1",
                                 regeneratingIndex !== index && deletingIndex !== index && "[@media(hover:hover)]:opacity-0"
                               )}
                             >
@@ -1446,7 +1446,7 @@ export function VoiceoverGenerator() {
                       ))}
 
                       {isAddingSegment ? (
-                        <div className="mx-2 mt-2 rounded-xl border border-hairline bg-surface p-3">
+                        <div className="mx-2 mt-2 rounded-nested-12 border border-hairline bg-surface p-3">
                           <textarea
                             value={newSegmentText}
                             onChange={(event) => setNewSegmentText(event.target.value.slice(0, 1000))}
@@ -1460,14 +1460,14 @@ export function VoiceoverGenerator() {
                             ) : (
                               <span />
                             )}
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 nest-r-11 nest-b-1 nest-p-3">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setIsAddingSegment(false);
                                   setNewSegmentText("");
                                 }}
-                                className="h-8 rounded-lg px-3 text-xs font-medium text-subtle hover:bg-(--app-fill) hover:text-heading"
+                                className="h-8 rounded-nested-8 px-3 text-xs font-medium text-subtle hover:bg-(--app-fill) hover:text-heading"
                               >
                                 Cancel
                               </button>
@@ -1476,7 +1476,7 @@ export function VoiceoverGenerator() {
                                 loading={isSubmittingSegment}
                                 disabled={!newSegmentText.trim()}
                                 onClick={handleAddSegment}
-                                className="h-8 px-3 text-xs"
+                                className="h-8 px-3 text-xs rounded-nested-8"
                               />
                             </div>
                           </div>
@@ -1485,7 +1485,7 @@ export function VoiceoverGenerator() {
                         <button
                           type="button"
                           onClick={() => setIsAddingSegment(true)}
-                          className="mt-1 flex w-full items-center gap-2 rounded-lg py-2 pl-2 text-sm text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
+                          className="mt-1 flex w-full items-center gap-2 rounded-nested-8 py-2 pl-2 text-sm text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
                         >
                           <span className="flex w-6 justify-end">
                             <Plus className="h-4 w-4" />
@@ -1508,8 +1508,8 @@ export function VoiceoverGenerator() {
                       deletingIndex={deletingIndex}
                     />
                     {exportError && <p className="mt-2 text-xs font-medium text-danger">{exportError}</p>}
-                    <div className="mt-3 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-1.5">
+                    <div className="mt-3 flex items-center justify-between gap-3 nest-r-21 nest-b-1 nest-p-6">
+                      <div className="flex items-center gap-1.5 nest-r-21 nest-b-1 nest-p-6">
                         <IconButton
                           title="Previous segment"
                           onClick={() => playSequenceFrom(Math.max(0, (playingIndex ?? 0) - 1))}
@@ -1536,7 +1536,7 @@ export function VoiceoverGenerator() {
                         loadingText="Exporting…"
                         disabled={segments.length === 0}
                         onClick={handleExport}
-                        className="shrink-0 !px-5 !py-2.5 font-semibold"
+                        className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                       />
                     </div>
                     </div>
@@ -1554,7 +1554,7 @@ export function VoiceoverGenerator() {
               <div
                 className={cn(
                   COMPOSER_RIM,
-                  "flex flex-col",
+                  "flex flex-col nest-r-28 nest-b-1 nest-p-1.5",
                   // History needs the full column height to size its own scroll
                   // area (see HistoryPanel's h-full max-h-[720px]); Settings has
                   // no such need and should just hug its content instead of
@@ -1562,7 +1562,7 @@ export function VoiceoverGenerator() {
                   sidebarTab === "history" && "h-full"
                 )}
               >
-                <div role="tablist" aria-label="Sidebar" className="flex shrink-0 items-center gap-1 px-[11px] pb-1.5">
+                <div role="tablist" aria-label="Sidebar" className="flex shrink-0 items-center gap-1 px-[11px] pb-1.5 nest-r-28 nest-b-1 nest-p-4.25">
                   {(
                     [
                       { key: "settings", label: "Settings" },
@@ -1588,9 +1588,9 @@ export function VoiceoverGenerator() {
                     <HistoryPanel onSelect={(item) => void loadGeneration(item.id)} selectingId={selectingHistoryId} refreshSignal={historyRefreshSignal} />
                   ) : (
                     <div>
-                    <div className="p-5">
+                    <div className="p-5 nest-r-21 nest-b-1 nest-p-5">
                       <h2 className={SECTION_LABEL}>Voice</h2>
-                    <div className="mt-2.5 flex items-center gap-3 rounded-xl border border-hairline py-2.5 pl-2.5 pr-1.5">
+                    <div className="mt-2.5 flex items-center gap-3 rounded-nested-12 border border-hairline py-2.5 pl-2.5 pr-1.5 nest-r-11 nest-b-1 nest-p-2.5">
                       {selectedClone || !elevenLabsVoice.previewUrl ? (
                         <Avatar name={selectedClone ? selectedClone.name : elevenLabsVoice.name} size="lg" hideInitials />
                       ) : (
@@ -1622,7 +1622,7 @@ export function VoiceoverGenerator() {
                       <button
                         type="button"
                         onClick={() => setIsVoiceModalOpen(true)}
-                        className="group/row flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 pl-0.5 pr-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="group/row flex min-w-0 flex-1 items-center gap-3 rounded-nested-8 py-1 pl-0.5 pr-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40 nest-r-6 nest-p-1"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-heading">{selectedClone ? selectedClone.name : elevenLabsVoice.name}</p>
@@ -1630,7 +1630,7 @@ export function VoiceoverGenerator() {
                             {selectedClone ? "Your cloned voice" : voiceMeta(elevenLabsVoice)}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-body transition-colors group-hover/row:bg-(--app-fill) group-hover/row:text-heading">
+                        <span className="shrink-0 rounded-nested-8 px-2 py-1 text-xs font-medium text-body transition-colors group-hover/row:bg-(--app-fill) group-hover/row:text-heading">
                           Change
                         </span>
                       </button>
@@ -1650,7 +1650,7 @@ export function VoiceoverGenerator() {
                     </button>
                     {!isModelListOpen && <p className="mt-2 text-xs leading-relaxed text-subtle">{currentModel.description}</p>}
                     {isModelListOpen && (
-                    <div className="mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-hairline bg-surface p-1 shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+                    <div className="mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-hairline bg-surface p-1 shadow-[0_8px_24px_rgba(16,24,40,0.08)] nest-r-8 nest-b-1 nest-p-1">
                       {ELEVENLABS_MODELS.map((model) => {
                         const selected = model.id === currentModel.id;
                         const details = [
@@ -1664,7 +1664,7 @@ export function VoiceoverGenerator() {
                             onClick={() => selectModel(model.id)}
                             title={model.description}
                             className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors",
+                              "flex w-full items-center justify-between gap-2 rounded-nested-6 px-2.5 py-2 text-left transition-colors",
                               selected ? "bg-(--app-fill-strong)" : "hover:bg-(--app-fill)"
                             )}
                           >
@@ -1740,12 +1740,12 @@ export function VoiceoverGenerator() {
                 </div>
 
                 <div className={cn("border-t p-5", SHEET_RULE)}>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between nest-r-21 nest-b-1 nest-p-5">
                     <h2 className={SECTION_LABEL}>Voice settings</h2>
                     <button
                       type="button"
                       onClick={resetSettings}
-                      className="-mr-1.5 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-subtle outline-none transition-colors hover:bg-(--app-fill) hover:text-heading"
+                      className="-mr-1.5 flex items-center gap-1 rounded-nested-6 px-1.5 py-0.5 text-xs font-medium text-subtle outline-none transition-colors hover:bg-(--app-fill) hover:text-heading"
                     >
                       <RotateCcw className="h-3 w-3" />
                       Reset

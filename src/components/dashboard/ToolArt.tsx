@@ -114,7 +114,7 @@ function Clip({
   children?: ReactNode;
 }) {
   return (
-    <motion.div variants={rise(delay, 10)} className={cn("absolute", TILE)} style={{ left, top, width, height }}>
+    <motion.div variants={rise(delay, 10)} className={cn("absolute", TILE, "nest-r-14 nest-p-2")} style={{ left, top, width, height }}>
       <Short poster={poster} video={video} sizes="220px" />
       {children}
     </motion.div>
@@ -150,7 +150,7 @@ export function NicheBendingArt() {
       </motion.svg>
 
       <Clip poster="/videos/einstein-poster.jpg" left={36} top={28} width={96} height={170}>
-        <span className="absolute bottom-2 left-2 inline-flex h-[22px] items-center whitespace-nowrap rounded-md bg-white/95 px-2 text-[10.5px] font-semibold text-zinc-800">
+        <span className="absolute bottom-2 left-2 inline-flex h-[22px] items-center whitespace-nowrap rounded-nested-6 bg-white/95 px-2 text-[10.5px] font-semibold text-zinc-800">
           History Facts
         </span>
       </Clip>
@@ -318,12 +318,12 @@ export function ImageGeneratorArt() {
   return (
     <ToolStage>
       <motion.div variants={rise(0, 6)} className="absolute" style={{ left: ROW_LEFT, top: 24, width: 332 }}>
-        <Surface className="flex h-11 items-center justify-between gap-2.5 rounded-[14px] pl-4 pr-1.5">
+        <Surface className="flex h-11 items-center justify-between gap-2.5 rounded-[14px] pl-4 pr-1.5 nest-r-14 nest-p-1.5">
           <span className={cn("text-[12.5px] font-medium tracking-[-0.005em]", INK)}>
             a tabby cat in warm afternoon light
             <Caret />
           </span>
-          <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-[10px]", BLUE_BUTTON)}>
+          <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-nested-10", BLUE_BUTTON)}>
             <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
           </span>
         </Surface>
@@ -353,7 +353,7 @@ export function ImageGeneratorArt() {
 // A prompt box with its model, length and ratio, and the clip it produced,
 // playing as Ready. The send button's press is the card's one quiet loop
 // (tool-art-vg-press in globals.css).
-const VG_OPTION = "inline-flex h-6 items-center gap-1 rounded-md bg-zinc-100 px-1.5 text-[10.5px] font-medium text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300";
+const VG_OPTION = "inline-flex h-6 items-center gap-1 rounded-nested-6 bg-zinc-100 px-1.5 text-[10.5px] font-medium text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300";
 
 export function VideoGeneratorArt() {
   return (
@@ -363,7 +363,7 @@ export function VideoGeneratorArt() {
           A boy under a flickering hallway light, Pixar style
           <Caret />
         </p>
-        <div className="mt-auto flex items-center gap-1">
+        <div className="mt-auto flex items-center gap-1 nest-r-20 nest-b-1 nest-p-3.5 sm:nest-p-6">
           <span className={VG_OPTION}>
             <Image src="/logos/ai/kling.svg" alt="" width={11} height={11} className="h-[11px] w-[11px]" />
             Kling 4.0
@@ -376,7 +376,7 @@ export function VideoGeneratorArt() {
             <RectangleVertical className="h-[11px] w-[11px]" strokeWidth={2.25} />
             9:16
           </span>
-          <span className={cn("tool-art-vg-press ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-[9px]", BLUE_BUTTON)}>
+          <span className={cn("tool-art-vg-press ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-nested-9", BLUE_BUTTON)}>
             <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.5} />
           </span>
         </div>
@@ -469,9 +469,9 @@ export function ScriptwriterArt() {
       </motion.svg>
 
       <motion.div variants={rise(0.15, 8)} className="absolute" style={{ left: 66, top: 140, width: 268 }}>
-        <Surface className="flex h-[50px] items-center justify-between rounded-[16px] pl-5 pr-[7px]">
+        <Surface className="flex h-[50px] items-center justify-between rounded-[16px] pl-5 pr-[7px] nest-r-16 nest-p-1.75">
           <span className="text-[17px] font-semibold tracking-[-0.02em] text-zinc-700 dark:text-zinc-200">Generate Script</span>
-          <span className="tool-script-press grid h-9 w-9 place-items-center rounded-[10px] bg-[linear-gradient(180deg,#6b9bff_0%,#3a6bff_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+          <span className="tool-script-press grid h-9 w-9 place-items-center rounded-nested-10 bg-[linear-gradient(180deg,#6b9bff_0%,#3a6bff_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
             <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
           </span>
         </Surface>
@@ -651,11 +651,11 @@ export function VoiceoverArt() {
   return (
     <ToolStage>
       <Panel left={30} top={28} width={340} height={50} className="flex items-center rounded-[14px] px-4">
-        <span className={cn("flex items-center gap-[5px] text-[13px] font-medium tracking-[-0.005em]", INK)}>
+        <span className={cn("flex items-center gap-[5px] text-[13px] font-medium tracking-[-0.005em] nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6", INK)}>
           {WORDS.map((w, i) => (
             <span
               key={w}
-              className="tool-art-word rounded-[4px] px-[3px]"
+              className="tool-art-word rounded-nested-4 px-[3px]"
               style={vars({ animationDelay: `${-(SPEECH - (i * SPEECH) / WORDS.length)}s` })}
             >
               {w}

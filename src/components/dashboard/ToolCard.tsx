@@ -37,7 +37,7 @@ export function ToolCard({
       <div className="flex h-44 items-center justify-center bg-zinc-100 px-6 dark:bg-zinc-800/40">
         {previewSlot}
       </div>
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-5 nest-r-24 nest-b-1 nest-p-5">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-bold text-heading">{title}</h3>
           {beta && (
@@ -53,7 +53,7 @@ export function ToolCard({
           )}
         </div>
         <p className="mb-5 mt-1 text-xs font-normal leading-snug text-body">{description}</p>
-        <span className="mt-auto flex w-full items-center justify-center gap-1.5 rounded-2xl bg-btn-primary py-3.5 text-sm font-semibold text-white transition-colors group-hover:bg-btn-primary-hover">
+        <span className="mt-auto flex w-full items-center justify-center gap-1.5 rounded-nested-16 bg-btn-primary py-3.5 text-sm font-semibold text-white transition-colors group-hover:bg-btn-primary-hover">
           {comingSoon ? "Coming soon" : cta}
           {comingSoon ? <Lock className="h-3.5 w-3.5" /> : <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
         </span>

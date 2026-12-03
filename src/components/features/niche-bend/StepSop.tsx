@@ -261,9 +261,9 @@ export function StepSop({
             </div>
           </Card>
 
-          <Card id="script-structure" shadow={false} className="scroll-mt-24">
+          <Card id="script-structure" shadow={false} className="scroll-mt-24 nest-r-20 nest-b-1 nest-p-6">
             <SectionHeading id="script-structure" />
-            <div className="mt-4 overflow-x-auto rounded-xl border border-hairline">
+            <div className="mt-4 overflow-x-auto rounded-nested-12 border border-hairline">
               <table className="w-full min-w-[480px] border-collapse text-sm">
                 <thead>
                   <tr className="bg-app text-left text-xs font-medium text-subtle">

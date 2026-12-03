@@ -149,9 +149,9 @@ export function ApiProvidersTable({ initialProviders }: { initialProviders: ApiP
           Add {missingKeys.length === 1 ? "the env var" : "these env vars"} to enable{" "}
           {missingKeys.length === 1 ? "it" : "them"}:{" "}
           {missingKeys.map((p, i) => (
-            <span key={p.id}>
+            <span className="nest-r-14 nest-b-1 nest-p-4" key={p.id}>
               {i > 0 && ", "}
-              <code className="rounded bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">{p.envVar}</code>
+              <code className="rounded-nested-4 bg-(--admin-fill-strong) px-1 py-0.5 font-mono text-[12px]">{p.envVar}</code>
             </span>
           ))}
         </Callout>
@@ -203,8 +203,8 @@ export function ApiProvidersTable({ initialProviders }: { initialProviders: ApiP
           />
         </Panel>
 
-        <Panel className="xl:col-span-2" title="Providers" description="Click a cost to edit it" flush>
-          <Table>
+        <Panel className="xl:col-span-2 nest-r-14 nest-b-1" title="Providers" description="Click a cost to edit it" flush>
+          <Table className="rounded-nested-14">
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Provider</TableHeaderCell>

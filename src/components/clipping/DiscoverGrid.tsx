@@ -127,7 +127,7 @@ function VideoCard({ video, onPick }: { video: ClipSourceVideo; onPick: () => vo
       onClick={onPick}
       className="group flex flex-col text-left outline-none transition-transform duration-150 active:scale-[0.985] sm:active:scale-100"
     >
-      <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06] nest-r-14 nest-p-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail */}
         <img
           src={video.thumbnailUrl}
@@ -135,7 +135,7 @@ function VideoCard({ video, onPick }: { video: ClipSourceVideo; onPick: () => vo
           loading="lazy"
           className="h-full w-full object-cover transition-[filter] duration-200 group-hover:brightness-[0.92]"
         />
-        <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
+        <span className="absolute bottom-2 right-2 rounded-nested-6 bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
           {formatClock(video.durationSeconds)}
         </span>
         {/* Fine pointers: what picking it costs, shown on hover */}

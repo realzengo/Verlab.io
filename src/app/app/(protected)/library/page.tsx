@@ -467,7 +467,7 @@ const TOOLBAR_BUTTON =
 const MENU_PANEL = "absolute top-full right-0 z-20 mt-1.5 rounded-xl border border-hairline bg-surface p-1 shadow-card-hover";
 
 const MENU_ROW =
-  "flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors";
+  "flex w-full cursor-pointer items-center gap-2 rounded-nested-6 px-2.5 py-1.5 text-left text-[13px] transition-colors";
 
 const EMPTY_TITLE: Record<TabValue, string> = {
   all: "Nothing here yet",
@@ -652,7 +652,7 @@ export default function LibraryPage() {
               <span className="max-w-[140px] truncate">{category === "all" ? "All categories" : category}</span>
             </button>
             {categoryMenuOpen && (
-              <div className={cn(MENU_PANEL, "max-h-64 w-52 overflow-y-auto")}>
+              <div className={cn(MENU_PANEL, "max-h-64 w-52 overflow-y-auto nest-r-12 nest-b-1 nest-p-1")}>
                 {[{ value: "all", label: "All categories" }, ...categories.map((value) => ({ value, label: value }))].map(
                   (option) => (
                     <button
@@ -689,7 +689,7 @@ export default function LibraryPage() {
               {SORT_OPTIONS.find((option) => option.value === sort)?.label}
             </button>
             {sortMenuOpen && (
-              <div className={cn(MENU_PANEL, "w-44")}>
+              <div className={cn(MENU_PANEL, "w-44 nest-r-12 nest-b-1 nest-p-1")}>
                 {SORT_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -790,7 +790,7 @@ export default function LibraryPage() {
                       <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                     </button>
                     {openMenuId === asset.id && (
-                      <div ref={actionMenuRef} className={cn(MENU_PANEL, "w-40")}>
+                      <div ref={actionMenuRef} className={cn(MENU_PANEL, "w-40 nest-r-12 nest-b-1 nest-p-1")}>
                         {asset.type === "sop" ? (
                           <Link
                             href={asset.fileUrl ?? "#"}

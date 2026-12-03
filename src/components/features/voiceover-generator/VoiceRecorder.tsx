@@ -345,7 +345,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
           </p>
         </div>
 
-        <div className="flex min-h-14 items-center gap-3 border-t border-hairline bg-(--app-fill) px-3 py-2.5">
+        <div className="flex min-h-14 items-center gap-3 border-t border-hairline bg-(--app-fill) px-3 py-2.5 nest-r-12 nest-b-1 nest-p-3">
           {phase === "recording" ? (
             <>
               <span className="relative ml-1 flex h-2.5 w-2.5 shrink-0" aria-hidden>
@@ -370,7 +370,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
               <button
                 type="button"
                 onClick={stop}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong)"
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong)"
               >
                 <Square className="h-3 w-3 fill-danger text-danger" />
                 Stop
@@ -382,7 +382,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
                 type="button"
                 onClick={() => void start()}
                 disabled={disabled}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong) disabled:opacity-50"
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 border border-hairline bg-surface px-3.5 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong) disabled:opacity-50"
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-danger" aria-hidden />
                 Start recording

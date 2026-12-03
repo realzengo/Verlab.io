@@ -88,7 +88,7 @@ export function McpSetupFlow() {
             className="absolute inset-x-0 top-12 hidden h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent lg:block"
           />
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left">
+          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
             <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
               1
             </span>
@@ -100,7 +100,7 @@ export function McpSetupFlow() {
               type="button"
               onClick={handleCopy}
               className={cn(
-                "mt-4 flex w-full items-center justify-between gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-left transition-all duration-300",
+                "mt-4 flex w-full items-center justify-between gap-2 rounded-nested-12 border bg-surface px-3.5 py-2.5 text-left transition-all duration-300",
                 copied ? "border-emerald-500/40" : "border-hairline hover:border-primary/40 hover:shadow-card"
               )}
             >
@@ -113,7 +113,7 @@ export function McpSetupFlow() {
             </button>
           </div>
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left">
+          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
             <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
               2
             </span>
@@ -121,7 +121,7 @@ export function McpSetupFlow() {
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               In {platformLabel}, go to Settings → Connectors, name it Verlab, and paste the link.
             </p>
-            <div className="mt-4 w-full rounded-xl border border-hairline bg-surface p-3">
+            <div className="mt-4 w-full rounded-nested-12 border border-hairline bg-surface p-3 nest-r-11 nest-b-1 nest-p-3">
               <div className="flex items-center gap-2">
                 <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-[6px] ring-1 ring-black/10">
                   <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#5b82ff] to-primary text-[10px] font-bold text-white">
@@ -130,13 +130,13 @@ export function McpSetupFlow() {
                 </span>
                 <span className="text-sm font-semibold text-heading">Verlab</span>
               </div>
-              <div className="mt-2 truncate rounded-lg bg-app px-2.5 py-1.5 font-mono text-xs text-subtle">
+              <div className="mt-2 truncate rounded-nested-8 bg-app px-2.5 py-1.5 font-mono text-xs text-subtle">
                 {url}
               </div>
             </div>
           </div>
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left">
+          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
             <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
               3
             </span>
@@ -148,7 +148,7 @@ export function McpSetupFlow() {
               href={settingsHref}
               target="_blank"
               rel="noreferrer"
-              className="group/link mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 transition-all duration-300 hover:border-primary/40 hover:shadow-card"
+              className="group/link mt-4 flex w-full items-center justify-between gap-2 rounded-nested-12 border border-hairline bg-surface px-3.5 py-2.5 transition-all duration-300 hover:border-primary/40 hover:shadow-card"
             >
               <span className="flex items-center gap-2 text-sm font-medium text-heading">
                 <span className="relative flex h-2 w-2">

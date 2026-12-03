@@ -316,9 +316,9 @@ export function CloneVoiceModal({ isOpen, onClose, onCreated }: CloneVoiceModalP
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isWorking}
-                    className={cn(FIELD, "flex h-12 items-center gap-3 text-left", sampleError && "border-danger/60")}
+                    className={cn(FIELD, "flex h-12 items-center gap-3 text-left nest-r-12 nest-b-1 nest-p-4", sampleError && "border-danger/60")}
                   >
-                    <span className="shrink-0 rounded-lg bg-(--app-fill-strong) px-2.5 py-1 text-sm font-medium text-heading">Choose file</span>
+                    <span className="shrink-0 rounded-nested-8 bg-(--app-fill-strong) px-2.5 py-1 text-sm font-medium text-heading">Choose file</span>
                     <span className={cn("min-w-0 flex-1 truncate", sample ? "text-heading" : "text-subtle")}>
                       {isReadingSample ? "Reading file…" : sample ? sample.file.name : "No file chosen"}
                     </span>
@@ -409,7 +409,7 @@ export function CloneVoiceModal({ isOpen, onClose, onCreated }: CloneVoiceModalP
 
           <label
             className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-[15px] leading-snug text-heading transition-colors",
+              "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-[15px] leading-snug text-heading transition-colors nest-r-12 nest-b-1 nest-p-4",
               consent ? "border-primary/40 bg-accent/40" : "border-hairline hover:bg-(--app-fill)"
             )}
           >
@@ -418,7 +418,7 @@ export function CloneVoiceModal({ isOpen, onClose, onCreated }: CloneVoiceModalP
               checked={consent}
               onChange={(event) => setConsent(event.target.checked)}
               disabled={isWorking}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-primary"
+              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-nested-4 accent-primary"
             />
             {CLONE_CONSENT_TEXT}
           </label>

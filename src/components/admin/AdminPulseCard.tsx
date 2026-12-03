@@ -234,12 +234,12 @@ export function AdminPulseCard({ state, onNavigate }: { state: PulseState; onNav
           {pulse && pulse.items.length > 0 && (
             <ul className="flex flex-col border-t border-hairline p-1.5">
               {pulse.items.map((item) => (
-                <li key={item.id}>
+                <li className="nest-r-12 nest-b-1 nest-p-1.5" key={item.id}>
                   <Link
                     href={item.href}
                     onClick={onNavigate}
                     title={item.detail ? `${item.title} · ${item.detail}` : item.title}
-                    className="flex items-start gap-2.5 rounded-lg px-2 py-[7px] outline-none transition-colors hover:bg-(--admin-fill) focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="flex items-start gap-2.5 rounded-nested-8 px-2 py-[7px] outline-none transition-colors hover:bg-(--admin-fill) focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     <ItemIcon item={item} />
                     <span className="min-w-0 flex-1">

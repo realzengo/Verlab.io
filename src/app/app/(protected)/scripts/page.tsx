@@ -136,7 +136,7 @@ function DropZone({ label, icon: Icon, file, isUploading, onSelect, onClear, inp
       onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       className={cn(
-        "group relative flex min-w-0 flex-1 aspect-square cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "group relative flex min-w-0 flex-1 aspect-square cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFile
           ? "border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900"
           : "border border-dashed border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:bg-white/[0.02] dark:hover:border-blue-400/50 dark:hover:bg-blue-500/[0.06]",
@@ -239,7 +239,7 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
       onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       className={cn(
-        "group relative flex min-w-0 flex-1 aspect-square flex-col overflow-hidden rounded-2xl text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "group relative flex min-w-0 flex-1 aspect-square flex-col overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFiles
           ? "border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900"
           : "border border-dashed border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:bg-white/[0.02] dark:hover:border-blue-400/50 dark:hover:bg-blue-500/[0.06]",
@@ -282,11 +282,11 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
         </button>
       ) : (
         <div className="flex h-full w-full flex-col">
-          <div className="flex-1 space-y-1 overflow-y-auto px-1.5 pt-1.5">
+          <div className="flex-1 space-y-1 overflow-y-auto px-1.5 pt-1.5 nest-r-16 nest-b-1 nest-p-1.5">
             {files.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-1.5 py-1 text-left dark:bg-white/5"
+                className="flex items-center gap-1.5 rounded-nested-8 bg-slate-50 px-1.5 py-1 text-left dark:bg-white/5"
               >
                 <FileText className="h-3 w-3 shrink-0 text-blue-500" />
                 <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-slate-700 dark:text-slate-200">
@@ -303,7 +303,7 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
               </div>
             ))}
             {isUploading && (
-              <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-1.5 py-1 dark:bg-white/5">
+              <div className="flex items-center gap-1.5 rounded-nested-8 bg-slate-50 px-1.5 py-1 dark:bg-white/5">
                 <Loader2 className="h-3 w-3 shrink-0 animate-spin text-blue-500" />
                 <span className="text-[10px] font-medium text-slate-500">Reading file…</span>
               </div>
@@ -660,8 +660,8 @@ function ScriptWriterPageInner() {
             <div className="relative hidden w-px self-stretch bg-gradient-to-b from-transparent via-slate-200 to-transparent dark:via-white/10 md:block" />
 
             {/* Square Drop Zones */}
-            <div className="relative flex w-full flex-col gap-3 md:w-[280px]">
-              <div className="flex gap-3">
+            <div className="relative flex w-full flex-col gap-3 md:w-[280px] nest-r-16 nest-b-1 nest-p-5">
+              <div className="flex gap-3 nest-r-16 nest-b-1 nest-p-5">
                 <TranscriptDropZone
                   files={transcriptFiles}
                   isUploading={isUploadingTranscript}
@@ -685,7 +685,7 @@ function ScriptWriterPageInner() {
                 loading={isGenerating}
                 disabled={!canSubmit}
                 onClick={handleGenerateClick}
-                className="w-full py-3"
+                className="w-full py-3 rounded-nested-16"
                 trailing={<CreditCost amount={TOOL_CREDIT_COSTS.script.generation} className="text-blue-200/80" />}
               />
             </div>
@@ -777,11 +777,11 @@ function ScriptWriterPageInner() {
                     Your script has been generated successfully
                   </p>
 
-                  <div className="mt-5 flex gap-2">
+                  <div className="mt-5 flex gap-2 nest-r-16 nest-b-1 nest-p-6">
                     <button
                       type="button"
                       onClick={() => handleCopy()}
-                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 px-2 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5"
+                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-nested-12 border border-slate-200 px-2 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5"
                     >
                       <Copy className="h-4 w-4 shrink-0" />
                       {copiedResult ? "Copied!" : "Copy"}
@@ -789,7 +789,7 @@ function ScriptWriterPageInner() {
                     <button
                       type="button"
                       onClick={handleViewScript}
-                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-btn-primary px-2 py-3 text-sm font-semibold text-white hover:bg-btn-primary-hover"
+                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-nested-12 bg-btn-primary px-2 py-3 text-sm font-semibold text-white hover:bg-btn-primary-hover"
                     >
                       <Eye className="h-4 w-4 shrink-0" />
                       View Script
@@ -834,9 +834,9 @@ function ScriptWriterPageInner() {
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-5">
         {isLoadingHistory ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 nest-r-16 nest-b-1 nest-p-4 sm:nest-p-5">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-card" />
+              <Skeleton key={i} className="h-28 w-full rounded-nested-20" />
             ))}
           </div>
         ) : filteredHistory.length === 0 ? (
@@ -845,13 +845,13 @@ function ScriptWriterPageInner() {
             <p className="text-sm font-medium">Nothing Here!</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 nest-r-16 nest-b-1 nest-p-4 sm:nest-p-5">
             {(showAllHistory ? filteredHistory : filteredHistory.slice(0, RECENT_LIMIT)).map((item) => {
               const parsed = parseScriptOutput(item.content);
               return (
               <div
                 key={item.id}
-                className="group relative overflow-hidden rounded-card border border-hairline bg-surface transition-colors hover:bg-app"
+                className="group relative overflow-hidden rounded-nested-20 border border-hairline bg-surface transition-colors hover:bg-app"
               >
                 <button
                   type="button"
@@ -981,9 +981,9 @@ function ScriptWriterPageInner() {
                   setShowBriefModal(false);
                   transcriptInputRef.current?.click();
                 }}
-                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app"
+                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app nest-r-12 nest-b-1 nest-p-3"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-app text-body">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-8 bg-app text-body">
                   <FileText className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -1003,9 +1003,9 @@ function ScriptWriterPageInner() {
                   setShowBriefModal(false);
                   sopInputRef.current?.click();
                 }}
-                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app"
+                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app nest-r-12 nest-b-1 nest-p-3"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-app text-body">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-8 bg-app text-body">
                   <FileBadge className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">

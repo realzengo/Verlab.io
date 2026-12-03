@@ -81,8 +81,8 @@ export function ToolGridCard({
         comingSoon && "opacity-70"
       )}
     >
-      <div className="flex flex-1 flex-col p-2.5">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-card-sm">
+      <div className="flex flex-1 flex-col p-2.5 nest-r-20 nest-b-1 nest-p-2.5">
+        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-nested-16">
           {art ? (
             art
           ) : video ? (
@@ -132,7 +132,7 @@ export function ToolGridCard({
           ) : (
             <div
               className={cn(
-                "relative flex h-full w-full items-center justify-center bg-gradient-to-br to-surface dark:bg-none dark:bg-white/[0.04]",
+                "relative flex h-full w-full items-center justify-center bg-gradient-to-br to-surface dark:bg-none dark:bg-white/[0.04] nest-r-10",
                 toneClasses.wash
               )}
             >
@@ -144,7 +144,7 @@ export function ToolGridCard({
                   backgroundSize: "16px 16px",
                 }}
               />
-              <span className={cn("relative flex h-12 w-12 items-center justify-center rounded-2xl bg-surface shadow-card sm:h-14 sm:w-14 lg:h-16 lg:w-16", "ring-1 ring-black/[0.03]")}>
+              <span className={cn("relative flex h-12 w-12 items-center justify-center rounded-nested-16 bg-surface shadow-card sm:h-14 sm:w-14 lg:h-16 lg:w-16", "ring-1 ring-black/[0.03]")}>
                 <Icon className={cn("h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8", toneClasses.icon)} strokeWidth={1.6} />
               </span>
             </div>
@@ -167,8 +167,8 @@ export function ToolGridCard({
         </div>
       </div>
 
-      <div className="mt-auto px-2.5 pb-2.5">
-        <span className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1E5CFE] py-2 text-sm font-semibold text-white transition-colors lg:py-2.5">
+      <div className="mt-auto px-2.5 pb-2.5 nest-r-20 nest-b-1 nest-p-2.5">
+        <span className="flex w-full items-center justify-center gap-1.5 rounded-nested-12 bg-[#1E5CFE] py-2 text-sm font-semibold text-white transition-colors lg:py-2.5">
           {comingSoon ? (
             <>
               <Lock className="h-3 w-3" />

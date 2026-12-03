@@ -1324,7 +1324,7 @@ function PlacementPad({
           <div
             role="radiogroup"
             aria-label={what === "caption" ? "Caption position presets" : "Hook position presets"}
-            className="flex flex-col gap-[3px] rounded-[10px] bg-(--app-fill) p-[3px]"
+            className="flex flex-col gap-[3px] rounded-[10px] bg-(--app-fill) p-[3px] nest-r-10 nest-p-0.75"
           >
             {(what === "caption" ? CAPTION_PRESETS : POSITION_PRESETS).map((preset) => {
               const on = position === preset.value;
@@ -1336,7 +1336,7 @@ function PlacementPad({
                   aria-checked={on}
                   onClick={() => setPosition(preset.value)}
                   className={cn(
-                    "flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[13px] font-medium outline-none transition-[color,background-color,box-shadow] focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "flex h-8 items-center gap-2.5 rounded-nested-8 px-2.5 text-[13px] font-medium outline-none transition-[color,background-color,box-shadow] focus-visible:ring-2 focus-visible:ring-primary/40",
                     on
                       ? "bg-surface text-heading shadow-[0_1px_2px_rgba(16,24,40,0.1),0_0_0_0.5px_rgba(16,24,40,0.06)] dark:bg-white/[0.1] dark:shadow-none"
                       : "text-subtle hover:text-heading"
@@ -1765,7 +1765,7 @@ function ClipSettingsPanel({
                     }}
                   />
                   {background ? (
-                    <div className="flex items-center gap-2 rounded-[10px] bg-(--app-fill) py-1.5 pl-3 pr-1.5">
+                    <div className="flex items-center gap-2 rounded-[10px] bg-(--app-fill) py-1.5 pl-3 pr-1.5 nest-r-10 nest-p-1.5">
                       <span className="min-w-0 flex-1 truncate text-[13px] text-heading">{background.name}</span>
                       <button
                         type="button"
@@ -1778,7 +1778,7 @@ function ClipSettingsPanel({
                         type="button"
                         onClick={() => onBackground(null)}
                         aria-label="Remove bottom video"
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-subtle hover:bg-(--app-fill-strong) hover:text-heading"
+                        className="flex h-7 w-7 items-center justify-center rounded-nested-6 text-subtle hover:bg-(--app-fill-strong) hover:text-heading"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>

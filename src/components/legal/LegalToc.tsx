@@ -77,7 +77,7 @@ export function LegalToc({ items }: LegalTocProps) {
         {menuOpen && (
           <nav
             aria-label="On this page"
-            className="absolute inset-x-0 top-full mt-2 max-h-[60vh] overflow-y-auto rounded-xl border border-hairline bg-surface p-1.5 shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
+            className="absolute inset-x-0 top-full mt-2 max-h-[60vh] overflow-y-auto rounded-xl border border-hairline bg-surface p-1.5 shadow-[0_8px_24px_rgba(16,24,40,0.08)] nest-r-12 nest-b-1 nest-p-1.5"
           >
             {items.map((item, index) => (
               <a
@@ -85,7 +85,7 @@ export function LegalToc({ items }: LegalTocProps) {
                 href={`#${item.id}`}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "flex gap-3 rounded-lg px-2.5 py-2 text-sm leading-5 transition-colors",
+                  "flex gap-3 rounded-nested-8 px-2.5 py-2 text-sm leading-5 transition-colors",
                   item.id === activeId ? "bg-app text-heading" : "text-subtle hover:text-heading"
                 )}
               >

@@ -76,13 +76,13 @@ export function ToolsGrid() {
         {featured.map((tool) => {
           const menuEntry = toolMenuItem(tool.href);
           return (
-            <div key={tool.title} className="group flex flex-col rounded-2xl border border-hairline bg-surface p-5">
+            <div key={tool.title} className="group flex flex-col rounded-2xl border border-hairline bg-surface p-5 nest-r-16 nest-b-1 nest-p-5">
               {menuEntry && <ToolTile icon={menuEntry.icon} tone={menuEntry.tone} size="lg" />}
               <h3 className="mt-4 text-sm font-bold text-heading">{tool.title}</h3>
               <p className="mt-1 flex-1 text-xs leading-relaxed text-subtle">{tool.description}</p>
               <Link
                 href={tool.href}
-                className="mt-4 flex w-full items-center justify-center rounded-xl border border-hairline py-2.5 text-sm font-bold text-heading transition-colors duration-200 group-hover:border-subtle/30 group-hover:bg-app"
+                className="mt-4 flex w-full items-center justify-center rounded-nested-12 border border-hairline py-2.5 text-sm font-bold text-heading transition-colors duration-200 group-hover:border-subtle/30 group-hover:bg-app"
               >
                 Try this out
               </Link>

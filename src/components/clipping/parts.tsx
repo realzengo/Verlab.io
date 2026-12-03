@@ -85,7 +85,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[10px] bg-(--app-fill) p-[3px]">
+    <div role="radiogroup" aria-label={label} className="flex rounded-[10px] bg-(--app-fill) p-[3px] nest-r-10 nest-p-0.75">
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -96,7 +96,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-9 flex-1 whitespace-nowrap rounded-[8px] px-2 text-[13px] font-medium outline-none sm:h-8 sm:px-3 transition-[color,background-color,box-shadow] focus-visible:ring-2 focus-visible:ring-primary/40",
+              "h-9 flex-1 whitespace-nowrap rounded-nested-8 px-2 text-[13px] font-medium outline-none sm:h-8 sm:px-3 transition-[color,background-color,box-shadow] focus-visible:ring-2 focus-visible:ring-primary/40",
               active
                 ? "bg-surface text-heading shadow-[0_1px_2px_rgba(16,24,40,0.1),0_0_0_0.5px_rgba(16,24,40,0.06)] dark:bg-white/[0.1] dark:shadow-none"
                 : "text-subtle hover:text-heading"

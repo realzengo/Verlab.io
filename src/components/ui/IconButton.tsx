@@ -26,7 +26,7 @@ export function IconButton({
       title={title}
       aria-label={title}
       className={cn(
-        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        "flex h-7 w-7 shrink-0 items-center justify-center rounded-nested-8 transition-colors disabled:cursor-not-allowed disabled:opacity-40",
         destructive
           ? "text-subtle hover:bg-danger-tint hover:text-danger"
           : active

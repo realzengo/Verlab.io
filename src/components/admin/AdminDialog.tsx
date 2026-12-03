@@ -14,7 +14,7 @@ export const ADMIN_LABEL = "mb-1.5 block text-[13px] font-medium text-heading";
 export const ADMIN_HINT = "mt-1.5 text-[12px] leading-[1.45] text-subtle";
 
 const BUTTON =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--admin-float) disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-nested-8 px-3.5 text-[13.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--admin-float) disabled:pointer-events-none disabled:opacity-50";
 export const ADMIN_BUTTON = {
   secondary: cn(
     BUTTON,
@@ -117,7 +117,7 @@ export function AdminDialog({
             size === "md" ? "max-w-[480px]" : "max-w-[420px]"
           )}
         >
-          <div className="flex items-start gap-3.5 px-6 pt-6">
+          <div className="flex items-start gap-3.5 px-6 pt-6 nest-r-20 nest-p-6">
             {media}
             {!media && Icon && (
               <span
@@ -143,7 +143,7 @@ export function AdminDialog({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-(--admin-fill-strong) hover:text-heading"
+              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors hover:bg-(--admin-fill-strong) hover:text-heading"
             >
               <X className="h-4 w-4" />
             </button>
@@ -163,7 +163,7 @@ export function AdminDialogBody({ children, className }: { children: ReactNode; 
 /** The action row: a quiet well along the bottom, actions on the right. */
 export function AdminDialogFooter({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-[20px] border-t border-hairline bg-(--admin-fill) px-6 py-4">
+    <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-[20px] border-t border-hairline bg-(--admin-fill) px-6 py-4 nest-r-20 nest-p-6">
       {note && <p className="mr-auto text-[12px] text-subtle">{note}</p>}
       {children}
     </div>

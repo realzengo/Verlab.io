@@ -84,10 +84,10 @@ export default async function AdminUsagePage() {
         <ColumnChart dates={dates} values={dailyRuns} label="Tool runs" height={220} ariaLabel="Tool runs per day, last 30 days" />
       </Panel>
 
-      <Panel title="By tool" description="Daily runs per tool on one shared scale, last 30 days">
+      <Panel className="nest-r-14 nest-b-1 nest-p-5 sm:nest-p-6" title="By tool" description="Daily runs per tool on one shared scale, last 30 days">
         {/* A ruled grid, not cards in a card: one frame, hairlines between
             the tiles, every tile on the same scale. */}
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-hairline bg-(--color-hairline) sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-nested-12 border border-hairline bg-(--color-hairline) sm:grid-cols-2 xl:grid-cols-4">
           {ranked.map((tool, rank) => {
             const values = series.map((p) => p[tool.tool]);
             const idle = tool.count === 0;
@@ -162,11 +162,11 @@ export default async function AdminUsagePage() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-2" title="Most active users" description="Ranked by total runs across every product" flush>
+        <Panel className="xl:col-span-2 nest-r-14 nest-b-1" title="Most active users" description="Ranked by total runs across every product" flush>
           {powerUsers.length === 0 ? (
             <p className="border-t border-hairline px-5 py-12 text-center text-[13px] text-subtle">No usage recorded yet.</p>
           ) : (
-            <Table>
+            <Table className="rounded-nested-14">
               <TableHead>
                 <TableRow>
                   <TableHeaderCell className="pl-5">User</TableHeaderCell>

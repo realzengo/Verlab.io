@@ -247,7 +247,7 @@ export function FontSelect<T extends CaptionFont | "auto">({
                 }}
                 className={cn(
                   TRAY_PANEL,
-                  "z-[120] overflow-y-auto overscroll-contain rounded-2xl p-1.5 outline-none [scrollbar-width:thin]"
+                  "z-[120] overflow-y-auto overscroll-contain rounded-2xl p-1.5 outline-none [scrollbar-width:thin] nest-r-16 nest-b-1 nest-p-1.5"
                 )}
               >
                 {options.map((id, index) => {
@@ -266,7 +266,7 @@ export function FontSelect<T extends CaptionFont | "auto">({
                         onPointerMove={() => setActive(index)}
                         onClick={() => choose(index)}
                         className={cn(
-                          "flex h-11 cursor-pointer select-none items-center gap-2.5 rounded-[10px] px-2.5 transition-colors duration-100",
+                          "flex h-11 cursor-pointer select-none items-center gap-2.5 rounded-nested-10 px-2.5 transition-colors duration-100",
                           index === active && "bg-(--app-fill)"
                         )}
                       >
