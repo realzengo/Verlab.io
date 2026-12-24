@@ -3,19 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { GLOBAL_REGION, refreshNicheVideoCache } from "@/lib/server/niche-video-refresh";
 import { NICHE_ORDER, type NicheName } from "@/lib/niches-catalog";
 import { serverError } from "@/lib/server/api-error";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 export const maxDuration = 300;
-
-function isAuthorized(request: NextRequest): boolean {
-  // Vercel Cron requests carry this header automatically when deployed there;
-  // fall back to a bearer token so the route can also be triggered manually
-  // (local testing, a different scheduler) via `Authorization: Bearer $CRON_SECRET`.
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 // YouTube search.list costs 100 quota units per niche keyword against
 // Google's default 10,000/day budget, so — unlike TikTok's cheap, frequent
@@ -28,7 +18,7 @@ const NICHES_PER_TICK = 2;
 const TARGET_COUNT_PER_NICHE = 60;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { createClient } from "@/lib/supabase/server";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
@@ -73,7 +74,8 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: `durationSeconds must be a number between 0 and ${MAX_DURATION_SECONDS}` }, { status: 400 });
   }
 
-  const { data: row, error: insertError } = await supabase
+  const admin = createAdminClient();
+  const { data: row, error: insertError } = await admin
     .from("video_generations")
     .insert({
       user_id: user.id,
@@ -105,16 +107,15 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   }
 
   const path = `${user.id}/${row.id}/output.mp4`;
-  const admin = createAdminClient();
   const { data: signed, error: signError } = await admin.storage.from(STORAGE_BUCKET).createSignedUploadUrl(path);
 
   if (signError || !signed) {
     console.error("[generate-video/edit/upload-source] Failed to create signed upload URL:", signError);
-    await supabase.from("video_generations").update({ status: "failed", error_message: "Could not prepare upload" }).eq("id", row.id);
+    await admin.from("video_generations").update({ status: "failed", error_message: "Could not prepare upload" }).eq("id", row.id);
     return NextResponse.json({ error: "Could not prepare upload" }, { status: 500 });
   }
 
-  await supabase.from("video_generations").update({ output_video_path: path }).eq("id", row.id);
+  await admin.from("video_generations").update({ output_video_path: path }).eq("id", row.id);
 
   return NextResponse.json({ id: row.id, signedUrl: signed.signedUrl, path: signed.path, token: signed.token });
 }
@@ -152,7 +153,7 @@ async function handlePATCH(request: NextRequest): Promise<NextResponse> {
     .eq("operation", "uploaded")
     .maybeSingle();
 
-  if (!row || !row.output_video_path) {
+  if (!row || !isOwnStoragePath(user.id, row.output_video_path)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
@@ -174,14 +175,14 @@ async function handlePATCH(request: NextRequest): Promise<NextResponse> {
 
   if (!header || !looksLikeVideo(header)) {
     await admin.storage.from(STORAGE_BUCKET).remove([row.output_video_path]);
-    await supabase
+    await admin
       .from("video_generations")
       .update({ status: "failed", error_message: "Uploaded file isn't a valid video." })
       .eq("id", row.id);
     return NextResponse.json({ error: "Uploaded file isn't a valid video." }, { status: 400 });
   }
 
-  const { error: updateError } = await supabase.from("video_generations").update({ status: "completed" }).eq("id", row.id);
+  const { error: updateError } = await admin.from("video_generations").update({ status: "completed" }).eq("id", row.id);
   if (updateError) {
     console.error("[generate-video/edit/upload-source] Failed to mark completed:", updateError);
     return NextResponse.json({ error: "Could not confirm upload" }, { status: 500 });

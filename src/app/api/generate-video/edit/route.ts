@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getVideoPromptEditCost } from "@/lib/config/pricing";
 import { getEditVideoModel } from "@/lib/config/video-models";
-import { getUserCredits } from "@/lib/server/credits";
+import { getAvailableCredits } from "@/lib/server/credits";
 import { submitVideoJob } from "@/lib/server/replicate-video";
 import { validateReferenceImage } from "@/lib/server/video-validation";
 import { describeGenerationFailure, GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
@@ -9,6 +9,7 @@ import { recordUsageEvent } from "@/lib/server/usage";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { isSafeFreeText, FREE_TEXT_MAX } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/server";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
@@ -98,7 +99,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   if (!sourceRow) {
     return NextResponse.json({ error: "Source video not found" }, { status: 404 });
   }
-  if (sourceRow.status !== "completed" || !sourceRow.output_video_path) {
+  if (sourceRow.status !== "completed" || !isOwnStoragePath(user.id, sourceRow.output_video_path)) {
     return NextResponse.json({ error: "Source video isn't ready yet" }, { status: 400 });
   }
 
@@ -122,7 +123,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   // Checked synchronously, same rationale as /api/generate-video's create
   // path: the response returns long before any render finishes.
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < totalCost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -171,7 +172,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // Each output is its own Replicate prediction, same rationale as Create's
   // loop in generate-video/route.ts.
   for (let i = 0; i < outputs!; i++) {
-    const { data: row, error: insertError } = await supabase
+    const { data: row, error: insertError } = await admin
       .from("video_generations")
       .insert({
         user_id: user.id,
@@ -196,10 +197,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
     try {
       const { predictionId } = await submitVideoJob(model.replicateModel, replicateInput, webhookUrl);
-      await supabase.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
+      await admin.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
       rowIds.push(row.id);
     } catch (submitError) {
-      await supabase
+      await admin
         .from("video_generations")
         .update({ status: "failed", ...describeGenerationFailure("generate-video/edit", submitError) })
         .eq("id", row.id);

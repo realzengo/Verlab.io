@@ -7,24 +7,13 @@ import {
 } from "@/lib/server/niche-video-backfill";
 import type { VideoPlatform } from "@/lib/server/niche-video-refresh";
 import { serverError } from "@/lib/server/api-error";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // Deep, multi-niche backfill: pulls a lot more per niche than the routine
 // crons (see BACKFILL_TARGET in niche-video-backfill.ts), so a single tick
 // can run long. 300s matches the ceiling already used by the other
 // deep-scrape admin routes (ingest-youtube, ingest-tiktok).
 export const maxDuration = 300;
-
-function isAuthorized(request: NextRequest): boolean {
-  // Vercel Cron requests carry this header automatically when deployed there;
-  // fall back to a bearer token so the route can also be triggered manually
-  // (local testing, or to fast-forward a cold table right now) via
-  // `Authorization: Bearer $CRON_SECRET`.
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 function parsePlatforms(request: NextRequest): VideoPlatform[] {
   const raw = request.nextUrl.searchParams.get("platform");
@@ -53,7 +42,7 @@ function parseNichesPerTick(request: NextRequest): number {
  * whole catalog instead of hammering the same few niches.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

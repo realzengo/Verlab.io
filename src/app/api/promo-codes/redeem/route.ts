@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { grantCredits } from "@/lib/server/credits";
-import { PromoCodeError, validateAndUsePromoCode } from "@/lib/server/promo-codes";
+import { PromoCodeError, releasePromoCode, validateAndUsePromoCode } from "@/lib/server/promo-codes";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
+import { serverError } from "@/lib/server/api-error";
 import { isValidCode } from "@/lib/validation";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -41,7 +42,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const redemption = await validateAndUsePromoCode(body.code.trim(), user.id);
 
     if (redemption.rewardType === "credits") {
-      const balance = await grantCredits(user.id, redemption.rewardValue, "Promo code redemption", "promo.redeem");
+      let balance: number;
+      try {
+        balance = await grantCredits(user.id, redemption.rewardValue, "Promo code redemption", "promo.redeem");
+      } catch (grantError) {
+        // Nothing was granted, so give the code back: it can be used only once.
+        await releasePromoCode(body.code.trim(), user.id);
+        throw grantError;
+      }
       return NextResponse.json({ rewardType: redemption.rewardType, rewardValue: redemption.rewardValue, balance });
     }
 
@@ -50,7 +58,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (error instanceof PromoCodeError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    const message = error instanceof Error ? error.message : "Could not redeem promo code";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverError("promo-codes/redeem", error, "Could not redeem promo code. Please try again.");
   }
 }

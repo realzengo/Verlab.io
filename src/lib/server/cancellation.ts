@@ -135,3 +135,30 @@ export async function submitCancellation(
 
   return { effectiveDate: periodEndIso(membership as Membership) };
 }
+
+/** Statuses that will never charge again: nothing to cancel. */
+const ENDED_STATUSES = new Set(["canceled", "canceling", "expired", "completed"]);
+
+/**
+ * Ends the subscription right away, for an account about to be deleted (there
+ * is no one left to use the rest of the period). Asks Whop for the real status
+ * instead of trusting our copy. Throws if it might still be charging.
+ */
+export async function cancelMembershipForDeletedAccount(userId: string): Promise<void> {
+  const { data, error } = await createAdminClient().from("profiles").select("subscription_id").eq("id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  const subscriptionId = data?.subscription_id as string | null | undefined;
+  // Ids from the billing provider before Whop have nothing left to cancel there.
+  if (!subscriptionId?.startsWith("mem_")) return;
+
+  const client = getWhopClient();
+  let membership;
+  try {
+    membership = await client.memberships.retrieve(subscriptionId);
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return; // gone at Whop too
+    throw error;
+  }
+  if (ENDED_STATUSES.has(membership.status)) return;
+  await client.memberships.cancel(subscriptionId, { cancellation_mode: "immediate" });
+}

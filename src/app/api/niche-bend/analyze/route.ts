@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
 import { createJob } from "@/lib/server/niche-bend-job-store";
-import { getUserCredits } from "@/lib/server/credits";
+import { getAvailableCredits } from "@/lib/server/credits";
 import { recordUsageEvent } from "@/lib/server/usage";
 import { createClient } from "@/lib/supabase/server";
 import { withApiLogging } from "@/lib/server/api-logging";
@@ -84,7 +84,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // on the most expensive one here. This only ever over-protects margin,
   // never under-protects it -- the real, branch-specific charge happens
   // inside runPipeline (see niche-bend-job-store.ts).
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < TOOL_CREDIT_COSTS.nicheBend.analyzeScrape) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }

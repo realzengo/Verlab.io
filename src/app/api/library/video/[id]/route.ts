@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { withApiLogging } from "@/lib/server/api-logging";
 
@@ -44,6 +45,7 @@ async function handleGET(
     .from("video_generations")
     .select("status, output_video_path, thumbnail_path")
     .eq("id", id)
+    .eq("user_id", user.id)
     .maybeSingle();
 
   if (!data) {
@@ -53,7 +55,7 @@ async function handleGET(
   const wantsThumbnail = request.nextUrl.searchParams.get("variant") === "thumbnail";
   const path = wantsThumbnail ? data.thumbnail_path : data.output_video_path;
 
-  if (data.status !== "completed" || !path) {
+  if (data.status !== "completed" || !isOwnStoragePath(user.id, path)) {
     return NextResponse.json({ error: "That video isn't ready yet" }, { status: 400 });
   }
 
@@ -83,7 +85,7 @@ async function handleGET(
   if (contentLength) headers.set("Content-Length", contentLength);
   const contentRange = upstream.headers.get("content-range");
   if (contentRange) headers.set("Content-Range", contentRange);
-  if (wantsDownload) headers.set("Content-Disposition", `attachment; filename="clypa-${id}.mp4"`);
+  if (wantsDownload) headers.set("Content-Disposition", `attachment; filename="verlab-${id}.mp4"`);
 
   return new NextResponse(upstream.body, { status: upstream.status, headers });
 }
@@ -122,7 +124,7 @@ async function handleDELETE(
     return NextResponse.json({ error: "Could not delete video" }, { status: 500 });
   }
 
-  const paths = [data.output_video_path, data.thumbnail_path].filter((p): p is string => Boolean(p));
+  const paths = [data.output_video_path, data.thumbnail_path].filter((p): p is string => isOwnStoragePath(user.id, p));
   if (paths.length > 0) {
     const admin = createAdminClient();
     const { error: storageError } = await admin.storage.from(STORAGE_BUCKET).remove(paths);

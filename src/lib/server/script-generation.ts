@@ -1,5 +1,6 @@
 import { streamText, type LanguageModel, type ModelMessage } from "ai";
 import { OPENROUTER_INSTRUCT_MODEL, OPENROUTER_MAX_OUTPUT_TOKENS, openrouterInstructModel } from "@/lib/server/openrouter-client";
+import { isProviderAccountError, reportProviderOutage } from "@/lib/server/provider-alerts";
 import { CLAUDE_MAX_OUTPUT_TOKENS, anthropicModel } from "@/lib/server/anthropic-client";
 
 // Shared between the streaming web route (api/generate-script) and the MCP
@@ -9,6 +10,40 @@ export const MODEL_CANDIDATES: { model: LanguageModel; maxOutputTokens: number; 
   { model: openrouterInstructModel, maxOutputTokens: OPENROUTER_MAX_OUTPUT_TOKENS, label: OPENROUTER_INSTRUCT_MODEL },
   { model: anthropicModel, maxOutputTokens: CLAUDE_MAX_OUTPUT_TOKENS, label: "claude-sonnet-5" },
 ];
+
+/**
+ * Streams one model's answer and throws if it failed. The SDK never throws
+ * from `textStream`: a refused or dropped request just ends it, possibly with
+ * no text at all, which used to read as a finished script -- charged, nothing
+ * written, and the fallback model never tried.
+ */
+export async function* streamScriptCandidate(
+  candidate: (typeof MODEL_CANDIDATES)[number],
+  system: string,
+  messages: ModelMessage[]
+): AsyncGenerator<string> {
+  let failure: unknown = null;
+  let hasText = false;
+  const result = streamText({
+    model: candidate.model,
+    system,
+    messages,
+    maxOutputTokens: candidate.maxOutputTokens,
+    onError({ error }) {
+      failure = error ?? new Error("Unknown model error");
+    },
+  });
+  for await (const chunk of result.textStream) {
+    if (chunk) hasText = true;
+    yield chunk;
+  }
+  if (!failure && !hasText) failure = new Error("The model returned no text");
+  if (failure) {
+    const detail = failure instanceof Error ? failure.message : String(failure);
+    if (isProviderAccountError(detail)) reportProviderOutage(`scripts (${candidate.label})`, detail);
+    throw failure;
+  }
+}
 
 // CRITICAL: This is the absolute system prompt for script generation.
 // Do not alter without explicit user sign-off -- it contains precise rules
@@ -175,15 +210,9 @@ ${currentScript}
 export async function generateScriptText(systemPrompt: string, messages: ModelMessage[]): Promise<string> {
   for (const candidate of MODEL_CANDIDATES) {
     try {
-      const result = streamText({
-        model: candidate.model,
-        system: systemPrompt,
-        messages,
-        maxOutputTokens: candidate.maxOutputTokens,
-      });
-
-      const text = await result.text;
-      if (text) return text;
+      let text = "";
+      for await (const chunk of streamScriptCandidate(candidate, systemPrompt, messages)) text += chunk;
+      return text;
     } catch (error) {
       console.error(`generate-script (mcp): ${candidate.label} failed`, error);
     }

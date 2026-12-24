@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runNicheVideoEnrichmentTick } from "@/lib/server/niche-video-enrichment";
 import { serverError } from "@/lib/server/api-error";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // Matches the ceiling niche-videos-backfill/route.ts uses for the same
 // reason: a transcript fetch + Gemini pass per video, run across a batch,
@@ -10,16 +11,6 @@ export const maxDuration = 300;
 
 const DEFAULT_BATCH_SIZE = 25;
 const MAX_BATCH_SIZE = 100;
-
-function isAuthorized(request: NextRequest): boolean {
-  // Vercel Cron requests carry this header automatically when deployed there;
-  // fall back to a bearer token so the route can also be triggered manually.
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 function parseBatchSize(request: NextRequest): number {
   const raw = Number(request.nextUrl.searchParams.get("batchSize"));
@@ -39,7 +30,7 @@ function parseBatchSize(request: NextRequest): number {
  *     -H "Authorization: Bearer $CRON_SECRET"
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

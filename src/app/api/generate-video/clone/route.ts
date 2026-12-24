@@ -9,7 +9,7 @@ import {
   type CloneRequestBase,
   type CloneResolution,
 } from "@/lib/config/video-models";
-import { getUserCredits } from "@/lib/server/credits";
+import { getAvailableCredits } from "@/lib/server/credits";
 import { submitVideoJob } from "@/lib/server/replicate-video";
 import { buildCloneSubmission, CLONE_INPUT_URL_TTL_SECONDS, type CloneJobParams } from "@/lib/server/video-clone";
 import { readMp4DurationSeconds } from "@/lib/server/mp4-duration";
@@ -20,6 +20,7 @@ import { withApiLogging } from "@/lib/server/api-logging";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { isSafeFreeText } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/server";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
@@ -125,7 +126,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   if (!sourceRow) {
     return NextResponse.json({ error: "Source video not found" }, { status: 404 });
   }
-  if (sourceRow.status !== "completed" || !sourceRow.output_video_path) {
+  if (sourceRow.status !== "completed" || !isOwnStoragePath(user.id, sourceRow.output_video_path)) {
     return NextResponse.json({ error: "Source video isn't ready yet" }, { status: 400 });
   }
   // Uploads from before in-browser conversion keep whatever quirks their
@@ -183,7 +184,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   // Checked synchronously, same rationale as /api/generate-video's create
   // path: charging happens only once the final render lands.
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < cost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -212,7 +213,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     frameImage,
   });
 
-  const { data: row, error: insertError } = await supabase
+  const { data: row, error: insertError } = await admin
     .from("video_generations")
     .insert({
       user_id: user.id,
@@ -242,10 +243,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   try {
     const { predictionId } = await submitVideoJob(submission.replicateModel, submission.input, webhookUrl);
-    await supabase.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
+    await admin.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
   } catch (submitError) {
     const failure = describeGenerationFailure("generate-video/clone", submitError);
-    await supabase.from("video_generations").update({ status: "failed", ...failure }).eq("id", row.id);
+    await admin.from("video_generations").update({ status: "failed", ...failure }).eq("id", row.id);
     return NextResponse.json({ error: failure.error_message }, { status: 500 });
   }
 

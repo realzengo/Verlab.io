@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createAdminClient, removeUserStorageObjects } from "@/lib/supabase/admin";
+import { cancelMembershipForDeletedAccount } from "@/lib/server/cancellation";
+import { reportBillingError } from "@/lib/server/billing-alerts";
 import { serverError } from "@/lib/server/api-error";
 
 // Every per-user Storage bucket in the app -- see each bucket's own
@@ -26,6 +28,19 @@ export async function DELETE() {
     return NextResponse.json(
       { error: "Server is missing SUPABASE_SERVICE_ROLE_KEY" },
       { status: 500 }
+    );
+  }
+
+  // The subscription lives at the payment provider, so deleting our rows
+  // doesn't stop it: end it first, or the card keeps being charged for an
+  // account that no longer exists. If that fails, nothing is deleted.
+  try {
+    await cancelMembershipForDeletedAccount(user.id);
+  } catch (cancelError) {
+    await reportBillingError({ source: "account_delete", stage: "cancel_membership", error: cancelError, userId: user.id });
+    return NextResponse.json(
+      { error: "We couldn't cancel your subscription, so your account wasn't deleted. Try again in a few minutes or contact support." },
+      { status: 502 }
     );
   }
 

@@ -1,23 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-// Same rationale as niches/refresh and trending-videos/refresh -- Vercel
-// Cron requests carry x-vercel-cron automatically; the bearer fallback lets
-// this be triggered manually (local testing, a different scheduler).
-function isAuthorized(request: NextRequest): boolean {
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // Retention window for both instrumentation tables -- bounds their growth
 // without a separate prune cron, since this one already runs every 5 min.
 const RETENTION_DAYS = 35;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

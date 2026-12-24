@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getModel, parseTtsSettings, readStoredTtsSettings, serializeTtsSettings } from "@/lib/config/elevenlabs";
 import { getVoiceoverSegmentCost } from "@/lib/config/pricing";
-import { chargeUser, getUserCredits } from "@/lib/server/credits";
+import { chargeOnDelivery, getAvailableCredits } from "@/lib/server/credits";
 import { estimateDurationSeconds } from "@/lib/server/fal-elevenlabs-tts";
 import { generateSpeechForVoice, isValidVoiceId } from "@/lib/server/voice-resolution";
 import { splitScript } from "@/lib/server/voiceover-segmentation";
@@ -12,6 +12,7 @@ import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { sweepStaleRows } from "@/lib/server/generation-sweep";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
 import { describeGenerationFailure } from "@/lib/server/generation-error";
@@ -125,7 +126,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
     }
     if (!data) return NextResponse.json({ generations: [] });
 
-    await sweepStaleRows(supabase, "voiceover_generations", [data], STALE_STATUSES, STALE_GENERATING_MS);
+    await sweepStaleRows("voiceover_generations", [data], STALE_STATUSES, STALE_GENERATING_MS);
     return NextResponse.json({ generations: [data] });
   }
 
@@ -158,7 +159,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
     return serverError("generate-voiceover GET (history)", error);
   }
 
-  await sweepStaleRows(supabase, "voiceover_generations", data, STALE_STATUSES, STALE_GENERATING_MS);
+  await sweepStaleRows("voiceover_generations", data, STALE_STATUSES, STALE_GENERATING_MS);
   return NextResponse.json({ generations: (data as HistoryListRow[]).map(toHistoryListItem) });
 }
 
@@ -194,9 +195,10 @@ async function handleDELETE(request: NextRequest): Promise<NextResponse> {
   }
 
   const segments: VoiceoverSegment[] = Array.isArray(row.segments) ? row.segments : [];
-  if (segments.length > 0) {
+  const audioPaths = segments.map((s) => s.audioPath).filter((path) => isOwnStoragePath(user.id, path));
+  if (audioPaths.length > 0) {
     const admin = createAdminClient();
-    const { error: storageError } = await admin.storage.from(STORAGE_BUCKET).remove(segments.map((s) => s.audioPath));
+    const { error: storageError } = await admin.storage.from(STORAGE_BUCKET).remove(audioPaths);
     // The row is already deleted -- orphaned Storage objects are cleaned up
     // later, not a reason to report the delete as failed (same posture as
     // the per-segment DELETE in [id]/segments/[index]/route.ts).
@@ -272,12 +274,13 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // Checked synchronously, same rationale as generate-image/route.ts: the
   // response below is sent before generation finishes, so a balance check
   // made later (inside after()) would have no way to tell the client "insufficient credits" with a 402.
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < cost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
 
-  const { data: row, error: insertError } = await supabase
+  const admin = createAdminClient();
+  const { data: row, error: insertError } = await admin
     .from("voiceover_generations")
     .insert({
       user_id: user.id,
@@ -299,7 +302,6 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   }
 
   after(async () => {
-    const admin = createAdminClient();
     // Tracked outside the try block so the catch below can still find (and
     // remove) whichever segments finished uploading before a sibling
     // segment's TTS call or upload threw -- mapWithConcurrency rejects the
@@ -338,13 +340,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
         return { index, text, audioPath, durationSeconds: estimateDurationSeconds(text, settings.voiceSettings.speed) };
       });
 
-      try {
-        await chargeUser(user.id, cost, "Voiceover Generation", `voiceover.${settings.modelId}`);
-      } catch (creditError) {
-        // Audio is already generated and stored -- a ledger failure here
-        // shouldn't undo that, same posture as generate-image/route.ts.
-        console.error("[credits] Failed to deduct for voiceover generation:", creditError);
-      }
+      await chargeOnDelivery(user.id, cost, "Voiceover Generation", `voiceover.${settings.modelId}`);
 
       await admin.from("voiceover_generations").update({ segments, status: "completed" }).eq("id", row.id);
       void recordUsageEvent("voiceover", user.id, { voiceId, modelId: settings.modelId, generationMode, segments: segments.length });

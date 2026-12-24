@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowUpCircle,
@@ -23,6 +22,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { SignOutScreen, signOutAndLeave } from "@/components/dashboard/SignOutScreen";
 import { cn } from "@/lib/utils";
 
 interface CreditsSummary {
@@ -70,9 +70,9 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [summary, setSummary] = useState<CreditsSummary | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
   const { theme, setTheme } = useTheme();
 
   const name = displayName(user);
@@ -136,10 +136,12 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
   }, [isOpen, isPaywalled, refreshSummary]);
 
   async function handleLogout() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+    if (isSigningOut) return;
+    // The screen goes up before anything is cleared, so the menu never shows
+    // a signed-out "?" profile while the redirect catches up.
+    setIsSigningOut(true);
+    setIsOpen(false);
+    await signOutAndLeave();
   }
 
   return (
@@ -272,6 +274,7 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
       )}
 
       {!isPaywalled && <UpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />}
+      {isSigningOut && <SignOutScreen />}
     </div>
   );
 }

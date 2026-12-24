@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMcpMediaKind, verifyMediaSignature } from "@/lib/server/mcp/links";
 
@@ -65,18 +66,18 @@ async function redirectToStorage(bucket: string, path: string, downloadName: str
 }
 
 async function serveVoiceover(id: string, index: number, download: boolean): Promise<Response> {
-  const { data } = await createAdminClient().from("voiceover_generations").select("title, segments").eq("id", id).maybeSingle();
+  const { data } = await createAdminClient().from("voiceover_generations").select("user_id, title, segments").eq("id", id).maybeSingle();
   const segments: { audioPath?: string }[] = Array.isArray(data?.segments) ? data.segments : [];
   const path = segments[index]?.audioPath;
-  if (!path) return notFound();
+  if (!path || !isOwnStoragePath(data?.user_id, path)) return notFound();
   const extension = path.split(".").pop() ?? "mp3";
   const name = safeFilename(String(data?.title ?? ""), "Verlab voiceover");
   return redirectToStorage("voiceovers", path, download ? `${name}${segments.length > 1 ? ` part ${index + 1}` : ""}.${extension}` : null);
 }
 
 async function serveVideo(id: string, download: boolean): Promise<Response> {
-  const { data } = await createAdminClient().from("video_generations").select("output_video_path, status").eq("id", id).maybeSingle();
-  if (!data?.output_video_path || data.status !== "completed") return notFound();
+  const { data } = await createAdminClient().from("video_generations").select("user_id, output_video_path, status").eq("id", id).maybeSingle();
+  if (!data || !isOwnStoragePath(data.user_id, data.output_video_path) || data.status !== "completed") return notFound();
   return redirectToStorage("videos", data.output_video_path, download ? `verlab-video-${id.slice(0, 8)}.mp4` : null);
 }
 

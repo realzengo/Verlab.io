@@ -5,7 +5,7 @@ import { getVideoGenerationCost } from "@/lib/config/pricing";
 import { DEFAULT_VIDEO_MODEL, VIDEO_MODELS, getVideoModel, type VideoModelConfig } from "@/lib/config/video-models";
 import { submitVideoJob } from "@/lib/server/replicate-video";
 import { buildReplicateCreateInput } from "@/lib/server/video-create-input";
-import { advanceVideoJob, VIDEO_JOB_COLUMNS, type VideoJobRow } from "@/lib/server/video-jobs";
+import { CLONE_STALE_JOB_MS, STALE_JOB_MS, advanceVideoJob, VIDEO_JOB_COLUMNS, type VideoJobRow } from "@/lib/server/video-jobs";
 import { describeGenerationFailure } from "@/lib/server/generation-error";
 import { recordUsageEvent } from "@/lib/server/usage";
 import { checkRateLimit } from "@/lib/server/rate-limit";
@@ -30,10 +30,6 @@ import {
 // idempotent, charges exactly once on completion). That means completion
 // never depends on the webhook reaching us, and nothing is charged for a
 // render that fails.
-
-// Same windows as /api/generate-video's stale sweep.
-const STALE_JOB_MS = 20 * 60 * 1000;
-const CLONE_STALE_JOB_MS = 40 * 60 * 1000;
 
 const WEBHOOK_URL = MCP_PUBLIC_ORIGIN.startsWith("https://") ? `${MCP_PUBLIC_ORIGIN}/api/webhooks/replicate` : undefined;
 
@@ -72,7 +68,6 @@ interface VideoRow extends VideoJobRow {
   prompt: string | null;
   output_video_path: string | null;
   error_message: string | null;
-  created_at: string;
 }
 
 function videoPayload(row: VideoRow) {
@@ -201,7 +196,7 @@ const generateVideoTool: McpToolDefinition = {
         credits_quoted: cost,
         status: "queued",
       })
-      .select(`${VIDEO_JOB_COLUMNS}, prompt, output_video_path, error_message, created_at`)
+      .select(`${VIDEO_JOB_COLUMNS}, prompt, output_video_path, error_message`)
       .single<VideoRow>();
     if (insertError || !row) return errorResult("Couldn't start the video. Please try again.");
 
@@ -241,7 +236,7 @@ const checkVideoStatusTool: McpToolDefinition = {
     if (!UUID_PATTERN.test(id)) return errorResult("That isn't a valid video id.", "invalid_input");
 
     const admin = createAdminClient();
-    const select = `${VIDEO_JOB_COLUMNS}, prompt, output_video_path, error_message, created_at`;
+    const select = `${VIDEO_JOB_COLUMNS}, prompt, output_video_path, error_message`;
     const load = () => admin.from("video_generations").select(select).eq("id", id).eq("user_id", userId).maybeSingle<VideoRow>();
 
     let { data: row } = await load();

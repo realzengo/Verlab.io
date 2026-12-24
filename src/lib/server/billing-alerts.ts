@@ -1,7 +1,7 @@
 import "server-only";
 import { PostHog } from "posthog-node";
 
-export type BillingAlertSource = "whop_webhook" | "whop_sync_cron" | "payment_failed_email";
+export type BillingAlertSource = "whop_webhook" | "whop_sync_cron" | "payment_failed_email" | "account_delete";
 
 export interface BillingAlert {
   source: BillingAlertSource;

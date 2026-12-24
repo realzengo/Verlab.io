@@ -12,7 +12,7 @@ import {
   VOICE_CLONING_ENABLED,
   type CloneLanguage,
 } from "@/lib/config/voices";
-import { chargeUser, getUserCredits } from "@/lib/server/credits";
+import { chargeUser, getAvailableCredits } from "@/lib/server/credits";
 import { createVoiceClone, ReplicateVoiceCloneError } from "@/lib/server/replicate-voice-clone";
 import { generateSpeechForClonedVoice } from "@/lib/server/replicate-voice-clone-tts";
 import { listClones, saveClone, saveClonePreview, SAMPLE_BUCKET, toSummary, type CloneSampleSource, type VoiceCloneRecord } from "@/lib/server/voice-clones";
@@ -162,7 +162,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     }
 
     const cost = getVoiceCloneCost();
-    if ((await getUserCredits(user.id)) < cost) return badRequest("Insufficient credits", 402);
+    if ((await getAvailableCredits(user.id)) < cost) return badRequest("Insufficient credits", 402);
 
     // One short-lived URL serves both the header check and MiniMax's
     // download -- its path ends in the real extension, which MiniMax needs.

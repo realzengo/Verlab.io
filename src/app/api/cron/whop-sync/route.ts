@@ -2,15 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { ensureWhopWebhookEnabled } from "@/lib/server/whop-sync";
 import { reconcileWhopRange } from "@/lib/server/whop-reconcile-range";
 import { reportBillingError } from "@/lib/server/billing-alerts";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 export const maxDuration = 300;
-
-function isAuthorized(request: NextRequest): boolean {
-  if (request.headers.get("x-vercel-cron")) return true;
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 /** Overlapping windows are free: every write dedupes on Whop's own ids. */
 const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
@@ -26,7 +20,7 @@ const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
  * shows on the admin within minutes.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

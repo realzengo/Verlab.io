@@ -2,20 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { advanceVideoJob, VIDEO_JOB_COLUMNS, type VideoJobRow } from "@/lib/server/video-jobs";
 import { serverError } from "@/lib/server/api-error";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 export const maxDuration = 120;
-
-// Same auth pattern as /api/cron/health-check -- Vercel Cron requests carry
-// x-vercel-cron automatically; the bearer fallback lets this be triggered
-// manually (local testing, a different scheduler). Registered in
-// vercel.json.
-function isAuthorized(request: NextRequest): boolean {
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 /**
  * Backstop for /api/webhooks/replicate: actively polls Replicate for the
@@ -27,7 +16,7 @@ function isAuthorized(request: NextRequest): boolean {
  * tight interval without risking a double charge.
  */
 async function handle(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

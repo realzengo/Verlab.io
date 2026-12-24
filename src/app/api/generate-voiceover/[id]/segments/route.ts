@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import type { VoiceoverSegment } from "../../route";
 import { getModel, readStoredTtsSettings } from "@/lib/config/elevenlabs";
 import { getVoiceoverSegmentCost } from "@/lib/config/pricing";
-import { chargeUser, getUserCredits } from "@/lib/server/credits";
+import { chargeUser, getAvailableCredits } from "@/lib/server/credits";
 import { estimateDurationSeconds } from "@/lib/server/fal-elevenlabs-tts";
 import { generateSpeechForVoice } from "@/lib/server/voice-resolution";
 import { withApiLogging } from "@/lib/server/api-logging";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
-import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { describeGenerationFailure } from "@/lib/server/generation-error";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
-export const maxDuration = 60;
+export const maxDuration = 120; // above the TTS call's own 90s timeout;
 
 const STORAGE_BUCKET = "voiceovers";
 const MAX_SEGMENT_CHARS = 1000;
@@ -37,6 +38,10 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`voiceover-segment:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: AddSegmentRequestBody;
   try {
@@ -76,7 +81,7 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
   const costMultiplier = getModel(settings.modelId)?.costMultiplier ?? 1;
 
   const cost = getVoiceoverSegmentCost(text.length, costMultiplier);
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < cost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -92,8 +97,7 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
       userId: user.id,
     });
     const extension = speech.contentType.includes("wav") ? "wav" : "mp3";
-    const newPosition = existingSegments.length;
-    const audioPath = `${user.id}/${row.id}/${newPosition}-${Date.now()}.${extension}`;
+    const audioPath = `${user.id}/${row.id}/${existingSegments.length}-${Date.now()}.${extension}`;
 
     const admin = createAdminClient();
     await ensureBucket(admin, STORAGE_BUCKET, {
@@ -106,10 +110,14 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
       .upload(audioPath, speech.bytes, { contentType: speech.contentType, upsert: true });
     if (uploadError) throw new Error(`Voiceover storage upload failed: ${uploadError.message}`);
 
+    // Read again: the speech took seconds, and another edit may have landed.
+    const { data: latest } = await admin.from("voiceover_generations").select("segments").eq("id", row.id).eq("user_id", user.id).maybeSingle();
+    const currentSegments: VoiceoverSegment[] = Array.isArray(latest?.segments) ? latest.segments : existingSegments;
+    const newPosition = currentSegments.length;
     const newSegment: VoiceoverSegment = { index: newPosition, text, audioPath, durationSeconds: estimateDurationSeconds(text, settings.voiceSettings.speed) };
-    const segments = [...existingSegments, newSegment];
+    const segments = [...currentSegments, newSegment];
 
-    const { error: updateError } = await supabase.from("voiceover_generations").update({ segments }).eq("id", row.id).eq("user_id", user.id);
+    const { error: updateError } = await admin.from("voiceover_generations").update({ segments }).eq("id", row.id).eq("user_id", user.id);
     if (updateError) {
       // The audio is already uploaded, but the row was never updated to
       // point at it -- nothing else will ever reference audioPath, so it's
@@ -129,8 +137,7 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({ segment: newSegment, position: newPosition });
   } catch (error) {
-    console.error("[generate-voiceover/segments] Failed to add segment:", error);
-    return NextResponse.json({ error: GENERIC_GENERATION_ERROR }, { status: 500 });
+    return NextResponse.json({ error: describeGenerationFailure("generate-voiceover/segments", error).error_message }, { status: 500 });
   }
 }
 

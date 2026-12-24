@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { chargeUser } from "@/lib/server/credits";
+import { chargeOnDelivery } from "@/lib/server/credits";
 import { recordUsageEvent } from "@/lib/server/usage";
 import { getImageGenerationCost, slugifyModelName } from "@/lib/config/pricing";
 import { generateImages, IMAGE_MODEL_MAP, resolveQualityModel } from "@/lib/server/cloudflare-image";
@@ -120,10 +120,8 @@ const generateImageTool: McpToolDefinition = {
           resolution,
           referenceImages: referenceImages.length ? referenceImages : undefined,
         });
+        await chargeOnDelivery(userId, cost, "Image Generation", `image.${slugifyModelName(resolvedModel)}`);
         await admin.from("image_generations").update({ images, status: "completed" }).eq("id", row.id);
-        await chargeUser(userId, cost, "Image Generation", `image.${slugifyModelName(resolvedModel)}`).catch((error) =>
-          console.error("[mcp/generate_image] charge failed:", error)
-        );
         recordUsageEvent("image", userId, { model, aspectRatio, outputs, source: "mcp" });
         return images.length;
       },

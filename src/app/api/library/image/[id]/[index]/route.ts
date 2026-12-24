@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { NextRequest, NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
@@ -109,7 +110,7 @@ async function handleDELETE(
   const { error } =
     remaining.length === 0
       ? await supabase.from("image_generations").delete().eq("id", id).eq("user_id", user.id)
-      : await supabase
+      : await createAdminClient()
           .from("image_generations")
           .update({ images: remaining, outputs: remaining.length })
           .eq("id", id)

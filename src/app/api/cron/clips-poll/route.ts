@@ -1,19 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { advanceWorkingClipProjects } from "@/lib/server/clips/projects";
 import { serverError } from "@/lib/server/api-error";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // A sweep can run a moment-finding LLM pass inline (~70s for an hour of
 // transcript, longer for 3 hours).
 export const maxDuration = 300;
-
-// Same auth pattern as /api/cron/video-poll. Registered in vercel.json.
-function isAuthorized(request: NextRequest): boolean {
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
 
 /**
  * Backstop for /api/webhooks/replicate on clip projects: moves every working
@@ -23,7 +15,7 @@ function isAuthorized(request: NextRequest): boolean {
  * (projects.ts), so overlapping with the webhook or a page poll is harmless.
  */
 async function handle(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

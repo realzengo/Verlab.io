@@ -3,12 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { generateImages, IMAGE_MODEL_MAP, resolveQualityModel } from "@/lib/server/cloudflare-image";
 import { getImageGenerationCost, slugifyModelName, type ImageQuality, type ImageResolution } from "@/lib/config/pricing";
-import { chargeUser, getUserCredits } from "@/lib/server/credits";
+import { chargeOnDelivery, getAvailableCredits } from "@/lib/server/credits";
 import { recordUsageEvent } from "@/lib/server/usage";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { sweepStaleRows } from "@/lib/server/generation-sweep";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { describeGenerationFailure } from "@/lib/server/generation-error";
 import { isSafeFreeText } from "@/lib/validation";
@@ -91,7 +92,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ generations: [] });
     }
 
-    await sweepStaleRows(supabase, "image_generations", [data], STALE_STATUSES, STALE_GENERATING_MS);
+    await sweepStaleRows("image_generations", [data], STALE_STATUSES, STALE_GENERATING_MS);
     return NextResponse.json({ generations: [data] });
   }
 
@@ -105,7 +106,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
     return serverError("generate-image GET (history)", error);
   }
 
-  await sweepStaleRows(supabase, "image_generations", data, STALE_STATUSES, STALE_GENERATING_MS);
+  await sweepStaleRows("image_generations", data, STALE_STATUSES, STALE_GENERATING_MS);
 
   return NextResponse.json({ generations: data });
 }
@@ -223,7 +224,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // the response for this request is sent before generation finishes — by
   // the time we'd know the balance was too low in the background, there'd
   // be no way left to tell the client with a 402.
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < cost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -237,7 +238,8 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // find out. Instead, insert a `generating` row and respond immediately;
   // the client polls GET for this row's status the same way niche-bend jobs
   // are polled (see niche-bend-job-store.ts).
-  const { data: row, error: insertError } = await supabase
+  const admin = createAdminClient();
+  const { data: row, error: insertError } = await admin
     .from("image_generations")
     .insert({
       user_id: user.id,
@@ -269,17 +271,13 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
         resolution: resolution as "512px" | "1K" | "2K" | "4K",
         referenceImages,
       });
+      // Several images started at once can each fit the balance but not all
+      // together; one the balance no longer covers fails instead of being free.
+      await chargeOnDelivery(user.id, cost, "Image Generation", `image.${slugifyModelName(resolvedModel)}`);
       recordUsageEvent("image", user.id, { model, aspectRatio, outputs });
-      try {
-        await chargeUser(user.id, cost, "Image Generation", `image.${slugifyModelName(resolvedModel)}`);
-      } catch (creditError) {
-        // The image was already generated (Cloudflare already spent) — a
-        // ledger failure here shouldn't undo that or fail the request.
-        console.error("[credits] Failed to deduct for image generation:", creditError);
-      }
-      await supabase.from("image_generations").update({ images, status: "completed" }).eq("id", row.id);
+      await admin.from("image_generations").update({ images, status: "completed" }).eq("id", row.id);
     } catch (error) {
-      await supabase
+      await admin
         .from("image_generations")
         .update({ status: "failed", ...describeGenerationFailure("generate-image", error) })
         .eq("id", row.id);

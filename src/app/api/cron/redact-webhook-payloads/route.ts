@@ -1,16 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-// Same rationale as niches/refresh and trending-videos/refresh -- Vercel
-// Cron requests carry x-vercel-cron automatically; the bearer fallback lets
-// this be triggered manually (local testing, a different scheduler).
-function isAuthorized(request: NextRequest): boolean {
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // whop_webhook_events.payload embeds customer PII (name, email, billing
 // metadata) inside Whop's raw webhook JSON. The admin revenue dashboard
@@ -30,7 +20,7 @@ function isAuthorized(request: NextRequest): boolean {
 const RETENTION_DAYS = 400;
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

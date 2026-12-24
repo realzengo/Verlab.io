@@ -628,7 +628,7 @@ export async function getApiErrorRate(): Promise<{ errorRatePct: number | null; 
 
   const [totalRequests, errorCount] = await Promise.all([
     countRows("api_request_log", (q) => q.gte("created_at", since24h)),
-    countRows("api_request_log", (q) => q.gte("created_at", since24h).eq("is_error", true)),
+    countRows("api_request_log", (q) => q.gte("created_at", since24h).gte("status", 500)),
   ]);
   if (totalRequests === 0) return { errorRatePct: null, totalRequests: 0 };
   return { errorRatePct: Number(((errorCount / totalRequests) * 100).toFixed(2)), totalRequests };
@@ -661,7 +661,8 @@ export async function getEndpointHealthToday(): Promise<ApiEndpointHealth[]> {
     const bucket =
       byEndpoint.get(key) ?? { endpoint: row.endpoint, method: row.method, durations: [] as number[], errors: 0 };
     bucket.durations.push(row.duration_ms);
-    if (row.status >= 400) bucket.errors += 1;
+    // 4xx is the caller's side (no plan, bad input, no credits), not a fault.
+    if (row.status >= 500) bucket.errors += 1;
     byEndpoint.set(key, bucket);
   }
 

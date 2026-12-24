@@ -11,6 +11,7 @@ import {
 } from "@/lib/server/admin-queries";
 import { getWhopWebhookEnabled } from "@/lib/server/whop-sync";
 import { transcriptionOutage } from "@/lib/server/clips/transcription-status";
+import { activeProviderOutage } from "@/lib/server/provider-alerts";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import type { AdminPulse, PulseItem } from "@/lib/types";
 
@@ -71,6 +72,7 @@ export async function getAdminPulse(): Promise<AdminPulse> {
     whopWebhookEnabled(),
     getRenderHealth(),
     transcriptionOutage(),
+    activeProviderOutage(),
   ]);
   if (results.every((r) => r.status === "rejected")) throw (results[0] as PromiseRejectedResult).reason;
   for (const r of results) if (r.status === "rejected") console.error("[admin/pulse]", r.reason);
@@ -83,6 +85,7 @@ export async function getAdminPulse(): Promise<AdminPulse> {
   const webhookOn = ok(results[5]);
   const renders = ok(results[6]);
   const transcriptionDown = ok(results[7]);
+  const providerOutage = ok(results[8]);
   const now = Date.now();
   const problems: PulseItem[] = [];
 
@@ -92,6 +95,16 @@ export async function getAdminPulse(): Promise<AdminPulse> {
       tone: "critical",
       title: "Replicate is out of credit",
       detail: `Clipping can't transcribe · since ${ago(now - new Date(transcriptionDown.since).getTime())}`,
+      href: "/admin/system",
+    });
+  }
+
+  if (providerOutage) {
+    problems.push({
+      id: "provider-refusing",
+      tone: "critical",
+      title: "A provider is refusing work",
+      detail: `${providerOutage.message.replace(/^Provider refused work for /, "").slice(0, 70)} · ${ago(now - new Date(providerOutage.since).getTime())}`,
       href: "/admin/system",
     });
   }

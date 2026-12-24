@@ -1,3 +1,4 @@
+import { reportProviderOutage } from "@/lib/server/provider-alerts";
 import "server-only";
 import type { ClipSourceFormat } from "@/lib/types";
 import { detectTranscriptPlatform, type TranscriptPlatform } from "@/lib/transcript-platform";
@@ -34,9 +35,12 @@ export type VideoProviderErrorCode =
 
 export class VideoProviderError extends Error {
   code: VideoProviderErrorCode;
+  /** The provider refused our account (bad key, no credits), not this video. */
+  accountRefused: boolean;
 
-  constructor(code: VideoProviderErrorCode, message: string) {
+  constructor(code: VideoProviderErrorCode, message: string, accountRefused = false) {
     super(message);
+    this.accountRefused = accountRefused;
     this.name = "VideoProviderError";
     this.code = code;
   }
@@ -64,6 +68,7 @@ async function fetchWithRetry(input: string | URL, init?: RequestInit): Promise<
 
 function humanizeVideoProviderError(error: unknown): string {
   if (error instanceof VideoProviderError) {
+    if (error.accountRefused) return "This is temporarily unavailable on our side. Please try again later.";
     switch (error.code) {
       case "unsupported_url":
         return "We couldn't recognize that link. Double-check the URL and try again.";
@@ -119,10 +124,10 @@ export async function scrapeCreatorsGet<T>(path: string, params: Record<string, 
   }
   if (!response.ok) {
     const body = await response.text().catch(() => "");
-    throw new VideoProviderError(
-      "provider_error",
-      `Scrape Creators returned ${response.status}: ${body.slice(0, 300)}`
-    );
+    const message = `Scrape Creators returned ${response.status}: ${body.slice(0, 300)}`;
+    const accountRefused = [401, 402, 403].includes(response.status);
+    if (accountRefused) reportProviderOutage("transcripts and channel lookups", message);
+    throw new VideoProviderError("provider_error", message, accountRefused);
   }
 
   return (await response.json()) as T;

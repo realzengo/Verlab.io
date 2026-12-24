@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { streamText } from "ai";
+import { NextRequest, NextResponse, after } from "next/server";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
-import { MODEL_CANDIDATES, buildEditSystemPrompt } from "@/lib/server/script-generation";
+import { MODEL_CANDIDATES, buildEditSystemPrompt, streamScriptCandidate } from "@/lib/server/script-generation";
 import { InsufficientCreditsError, chargeUser, refundUser } from "@/lib/server/credits";
 import { withApiLogging } from "@/lib/server/api-logging";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { isSafeFreeText } from "@/lib/validation";
 import { parseScriptOutput, splitIntoSegments, stripChangeSummary } from "@/lib/script-format";
@@ -38,6 +38,10 @@ async function handlePOST(request: NextRequest): Promise<Response> {
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`script-edit:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: EditChatRequestBody;
   try {
@@ -96,55 +100,74 @@ async function handlePOST(request: NextRequest): Promise<Response> {
   const systemPrompt = buildEditSystemPrompt(content, segments, sop, transcripts);
   const encoder = new TextEncoder();
 
+  // Same as generate-script: the response only mirrors the edit, so leaving
+  // the page mid-stream still saves what was paid for.
+  let client: ReadableStreamDefaultController<Uint8Array> | null = null;
   const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      let sentAnyOutput = false;
-      let fullText = "";
-
-      for (const candidate of MODEL_CANDIDATES) {
-        try {
-          const result = streamText({
-            model: candidate.model,
-            system: systemPrompt,
-            messages: [{ role: "user", content: instruction }],
-            maxOutputTokens: candidate.maxOutputTokens,
-          });
-
-          for await (const chunk of result.textStream) {
-            sentAnyOutput = true;
-            fullText += chunk;
-            controller.enqueue(encoder.encode(chunk));
-          }
-
-          if (fullText) {
-            // Strip the trailing CHANGES: line before persisting -- it's
-            // chat-only commentary for the assistant bubble, not part of
-            // the script envelope the history list's raw "Copy" reads.
-            await supabase
-              .from("scripts")
-              .update({ content: stripChangeSummary(fullText) })
-              .eq("id", scriptId)
-              .eq("user_id", user.id);
-          }
-          controller.close();
-          return;
-        } catch (error) {
-          console.error(`scripts/edit-chat: ${candidate.label} failed`, error);
-
-          if (sentAnyOutput) {
-            controller.enqueue(
-              encoder.encode("\n\n[Edit was interrupted due to an error. Please try again.]")
-            );
-            controller.close();
-            return;
-          }
-        }
-      }
-
-      await refundUser(user.id, TOOL_CREDIT_COSTS.script.edit, "Script Edit refund", "script.edit");
-      controller.error(new Error("All script-editing models are currently unavailable."));
+    start(controller) {
+      client = controller;
+    },
+    cancel() {
+      client = null;
     },
   });
+
+  function send(text: string) {
+    try {
+      client?.enqueue(encoder.encode(text));
+    } catch {
+      client = null;
+    }
+  }
+
+  function finish(error?: Error) {
+    try {
+      if (error) client?.error(error);
+      else client?.close();
+    } catch {
+      // Already closed by a disconnect.
+    }
+    client = null;
+  }
+
+  const edit = (async () => {
+    let fullText = "";
+
+    for (const candidate of MODEL_CANDIDATES) {
+      try {
+        for await (const chunk of streamScriptCandidate(candidate, systemPrompt, [{ role: "user", content: instruction }])) {
+          fullText += chunk;
+          send(chunk);
+        }
+
+        // Strip the trailing CHANGES: line before persisting -- it's
+        // chat-only commentary for the assistant bubble, not part of
+        // the script envelope the history list's raw "Copy" reads.
+        const { error } = await supabase
+          .from("scripts")
+          .update({ content: stripChangeSummary(fullText) })
+          .eq("id", scriptId)
+          .eq("user_id", user.id);
+        if (error) console.error("scripts/edit-chat: failed to save edit", error);
+        finish();
+        return;
+      } catch (error) {
+        console.error(`scripts/edit-chat: ${candidate.label} failed`, error);
+
+        if (fullText) {
+          await refundUser(user.id, TOOL_CREDIT_COSTS.script.edit, "Script Edit refund", "script.edit");
+          send("\n\n[Edit was interrupted due to an error. Please try again.]");
+          finish();
+          return;
+        }
+      }
+    }
+
+    await refundUser(user.id, TOOL_CREDIT_COSTS.script.edit, "Script Edit refund", "script.edit");
+    finish(new Error("All script-editing models are currently unavailable."));
+  })();
+
+  after(() => edit);
 
   return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

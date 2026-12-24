@@ -1,3 +1,6 @@
+import { InsufficientCreditsError } from "@/lib/server/credits";
+import { isProviderAccountError, reportProviderOutage } from "@/lib/server/provider-alerts";
+
 // Shared "a generation job failed" reporting for video_generations,
 // image_generations, and voiceover_generations. Provider errors (missing API
 // tokens, moderation rejection codes, upstream 5xxs, ...) are internal detail
@@ -14,8 +17,14 @@ export const GENERIC_GENERATION_ERROR = "Something went wrong. Please try again 
 // same request will never fix -- so it gets its own copy instead of the
 // generic "try again". Matches Replicate's E005 "flagged as sensitive" and
 // the common moderation phrasings other providers return.
-const SAFETY_FILTER_PATTERN = /flagged as sensitive|\(E005\)|safety (filter|system|check)|content (policy|moderation)|moderation/i;
-export const SAFETY_FILTER_ERROR = "The AI model's safety filter blocked this. Try different footage, photos or wording.";
+const SAFETY_FILTER_PATTERN = /flagged as sensitive|\(E005\)|safety (filter|system|check)|content (policy|moderation|checker)|moderation/i;
+export const SAFETY_FILTER_ERROR = "The AI model's safety filter blocked this. Try different wording, photos or footage.";
+
+// Our own account with a provider is out of balance: nothing the user did,
+// and retrying right away can't help. Also raises an admin alert.
+export const PROVIDER_UNAVAILABLE_ERROR = "This tool is temporarily unavailable on our side. You weren't charged. Please try again later.";
+
+export const OUT_OF_CREDITS_ERROR = "You ran out of credits before this finished. Top up and try again.";
 
 // The model's ingest refused the file itself (seen live: Kling's
 // "VideoNormalize failed, non-square pixels detected"). Uploads are now
@@ -31,6 +40,13 @@ export function describeGenerationFailure(
 ): { error_message: string; raw_error_message: string } {
   const raw = error instanceof Error ? error.message : typeof error === "string" ? error : "Unknown error";
   console.error(`[${context}]`, error);
+  if (error instanceof InsufficientCreditsError) {
+    return { error_message: OUT_OF_CREDITS_ERROR, raw_error_message: raw };
+  }
+  if (isProviderAccountError(raw)) {
+    reportProviderOutage(context, raw);
+    return { error_message: PROVIDER_UNAVAILABLE_ERROR, raw_error_message: raw };
+  }
   const errorMessage = SAFETY_FILTER_PATTERN.test(raw)
     ? SAFETY_FILTER_ERROR
     : INPUT_FORMAT_PATTERN.test(raw)

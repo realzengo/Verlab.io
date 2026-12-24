@@ -17,9 +17,16 @@ import { chargeUser } from "./credits";
 import { recordUsageEvent } from "./usage";
 import { slugifyModelName } from "@/lib/config/pricing";
 import { describeGenerationFailure } from "./generation-error";
+import { isOwnStoragePath } from "./storage-paths";
 import { advanceCloneToVideoStage, restoreSourceAudio, type CloneJobParams } from "./video-clone";
 
 const STORAGE_BUCKET = "videos";
+
+/** Past this age an unfinished job is given up on. Video renders genuinely take minutes. */
+export const STALE_JOB_MS = 20 * 60 * 1000;
+/** Clone runs two predictions back to back (frame, then the motion transfer). */
+export const CLONE_STALE_JOB_MS = 40 * 60 * 1000;
+const IN_FLIGHT = ["queued", "processing"];
 
 export interface VideoJobRow {
   id: string;
@@ -31,6 +38,7 @@ export interface VideoJobRow {
   status: "queued" | "processing" | "completed" | "failed";
   credits_quoted: number;
   credits_charged: number | null;
+  created_at: string;
   /** Only read for Clone rows (params.cloneStage) -- see video-clone.ts. */
   params?: Partial<CloneJobParams> | null;
   /** Clone rows' source clip -- Object swap copies its soundtrack onto the render. */
@@ -39,7 +47,7 @@ export interface VideoJobRow {
 
 /** Column list every advanceVideoJob caller selects -- shared so the webhook, cron and dev reconcile can't drift. */
 export const VIDEO_JOB_COLUMNS =
-  "id, user_id, mode, model, replicate_model, replicate_prediction_id, status, credits_quoted, credits_charged, params, source_video_path";
+  "id, user_id, mode, model, replicate_model, replicate_prediction_id, status, credits_quoted, credits_charged, created_at, params, source_video_path";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -67,11 +75,12 @@ export async function advanceVideoJob(
         await admin
           .from("video_generations")
           .update({ status: "failed", ...describeGenerationFailure("video-jobs", result.errorMessage) })
-          .eq("id", row.id);
+          .eq("id", row.id)
+          .in("status", IN_FLIGHT);
         return;
       }
       if (row.status === "queued") {
-        await admin.from("video_generations").update({ status: "processing" }).eq("id", row.id);
+        await admin.from("video_generations").update({ status: "processing" }).eq("id", row.id).eq("status", "queued");
       }
       return;
     }
@@ -88,7 +97,7 @@ export async function advanceVideoJob(
     // Object swap keeps everything but the named change, sound included --
     // Kling composes a soundtrack of its own, so the clip's is put back.
     const bytes =
-      row.mode === "motion" && row.params?.tool === "object_swap" && row.source_video_path
+      row.mode === "motion" && row.params?.tool === "object_swap" && isOwnStoragePath(row.user_id, row.source_video_path)
         ? await restoreSourceAudio(video.bytes, row.source_video_path, admin)
         : video.bytes;
 
@@ -117,10 +126,14 @@ export async function advanceVideoJob(
     // exception, a PostgREST-level error here doesn't propagate on its own
     // -- checked explicitly so that failure mode doesn't silently skip both
     // the completion write and the cleanup below.
-    const { error: completeError } = await admin
+    //
+    // A row the timeout sweep failed while this render was downloading is
+    // completed anyway: the video exists, so hand it over.
+    const { data: completed, error: completeError } = await admin
       .from("video_generations")
-      .update({ status: "completed", output_video_path: outputPath })
-      .eq("id", row.id);
+      .update({ status: "completed", error_message: null, output_video_path: outputPath })
+      .eq("id", row.id)
+      .select("id");
 
     if (completeError) {
       // Nothing will ever reference outputPath now -- remove it rather than
@@ -128,6 +141,12 @@ export async function advanceVideoJob(
       const { error: cleanupError } = await admin.storage.from(STORAGE_BUCKET).remove([outputPath]);
       if (cleanupError) console.error("[video-jobs] Failed to remove orphaned storage object:", cleanupError);
       throw new Error(`Failed to record completed video: ${completeError.message}`);
+    }
+
+    if (!completed || completed.length === 0) {
+      // Deleted by its owner mid-render: don't leave the file behind, don't charge.
+      await admin.storage.from(STORAGE_BUCKET).remove([outputPath]);
+      return;
     }
 
     // Atomically claim the charge for this row: only the caller whose
@@ -155,9 +174,19 @@ export async function advanceVideoJob(
 
     void recordUsageEvent("video", row.user_id, { generationId: row.id, mode: row.mode, model: row.model });
   } catch (error) {
+    // Everything that lands here (a status check, a download, an upload) can
+    // be a passing network problem, and the render itself is already paid for.
+    // Leave the row in flight so the cron tries again in two minutes; give up
+    // only once it's past the age where the UI calls it timed out.
+    const staleMs = row.mode === "motion" ? CLONE_STALE_JOB_MS : STALE_JOB_MS;
+    if (Date.now() - new Date(row.created_at).getTime() < staleMs) {
+      console.error(`[video-jobs] ${row.id} hit an error, will retry:`, error);
+      return;
+    }
     await admin
       .from("video_generations")
       .update({ status: "failed", ...describeGenerationFailure("video-jobs", error) })
-      .eq("id", row.id);
+      .eq("id", row.id)
+      .in("status", IN_FLIGHT);
   }
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import type { z } from "zod";
 import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
-import { chargeUser, getUserCredits, InsufficientCreditsError } from "@/lib/server/credits";
+import { chargeUser, getAvailableCredits, getUserCredits, InsufficientCreditsError } from "@/lib/server/credits";
 import { APP_LINKS } from "../links";
 
 // Every tool is scoped to a single Verlab user (`userId`, resolved from the
@@ -72,8 +72,8 @@ export async function insufficientCredits(userId: string, cost: number) {
 
 /** Balance pre-check for tools that charge only once the work succeeds. Null means OK. */
 export async function requireCredits(userId: string, cost: number) {
-  const balance = await getUserCredits(userId);
-  return balance < cost ? insufficientCredits(userId, cost) : null;
+  const available = await getAvailableCredits(userId);
+  return available < cost ? insufficientCredits(userId, cost) : null;
 }
 
 /** Charges before the work starts (the tool refunds on failure). Null means charged. */

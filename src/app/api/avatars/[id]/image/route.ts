@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
 import { USER_AVATAR_BUCKET, isUuid } from "@/lib/server/user-avatars";
@@ -32,7 +33,7 @@ async function handleGET(request: NextRequest, { params }: { params: Promise<{ i
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!row) {
+  if (!row || !isOwnStoragePath(user.id, row.image_path)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

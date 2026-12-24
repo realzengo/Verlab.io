@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
-import { chargeUser } from "@/lib/server/credits";
+import { chargeOnDelivery } from "@/lib/server/credits";
 import { recordUsageEvent } from "@/lib/server/usage";
 import { getVoiceoverSegmentCost } from "@/lib/config/pricing";
 import { estimateDurationSeconds } from "@/lib/server/fal-elevenlabs-tts";
@@ -276,10 +276,13 @@ const generateVoiceoverTool: McpToolDefinition = {
           audioPath,
           durationSeconds: estimateDurationSeconds(script, settings.voiceSettings.speed),
         };
+        try {
+          await chargeOnDelivery(userId, cost, "Voiceover Generation", `voiceover.${settings.modelId}`);
+        } catch (error) {
+          await admin.storage.from(VOICEOVER_BUCKET).remove([audioPath]);
+          throw error;
+        }
         await admin.from("voiceover_generations").update({ segments: [segment], status: "completed" }).eq("id", row.id);
-        await chargeUser(userId, cost, "Voiceover Generation", `voiceover.${settings.modelId}`).catch((error) =>
-          console.error("[mcp/generate_voiceover] charge failed:", error)
-        );
         recordUsageEvent("voiceover", userId, { voiceId: voice.voiceId, generationMode: "all_at_once", source: "mcp" });
         return segment.durationSeconds;
       },

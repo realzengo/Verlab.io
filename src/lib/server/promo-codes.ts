@@ -33,3 +33,27 @@ export async function validateAndUsePromoCode(code: string, userId: string): Pro
     rewardValue: row.reward_value,
   };
 }
+
+/**
+ * Undoes validateAndUsePromoCode when the reward couldn't be granted. The
+ * redemption row goes first: it's what stops this user from trying again.
+ */
+export async function releasePromoCode(code: string, userId: string): Promise<void> {
+  const admin = createAdminClient();
+  const { data: promo, error } = await admin.from("promo_codes").select("id, used_count").eq("code", code.toUpperCase()).maybeSingle();
+  if (error || !promo) {
+    console.error("[promo-codes] couldn't release a redemption:", error ?? `code ${code} not found`);
+    return;
+  }
+  const { error: deleteError } = await admin.from("promo_code_redemptions").delete().eq("promo_code_id", promo.id).eq("user_id", userId);
+  if (deleteError) {
+    console.error("[promo-codes] couldn't release a redemption:", deleteError);
+    return;
+  }
+  // Only if nobody else redeemed in between; being one use short is harmless.
+  await admin
+    .from("promo_codes")
+    .update({ used_count: Math.max(0, promo.used_count - 1) })
+    .eq("id", promo.id)
+    .eq("used_count", promo.used_count);
+}

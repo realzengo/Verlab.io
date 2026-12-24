@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { SignOutScreen, signOutAndLeave } from "@/components/dashboard/SignOutScreen";
 import { CurrentPlanRow } from "@/components/settings/PlanTab";
 import { RedeemCodeRow } from "@/components/settings/RedeemCodeSection";
 import { SettingsRow, SettingsSection, settingsButton, settingsInput } from "@/components/settings/SettingsSection";
@@ -109,11 +110,9 @@ export default function AccountSettingsPage() {
   }
 
   async function handleLogout() {
+    if (isLoggingOut) return;
     setIsLoggingOut(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+    await signOutAndLeave();
   }
 
   async function handleDeleteAccount() {
@@ -308,6 +307,7 @@ export default function AccountSettingsPage() {
         confirmLabel="Delete"
         danger
       />
+      {isLoggingOut && <SignOutScreen />}
     </div>
   );
 }

@@ -1,22 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { discoverTrendingNiches } from "@/lib/server/niche-trend-ai";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 export const maxDuration = 300;
 
-function isAuthorized(request: NextRequest): boolean {
-  // Vercel Cron requests carry this header automatically when deployed there;
-  // fall back to a bearer token so the route can also be triggered manually
-  // (local testing, a different scheduler) via `Authorization: Bearer $CRON_SECRET`.
-  if (request.headers.get("x-vercel-cron")) return true;
-
-  const auth = request.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  return Boolean(secret) && auth === `Bearer ${secret}`;
-}
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

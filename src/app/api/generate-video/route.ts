@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getVideoGenerationCost } from "@/lib/config/pricing";
 import { DEFAULT_VIDEO_MODEL, getVideoModel } from "@/lib/config/video-models";
-import { getUserCredits } from "@/lib/server/credits";
+import { getAvailableCredits } from "@/lib/server/credits";
 import { submitVideoJob } from "@/lib/server/replicate-video";
 import { buildReplicateCreateInput } from "@/lib/server/video-create-input";
-import { advanceVideoJob, VIDEO_JOB_COLUMNS, type VideoJobRow } from "@/lib/server/video-jobs";
+import { advanceVideoJob, CLONE_STALE_JOB_MS, STALE_JOB_MS, VIDEO_JOB_COLUMNS, type VideoJobRow } from "@/lib/server/video-jobs";
 import { validateReferenceImage, validateReferenceImages } from "@/lib/server/video-validation";
 import { describeGenerationFailure, GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
 import { recordUsageEvent } from "@/lib/server/usage";
@@ -20,14 +20,6 @@ import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 30; // this route only submits to Replicate and returns -- it never waits for a render (see replicate-video.ts / video-jobs.ts)
 
-// Backstop for a job that never gets finished by either the Replicate
-// webhook or the cron sweep (see /api/cron/video-poll) -- much longer than
-// generate-image's 6-minute equivalent because video renders genuinely take
-// minutes, especially on premium models like Veo 3 Quality.
-const STALE_JOB_MS = 20 * 60 * 1000;
-// Clone rows run two predictions back to back (frame, then a motion-transfer
-// render of up to 30s -- see video-clone.ts), so they get a longer window.
-const CLONE_STALE_JOB_MS = 40 * 60 * 1000;
 const STALE_STATUSES = ["queued", "processing"] as const;
 
 interface GenerateVideoRequestBody {
@@ -103,8 +95,8 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
   }
 
   await Promise.all([
-    sweepStaleRows(supabase, "video_generations", data.filter((row) => row.mode !== "motion"), STALE_STATUSES, STALE_JOB_MS),
-    sweepStaleRows(supabase, "video_generations", data.filter((row) => row.mode === "motion"), STALE_STATUSES, CLONE_STALE_JOB_MS),
+    sweepStaleRows("video_generations", data.filter((row) => row.mode !== "motion"), STALE_STATUSES, STALE_JOB_MS),
+    sweepStaleRows("video_generations", data.filter((row) => row.mode === "motion"), STALE_STATUSES, CLONE_STALE_JOB_MS),
   ]);
 
   return NextResponse.json({ generations: data });
@@ -219,7 +211,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // response is sent long before any render finishes, so a balance check
   // made later (inside the webhook/cron completion path) would have no way
   // to tell the client "insufficient credits" with a 402.
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < totalCost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -243,6 +235,8 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     referenceImages,
   });
 
+  // Users can only read this table: its price and paths are the server's to write.
+  const admin = createAdminClient();
   const rowIds: string[] = [];
   const failures: string[] = [];
 
@@ -251,7 +245,7 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   // on its own schedule, so each gets its own video_generations row rather
   // than being bundled into one row's array like image_generations.images.
   for (let i = 0; i < outputs!; i++) {
-    const { data: row, error: insertError } = await supabase
+    const { data: row, error: insertError } = await admin
       .from("video_generations")
       .insert({
         user_id: user.id,
@@ -281,10 +275,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
     try {
       const { predictionId } = await submitVideoJob(model.replicateModel, replicateInput, webhookUrl);
-      await supabase.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
+      await admin.from("video_generations").update({ replicate_prediction_id: predictionId }).eq("id", row.id);
       rowIds.push(row.id);
     } catch (submitError) {
-      await supabase
+      await admin
         .from("video_generations")
         .update({ status: "failed", ...describeGenerationFailure("generate-video", submitError) })
         .eq("id", row.id);

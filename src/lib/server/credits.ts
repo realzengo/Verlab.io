@@ -23,6 +23,35 @@ export async function getUserCredits(userId: string): Promise<number> {
   return data.credits;
 }
 
+/** Longest any in-flight job can still charge (a two-stage Clone render). Older rows are dead. */
+const RESERVATION_WINDOW_MS = 40 * 60 * 1000;
+
+/**
+ * The balance minus what jobs already running will charge when they finish.
+ * Videos and voiceovers charge on completion, so checking the bare balance
+ * let someone start ten jobs that each fit it, but not all together.
+ */
+export async function getAvailableCredits(userId: string): Promise<number> {
+  const admin = createAdminClient();
+  const since = new Date(Date.now() - RESERVATION_WINDOW_MS).toISOString();
+  const [balance, videos, voiceovers] = await Promise.all([
+    getUserCredits(userId),
+    admin
+      .from("video_generations")
+      .select("credits_quoted")
+      .eq("user_id", userId)
+      .in("status", ["queued", "processing"])
+      .is("credits_charged", null)
+      .gte("created_at", since),
+    admin.from("voiceover_generations").select("credits_quoted").eq("user_id", userId).eq("status", "generating").gte("created_at", since),
+  ]);
+  if (videos.error) console.error("[credits] couldn't read videos in flight:", videos.error);
+  if (voiceovers.error) console.error("[credits] couldn't read voiceovers in flight:", voiceovers.error);
+
+  const reserved = [...(videos.data ?? []), ...(voiceovers.data ?? [])].reduce((sum, row) => sum + Math.max(0, row.credits_quoted ?? 0), 0);
+  return Math.max(0, balance - reserved);
+}
+
 /**
  * Deducts `amount` credits and logs a credit_transactions row, atomically,
  * via the deduct_credits() Postgres function (see
@@ -91,6 +120,20 @@ export async function chargeUser(
   }
   const newBalance = await deductCredits(userId, amount, feature, actionKey);
   return { charged: amount, newBalance };
+}
+
+/**
+ * Charges for work that is finished but not handed over yet. An empty balance
+ * still throws (the caller fails the job, so nothing is given away); any other
+ * ledger problem is ours, so it's logged and the user keeps their result.
+ */
+export async function chargeOnDelivery(userId: string, amount: number, feature: string, actionKey: string): Promise<void> {
+  try {
+    await chargeUser(userId, amount, feature, actionKey);
+  } catch (error) {
+    if (error instanceof InsufficientCreditsError) throw error;
+    console.error(`[credits] Failed to deduct for ${feature}:`, error);
+  }
 }
 
 /**

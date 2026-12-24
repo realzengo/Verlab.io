@@ -17,6 +17,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
 
+  // The token step only accepts S256; say so now instead of failing after approval.
+  if (codeChallengeMethod !== "S256") {
+    return NextResponse.json({ error: "invalid_request", error_description: "code_challenge_method must be S256" }, { status: 400 });
+  }
+
   // Re-validated here (not just trusted from the consent page's hidden
   // fields) since this is a separate request the browser could tamper with
   // -- same open-redirect concern as the GET page.

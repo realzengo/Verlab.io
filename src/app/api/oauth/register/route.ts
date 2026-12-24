@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 import { registerClient } from "@/lib/server/oauth/clients";
 
 interface RegisterRequestBody {
@@ -6,11 +7,19 @@ interface RegisterRequestBody {
   redirect_uris?: string[];
 }
 
-function isWellFormedUri(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+const MAX_REDIRECT_URIS = 10;
+const MAX_URI_LENGTH = 2048;
+const MAX_CLIENT_NAME_LENGTH = 100;
+const UNSAFE_SCHEMES = new Set(["javascript:", "data:", "vbscript:", "file:", "blob:", "about:"]);
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** https, http on this machine (desktop apps), or an app's own scheme (cursor://...). */
+function isAllowedRedirectUri(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > MAX_URI_LENGTH) return false;
   try {
-    new URL(value);
-    return true;
+    const url = new URL(value);
+    if (url.protocol === "http:") return LOOPBACK_HOSTS.has(url.hostname);
+    return !UNSAFE_SCHEMES.has(url.protocol);
   } catch {
     return false;
   }
@@ -21,6 +30,14 @@ function isWellFormedUri(value: unknown): value is string {
 // server-specific credential, and PKCE (see oauth/codes.ts) covers what a
 // confidential client's secret would otherwise provide.
 export async function POST(request: Request): Promise<NextResponse> {
+  // Open by design (clients register themselves), so cap how fast one address
+  // can fill the table. High, because assistants register many people from the
+  // same servers.
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!(await checkRateLimit(`oauth-register:${ip}`, 200, 600))) {
+    return NextResponse.json({ error: "temporarily_unavailable" }, { status: 429 });
+  }
+
   let body: RegisterRequestBody;
   try {
     body = await request.json();
@@ -29,15 +46,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const redirectUris = body.redirect_uris;
-  if (!Array.isArray(redirectUris) || redirectUris.length === 0 || !redirectUris.every(isWellFormedUri)) {
+  if (!Array.isArray(redirectUris) || redirectUris.length === 0 || redirectUris.length > MAX_REDIRECT_URIS || !redirectUris.every(isAllowedRedirectUri)) {
     return NextResponse.json(
-      { error: "invalid_redirect_uri", error_description: "redirect_uris must be a non-empty array of absolute URIs" },
+      { error: "invalid_redirect_uri", error_description: "redirect_uris must be 1 to 10 https, loopback http, or app-scheme URIs" },
       { status: 400 }
     );
   }
 
   const client = await registerClient({
-    clientName: typeof body.client_name === "string" ? body.client_name : undefined,
+    clientName: typeof body.client_name === "string" ? body.client_name.trim().slice(0, MAX_CLIENT_NAME_LENGTH) || undefined : undefined,
     redirectUris,
   });
 

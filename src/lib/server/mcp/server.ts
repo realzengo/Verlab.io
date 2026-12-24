@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { recordApiRequestLog } from "@/lib/server/api-logging";
 import { MCP_TOOLS, errorResult, type McpToolDefinition } from "./tools";
+import type { McpErrorCode } from "./tools/shared";
 import { TOOL_WIDGETS, UNIQUE_WIDGETS } from "./apps/registry";
 import { MCP_PUBLIC_ORIGIN } from "./links";
 import { hasPaidAccess, PLAN_REQUIRED_MESSAGE } from "@/lib/server/subscription";
@@ -10,11 +11,20 @@ import { hasPaidAccess, PLAN_REQUIRED_MESSAGE } from "@/lib/server/subscription"
 /** Tools that work without an active plan. Everything else is paid-only. */
 const PLAN_FREE_TOOLS = new Set(["get_credit_balance"]);
 
+/** So the admin error rate counts what broke, not users without a plan or with a typo. */
+const ERROR_STATUS: Record<McpErrorCode, number> = {
+  plan_required: 402,
+  insufficient_credits: 402,
+  invalid_input: 400,
+  not_found: 404,
+  failed: 500,
+};
+
 /**
  * Times and logs one MCP tool call for the admin dashboard's endpoint-health
  * table (endpoint "mcp:<tool_name>", method "TOOL_CALL"). A business-level
- * failure comes back as a normal `{ isError: true }` result -- both count as
- * an error here. A thrown exception is logged and turned into a generic,
+ * failure comes back as a normal `{ isError: true }` result, logged with the
+ * HTTP status that matches its code. A thrown exception is logged and turned into a generic,
  * retryable error result rather than reaching the user as a raw message
  * (Postgres/provider errors are not for end users).
  */
@@ -34,7 +44,7 @@ function loggedToolHandler(
         return errorResult(PLAN_REQUIRED_MESSAGE, "plan_required");
       }
       const result = await handler(userId, args);
-      log("isError" in result && result.isError ? 500 : 200);
+      log("isError" in result && result.isError ? ERROR_STATUS[result.structuredContent.error.code] : 200);
       return result;
     } catch (error) {
       console.error(`[mcp:${toolName}]`, error);

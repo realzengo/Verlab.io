@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { recordUsageEvent } from "@/lib/server/usage";
 import {
@@ -12,6 +12,9 @@ import { serverError } from "@/lib/server/api-error";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { isValidUrl } from "@/lib/validation";
 import { requirePaidPlan } from "@/lib/server/subscription";
+
+// Two provider calls of up to 60s each, with retries.
+export const maxDuration = 180;
 
 async function runExtraction(supabase: SupabaseClient, id: string, url: string): Promise<void> {
   try {
@@ -89,7 +92,9 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
     return serverError("transcripts/extract", error, "Could not start extraction");
   }
 
-  void runExtraction(supabase, data.id, url);
+  // after(), not a bare call: once the response is sent Vercel may freeze the
+  // function, which left transcripts stuck on "processing".
+  after(() => runExtraction(supabase, data.id, url));
   void recordUsageEvent("transcripts", user.id, { transcriptId: data.id });
 
   return NextResponse.json({ id: data.id });

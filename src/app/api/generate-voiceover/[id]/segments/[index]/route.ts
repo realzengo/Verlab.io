@@ -2,14 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import type { VoiceoverSegment } from "../../../route";
 import { getModel, readStoredTtsSettings } from "@/lib/config/elevenlabs";
 import { getVoiceoverSegmentCost } from "@/lib/config/pricing";
-import { chargeUser, getUserCredits } from "@/lib/server/credits";
+import { chargeUser, getAvailableCredits } from "@/lib/server/credits";
 import { estimateDurationSeconds } from "@/lib/server/fal-elevenlabs-tts";
 import { generateSpeechForVoice } from "@/lib/server/voice-resolution";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
+import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
-import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { describeGenerationFailure } from "@/lib/server/generation-error";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 // Signed-URL playback, same pattern as /api/library/video/[id]: the
@@ -17,6 +19,8 @@ import { requirePaidPlan } from "@/lib/server/subscription";
 // audio bytes become reachable. `index` is the segment's position in the
 // row's `segments` array (matches /api/library/image/[id]/[index]'s
 // convention), not the `index` field persisted inside each segment object.
+export const maxDuration = 120; // above the TTS call's own 90s timeout
+
 const STORAGE_BUCKET = "voiceovers";
 const SIGNED_URL_TTL_SECONDS = 10 * 60;
 const MAX_SEGMENT_CHARS = 1000;
@@ -51,7 +55,7 @@ async function handleGET(
 
   const segments = await loadRowSegments(supabase, id, user.id);
   const segment = segments?.[Number(index)];
-  if (!segment) {
+  if (!segment || !isOwnStoragePath(user.id, segment.audioPath)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
@@ -89,7 +93,8 @@ async function handleDELETE(
 
   const remaining = segments.filter((_, i) => i !== targetIndex);
 
-  const { error: updateError } = await supabase
+  const admin = createAdminClient();
+  const { error: updateError } = await admin
     .from("voiceover_generations")
     .update({ segments: remaining })
     .eq("id", id)
@@ -98,8 +103,9 @@ async function handleDELETE(
     return serverError("generate-voiceover/segments DELETE", updateError);
   }
 
-  const admin = createAdminClient();
-  const { error: storageError } = await admin.storage.from(STORAGE_BUCKET).remove([segment.audioPath]);
+  const { error: storageError } = isOwnStoragePath(user.id, segment.audioPath)
+    ? await admin.storage.from(STORAGE_BUCKET).remove([segment.audioPath])
+    : { error: null };
   // The row is already updated -- a leftover Storage object is an orphan to
   // clean up later, not a reason to report the delete as failed (same
   // posture as /api/library/video/[id]'s DELETE).
@@ -128,6 +134,10 @@ async function handlePATCH(
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`voiceover-segment:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: RegenerateSegmentRequestBody;
   try {
@@ -174,7 +184,7 @@ async function handlePATCH(
   const costMultiplier = getModel(settings.modelId)?.costMultiplier ?? 1;
 
   const cost = getVoiceoverSegmentCost(text.length, costMultiplier);
-  const balance = await getUserCredits(user.id);
+  const balance = await getAvailableCredits(user.id);
   if (balance < cost) {
     return NextResponse.json({ error: "Insufficient credits" }, { status: 402 });
   }
@@ -206,9 +216,17 @@ async function handlePATCH(
     if (uploadError) throw new Error(`Voiceover storage upload failed: ${uploadError.message}`);
 
     const updatedSegment: VoiceoverSegment = { index: targetIndex, text, audioPath, durationSeconds: estimateDurationSeconds(text, settings.voiceSettings.speed) };
-    const updatedSegments = segments.map((s, i) => (i === targetIndex ? updatedSegment : s));
+    // Read again: the speech took seconds, and another edit may have moved or
+    // removed segments. The old take's path is what identifies this one.
+    const latest = (await loadRowSegments(supabase, row.id, user.id)) ?? [];
+    const position = latest.findIndex((s) => s.audioPath === target.audioPath);
+    if (position === -1) {
+      await admin.storage.from(STORAGE_BUCKET).remove([audioPath]);
+      return NextResponse.json({ error: "This segment was changed somewhere else. Reload and try again." }, { status: 409 });
+    }
+    const updatedSegments = latest.map((s, i) => (i === position ? updatedSegment : s));
 
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from("voiceover_generations")
       .update({ segments: updatedSegments })
       .eq("id", row.id)
@@ -225,7 +243,7 @@ async function handlePATCH(
       throw new Error(updateError.message);
     }
 
-    if (target.audioPath && target.audioPath !== audioPath) {
+    if (isOwnStoragePath(user.id, target.audioPath) && target.audioPath !== audioPath) {
       const { error: removeError } = await admin.storage.from(STORAGE_BUCKET).remove([target.audioPath]);
       // The row already points at the new take -- an orphaned old object is
       // cleaned up later, same posture as handleDELETE above.
@@ -240,8 +258,7 @@ async function handlePATCH(
 
     return NextResponse.json({ segment: updatedSegment });
   } catch (error) {
-    console.error("[generate-voiceover/segments] Failed to regenerate segment:", error);
-    return NextResponse.json({ error: GENERIC_GENERATION_ERROR }, { status: 500 });
+    return NextResponse.json({ error: describeGenerationFailure("generate-voiceover/segments", error).error_message }, { status: 500 });
   }
 }
 
