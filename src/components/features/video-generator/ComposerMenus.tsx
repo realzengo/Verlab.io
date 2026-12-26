@@ -13,15 +13,15 @@ import { GLASS_PANEL } from "@/components/ui/PillDropdown";
 // can't be overridden by appending -- padding and fill are picked per state
 // instead of layered on top of one base string.
 export const COMPOSER_PILL_SHAPE =
-  "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full text-sm font-medium text-slate-800 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50 disabled:pointer-events-none disabled:opacity-50 dark:text-slate-100";
-export const COMPOSER_PILL_IDLE = "bg-slate-100 hover:bg-slate-200/70 dark:bg-white/[0.07] dark:hover:bg-white/[0.11]";
-export const COMPOSER_PILL_OPEN = "bg-slate-200/80 dark:bg-white/[0.12]";
+  "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] text-[13px] font-medium text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50 disabled:pointer-events-none disabled:opacity-50";
+export const COMPOSER_PILL_IDLE = "bg-(--vs-fill) hover:bg-(--vs-fill-hover)";
+export const COMPOSER_PILL_OPEN = "bg-(--vs-fill-hover)";
 export const MENU_ITEM_BASE =
   "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left outline-none transition-colors disabled:pointer-events-none disabled:opacity-50";
-export const MENU_ITEM_IDLE = "hover:bg-slate-100 focus-visible:bg-slate-100 dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]";
-export const MENU_ITEM_SELECTED = "bg-slate-100 dark:bg-white/[0.06]";
+export const MENU_ITEM_IDLE = "hover:bg-(--vs-fill) focus-visible:bg-(--vs-fill)";
+export const MENU_ITEM_SELECTED = "bg-(--vs-fill-hover)";
 export const MENU_ICON_TILE =
-  "flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-12 bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-(--vs-fill) text-heading shadow-[inset_0_0_0_0.5px_var(--vs-line)]";
 
 /** Click-outside / Escape handling shared by every popover in a bar. */
 export function usePopover() {
@@ -108,7 +108,7 @@ export function PopoverPanel({
             PHONE_SHEET
           )}
         >
-          <p className="px-2.5 pb-1.5 pt-1 text-xs font-semibold text-slate-500 lg:hidden dark:text-slate-400">{title}</p>
+          <p className="px-2.5 pb-1.5 pt-1 text-xs font-semibold text-subtle lg:hidden">{title}</p>
           {children}
         </motion.div>
       )}
@@ -174,10 +174,10 @@ export function ChoicePill({
           >
             {option.icon && <span className={MENU_ICON_TILE}>{option.icon}</span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-slate-900 dark:text-white">{option.label}</span>
-              {option.description && <span className="mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400">{option.description}</span>}
+              <span className="block text-sm font-medium text-heading">{option.label}</span>
+              {option.description && <span className="mt-0.5 block text-xs leading-snug text-subtle">{option.description}</span>}
             </span>
-            {option.value === value && <Check className="h-4 w-4 shrink-0 text-blue-500 dark:text-blue-400" />}
+            {option.value === value && <Check className="h-4 w-4 shrink-0 text-primary" />}
           </button>
         ))}
       </PopoverPanel>

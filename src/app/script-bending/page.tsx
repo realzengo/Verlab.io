@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ScriptBending() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="flex min-h-screen flex-col bg-white">
       <Nav />
       <main className="flex-1">
         <ScriptBendingPage />

@@ -47,7 +47,7 @@ export function ExtractionDialog({
   return (
     <Portal>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
         onClick={onClose}
       >
         <div
@@ -151,7 +151,7 @@ export function ExtractionDialog({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-btn-primary px-2 py-3 text-sm font-semibold text-white hover:bg-btn-primary-hover"
+                    className="vs-btn flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-3 text-sm"
                   >
                     <PlayCircle className="h-4 w-4 shrink-0" />
                     View Transcript

@@ -158,7 +158,7 @@ export function TrendingVideoCard({ video, onOpen }: { video: TrendingVideo; onO
           aria-label={saved ? "Remove from liked" : "Save video"}
           aria-pressed={saved}
           className={cn(
-            "absolute right-2 top-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white ring-1 ring-white/15 ring-inset backdrop-blur-md transition-[opacity,background-color,scale] hover:bg-black/60 active:scale-90",
+            "absolute right-2 top-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white ring-1 ring-white/15 ring-inset transition-[opacity,background-color,scale] hover:bg-black/60 active:scale-90",
             !saved && HOVER_REVEAL
           )}
         >
@@ -486,8 +486,8 @@ function NicheFinderInner({
     <section ref={sectionRef} className="@container">
       {/* Page-level switch: underline tabs (as on Library), a level above
           the toolbar's own segmented Platform control. */}
-      <div className="-mx-4 bg-(--app-canvas) px-4 pt-1 sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
-        <div role="tablist" aria-label="Niche Finder view" className="flex gap-6 border-b border-hairline">
+      <div className="-mx-4 bg-(--app-canvas) px-4 pt-1 md:-mx-5 md:px-5">
+        <div role="tablist" aria-label="Niche Finder view" className="flex justify-center gap-8 border-b border-hairline">
           {viewTabs.map((tab) => (
             <button
               key={tab.id}

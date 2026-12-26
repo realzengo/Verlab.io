@@ -21,8 +21,8 @@ function systemTheme(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-// Dark mode is only available inside the authenticated app/admin shells —
-// the marketing site, login, and signup pages must always render light.
+// The light/dark choice only exists inside the authenticated app/admin shells
+// — the marketing site, login, and signup pages always render light.
 // Old-style /app and /admin paths are still themed directly (bookmarks,
 // local dev where there's no real subdomain split); everything else on
 // app.verlab.io (or its dev stand-in, app.localhost -- see APP_URL in

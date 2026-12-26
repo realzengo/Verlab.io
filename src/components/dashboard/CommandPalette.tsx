@@ -93,21 +93,21 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
   return (
     <Portal>
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh] vs-scrim"
       onClick={onClose}
     >
       <div
-        className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface shadow-card-hover"
+        className="vs-pop vs-pop-in flex w-full max-w-[560px] flex-col overflow-hidden rounded-3xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-hairline px-4 py-3.5">
+        <div className="flex items-center gap-3 m-2 mb-0 h-11 rounded-2xl bg-(--vs-fill) px-3.5">
           <Search className="h-4.5 w-4.5 shrink-0 text-subtle" />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => handleQueryChange(event.target.value)}
             placeholder="Search tools and pages..."
-            className="w-full bg-transparent text-sm text-heading placeholder:text-subtle outline-none"
+            className="w-full bg-transparent text-[15px] text-heading placeholder:text-subtle outline-none"
           />
           <button
             type="button"
@@ -119,7 +119,7 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div className="max-h-[380px] overflow-y-auto p-2">
           {results.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-subtle">No results for &ldquo;{query}&rdquo;</p>
           ) : (
@@ -130,11 +130,13 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 onClick={() => navigateTo(result.href)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
-                  index === activeIndex ? "bg-accent text-primary" : "text-body hover:bg-app hover:text-heading"
+                  "flex w-full items-center gap-3 rounded-xl p-2 text-left text-sm transition-colors",
+                  index === activeIndex ? "bg-(--vs-fill-hover) text-heading" : "text-body"
                 )}
               >
-                <result.icon className="h-4 w-4 shrink-0" />
+                <span className="vs-tile h-9 w-9">
+                  <result.icon className="h-[18px] w-[18px]" />
+                </span>
                 <span className="flex-1 truncate font-medium">{result.title}</span>
                 <span className="shrink-0 text-xs text-subtle">{result.group}</span>
               </button>
@@ -142,17 +144,17 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
           )}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-hairline px-4 py-2.5 text-xs text-subtle">
+        <div className="flex items-center gap-4 border-t border-(--vs-line) px-4 py-3 text-xs text-subtle">
           <span className="flex items-center gap-1.5">
             <CornerDownLeft className="h-3 w-3" />
             Select
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded border border-hairline px-1 py-0.5 font-sans">↑↓</kbd>
+            <kbd className="rounded-md bg-(--vs-fill-hover) px-1.5 py-0.5 font-sans">↑↓</kbd>
             Navigate
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="rounded border border-hairline px-1 py-0.5 font-sans">Esc</kbd>
+            <kbd className="rounded-md bg-(--vs-fill-hover) px-1.5 py-0.5 font-sans">Esc</kbd>
             Close
           </span>
         </div>

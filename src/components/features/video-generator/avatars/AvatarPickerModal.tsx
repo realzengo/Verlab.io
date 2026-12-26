@@ -59,13 +59,13 @@ interface GridItem {
 }
 
 const CARD_SHELL =
-  "flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left outline-none transition-[border-color,box-shadow] duration-200 dark:border-white/[0.08] dark:bg-white/[0.03]";
+  "flex w-full flex-col overflow-hidden rounded-2xl border border-(--vs-line) bg-(--vs-panel) text-left outline-none transition-[border-color,box-shadow] duration-200";
 
 function AvatarCardSkeleton() {
   return (
     <div className={CARD_SHELL}>
       <Skeleton className="aspect-[4/5] w-full" />
-      <div className="border-t border-slate-100 px-3.5 py-3 dark:border-white/[0.06] nest-r-16 nest-b-1 nest-p-3.5">
+      <div className="border-t border-(--vs-line) px-3.5 py-3 nest-r-16 nest-b-1 nest-p-3.5">
         <Skeleton className="h-4 w-2/3 rounded-nested-6" />
       </div>
     </div>
@@ -92,12 +92,12 @@ function AvatarCard({
         onClick={onSelect}
         className={cn(
           CARD_SHELL,
-          "hover:border-slate-300 hover:shadow-[0_16px_32px_-18px_rgba(15,23,42,0.4)] focus-visible:ring-2 focus-visible:ring-blue-400/60 dark:hover:border-white/[0.18]"
+          "hover:border-(--color-subtle)/40 hover:shadow-[0_16px_32px_-18px_rgba(15,23,42,0.4)] focus-visible:ring-2 focus-visible:ring-blue-400/60"
         )}
       >
-        <span className="relative block aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-white/[0.04]">
+        <span className="relative block aspect-[4/5] w-full overflow-hidden bg-(--vs-fill)">
           {item.userAvatarId && imageFailed ? (
-            <span className="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500">
+            <span className="absolute inset-0 flex items-center justify-center text-subtle">
               <UserRound className="h-10 w-10" strokeWidth={1.5} />
             </span>
           ) : item.userAvatarId ? (
@@ -120,7 +120,7 @@ function AvatarCard({
             />
           )}
         </span>
-        <span className="block truncate border-t border-slate-100 px-3.5 py-3 text-[15px] font-medium text-slate-900 dark:border-white/[0.06] dark:text-white">
+        <span className="block truncate border-t border-(--vs-line) px-3.5 py-3 text-[15px] font-medium text-heading">
           {item.name}
         </span>
       </button>
@@ -130,7 +130,7 @@ function AvatarCard({
           type="button"
           onClick={() => setConfirming(true)}
           aria-label={`Delete ${item.name}`}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-[opacity,background-color] duration-150 hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-[opacity,background-color] duration-150 hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -298,7 +298,7 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
         <h2 id="avatar-picker-title" className="sr-only">
           Choose an avatar
         </h2>
-        <div className="flex items-center gap-3 border-b border-slate-100 py-3 pl-4 pr-3 sm:py-4 sm:pl-6 sm:pr-4 dark:border-white/[0.06]">
+        <div className="flex items-center gap-3 border-b border-(--vs-line) py-3 pl-4 pr-3 sm:py-4 sm:pl-6 sm:pr-4">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <SegmentedControl label="Filter by gender" value={gender} options={GENDER_FILTERS} onChange={setGender} />
             <SegmentedControl label="Filter by age" value={age} options={AGE_FILTERS} onChange={setAge} />
@@ -320,13 +320,13 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
             <button
               type="button"
               onClick={() => setStep("new")}
-              className="group flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 text-center outline-none transition-colors duration-200 hover:border-slate-400 hover:bg-slate-100/70 focus-visible:ring-2 focus-visible:ring-blue-400/60 dark:border-white/[0.14] dark:bg-white/[0.02] dark:hover:border-white/[0.26] dark:hover:bg-white/[0.04]"
+              className="group flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-(--vs-line) bg-(--vs-fill) px-4 text-center outline-none transition-colors duration-200 hover:border-(--color-subtle)/40 hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-blue-400/60"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200/70 text-slate-600 transition-transform duration-200 group-hover:scale-105 dark:bg-white/[0.08] dark:text-slate-300">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200/70 text-body transition-transform duration-200 group-hover:scale-105 dark:bg-white/[0.08]">
                 <Plus className="h-6 w-6" strokeWidth={1.75} />
               </span>
-              <span className="mt-4 text-[15px] font-semibold text-slate-900 dark:text-white">New avatar</span>
-              <span className="mt-1 text-sm text-slate-500 dark:text-slate-400">Generate or upload</span>
+              <span className="mt-4 text-[15px] font-semibold text-heading">New avatar</span>
+              <span className="mt-1 text-sm text-subtle">Generate or upload</span>
             </button>
 
             {userAvatars === null ? (
@@ -334,8 +334,8 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
             ) : items.length === 0 ? (
               // Phone: its own row under the New avatar card. Wider: the rest of that card's row.
               <div className="col-span-full flex flex-col items-center px-4 py-16 text-center sm:col-span-2 sm:items-start sm:justify-center sm:py-0 sm:pl-4 sm:text-left md:col-span-3 lg:col-span-4">
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-white">No avatars match these filters</p>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Try another age or gender, or create a new avatar.</p>
+                <p className="text-[15px] font-semibold text-heading">No avatars match these filters</p>
+                <p className="mt-1 text-sm text-subtle">Try another age or gender, or create a new avatar.</p>
                 {filtersActive && (
                   <button
                     type="button"
@@ -343,7 +343,7 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
                       setGender("all");
                       setAge("all");
                     }}
-                    className="mt-4 h-9 rounded-full bg-slate-100 px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-200/70 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:bg-white/[0.11]"
+                    className="mt-4 h-9 rounded-full bg-(--vs-fill) px-4 text-sm font-medium text-heading transition-colors hover:bg-(--vs-fill-hover)"
                   >
                     Clear filters
                   </button>

@@ -22,7 +22,7 @@ import { Card } from "@/components/ui/Card";
 import { APP_URL } from "@/lib/constants";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <span className="text-[13px] font-bold uppercase tracking-[1.4px] text-primary">{children}</span>;
+  return <span className="text-sm font-medium text-subtle">{children}</span>;
 }
 
 function FormulaCard({ result, operands }: { result: string; operands: string[] }) {
@@ -50,7 +50,7 @@ function FormulaCard({ result, operands }: { result: string; operands: string[] 
                 +
               </span>
             )}
-            <span className="whitespace-nowrap rounded-2xl border border-hairline bg-surface px-5 py-3 text-base font-bold text-heading shadow-card sm:text-lg">
+            <span className="whitespace-nowrap rounded-2xl border border-hairline bg-surface px-5 py-3 text-base font-bold text-heading sm:text-lg">
               {operand}
             </span>
           </div>
@@ -74,7 +74,7 @@ function SectionHeading({
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-3.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.8px] text-slate sm:text-[42px]">
+      <h2 className="mt-3.5 vs-title text-[26px] leading-[1.02] text-heading sm:text-[42px]">
         {title}
       </h2>
       {description && <p className="mt-3 text-base text-body sm:mt-3.5 sm:text-[17px]">{description}</p>}
@@ -209,22 +209,14 @@ export function ScriptBendingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-0 top-1/2 -z-10 h-64 w-1/2 -translate-x-1/4 -translate-y-1/2 rounded-full bg-blue-100/40 opacity-30 blur-3xl md:h-80 md:w-80"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 -z-10 h-64 w-1/2 translate-x-1/4 -translate-y-1/2 rounded-full bg-blue-100/40 opacity-30 blur-3xl md:h-80 md:w-80"
-        />
+      <section className="relative isolate mx-auto flex max-w-7xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40">
 
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-card md:mb-8">
+        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full vs-edge px-3 py-1.5 text-xs font-medium text-heading md:mb-8">
           <Sparkles className="h-3.5 w-3.5" />
           The Verlab Method
         </span>
 
-        <h1 className="max-w-3xl font-display text-[30px] font-bold leading-[1.1] tracking-[-1px] text-heading sm:text-[56px] sm:leading-[1.05] sm:tracking-[-1.5px]">
+        <h1 className="max-w-3xl vs-title text-[32px] leading-none text-heading sm:text-[60px] lg:text-[72px]">
           Two questions decide whether a channel blows up
         </h1>
 
@@ -247,11 +239,11 @@ export function ScriptBendingPage() {
       </section>
 
       {/* Part 1 — Niche Bending */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <Eyebrow>Part 1</Eyebrow>
-            <h2 className="mt-3.5 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.8px] text-slate sm:text-[38px]">
+            <h2 className="mt-3.5 vs-title text-[26px] leading-[1.02] text-heading sm:text-[38px]">
               What is Niche Bending?
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-body sm:text-base">
@@ -289,7 +281,7 @@ export function ScriptBendingPage() {
       </section>
 
       {/* Part 2 — Script Bending */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading
           eyebrow="Part 2"
           title="What is Script Bending?"
@@ -305,7 +297,7 @@ export function ScriptBendingPage() {
 
         {/* Idea -> Framework -> Bend visual */}
         <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 items-center gap-4 sm:mt-12 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-3">
-          <div className="flex flex-col items-center gap-3 rounded-card border border-hairline bg-surface p-6 text-center shadow-card">
+          <div className="flex flex-col items-center gap-3 vs-card p-6 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-app text-subtle">
               <Lightbulb className="h-6 w-6" strokeWidth={1.8} />
             </span>
@@ -315,7 +307,7 @@ export function ScriptBendingPage() {
 
           <ArrowRight className="mx-auto hidden h-5 w-5 shrink-0 text-subtle sm:block" />
 
-          <div className="flex flex-col items-center gap-3 rounded-card border border-hairline bg-surface p-6 text-center shadow-card">
+          <div className="flex flex-col items-center gap-3 vs-card p-6 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-app text-subtle">
               <LayoutGrid className="h-6 w-6" strokeWidth={1.8} />
             </span>
@@ -325,7 +317,7 @@ export function ScriptBendingPage() {
 
           <ArrowRight className="mx-auto hidden h-5 w-5 shrink-0 text-subtle sm:block" />
 
-          <div className="flex flex-col items-center gap-3 rounded-card border border-accent-line bg-accent p-6 text-center shadow-card">
+          <div className="flex flex-col items-center gap-3 rounded-card border border-accent-line bg-accent p-6 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white">
               <Wand2 className="h-6 w-6" strokeWidth={1.8} />
             </span>
@@ -342,7 +334,7 @@ export function ScriptBendingPage() {
         <div className="mx-auto mt-12 max-w-5xl sm:mt-16">
           <p className="text-center text-sm font-bold uppercase tracking-[1.2px] text-subtle">A hook, bent</p>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-card border border-hairline bg-surface p-5 shadow-card">
+            <div className="vs-card p-5">
               <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">Original hook</span>
               <p className="mt-3 text-sm leading-relaxed text-heading">
                 &ldquo;From flying private jets to dying broke, this is every U.S. president&rsquo;s wealth
@@ -356,7 +348,7 @@ export function ScriptBendingPage() {
                 explained.&rdquo;
               </p>
             </div>
-            <div className="rounded-card border border-accent-line bg-accent p-5 shadow-card">
+            <div className="rounded-card border border-accent-line bg-accent p-5">
               <span className="text-[11px] font-bold uppercase tracking-wide text-primary">Bent hook</span>
               <p className="mt-3 text-sm leading-relaxed text-heading">
                 &ldquo;From sleeping in garages to running trillion-dollar companies, this is every tech
@@ -373,7 +365,7 @@ export function ScriptBendingPage() {
       </section>
 
       {/* 3 levels */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading
           eyebrow="Where To Apply It"
           title="Script Bending happens on 3 levels"
@@ -382,8 +374,8 @@ export function ScriptBendingPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
-              <Type className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 vs-tile">
+              <Type className="h-[22px] w-[22px]" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Title Level</h3>
             <p className="mt-2 text-sm leading-[1.6] text-subtle">
@@ -399,8 +391,8 @@ export function ScriptBendingPage() {
           </Card>
 
           <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
-              <ImageIcon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 vs-tile">
+              <ImageIcon className="h-[22px] w-[22px]" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Thumbnail Level</h3>
             <p className="mt-2 text-sm leading-[1.6] text-subtle">
@@ -417,8 +409,8 @@ export function ScriptBendingPage() {
           </Card>
 
           <Card hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
-              <FileText className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 vs-tile">
+              <FileText className="h-[22px] w-[22px]" strokeWidth={1.8} />
             </div>
             <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">Script Structure Level</h3>
             <p className="mt-2 text-sm leading-[1.6] text-subtle">
@@ -447,7 +439,7 @@ export function ScriptBendingPage() {
       </section>
 
       {/* Finding unique ideas */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading
           eyebrow="Ideation"
           title="How to find unique ideas"
@@ -457,8 +449,8 @@ export function ScriptBendingPage() {
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
           {IDEATION_METHODS.map((method) => (
             <Card key={method.title} hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
-                <method.icon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 vs-tile">
+                <method.icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
               </div>
               <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">{method.title}</h3>
               <p className="mt-2 text-sm leading-[1.6] text-subtle">{method.description}</p>
@@ -478,7 +470,7 @@ export function ScriptBendingPage() {
       </section>
 
       {/* How to actually script bend */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading
           eyebrow="Execution"
           title="How to actually script bend"
@@ -487,7 +479,7 @@ export function ScriptBendingPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
           {BEND_STEPS.map((step, i) => (
-            <div key={step.title} className="flex flex-col rounded-card border border-hairline bg-surface p-6 shadow-card">
+            <div key={step.title} className="flex flex-col vs-card p-6">
               <div className="mb-4 flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
                   {i + 1}
@@ -509,13 +501,13 @@ export function ScriptBendingPage() {
       </section>
 
       {/* Pipeline */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <SectionHeading eyebrow="Putting It Together" title="The full pipeline, start to finish" />
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center sm:gap-4">
           {PIPELINE_STEPS.map((step, i) => (
             <Fragment key={step.title}>
-              <div className="flex h-full flex-col items-center gap-3 rounded-card border border-hairline bg-surface p-6 text-center shadow-card">
+              <div className="flex h-full flex-col items-center gap-3 vs-card p-6 text-center">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-primary">
                   <step.icon className="h-5 w-5" strokeWidth={1.8} />
                 </span>
@@ -538,8 +530,8 @@ export function ScriptBendingPage() {
 
       {/* CTA */}
       <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-6xl rounded-card-lg bg-primary px-5 py-10 text-white shadow-blue sm:px-6 sm:py-14">
-          <h2 className="font-display text-[26px] font-bold leading-[1.15] tracking-[-0.8px] sm:text-[40px]">
+        <div className="mx-auto max-w-7xl plan-head plan-head-pro rounded-[32px] px-5 py-10 text-white sm:px-6 sm:py-14">
+          <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
             Stop reinventing the wheel
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/80">

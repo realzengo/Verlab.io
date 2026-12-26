@@ -179,7 +179,7 @@ export function ClipVideo({
       >
         <span
           className={cn(
-            "pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_32px_-10px_rgba(0,0,0,0.6)] ring-1 ring-white/20 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out",
+            "pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_32px_-10px_rgba(0,0,0,0.6)] ring-1 ring-white/20 transition-[opacity,transform] duration-200 ease-out",
             compact ? "h-11 w-11" : "h-16 w-16",
             playing ? "scale-90 opacity-0" : "scale-100 opacity-100"
           )}
@@ -228,7 +228,7 @@ export function ClipVideo({
             )}
           >
             <div ref={bufferRef} className="absolute inset-0 origin-left bg-white/30" style={{ transform: "scaleX(0)" }} />
-            <div ref={fillRef} className="absolute inset-0 origin-left bg-[#335cff]" style={{ transform: "scaleX(0)" }} />
+            <div ref={fillRef} className="absolute inset-0 origin-left bg-[#1a4bff]" style={{ transform: "scaleX(0)" }} />
           </div>
           <div
             ref={thumbRef}

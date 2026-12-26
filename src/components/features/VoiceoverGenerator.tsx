@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   Download,
   Loader2,
   Pause,
@@ -19,9 +20,8 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { CreditCost } from "@/components/ui/CreditCost";
 import { PlasticButton } from "@/components/ui/plastic-button";
-import { TRAY_CHIP, TRAY_CHIP_OPEN } from "@/components/ui/PillDropdown";
-import { COMPOSER_RIM, COMPOSER_SHEET, COMPOSER_SHEET_STATIC, SHEET_RULE, SubmitHint } from "@/components/ui/ComposerKit";
-import { INK_TITLE } from "@/components/brand/BrandKit";
+import { SHEET_RULE, SubmitHint } from "@/components/ui/ComposerKit";
+import { Title3D } from "@/components/studio/Title3D";
 import { IconButton } from "@/components/ui/IconButton";
 import { ProgressiveFluxLoader } from "@/components/ui/ProgressiveFluxLoader";
 import { HistoryPanel } from "@/components/features/voiceover-generator/HistoryPanel";
@@ -128,11 +128,14 @@ function writePendingGeneration(id: string | null): void {
 // One filled accent on the page -- the primary action. Everything else is
 // neutral ink on the surface, so the eye lands on Generate / Export.
 const PRIMARY_BUTTON =
-  "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-btn-primary px-4 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.15),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-btn-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-45";
+  "vs-btn inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 const SECONDARY_BUTTON =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-nested-8 px-3 text-xs font-medium text-body ring-1 ring-inset ring-hairline transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 const FIELD =
-  "w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-heading outline-none transition-colors hover:bg-(--app-fill) focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/15";
+  "vs-input w-full px-3 text-sm";
+/** The page's two columns, as tall as the window. */
+const PANEL =
+  "flex flex-col rounded-[24px] border border-(--vs-line-soft) lg:min-h-[calc(100dvh-var(--app-nav-h)-16px)]";
 const SECTION_LABEL = "text-[13px] font-medium text-heading";
 
 function PrimaryButton({
@@ -175,13 +178,13 @@ function SegmentedControl<T extends string | number>({
 }) {
   const pillId = useId();
   return (
-    <div className="relative flex rounded-lg bg-(--app-fill) p-0.5">
+    <div className="relative flex rounded-[12px] bg-(--vs-track) p-[3px]">
       {options.map((option) => (
         <button
           key={String(option.value)}
           type="button"
           onClick={() => onChange(option.value)}
-          className="relative flex-1 rounded-md px-3 py-1.5 text-xs font-medium"
+          className="relative flex-1 rounded-[9px] px-3 py-1.5 text-xs font-medium"
         >
           {value === option.value && (
             <motion.span
@@ -200,12 +203,12 @@ function SegmentedControl<T extends string | number>({
 }
 
 // The selected half of every segmented control on the page.
-const SEGMENT_ACTIVE = "absolute inset-0 rounded-md bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.08)] ring-1 ring-black/[0.04] dark:bg-white/[0.1] dark:ring-white/[0.06]";
+const SEGMENT_ACTIVE = "absolute inset-0 rounded-[9px] bg-surface shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none";
 
 // An [audio tag] in the footer hint, drawn the way the editor highlights it.
 function AudioTagSample({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-md bg-primary/[0.06] px-1 py-px font-mono text-[11px] text-primary shadow-[inset_0_0_0_1px_rgba(51,92,255,0.3)] dark:bg-primary/15 dark:text-blue-300">
+    <span className="rounded-md bg-primary/[0.06] px-1 py-px font-mono text-[11px] text-primary shadow-[inset_0_0_0_1px_rgba(26,75,255,0.3)] dark:bg-primary/15 dark:text-blue-300">
       {children}
     </span>
   );
@@ -248,7 +251,7 @@ function SettingSlider({
   rightLabel: string;
 }) {
   return (
-    <div>
+    <div className="vs-set px-3.5 pb-2 pt-3">
       <SettingLabel label={label} hint={hint} value={format(value)} />
       <input
         type="range"
@@ -258,7 +261,7 @@ function SettingSlider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        className="voiceover-range mt-2"
+        className="voiceover-range mt-1.5"
         style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties}
       />
       <div className="mt-1 flex justify-between text-[11px] text-subtle">
@@ -385,7 +388,7 @@ function ScrubWaveform({ peaks, progress }: { peaks: number[] | null; progress: 
       // A single brand blue at two alphas (rather than two hand-picked hex
       // colors) so bars read correctly on the neutral well in both themes
       // without a separate light/dark color pair.
-      ctx.fillStyle = "#335cff";
+      ctx.fillStyle = "#1a4bff";
       for (let i = 0; i < barCount; i++) {
         const peak = peaks[Math.min(peaks.length - 1, Math.floor((i / barCount) * peaks.length))];
         const barHeight = Math.max(2.5, peak * height * 0.85);
@@ -1190,7 +1193,7 @@ export function VoiceoverGenerator() {
   const charCount = script.length;
 
   return (
-    <div className="w-full px-0 pt-8 pb-16 sm:px-6 sm:pt-10">
+    <div className="w-full pt-4 pb-16 lg:-mx-2 lg:-mt-5 lg:w-auto lg:pt-1 lg:pb-0">
       <audio ref={cloneAudioRef} className="hidden" onEnded={() => setPlayingCloneId(null)} />
       <audio
         ref={voicePreviewRef}
@@ -1225,24 +1228,23 @@ export function VoiceoverGenerator() {
         onPause={() => setIsPlaying(false)}
       />
 
-      <div className="mx-auto w-full max-w-7xl">
-        <header className="mb-8">
-          <h1 className={cn(INK_TITLE, "text-[32px] leading-[1.1] tracking-[-0.03em] sm:text-[40px]")}>
-            {view === "editor" ? "Edit voiceover" : "Create voiceover"}
-          </h1>
-          <p className="mt-2 text-sm text-subtle sm:text-[15px]">Turn a script into natural-sounding narration</p>
-        </header>
-
+      <div className="w-full">
         {generationError && (
           <p className="mb-4 rounded-xl bg-danger-tint px-4 py-2.5 text-sm font-medium text-danger" role="alert">
             {generationError}
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_372px]">
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[360px_minmax(0,1fr)]">
           {/* ── Left column: main workspace, in the composer bezel ─────── */}
-          <div className={cn(COMPOSER_RIM, "flex nest-r-28 nest-b-1 nest-p-1.5")}>
-          <div className={cn(COMPOSER_SHEET, "relative flex min-h-[600px] flex-1 flex-col overflow-hidden")}>
+          <div className={cn(PANEL, "min-w-0")}>
+            <header className="px-6 pb-5 pt-6 xl:px-8 xl:pt-8">
+              <h1>
+                <Title3D name="voiceover" text={view === "editor" ? "Edit voiceover" : "Create voiceover"} className="w-[min(100%,340px)]" />
+              </h1>
+              <p className="mt-4 text-[15px] text-subtle">Turn a script into natural-sounding narration</p>
+            </header>
+          <div className={cn("rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) transition-shadow focus-within:shadow-[0_0_0_3px_rgba(26,75,255,0.12)] relative mx-3 mb-3 flex min-h-[520px] flex-1 flex-col overflow-hidden xl:mx-5 xl:mb-5")}>
             {view !== "editor" && (
               <>
                 <div className="flex flex-1 flex-col">
@@ -1303,7 +1305,7 @@ export function VoiceoverGenerator() {
                       loading={view === "loading"}
                       loadingText="Generating…"
                       onClick={submitScript}
-                      trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="text-blue-200/80" /> : undefined}
+                      trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="opacity-80" /> : undefined}
                       className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                     />
                   </div>
@@ -1377,7 +1379,7 @@ export function VoiceoverGenerator() {
                           loadingText="Regenerating…"
                           disabled={!script.trim()}
                           onClick={handleGenerate}
-                          trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="text-blue-200/80" /> : undefined}
+                          trailing={script.trim() ? <CreditCost amount={estimatedCredits} className="opacity-80" /> : undefined}
                           className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
                         />
                       </div>
@@ -1550,11 +1552,11 @@ export function VoiceoverGenerator() {
           {/* ── Right column: settings / history, in the same bezel. The
               tabs sit on the rim like the generators' settings tray, and
               the active one lifts onto a white chip. ─────────────────── */}
-          <div className="relative">
+          <div className="relative self-stretch lg:order-first">
               <div
                 className={cn(
-                  COMPOSER_RIM,
-                  "flex flex-col nest-r-28 nest-b-1 nest-p-1.5",
+                  PANEL,
+                  "vs-side border-0! p-3 pt-1 lg:sticky lg:top-[calc(var(--app-nav-h)+4px)] lg:z-20",
                   // History needs the full column height to size its own scroll
                   // area (see HistoryPanel's h-full max-h-[720px]); Settings has
                   // no such need and should just hug its content instead of
@@ -1562,7 +1564,7 @@ export function VoiceoverGenerator() {
                   sidebarTab === "history" && "h-full"
                 )}
               >
-                <div role="tablist" aria-label="Sidebar" className="flex shrink-0 items-center gap-1 px-[11px] pb-1.5 nest-r-28 nest-b-1 nest-p-4.25">
+                <div role="tablist" aria-label="Sidebar" className="flex shrink-0 gap-5 border-b border-(--vs-line-soft) px-2">
                   {(
                     [
                       { key: "settings", label: "Settings" },
@@ -1575,22 +1577,22 @@ export function VoiceoverGenerator() {
                       role="tab"
                       onClick={() => setSidebarTab(key)}
                       aria-selected={sidebarTab === key}
-                      className={cn(TRAY_CHIP, sidebarTab === key && TRAY_CHIP_OPEN)}
+                      className="vs-line-tab"
                     >
                       {label}
                     </button>
                   ))}
                 </div>
 
-                <div className={cn(COMPOSER_SHEET_STATIC, "flex min-h-0 flex-1 flex-col overflow-hidden")}>
+                <div className={cn("flex min-h-0 flex-1 flex-col", sidebarTab === "history" && "overflow-hidden")}>
 
                   {sidebarTab === "history" ? (
                     <HistoryPanel onSelect={(item) => void loadGeneration(item.id)} selectingId={selectingHistoryId} refreshSignal={historyRefreshSignal} />
                   ) : (
+                    <div className="flex flex-col gap-2 pt-3">
                     <div>
-                    <div className="p-5 nest-r-21 nest-b-1 nest-p-5">
-                      <h2 className={SECTION_LABEL}>Voice</h2>
-                    <div className="mt-2.5 flex items-center gap-3 rounded-nested-12 border border-hairline py-2.5 pl-2.5 pr-1.5 nest-r-11 nest-b-1 nest-p-2.5">
+                      <h2 className="sr-only">Voice</h2>
+                    <div className="vs-set flex items-center gap-3 py-2.5 pl-3 pr-1.5 nest-r-11 nest-b-1 nest-p-2.5">
                       {selectedClone || !elevenLabsVoice.previewUrl ? (
                         <Avatar name={selectedClone ? selectedClone.name : elevenLabsVoice.name} size="lg" hideInitials />
                       ) : (
@@ -1616,7 +1618,7 @@ export function VoiceoverGenerator() {
                               <Play className="h-4 w-4 translate-x-px" fill="currentColor" />
                             )}
                           </span>
-                          {isVoicePreviewPlaying && <span aria-hidden="true" className="absolute -inset-[3px] rounded-full ring-2 ring-[#335cff] dark:ring-[#5c7cff]" />}
+                          {isVoicePreviewPlaying && <span aria-hidden="true" className="absolute -inset-[3px] rounded-full ring-2 ring-[#1a4bff] dark:ring-[#5c7cff]" />}
                         </button>
                       )}
                       <button
@@ -1625,32 +1627,34 @@ export function VoiceoverGenerator() {
                         className="group/row flex min-w-0 flex-1 items-center gap-3 rounded-nested-8 py-1 pl-0.5 pr-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40 nest-r-6 nest-p-1"
                       >
                         <div className="min-w-0 flex-1">
+                          <p className="text-xs leading-4 text-subtle">Voice</p>
                           <p className="truncate text-sm font-semibold text-heading">{selectedClone ? selectedClone.name : elevenLabsVoice.name}</p>
                           <p className="mt-0.5 truncate text-xs text-subtle">
                             {selectedClone ? "Your cloned voice" : voiceMeta(elevenLabsVoice)}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-nested-8 px-2 py-1 text-xs font-medium text-body transition-colors group-hover/row:bg-(--app-fill) group-hover/row:text-heading">
-                          Change
-                        </span>
+                        <span className="vs-edge flex h-8 shrink-0 items-center rounded-[10px] px-3 text-xs font-medium text-heading">Change</span>
                       </button>
                     </div>
                   </div>
 
-                  <div className={cn("border-t p-5", SHEET_RULE)}>
-                    <h2 className={SECTION_LABEL}>Model</h2>
+                  <div className="relative">
+                    {isModelListOpen && <span aria-hidden className="fixed inset-0 z-10" onClick={() => setIsModelListOpen(false)} />}
                     <button
                     type="button"
                     onClick={() => setIsModelListOpen((open) => !open)}
                     aria-expanded={isModelListOpen}
-                    className={cn(FIELD, "mt-2.5 flex h-10 items-center justify-between gap-2 text-left font-medium")}
+                    title={currentModel.description}
+                    className={cn("vs-set flex min-h-14 w-full items-center justify-between gap-2 px-3.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40", isModelListOpen && "bg-(--vs-fill-hover)!")}
                     >
-                    <span className="truncate">{currentModel.name}</span>
-                    <ChevronDown className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", isModelListOpen && "rotate-180")} />
+                    <span className="min-w-0">
+                      <span className="block text-xs leading-4 text-subtle">Model</span>
+                      <span className="block truncate text-sm font-semibold leading-5 text-heading">{currentModel.name}</span>
+                    </span>
+                    <ChevronRight className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", isModelListOpen && "max-lg:rotate-90")} />
                     </button>
-                    {!isModelListOpen && <p className="mt-2 text-xs leading-relaxed text-subtle">{currentModel.description}</p>}
                     {isModelListOpen && (
-                    <div className="mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-hairline bg-surface p-1 shadow-[0_8px_24px_rgba(16,24,40,0.08)] nest-r-8 nest-b-1 nest-p-1">
+                    <div className="vs-pop vs-pop-in relative z-20 mt-2 max-h-[420px] overflow-y-auto rounded-2xl p-2 lg:absolute lg:left-[calc(100%+18px)] lg:top-0 lg:mt-0 lg:w-[360px]">
                       {ELEVENLABS_MODELS.map((model) => {
                         const selected = model.id === currentModel.id;
                         const details = [
@@ -1664,15 +1668,19 @@ export function VoiceoverGenerator() {
                             onClick={() => selectModel(model.id)}
                             title={model.description}
                             className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-nested-6 px-2.5 py-2 text-left transition-colors",
+                              "flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2 text-left transition-colors",
                               selected ? "bg-(--app-fill-strong)" : "hover:bg-(--app-fill)"
                             )}
                           >
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-medium text-heading">{model.name}</span>
-                              {details.length > 0 && <span className="mt-0.5 block truncate text-xs text-subtle">{details.join(" · ")}</span>}
+                            <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center gap-[3px] rounded-[10px] bg-(--vs-fill) shadow-[inset_0_0_0_1px_var(--vs-line-soft)]", selected ? "text-primary dark:text-[#7d97ff]" : "text-heading")}>
+                              <span className="h-3.5 w-[3px] bg-current" />
+                              <span className="h-3.5 w-[3px] bg-current" />
                             </span>
-                            {selected && <Check className="h-4 w-4 shrink-0 text-[#335cff] dark:text-[#7d97ff]" />}
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium text-heading">{model.name}</span>
+                              <span className="mt-0.5 block truncate text-xs text-subtle">{details.length > 0 ? details.join(" · ") : model.description}</span>
+                            </span>
+                            {selected && <Check className="h-4 w-4 shrink-0 text-[#1a4bff] dark:text-[#7d97ff]" />}
                           </button>
                         );
                       })}
@@ -1698,10 +1706,10 @@ export function VoiceoverGenerator() {
                   )}
                 </div>
 
-                <div className={cn("border-t p-5", SHEET_RULE)}>
+                <div className="vs-set p-3.5">
                   <h2 className={SECTION_LABEL}>Generation mode</h2>
 
-                  <div className="relative mt-2.5 flex shrink-0 rounded-lg bg-(--app-fill) p-0.5">
+                  <div className="relative mt-2.5 flex shrink-0 rounded-[11px] bg-(--vs-fill) p-[3px]">
                     {(
                       [
                         { key: "line_by_line", label: "Line by line" },
@@ -1712,7 +1720,7 @@ export function VoiceoverGenerator() {
                         key={key}
                         type="button"
                         onClick={() => setGenerationMode(key)}
-                        className="relative flex-1 rounded-md px-3.5 py-1.5 text-xs font-medium"
+                        className="relative h-8 flex-1 rounded-[9px] px-3.5 text-[13px] font-medium"
                       >
                         {generationMode === key && (
                           <motion.span
@@ -1739,8 +1747,8 @@ export function VoiceoverGenerator() {
                   </p>
                 </div>
 
-                <div className={cn("border-t p-5", SHEET_RULE)}>
-                  <div className="flex items-center justify-between nest-r-21 nest-b-1 nest-p-5">
+                <div className="pt-2">
+                  <div className="flex items-center justify-between px-1 nest-r-21 nest-b-1 nest-p-5">
                     <h2 className={SECTION_LABEL}>Voice settings</h2>
                     <button
                       type="button"
@@ -1755,9 +1763,9 @@ export function VoiceoverGenerator() {
                   {selectedClone ? (
                     <p className="mt-3 text-xs text-subtle">Cloned voices use their own engine, so these settings don&apos;t apply.</p>
                   ) : (
-                    <div className="mt-4 space-y-5">
+                    <div className="mt-2.5 space-y-2">
                       {discreteStability ? (
-                        <div>
+                        <div className="vs-set p-3.5">
                           <SettingLabel
                             label="Stability"
                             hint="Creative is more expressive and emotional but can be less predictable. Robust is very consistent but less responsive to direction."

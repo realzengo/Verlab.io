@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, Link2, Loader2, X, Zap } from "lucide-react";
-import { BEZEL_FIELD, BEZEL_FIELD_ROW, INK_TITLE } from "@/components/brand/BrandKit";
+import { HowItWorks, StepGlass, StepPhoto, ToolStage, type HowStep } from "@/components/studio/ToolStage";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { YouTubeIcon } from "@/components/landing/PlatformIcons";
-import { LinkFieldNote } from "@/components/transcripts/LinkFieldNote";
 import { DiscoverGrid } from "@/components/clipping/DiscoverGrid";
 import { fetchJson } from "@/components/clipping/parts";
 import {
@@ -34,6 +33,53 @@ interface PreviewResponse {
 }
 
 const PREVIEW_DEBOUNCE_MS = 350;
+
+const CLIP_ART = "/tools/art/clipping";
+const CLIP_STEPS: HowStep[] = [
+  {
+    title: "Paste a YouTube link",
+    text: "Any video from 2 minutes to 3 hours.",
+    art: (
+      <>
+        <StepPhoto src={`${CLIP_ART}/cops-wide-1.webp`} className="aspect-video w-[72%] -translate-x-1/2 -translate-y-[62%] -rotate-3 group-hover/step:rotate-0" />
+        <StepGlass className="bottom-6 left-1/2 w-[78%] -translate-x-1/2">
+          <YouTubeIcon className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate font-normal text-body">youtube.com/watch?v=</span>
+          <span className="vs-generate flex h-8 items-center rounded-lg px-3 text-xs">Generate</span>
+        </StepGlass>
+      </>
+    ),
+  },
+  {
+    title: "Verlab finds the moments",
+    text: "It watches the whole video and picks the parts that hold attention.",
+    art: (
+      <span className="absolute inset-x-[9%] top-1/2 flex h-[112px] -translate-y-1/2 gap-1 rounded-[16px] bg-(--vs-fill) p-1.5 shadow-[inset_0_0_0_1px_var(--vs-line-soft)]">
+        {[1, 2, 1, 3, 2, 3].map((n, i) => (
+          <span key={i} className="relative min-w-0 flex-1 overflow-hidden rounded-[10px]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
+            <img src={`${CLIP_ART}/cops-${i % 3 === 1 ? "short" : "wide"}-${n}.webp`} alt="" loading="lazy" className="h-full w-full object-cover opacity-45" />
+          </span>
+        ))}
+        <span className="absolute inset-y-[-10px] left-[34%] w-[31%] overflow-hidden rounded-[14px] shadow-[0_0_0_3px_var(--vs-brand),0_18px_44px_-10px_rgba(26,75,255,0.7)] transition-[left] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/step:left-[52%]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
+          <img src={`${CLIP_ART}/cops-wide-2.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
+        </span>
+      </span>
+    ),
+  },
+  {
+    title: "Get clips ready to post",
+    text: "Vertical, captioned, and yours to download.",
+    art: (
+      <>
+        <StepPhoto src="/videos/made/farmer.jpg" className="h-[78%] w-[27%] -translate-x-[135%] -translate-y-[46%] -rotate-[9deg] group-hover/step:-rotate-[13deg]" />
+        <StepPhoto src="/videos/made/pirate.jpg" className="h-[78%] w-[27%] translate-x-[35%] -translate-y-[46%] rotate-[9deg] group-hover/step:rotate-[13deg]" />
+        <StepPhoto src="/videos/made/skeleton.jpg" lit play className="h-[88%] w-[30%] -translate-x-1/2 -translate-y-1/2" />
+      </>
+    ),
+  },
+];
 
 export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) => void }) {
   const [link, setLink] = useState("");
@@ -154,34 +200,30 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
 
   return (
     <div className="@container flex w-full flex-col pb-20">
-      <section className="flex flex-col items-center pt-10 text-center sm:pt-28">
-        <h1
-          className={`${INK_TITLE} max-w-3xl text-balance text-[36px] leading-[1.04] tracking-[-0.045em] sm:text-[56px]`}
-        >
-          Turn YouTube videos <br className="hidden sm:block" />
-          into viral clips
-        </h1>
-      </section>
-
-      <div ref={fieldRef} className="relative mx-auto mt-8 w-full max-w-2xl scroll-mt-6 sm:mt-12">
-        <LinkFieldNote>
-          Turn one video
-          <br />
-          into a week of clips
-        </LinkFieldNote>
+      <ToolStage
+        pill={
+          <>
+            <YouTubeIcon className="h-4 w-4" /> Any YouTube video from 2 minutes to 3 hours
+          </>
+        }
+        title="Turn YouTube videos into"
+        accent="viral clips"
+        accent3d="viral-clips"
+      >
+      <div ref={fieldRef} className="scroll-mt-24">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             if (!submitting) handleGenerate();
           }}
-          className={BEZEL_FIELD}
+          className="vs-composer relative rounded-[24px] p-2.5 text-left"
         >
-          <div className={BEZEL_FIELD_ROW}>
+          <div className="flex items-center gap-3 px-2.5">
             <span className="flex h-5 w-5 shrink-0 items-center justify-center">
               {videoId ? (
-                <YouTubeIcon className="h-[18px] w-[18px]" />
+                <YouTubeIcon className="h-5 w-5" />
               ) : (
-                <Link2 className="h-[18px] w-[18px] text-subtle" strokeWidth={1.75} />
+                <Link2 className="h-5 w-5 text-subtle" strokeWidth={1.75} />
               )}
             </span>
             <input
@@ -198,11 +240,44 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
               placeholder="Paste a YouTube link"
               aria-label="YouTube video link"
               aria-invalid={Boolean(error)}
-              className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-heading outline-none placeholder:text-subtle sm:text-[15px]"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[17px] text-heading outline-none placeholder:text-subtle"
             />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {/* How long the clips should be */}
+          <div className="min-w-0">
+            <div
+              role="radiogroup"
+              aria-label="Clip length"
+              className="flex w-full rounded-[12px] bg-(--vs-track) p-[3px] sm:w-auto"
+            >
+              {CLIP_LENGTHS.map((option) => {
+                const active = options.length === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setOptions((current) => ({ ...current, length: option.value }))}
+                    className={cn(
+                      "h-9 flex-1 whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ",
+                      active
+                        ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
+                        : "text-subtle hover:text-heading"
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+
             <PlasticButton
               type="submit"
-              className="mb-1 h-11 shrink-0 rounded-nested-16"
+              className="h-11 shrink-0 rounded-[14px]! px-6! text-[15px]!"
               text="Generate"
               trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
               loading={submitting}
@@ -212,17 +287,12 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
         </form>
 
         {/* Under the field: what's wrong, or (with no video yet) what works... */}
-        {(error || !showPreview || (previewError && !preview)) && (
+        {(error || (showPreview && previewError && !preview)) && (
           <div className="mt-4 flex min-h-6 items-center justify-center text-sm">
             {error ? (
               <p className="text-center text-danger">{error}</p>
-            ) : showPreview && previewError ? (
-              <p className="text-center text-danger">{previewError.message}</p>
             ) : (
-              <span className="flex items-center gap-1.5 text-subtle">
-                <YouTubeIcon className="h-4 w-4" />
-                Any YouTube video from 2 minutes to 3 hours
-              </span>
+              <p className="text-center text-danger">{previewError?.message}</p>
             )}
           </div>
         )}
@@ -233,36 +303,6 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
         ) : showPreview && previewLoading ? (
           <VideoPreviewSkeleton />
         ) : null}
-
-        {/* How long the clips should be */}
-        <div className="mt-6 flex justify-center">
-          <div
-            role="radiogroup"
-            aria-label="Clip length"
-            className="flex w-full rounded-full bg-(--app-fill) p-[3px] sm:w-auto"
-          >
-            {CLIP_LENGTHS.map((option) => {
-              const active = options.length === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setOptions((current) => ({ ...current, length: option.value }))}
-                  className={cn(
-                    "h-9 flex-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-8 sm:text-[12px]",
-                    active
-                      ? "bg-surface text-heading shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_0.5px_rgba(16,24,40,0.08)] dark:bg-white/[0.1] dark:shadow-none"
-                      : "text-subtle hover:text-heading"
-                  )}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Clipping reads the linked video, so it's only for videos the user may use. */}
         <label className="mx-auto mt-4 flex w-fit max-w-full cursor-pointer items-start gap-2.5 text-left text-[13px] leading-5 text-body">
@@ -278,11 +318,12 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
           <span>{CLIP_RIGHTS_STATEMENT}</span>
         </label>
       </div>
+      </ToolStage>
 
       {projects.length > 0 && (
-        <section className="mx-auto mt-12 w-full max-w-5xl sm:mt-16">
+        <section className="mt-14 w-full">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-heading sm:text-[13px] sm:font-medium sm:tracking-normal">
+            <h2 className="vs-title text-[26px] leading-none text-heading sm:text-[32px]">
               Your videos
             </h2>
             <Link
@@ -307,6 +348,8 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
         </section>
       )}
 
+      <HowItWorks title="One video in, a week of clips out" className="mt-16 sm:mt-24" steps={CLIP_STEPS} />
+
       <DiscoverGrid onPick={pickVideo} />
     </div>
   );
@@ -316,9 +359,9 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
 // (gray rim, white sheet), so the two read as one piece: thumbnail left and
 // title right on wider screens, stacked on phones.
 const PREVIEW_RIM =
-  "clip-preview-in mt-4 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 text-left dark:border-white/[0.06] dark:bg-white/[0.025] nest-r-22 nest-b-1 nest-p-1.5";
+  "clip-preview-in mt-4 rounded-[22px] border border-(--vs-line-soft) bg-[#F5F6F8] p-1.5 text-left dark:bg-white/[0.025] nest-r-22 nest-b-1 nest-p-1.5";
 const PREVIEW_SHEET =
-  "flex flex-col gap-4 rounded-nested-16 border border-[#E6E8EC] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] sm:flex-row sm:items-stretch sm:gap-5 sm:p-2.5 dark:border-white/[0.07] dark:bg-[#0E0E10] nest-r-15 nest-b-1 nest-p-2 sm:nest-p-2.5";
+  "flex flex-col gap-4 rounded-nested-16 border border-(--vs-line-soft) bg-(--vs-panel) p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-32px_rgba(16,24,40,0.18)] sm:flex-row sm:items-stretch sm:gap-5 sm:p-2.5 nest-r-15 nest-b-1 nest-p-2 sm:nest-p-2.5";
 const PREVIEW_THUMB_BOX = "relative aspect-video w-full shrink-0 overflow-hidden rounded-nested-12 sm:w-[288px] nest-r-8 nest-p-2";
 const PREVIEW_THUMB = cn(
   PREVIEW_THUMB_BOX,
@@ -482,7 +525,7 @@ function ProjectCard({
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${project.title}`}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 ring-1 ring-white/15 backdrop-blur-md transition-[opacity,background-color] hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 ring-1 ring-white/15 transition-[opacity,background-color] hover:bg-black/65 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         >
           <X className="h-3.5 w-3.5" strokeWidth={2} />
         </button>

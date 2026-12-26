@@ -85,7 +85,7 @@ export function DatePicker({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-20 w-72 rounded-xl border border-hairline bg-surface p-4 shadow-card-hover">
+        <div className="vs-pop vs-pop-in rounded-2xl absolute right-0 top-[calc(100%+8px)] z-20 w-72 p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold text-heading">
               {viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowUp,
   ImagePlus,
   Loader2,
   MapPin,
@@ -13,7 +12,6 @@ import {
   Shirt,
   Sparkles,
   Play,
-  SquarePlay,
   Upload,
   UserRound,
   Video,
@@ -23,6 +21,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { GenerateFoot } from "@/components/ui/ComposerKit";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import type { CloneModeConfig, CloneToolConfig, CloneToolId } from "@/lib/config/video-models";
 import { MentionTextarea } from "./MentionTextarea";
@@ -121,7 +120,7 @@ function ToolIcon({ tool, className }: { tool: CloneToolId; className?: string }
 // targets as full-width rows -- side by side at phone width the cards wrap
 // their labels into narrow columns.
 const CARD_SHAPE =
-  "relative flex h-[168px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed text-center outline-none transition-colors duration-200";
+  "relative flex h-[148px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed text-center outline-none transition-colors duration-200";
 const ROW_SHAPE =
   "relative flex min-h-[76px] w-full items-center gap-3 overflow-hidden rounded-2xl border p-3 text-left outline-none transition-colors duration-200 nest-r-16 nest-b-1 nest-p-3";
 
@@ -129,14 +128,14 @@ const ROW_SHAPE =
 function RowText({ title, subtitle }: { title: string; subtitle: ReactNode }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="text-sm font-medium leading-snug text-slate-900 dark:text-white">{title}</p>
-      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+      <p className="text-sm font-medium leading-snug text-heading">{title}</p>
+      <p className="mt-0.5 text-xs text-subtle">{subtitle}</p>
     </div>
   );
 }
 
 const ROW_ACTION =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-white/[0.07] dark:text-slate-300";
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--vs-fill) text-slate-500 dark:text-slate-300";
 
 /** Trailing remove button on a filled phone row. */
 function RowRemove({ label, onClick }: { label: string; onClick: () => void }) {
@@ -148,7 +147,7 @@ function RowRemove({ label, onClick }: { label: string; onClick: () => void }) {
         onClick();
       }}
       aria-label={label}
-      className={cn(ROW_ACTION, "outline-none transition-colors hover:bg-slate-200/70 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:hover:bg-white/[0.11]")}
+      className={cn(ROW_ACTION, "outline-none transition-colors hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-blue-400/50")}
     >
       <X className="h-4 w-4" />
     </button>
@@ -200,9 +199,9 @@ function DropCard({
       className={cn(
         shape,
         dragging
-          ? "border-blue-400 bg-blue-50/60 dark:border-blue-400/60 dark:bg-blue-500/[0.08]"
-          : "border-slate-200 bg-white dark:border-white/[0.10] dark:bg-white/[0.02]",
-        onClick && !disabled && "cursor-pointer hover:border-blue-300 hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:hover:border-blue-400/40 dark:hover:bg-blue-500/[0.04]",
+          ? "border-primary/60 bg-primary/[0.07]"
+          : "border-(--vs-line) bg-(--vs-fill)",
+        onClick && !disabled && "cursor-pointer hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-primary/40",
         className
       )}
     >
@@ -330,8 +329,8 @@ export function CloneComposer({
 
   return (
     // Phone radius 28 = the rows' 16 + this 12px padding, so the corners nest.
-    <div className="flex w-full flex-col gap-3 rounded-[1.75rem] border border-slate-200 bg-white p-3 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(51,92,255,0.12)] lg:rounded-[2rem] lg:p-4 dark:border-white/[0.08] dark:bg-[#131318] dark:focus-within:border-blue-500/70">
-      <div className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+    <div className="flex w-full flex-col gap-3 rounded-[1.75rem] border border-(--vs-line-soft) bg-(--vs-panel) p-3 lg:flex-1 lg:gap-2 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+      <div className="flex flex-col gap-3 lg:gap-2">
         {/* Phone: the video and the images as two full-width rows */}
         <div className="flex flex-col gap-2 lg:hidden">
           <DropCard
@@ -350,7 +349,7 @@ export function CloneComposer({
                     setPreview({ kind: "video", src: source.previewUrl, label: "Your video" });
                   }}
                   aria-label="Preview your video"
-                  className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-nested-12 bg-slate-100 dark:bg-white/[0.05]"
+                  className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-nested-12 bg-(--vs-fill)"
                 >
                   <video src={source.previewUrl} muted loop autoPlay playsInline className="h-full w-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -366,12 +365,12 @@ export function CloneComposer({
                   <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-900 dark:text-white">
+                  <p className="text-sm font-medium text-heading">
                     {sourceStatus?.label ?? "Preparing video…"}
                     {sourceStatus?.progress != null && <span className="tabular-nums"> {Math.round(sourceStatus.progress * 100)}%</span>}
                   </p>
                   {sourceStatus?.progress != null && (
-                    <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
+                    <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-(--vs-fill)">
                       <span className="block h-full rounded-full bg-blue-500 transition-[width] duration-200" style={{ width: `${Math.round(sourceStatus.progress * 100)}%` }} />
                     </span>
                   )}
@@ -405,7 +404,7 @@ export function CloneComposer({
                     event.stopPropagation();
                     setPreview({ kind: "image", src: images[0], label: "Your character" });
                   }}
-                  className="h-[52px] w-[52px] shrink-0 cursor-zoom-in rounded-nested-12 bg-slate-50 object-cover dark:bg-white/[0.03]"
+                  className="h-[52px] w-[52px] shrink-0 cursor-zoom-in rounded-nested-12 bg-(--vs-fill) object-cover"
                 />
                 <RowText title="Your character" subtitle={tool.imagesSubtitle ?? "Photo added"} />
                 <RowRemove label="Remove character" onClick={() => onImagesChange([])} />
@@ -451,7 +450,7 @@ export function CloneComposer({
                     }}
                     disabled={isProcessingImages}
                     aria-label="Add image"
-                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-nested-12 border border-dashed border-slate-300 text-slate-400 dark:border-zinc-700 dark:text-slate-500"
+                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-nested-12 border border-dashed border-(--vs-line) text-subtle"
                   >
                     {isProcessingImages ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
                   </button>
@@ -476,13 +475,12 @@ export function CloneComposer({
           </DropCard>
         </div>
 
-        <div className="hidden lg:flex lg:shrink-0 lg:gap-3">
+        <div className="hidden lg:grid lg:grid-cols-2 lg:gap-2">
           {/* Video */}
           <DropCard
             onFiles={addVideoFiles}
             onClick={source || isUploadingSource ? undefined : () => videoInputRef.current?.click()}
             disabled={isUploadingSource}
-            className="lg:w-[200px]"
           >
             {source ? (
               <>
@@ -496,7 +494,7 @@ export function CloneComposer({
                   aria-label="Preview your video"
                   className="group/video absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 outline-none transition-[opacity,background-color] duration-150 hover:bg-black/25 hover:opacity-100 focus-visible:bg-black/25 focus-visible:opacity-100"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 group-hover/video:scale-105">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/20 transition-transform duration-150 group-hover/video:scale-105">
                     <Play className="ml-0.5 h-4 w-4 fill-white" strokeWidth={0} />
                   </span>
                 </button>
@@ -507,23 +505,23 @@ export function CloneComposer({
                     onClearSource();
                   }}
                   aria-label="Remove video"
-                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
-                <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm">
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
                   {formatDuration(source.durationSeconds)}
                 </span>
               </>
             ) : isUploadingSource ? (
               <div className="flex w-full flex-col items-center gap-2 px-5">
                 <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
-                <span className="text-[13px] font-medium text-slate-600 dark:text-slate-300">
+                <span className="text-[13px] font-medium text-body">
                   {sourceStatus?.label ?? "Preparing video…"}
                   {sourceStatus?.progress != null && <span className="tabular-nums"> {Math.round(sourceStatus.progress * 100)}%</span>}
                 </span>
                 {sourceStatus?.progress != null && (
-                  <span className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
+                  <span className="h-1 w-full overflow-hidden rounded-full bg-(--vs-fill)">
                     <span className="block h-full rounded-full bg-blue-500 transition-[width] duration-200" style={{ width: `${Math.round(sourceStatus.progress * 100)}%` }} />
                   </span>
                 )}
@@ -531,8 +529,8 @@ export function CloneComposer({
             ) : (
               <div className="flex flex-col items-center px-3">
                 <UploadOrb icon={Video} className="h-12 w-12" />
-                <span className="mt-3 text-[13px] font-medium text-slate-900 dark:text-white">{tool.videoTitle}</span>
-                <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <span className="mt-3 text-[13px] font-medium text-heading">{tool.videoTitle}</span>
+                <span className="mt-0.5 text-xs text-subtle">
                   {mode.minSourceDurationSeconds} to {Math.floor(mode.maxSourceDurationSeconds)} seconds
                 </span>
               </div>
@@ -544,7 +542,6 @@ export function CloneComposer({
             onFiles={(files) => void addImageFiles(files)}
             onClick={images.length === 0 && !isProcessingImages ? () => imageInputRef.current?.click() : undefined}
             disabled={isProcessingImages}
-            className="lg:w-[200px]"
           >
             {isCharacter && images[0] ? (
               <>
@@ -556,7 +553,7 @@ export function CloneComposer({
                     event.stopPropagation();
                     setPreview({ kind: "image", src: images[0], label: "Your character" });
                   }}
-                  className="absolute inset-0 h-full w-full cursor-zoom-in bg-slate-50 object-contain dark:bg-white/[0.03]"
+                  className="absolute inset-0 h-full w-full cursor-zoom-in bg-(--vs-fill) object-contain"
                 />
                 <button
                   type="button"
@@ -565,7 +562,7 @@ export function CloneComposer({
                     onImagesChange([]);
                   }}
                   aria-label="Remove character"
-                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -615,7 +612,7 @@ export function CloneComposer({
                     }}
                     disabled={isProcessingImages}
                     aria-label="Add image"
-                    className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-slate-300 text-slate-400 transition-colors hover:border-blue-400 hover:text-blue-500 dark:border-zinc-700 dark:text-slate-500 dark:hover:border-blue-400/50 dark:hover:text-blue-400"
+                    className="flex aspect-square items-center justify-center rounded-lg border border-dashed border-(--vs-line) text-subtle transition-colors hover:border-blue-400 hover:text-blue-500 dark:hover:border-blue-400/50 dark:hover:text-blue-400"
                   >
                     {isProcessingImages ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
                   </button>
@@ -630,25 +627,25 @@ export function CloneComposer({
                 ) : (
                   <span className="flex">
                     {[UserRound, Shirt, Package, MapPin].map((Icon, index) => (
-                      <UploadOrb key={index} icon={Icon} className={cn("h-8 w-8 ring-2 ring-white dark:ring-[#131318]", index > 0 && "-ml-2")} />
+                      <UploadOrb key={index} icon={Icon} className={cn("h-8 w-8 ring-2 ring-white dark:ring-[#131416]", index > 0 && "-ml-2")} />
                     ))}
                   </span>
                 )}
-                <span className="mt-3 max-w-[160px] text-[13px] font-medium leading-snug text-slate-900 dark:text-white">{tool.imagesTitle}</span>
-                <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{tool.imagesSubtitle ?? `Up to ${maxImages} images`}</span>
+                <span className="mt-3 max-w-[160px] text-[13px] font-medium leading-snug text-heading">{tool.imagesTitle}</span>
+                <span className="mt-0.5 text-xs text-subtle">{tool.imagesSubtitle ?? `Up to ${maxImages} images`}</span>
               </div>
             )}
           </DropCard>
         </div>
 
         {/* px-3 on phone puts the prompt's text on the rows' icon column. */}
-        <div className="min-h-[96px] min-w-0 flex-1 px-3 lg:min-h-[120px] lg:px-0 lg:pt-1">
+        <div className="min-h-[96px] min-w-0 flex-1 px-3 lg:h-[132px] lg:flex-none lg:rounded-2xl lg:border lg:border-(--vs-line-soft) lg:bg-(--vs-fill) lg:p-3 lg:focus-within:border-primary/60">
           <MentionTextarea
             value={prompt}
             onChange={onPromptChange}
             images={images}
             placeholder={tool.placeholder}
-            className="h-full min-h-[96px] w-full resize-none bg-transparent text-[15px] font-normal leading-relaxed text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 lg:min-h-[120px] dark:text-white dark:placeholder:text-zinc-500"
+            className="h-full min-h-[96px] w-full resize-none bg-transparent text-[15px] font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle lg:text-sm"
           />
         </div>
       </div>
@@ -679,7 +676,7 @@ export function CloneComposer({
                 <span className={MENU_ICON_TILE}>
                   <item.icon className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-medium text-slate-900 dark:text-white">{item.label}</span>
+                <span className="text-sm font-medium text-heading">{item.label}</span>
               </button>
             ))}
           </PopoverPanel>
@@ -736,35 +733,21 @@ export function CloneComposer({
             />
           </>
         )}
+      </div>
 
-        {/* Desktop cost + submit pill. On phones it wrapped onto a line of
-            its own, so there it lives in the fixed action bar below. */}
-        <div className="ml-auto hidden h-11 items-center gap-2 rounded-full bg-slate-100 py-1 pl-3.5 pr-1 lg:flex dark:bg-white/[0.07]">
-          <span className="flex items-center gap-1.5 text-sm font-medium tabular-nums text-slate-800 dark:text-slate-100">
-            <SquarePlay className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            {costIsStartingPrice ? <span className="text-slate-500 dark:text-slate-400">from {cost}</span> : cost}
-          </span>
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={!canSubmit || isGenerating}
-            aria-label="Generate"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[radial-gradient(160%_160%_at_30%_20%,#6d9bff_0%,#335cff_60%,#1c3fd6_100%)] text-white shadow-[0_4px_12px_-4px_rgba(51,92,255,0.7),inset_0_1px_0_rgba(255,255,255,0.45)] transition-[transform,opacity] duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45"
-          >
-            {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.5} />}
-          </button>
-        </div>
+      <div className="mt-auto hidden lg:block">
+        <GenerateFoot hint={null} loading={isGenerating} disabled={!canSubmit} onClick={onSubmit} cost={costIsStartingPrice ? `from ${cost}` : cost} />
       </div>
 
       {/* Phone action bar -- the same fixed bar Create uses (MobileCreatePanel). */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t border-slate-200/70 bg-white/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden dark:border-white/[0.08] dark:bg-zinc-950/90">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t border-(--vs-line-soft) bg-(--vs-panel) p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <PlasticButton
           text="Generate"
           loading={isGenerating}
           disabled={!canSubmit}
           onClick={onSubmit}
           trailing={
-            <span className="inline-flex items-center gap-1 whitespace-nowrap text-blue-200/80">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap opacity-80">
               <span aria-hidden="true">&middot;</span>
               <Zap className="h-3.5 w-3.5" />
               {costIsStartingPrice ? `from ${cost}` : cost}

@@ -10,9 +10,9 @@
 
 .tr-cover {
   flex: none;
-  width: 32px;
-  height: 56px;
-  border-radius: 6px;
+  width: 40px;
+  height: 64px;
+  border-radius: 10px;
   background: var(--surface-1);
   box-shadow: 0 0 0 1px var(--border);
   object-fit: cover;
@@ -30,8 +30,7 @@
   display: grid;
   gap: 2px;
   max-height: 440px;
-  padding: 8px 12px 16px;
-  border-top: 1px solid var(--border);
+  padding: 4px 12px 16px;
 }
 
 .tr-line {
@@ -79,7 +78,7 @@
 }
 
 #export-toggle.is-open {
-  background: var(--surface-1);
+  background: var(--surface-3);
 }
 
 #export-toggle.is-open .tr-chevron {
@@ -94,13 +93,11 @@
   z-index: 10;
   display: grid;
   min-width: 200px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  box-shadow:
-    0 0 0 1px var(--border-strong),
-    0 8px 24px rgba(24, 24, 27, 0.12);
-  animation: tr-menu-in 160ms var(--ease);
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface-pop);
+  box-shadow: var(--shadow-pop);
+  animation: tr-menu-in 220ms var(--ease);
 }
 
 .tr-menu[hidden] {
@@ -110,7 +107,7 @@
 @keyframes tr-menu-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px) scale(0.985);
   }
 }
 
@@ -119,10 +116,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 32px;
-  padding: 0 8px;
+  height: 38px;
+  padding: 0 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text-primary);
   font-size: 13px;

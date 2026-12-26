@@ -20,7 +20,7 @@ const AvatarContext = React.createContext<AvatarContextValue>({
 });
 
 const colorClassMap: Record<AvatarColor, string> = {
-  default: "text-zinc-600 dark:text-zinc-300",
+  default: "text-body",
   accent: "text-violet-700 dark:text-violet-300",
   success: "text-emerald-700 dark:text-emerald-300",
   warning: "text-amber-700 dark:text-amber-300",
@@ -28,7 +28,7 @@ const colorClassMap: Record<AvatarColor, string> = {
 };
 
 const softColorClassMap: Record<AvatarColor, string> = {
-  default: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200",
+  default: "bg-(--vs-fill) text-body",
   accent: "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-200",
   success: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200",
   warning: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-200",
@@ -58,7 +58,7 @@ function AvatarRoot({
     <AvatarContext.Provider value={{ color, size, variant }}>
       <AvatarPrimitive.Root
         className={cn(
-          "relative flex shrink-0 items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-800",
+          "relative flex shrink-0 items-center justify-center overflow-hidden bg-(--vs-fill)",
           size === "sm" && "size-8 rounded-2xl",
           size === "md" && "size-10 rounded-3xl",
           size === "lg" && "size-12 rounded-3xl",
@@ -99,7 +99,7 @@ function AvatarFallback({ className, color, ...props }: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        "flex size-full items-center justify-center bg-zinc-100 text-sm font-medium dark:bg-zinc-800",
+        "flex size-full items-center justify-center bg-(--vs-fill) text-sm font-medium",
         context.size === "lg" && "text-base",
         context.variant === "soft"
           ? softColorClassMap[resolvedColor]

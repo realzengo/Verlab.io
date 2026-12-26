@@ -159,11 +159,11 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 sm:backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-hairline bg-surface shadow-[0_24px_48px_-12px_rgba(16,24,40,0.28)]"
+        className="vs-modal flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-hairline p-5 nest-r-24 nest-b-1 nest-p-5.25">
@@ -205,7 +205,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
               type="button"
               onClick={handleDownload}
               disabled={!sop || downloading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 vs-edge px-3 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary disabled:opacity-50"
             >
               {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <FileDown className="h-4 w-4 shrink-0" />}
               Download DOCX
@@ -220,7 +220,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
             type="button"
             onClick={handleCopy}
             disabled={!sop}
-            className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 bg-btn-primary px-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
+            className="vs-btn inline-flex h-9 items-center gap-1.5 rounded-nested-8 px-3 text-sm"
           >
             {copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
             {copied ? "Copied" : "Copy"}

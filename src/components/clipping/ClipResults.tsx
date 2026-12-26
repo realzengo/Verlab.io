@@ -48,7 +48,7 @@ function CopyCaption({ clip }: { clip: ClipMoment }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-hairline px-3.5 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) sm:h-9"
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full vs-edge px-3.5 text-[13px] font-medium text-heading transition-colors sm:h-9"
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       {copied ? "Copied" : "Copy caption"}
@@ -159,7 +159,7 @@ export function ClipResults({
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-hairline px-4 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) sm:h-10"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full vs-edge px-4 text-[13px] font-medium text-heading transition-colors sm:h-10"
           >
             <Pencil className="h-3.5 w-3.5" /> Edit
           </button>
@@ -222,7 +222,7 @@ export function PendingFrame({
 }) {
   if (render?.status === "error") {
     return (
-      <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-2xl bg-black/55 p-4 text-center text-white ring-1 ring-white/10 backdrop-blur-xl">
+      <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-2xl bg-black/55 p-4 text-center text-white ring-1 ring-white/10">
         <TriangleAlert className="mx-auto h-5 w-5 text-white/80" strokeWidth={1.75} />
         <p className={cn("mt-2 leading-relaxed", compact ? "line-clamp-3 text-[12px]" : "text-[13px]")}>
           {render.error}
@@ -283,7 +283,7 @@ export function PendingFrame({
     <div className="absolute inset-0 flex items-center justify-center">
       <span
         className={cn(
-          "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black/45 font-medium text-white ring-1 ring-white/15 backdrop-blur-md",
+          "inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black/45 font-medium text-white ring-1 ring-white/15",
           compact ? "h-8 px-3 text-[12px]" : "h-9 px-4 text-[13px]"
         )}
       >

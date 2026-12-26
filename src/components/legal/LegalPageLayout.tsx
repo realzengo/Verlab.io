@@ -53,7 +53,7 @@ export function LegalPageLayout({
               <Link href="/legal" className="text-sm text-subtle transition-colors hover:text-heading">
                 Legal
               </Link>
-              <h1 className={cn(INK_TITLE, "mt-3 text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[56px]")}>
+              <h1 className={cn(INK_TITLE, "mt-3 text-[36px] leading-none sm:text-[56px]")}>
                 {title}
               </h1>
               <p className="mt-3 text-lg leading-7 text-subtle">{description}</p>

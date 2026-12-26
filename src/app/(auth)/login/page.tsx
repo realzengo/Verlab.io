@@ -146,10 +146,10 @@ function LoginForm() {
         transition={FADE_TRANSITION}
         className="text-center"
       >
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#335cff]/10 text-[#335cff]">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4bff]/10 text-primary">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-heading">
+        <h1 className="vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
           Check your inbox
         </h1>
         <p className="mt-2 text-[15px] text-body">
@@ -159,7 +159,7 @@ function LoginForm() {
         <button
           type="button"
           onClick={() => setView("login")}
-          className="mt-6 inline-flex text-sm font-semibold text-[#335cff] hover:underline"
+          className="mt-6 inline-flex text-sm font-semibold text-primary hover:underline"
         >
           Back to sign in
         </button>
@@ -186,7 +186,7 @@ function LoginForm() {
           Back
         </button>
 
-        <h1 className="text-center text-[28px] font-bold leading-tight tracking-[-0.025em] text-heading">
+        <h1 className="text-center vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
           Reset your password
         </h1>
         <p className="mt-2 text-center text-[15px] text-body">
@@ -239,8 +239,8 @@ function LoginForm() {
         exit={{ opacity: 0, y: -6 }}
         transition={FADE_TRANSITION}
       >
-        <h1 className="text-center text-[30px] font-bold leading-tight tracking-[-0.03em] text-heading">
-          Sign in to Verlab
+        <h1 className="text-center vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
+          Sign in to <span className="text-primary">Verlab</span>
         </h1>
         <p className="mt-2 text-center text-[15px] text-body">
           Welcome back. Pick up where you left off.
@@ -257,9 +257,9 @@ function LoginForm() {
         </button>
 
         <div className="my-6 flex items-center gap-4">
-          <div className="h-px flex-1 bg-hairline" />
+          <div className="h-px flex-1 bg-black/10" />
           <span className="text-xs font-medium uppercase text-subtle">or</span>
-          <div className="h-px flex-1 bg-hairline" />
+          <div className="h-px flex-1 bg-black/10" />
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -291,7 +291,7 @@ function LoginForm() {
                   setError(null);
                   setView("forgot");
                 }}
-                className="text-[13px] font-medium text-[#335cff] hover:underline"
+                className="text-[13px] font-medium text-primary hover:underline"
               >
                 Forgot password?
               </button>
@@ -311,7 +311,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle transition-colors hover:bg-zinc-100 hover:text-heading"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle transition-colors hover:bg-black/5 hover:text-heading"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -338,7 +338,7 @@ function LoginForm() {
 
         <p className="mt-8 text-center text-sm text-body">
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-semibold text-[#335cff] hover:underline">
+          <Link href="/signup" className="font-semibold text-primary hover:underline">
             Sign up
           </Link>
         </p>

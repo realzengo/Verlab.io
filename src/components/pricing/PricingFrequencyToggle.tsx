@@ -13,56 +13,31 @@ export function PricingFrequencyToggle({
   /** Shown as a "Save up to X%" pill when set. */
   savePercent?: number;
 }) {
-  const isYearly = frequency === "yearly";
-
   return (
-    <div className="mb-4 flex justify-center sm:mb-20">
-      <div className="inline-flex items-center gap-2.5 rounded-full border border-hairline bg-surface px-4 py-2 shadow-card">
-        <button
-          type="button"
-          onClick={() => onChange("monthly")}
-          className={cn(
-            "text-sm transition-colors",
-            isYearly ? "text-subtle hover:text-body" : "font-semibold text-heading"
-          )}
-        >
-          Monthly
-        </button>
-
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isYearly}
-          onClick={() => onChange(isYearly ? "monthly" : "yearly")}
-          className={cn(
-            "relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200",
-            isYearly ? "bg-primary" : "bg-btn-secondary-border"
-          )}
-        >
-          <span
-            className={cn(
-              "absolute top-1 left-1 h-4 w-4 rounded-full bg-white shadow-md transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-              isYearly && "translate-x-4"
-            )}
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onChange("yearly")}
-          className={cn(
-            "text-sm transition-colors",
-            isYearly ? "font-semibold text-heading" : "text-subtle hover:text-body"
-          )}
-        >
-          Annual
-        </button>
-
-        {savePercent ? (
-          <span className="rounded-full bg-success-tint px-2.5 py-1 text-xs font-semibold text-success">
-            Save up to {savePercent}%
-          </span>
-        ) : null}
+    <div className="mb-8 flex justify-center sm:mb-10">
+      <div className="inline-flex h-10 items-center vs-edge rounded-full p-[3px]" role="group" aria-label="Billing period">
+        {(["monthly", "yearly"] as const).map((value) => {
+          const active = frequency === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(value)}
+              className={cn(
+                "flex h-full items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors duration-300",
+                active ? "bg-[#131416] text-white dark:bg-white dark:text-[#131416]" : "text-subtle hover:text-heading"
+              )}
+            >
+              {value === "monthly" ? "Monthly" : "Annual"}
+              {value === "yearly" && savePercent ? (
+                <span className="text-xs font-semibold text-primary dark:text-[#5c86ff] in-aria-pressed:text-[#7c9dff] dark:in-aria-pressed:text-[#1a4bff]">
+                  Save up to {savePercent}%
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

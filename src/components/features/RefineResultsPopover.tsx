@@ -144,7 +144,7 @@ export function RefineResultsPopover({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute right-0 top-full z-50 mt-2 w-80 rounded-card-lg border border-hairline bg-surface p-5 shadow-card-hover"
+            className="vs-pop vs-pop-in rounded-2xl absolute right-0 top-full z-50 mt-2 w-80 p-5"
           >
             <div className="mb-4">
               <h3 className="text-lg font-bold text-heading">Refine results</h3>

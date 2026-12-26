@@ -14,8 +14,8 @@ const MAX_REFERENCE_IMAGE_BYTES = 8 * 1024 * 1024;
 
 function MobileCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#131318]">
-      <span className="mb-3 block text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</span>
+    <div className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-4">
+      <span className="mb-3 block text-[13px] font-medium text-heading">{label}</span>
       {children}
     </div>
   );
@@ -123,13 +123,13 @@ export function MobileEditPanel({
       </MobileCard>
 
       <MobileCard label="Prompt">
-        <div className="relative rounded-2xl bg-slate-100 p-3 dark:bg-white/[0.04]">
+        <div className="relative rounded-2xl bg-(--vs-fill) p-3">
           <textarea
             value={editPrompt}
             onChange={(event) => onEditPromptChange(event.target.value)}
             placeholder="Describe how you want to edit this video. Type @ to insert attached refs."
             rows={expanded ? 12 : 5}
-            className="w-full resize-none bg-transparent pr-6 text-sm font-normal leading-relaxed text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 dark:text-white dark:placeholder:text-zinc-500"
+            className="w-full resize-none bg-transparent pr-6 text-sm font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle"
           />
           <button
             type="button"
@@ -143,7 +143,7 @@ export function MobileEditPanel({
       </MobileCard>
 
       <MobileCard label="Images">
-        <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+        <span className="mb-1 block text-[13px] font-medium text-heading">
           Edit reference images
         </span>
         <p className="mb-3 text-xs text-slate-400">Type @ in the prompt to insert attached refs.</p>
@@ -158,7 +158,7 @@ export function MobileEditPanel({
                   type="button"
                   onClick={() => onReferenceImagesChange(referenceImages.filter((_, i) => i !== index))}
                   aria-label={`Remove reference image ${index + 1}`}
-                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
+                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -176,7 +176,7 @@ export function MobileEditPanel({
                 placeholder="Describe the reference..."
                 disabled={isGeneratingReference}
                 autoFocus
-                className="min-w-0 flex-1 rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 disabled:opacity-60 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-zinc-500"
+                className="min-w-0 flex-1 rounded-xl bg-(--vs-fill) px-3 py-2.5 text-sm text-heading outline-none placeholder:text-subtle disabled:opacity-60"
               />
               <button
                 type="button"
@@ -194,7 +194,7 @@ export function MobileEditPanel({
                 type="button"
                 onClick={() => setAiOpen(false)}
                 aria-label="Cancel"
-                className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2.5 py-2.5 text-slate-400 dark:border-white/10"
+                className="flex shrink-0 items-center justify-center rounded-xl border border-(--vs-line) px-2.5 py-2.5 text-slate-400"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -204,14 +204,14 @@ export function MobileEditPanel({
               <button
                 type="button"
                 onClick={() => setAiOpen(true)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-3.5 text-sm font-semibold text-slate-500 transition-colors dark:border-zinc-700 dark:text-slate-400"
+                className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--vs-line) py-3.5 text-sm font-semibold text-subtle transition-colors"
               >
                 <Sparkles className="h-4 w-4" /> Generate Reference with AI
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-3.5 text-sm font-semibold text-slate-500 transition-colors dark:border-zinc-700 dark:text-slate-400"
+                className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--vs-line) py-3.5 text-sm font-semibold text-subtle transition-colors"
               >
                 <Upload className="h-4 w-4" /> Upload
               </button>
@@ -244,24 +244,24 @@ export function MobileEditPanel({
                 onClick={() => onSelectModel(m.id)}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
-                  selected ? "bg-blue-50 ring-1 ring-blue-400 dark:bg-blue-500/10 dark:ring-blue-400/50" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                  selected ? "bg-blue-50 ring-1 ring-blue-400 dark:bg-blue-500/10 dark:ring-blue-400/50" : "hover:bg-(--vs-fill-hover)"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-1 ring-slate-900/[0.04] dark:ring-white/[0.06]",
-                    selected ? "bg-blue-500 text-white" : "bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400"
+                    selected ? "bg-blue-500 text-white" : "bg-(--vs-fill) text-subtle"
                   )}
                 >
                   {m.id.slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-sm font-semibold", selected ? "text-blue-600 dark:text-blue-400" : "text-slate-900 dark:text-white")}>
+                  <span className={cn("block text-sm font-semibold", selected ? "text-primary" : "text-heading")}>
                     {m.id}
                   </span>
                   <span className="block truncate text-xs text-slate-400">{m.description}</span>
                 </span>
-                {selected && <Check className="h-4 w-4 shrink-0 text-blue-500 dark:text-blue-400" />}
+                {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
               </button>
             );
           })}
@@ -281,8 +281,8 @@ export function MobileEditPanel({
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-sm font-semibold transition-colors",
                   selected
-                    ? "border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-400/50 dark:bg-blue-500/10 dark:text-blue-400"
-                    : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300"
+                    ? "border-blue-400 bg-blue-50 text-primary dark:border-blue-400/50 dark:bg-blue-500/10"
+                    : "border-(--vs-line) text-body"
                 )}
               >
                 + {option.label}
@@ -301,14 +301,14 @@ export function MobileEditPanel({
         <LowCreditBanner balance={creditBalance} cost={estimatedCost} onTopUp={onTopUp} />
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-slate-200/70 bg-white/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-white/[0.08] dark:bg-zinc-950/90 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-(--vs-line-soft) bg-(--vs-panel) p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <button
           type="button"
           onClick={() => {
             setShowBuilderNotice(true);
             setTimeout(() => setShowBuilderNotice(false), 1500);
           }}
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-(--vs-line-soft) bg-(--vs-fill) px-4 py-3 text-sm font-semibold text-heading transition-colors hover:bg-(--vs-fill-hover)"
         >
           <Wand2 className="h-4 w-4" /> {showBuilderNotice ? "Coming soon" : "Prompt Builder"}
         </button>
@@ -317,7 +317,7 @@ export function MobileEditPanel({
           loading={isGenerating}
           disabled={!canSubmit}
           onClick={onGenerate}
-          trailing={<CreditCost amount={estimatedCost} className="text-blue-200/80" />}
+          trailing={<CreditCost amount={estimatedCost} className="opacity-80" />}
           className="!flex-1 !py-3 !text-sm font-semibold"
         />
       </div>

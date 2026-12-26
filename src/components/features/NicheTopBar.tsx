@@ -91,10 +91,10 @@ const SORT_OPTIONS: { id: VideoSort; label: string }[] = [
 // thumbnails below stay the loudest thing on the page. `data-open` keeps a
 // trigger pressed while its menu or panel is open.
 const TOOLBAR_BUTTON =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) data-[open=true]:bg-(--app-fill-strong) dark:bg-white/[0.03]";
+  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] vs-edge px-3 text-[13px] font-medium text-heading data-[open=true]:brightness-90 dark:data-[open=true]:brightness-150";
 const TOOLBAR_BUTTON_ICON = "h-4 w-4 shrink-0 text-subtle";
 
-const MENU_PANEL = "absolute top-[calc(100%+6px)] z-30 rounded-xl border border-hairline bg-surface p-1 shadow-card-hover";
+const MENU_PANEL = "vs-pop vs-pop-in rounded-2xl absolute top-[calc(100%+6px)] z-30 p-1.5";
 const MENU_ROW =
   "flex w-full cursor-pointer items-center justify-between gap-2 rounded-nested-6 px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-(--app-fill)";
 
@@ -133,7 +133,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg bg-(--app-fill) p-[3px] nest-r-8 nest-p-0.75",
+        "inline-flex h-9 shrink-0 items-center gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px]",
         stretchBelowXl && "order-last w-full @xl:order-none @xl:w-auto"
       )}
     >
@@ -148,7 +148,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
             className={cn(
-              "relative flex h-full cursor-pointer items-center whitespace-nowrap rounded-nested-6 px-3 text-[13px] font-medium nest-r-5",
+              "relative flex h-full cursor-pointer items-center whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium",
               stretchBelowXl && "flex-1 justify-center @xl:flex-none"
             )}
           >
@@ -156,7 +156,7 @@ export function SegmentedControl<T extends string>({
               <motion.span
                 layoutId={`${layoutId}-active`}
                 transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                className="absolute inset-0 rounded-nested-6 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.08),0_0_0_1px_rgba(16,24,40,0.04)] dark:bg-white/[0.1] dark:shadow-none"
+                className="absolute inset-0 rounded-[9px] bg-surface shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
               />
             )}
             <span
@@ -493,7 +493,7 @@ function CountryFilterCard({
         </DropdownTrigger>
 
         {open && (
-          <div className="absolute left-0 top-[calc(100%+6px)] z-30 max-h-56 w-full overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-card-hover nest-r-12 nest-b-1 nest-p-1">
+          <div className="vs-pop vs-pop-in rounded-2xl absolute left-0 top-[calc(100%+6px)] z-30 max-h-56 w-full overflow-y-auto p-1.5 nest-r-12 nest-b-1 nest-p-1">
             {COUNTRY_OPTIONS.map((c) => {
               const isActive = selected.includes(c.code);
               return (
@@ -571,7 +571,7 @@ function PublishingDateCard({
         </DropdownTrigger>
 
         {open && (
-          <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-full overflow-hidden rounded-xl border border-hairline bg-surface p-1 shadow-card-hover nest-r-12 nest-b-1 nest-p-1">
+          <div className="vs-pop vs-pop-in rounded-2xl absolute left-0 top-[calc(100%+6px)] z-30 w-full overflow-hidden p-1.5 nest-r-12 nest-b-1 nest-p-1">
             {PUBLISHING_DATE_OPTIONS.map((o) => (
               <button
                 key={o.id}
@@ -1014,7 +1014,7 @@ export function NicheTopBar({
   }
 
   return (
-    <div className="sticky top-0 z-20 -mx-4 bg-(--app-canvas) px-4 sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
+    <div className="sticky top-(--app-nav-h) z-20 -mx-4 bg-(--app-canvas) px-4 md:-mx-5 md:px-5">
       {/* Search, then every control that narrows or orders the feed: one
           row once the page is wide enough, the field over the controls
           below that. Breakpoints are container queries on NicheFinder's

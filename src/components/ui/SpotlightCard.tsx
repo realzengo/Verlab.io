@@ -27,9 +27,9 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = "rgba(51, 92, 255, 0.55)",
+  spotlightColor = "rgba(26,75,255, 0.55)",
   borderFrom = "#7aa2ff",
-  borderTo = "#335cff",
+  borderTo = "#1a4bff",
   spotlightSize = 300,
   border = true,
 }: SpotlightCardProps) {

@@ -12,7 +12,7 @@ export function Faq({
   items = FAQ_ITEMS,
   heading = "Frequently asked questions",
   subheading = "Everything you need to know to understand how the platform works, all in one place.",
-  backgroundClassName = "bg-white",
+  backgroundClassName = "bg-transparent",
 }: {
   items?: FaqItem[];
   heading?: string;
@@ -23,10 +23,10 @@ export function Faq({
 
   return (
     <section id="faq" className={cn("w-full", backgroundClassName)}>
-      <div className="mx-auto w-full max-w-[88rem] px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
         <div className="text-center">
           <VerifiedBadge label="FAQ" className="mb-5 sm:mb-6" />
-          <h2 className="font-display text-[32px] font-bold leading-[1.1] tracking-tight text-heading sm:text-3xl sm:leading-normal md:text-5xl">
+          <h2 className="vs-title vs-title-fade text-[30px] leading-[1.04] sm:text-[44px] lg:text-[56px]">
             {heading === "Frequently asked questions" ? (
               <>
                 <span className="sm:hidden">
@@ -41,17 +41,17 @@ export function Faq({
             )}
           </h2>
           {subheading ? (
-            <p className="mx-auto mt-3 max-w-sm text-balance text-sm font-normal text-subtle sm:mt-4 sm:text-base">{subheading}</p>
+            <p className="mx-auto mt-3 max-w-sm text-balance text-base text-subtle sm:mt-4 sm:max-w-md">{subheading}</p>
           ) : null}
         </div>
 
-        <div className="mx-auto mt-8 grid w-full max-w-[88rem] grid-cols-1 gap-3.5 sm:mt-12 sm:grid-cols-2 sm:gap-4">
+        <div className="mx-auto mt-8 grid w-full max-w-[88rem] grid-cols-1 gap-3.5 sm:mt-12 sm:grid-cols-2 sm:gap-3">
           {items.map((item) => {
             const isOpen = openId === item.id;
             return (
               <div
                 key={item.id}
-                className="h-fit overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-200 dark:border-white/10 dark:bg-white/[0.03]"
+                className="vs-card vs-card-hover h-fit overflow-hidden"
               >
                 <button
                   type="button"
@@ -59,14 +59,14 @@ export function Faq({
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-3 py-4 pl-5 pr-4 text-left focus:outline-none sm:py-5 sm:pl-6 sm:pr-5"
                 >
-                  <span className="font-ui text-base font-bold text-heading sm:text-lg">{item.question}</span>
+                  <span className="text-[15px] font-semibold text-white sm:text-base">{item.question}</span>
                   <span
                     className={cn(
-                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#525866] text-white transition-transform duration-300 ease-out dark:bg-white/15 sm:h-5 sm:w-5",
-                      isOpen && "rotate-45"
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-300 ease-out",
+                      isOpen && "rotate-45 bg-[#1a4bff]"
                     )}
                   >
-                    <Plus className="h-2 w-2 sm:h-2.5 sm:w-2.5" strokeWidth={3.5} />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
                   </span>
                 </button>
                 <div
@@ -76,7 +76,7 @@ export function Faq({
                   )}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-5 pb-4 text-sm leading-[1.65] text-body sm:px-6 sm:pb-5 sm:text-[15px]">
+                    <div className="px-5 pb-4 text-sm leading-[1.65] text-white/60 sm:px-6 sm:pb-5 sm:text-[15px]">
                       {item.answer}
                       {item.link && (
                         <>

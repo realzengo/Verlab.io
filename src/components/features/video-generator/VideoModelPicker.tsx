@@ -5,7 +5,7 @@ import { Check, ChevronDown, Lock, Search } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { TRAY_CHIP, TRAY_CHIP_OPEN, TRAY_ICON_TILE, TRAY_PANEL } from "@/components/ui/PillDropdown";
+import { FIELD_ROW, FieldText, TRAY_CHIP, TRAY_CHIP_OPEN, TRAY_ICON_TILE, TRAY_PANEL } from "@/components/ui/PillDropdown";
 
 export interface ModelPickerOption {
   id: string;
@@ -28,16 +28,16 @@ export function ModelIcon({ model, small, tile }: { model: ModelPickerOption; sm
   const glyphSize = small ? 11 : 16;
 
   if (tile) {
-    const tileShape = small ? "h-[18px] w-[18px] rounded-[5px]" : "h-7 w-7 rounded-lg";
+    const tileShape = small ? "h-[18px] w-[18px] rounded-[5px]" : "h-9 w-9 rounded-[10px]";
     if (model.logo && model.logoFullBleed) {
-      const px = small ? 18 : 28;
+      const px = small ? 18 : 36;
       return (
         <span className={cn("flex shrink-0 overflow-hidden ring-1 ring-black/[0.06] dark:ring-white/[0.08]", tileShape)}>
           <Image src={model.logo} alt="" width={px} height={px} className="h-full w-full object-cover" />
         </span>
       );
     }
-    const tileGlyph = small ? 11 : 14;
+    const tileGlyph = small ? 11 : 18;
     return (
       <span className={cn(TRAY_ICON_TILE, tileShape, !model.logo && "text-[10px] font-semibold text-subtle")}>
         {model.logo ? (
@@ -62,7 +62,7 @@ export function ModelIcon({ model, small, tile }: { model: ModelPickerOption; sm
     return (
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-full bg-slate-100 ring-1 ring-slate-900/[0.04] dark:bg-white/[0.06] dark:ring-white/[0.06]",
+          "flex shrink-0 items-center justify-center rounded-full bg-(--vs-fill) ring-1 ring-slate-900/[0.04] dark:ring-white/[0.06]",
           wrapperSize
         )}
       >
@@ -73,7 +73,7 @@ export function ModelIcon({ model, small, tile }: { model: ModelPickerOption; sm
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-500 ring-1 ring-slate-900/[0.04] dark:bg-white/[0.06] dark:text-slate-400 dark:ring-white/[0.06]",
+        "flex shrink-0 items-center justify-center rounded-full bg-(--vs-fill) font-bold text-subtle ring-1 ring-slate-900/[0.04] dark:ring-white/[0.06]",
         wrapperSize,
         small ? "text-[9px]" : "text-[11px]"
       )}
@@ -95,6 +95,8 @@ interface VideoModelPickerProps<T extends ModelPickerOption> {
   isScale?: boolean;
   /** Called instead of onChange when a locked (requiresPro/requiresScale, isPro/isScale false) row is clicked. */
   onRequestUpgrade?: () => void;
+  /** Draws the trigger as a tall "Model" row instead of a chip. */
+  field?: boolean;
   className?: string;
 }
 
@@ -115,6 +117,7 @@ export function VideoModelPicker<T extends ModelPickerOption>({
   isPro = false,
   isScale = false,
   onRequestUpgrade,
+  field = false,
   className,
 }: VideoModelPickerProps<T>) {
   const [open, setOpen] = useState(false);
@@ -175,8 +178,8 @@ export function VideoModelPicker<T extends ModelPickerOption>({
           setOpen(false);
         }}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors duration-150",
-          selected ? "bg-[var(--app-fill)]" : "hover:bg-[var(--app-fill)]"
+          "flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors duration-150",
+          selected ? "bg-(--vs-fill-hover)" : "hover:bg-(--vs-fill)"
         )}
       >
         <span className={cn("flex", locked && "opacity-50")}>
@@ -194,7 +197,7 @@ export function VideoModelPicker<T extends ModelPickerOption>({
           </span>
           <span className="block truncate text-xs text-subtle">{model.description}</span>
         </span>
-        {selected && !locked && <Check className="h-3.5 w-3.5 shrink-0 text-[#335cff] dark:text-[#7d97ff]" />}
+        {selected && !locked && <Check className="mr-1 h-4 w-4 shrink-0 text-primary" />}
       </button>
     );
   }
@@ -209,10 +212,10 @@ export function VideoModelPicker<T extends ModelPickerOption>({
           if (!open) setQuery("");
           setOpen((prev) => !prev);
         }}
-        className={cn("group", TRAY_CHIP, open && TRAY_CHIP_OPEN)}
+        className={cn("group", field ? FIELD_ROW : TRAY_CHIP, open && TRAY_CHIP_OPEN)}
       >
-        {current && <ModelIcon model={current} small tile />}
-        <span>{current?.id ?? value}</span>
+        {current && <ModelIcon model={current} small={!field} tile />}
+        {field ? <FieldText label="Model">{current?.id ?? value}</FieldText> : <span>{current?.id ?? value}</span>}
         <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-subtle transition-transform duration-200", open && "rotate-180")} />
       </button>
 
@@ -224,9 +227,9 @@ export function VideoModelPicker<T extends ModelPickerOption>({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className={cn("absolute left-0 top-full z-50 mt-2 flex max-h-96 w-80 origin-top-left flex-col overflow-hidden rounded-2xl", TRAY_PANEL)}
+            className={cn(field ? "lg:left-[calc(100%+18px)] lg:top-0 lg:mt-0" : "", "absolute left-0 top-full z-50 mt-2 flex max-h-[440px] w-[360px] max-w-[calc(100vw-2rem)] origin-top-left flex-col overflow-hidden rounded-2xl", TRAY_PANEL)}
           >
-            <div className="flex items-center gap-2 border-b border-[#EEF0F2] px-4 py-3 dark:border-white/[0.06]">
+            <div className="m-1.5 mb-0 flex h-10 items-center gap-2 rounded-xl bg-(--vs-fill) px-3">
               <Search className="h-4 w-4 shrink-0 text-subtle" />
               <input
                 ref={searchRef}

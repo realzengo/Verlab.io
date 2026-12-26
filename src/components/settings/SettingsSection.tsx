@@ -25,12 +25,12 @@ export function SettingsSection({
     <section className={className}>
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold leading-6 text-heading">{title}</h2>
+          <h2 className="vs-title text-lg leading-6 text-heading">{title}</h2>
           {description && <p className="mt-0.5 text-sm leading-5 text-subtle">{description}</p>}
         </div>
         {action}
       </div>
-      <div className="mt-4 divide-y divide-hairline rounded-xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+      <div className="mt-4 divide-y divide-(--vs-line-soft) overflow-hidden rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel)">
         {children}
       </div>
     </section>
@@ -67,16 +67,16 @@ export function SettingsRow({
 type ButtonVariant = "primary" | "secondary" | "danger";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-btn-primary text-white hover:bg-btn-primary-hover",
-  secondary: "border border-hairline bg-surface text-heading hover:bg-btn-secondary",
-  danger: "border border-hairline bg-surface text-danger hover:border-danger/30 hover:bg-danger-tint",
+  primary: "vs-btn",
+  secondary: "vs-btn-glass",
+  danger: "bg-danger/10 text-danger hover:bg-danger/[0.16]",
 };
 
 /** Classes for a settings button or link-as-button. `size="md"` is for inline forms. */
 export function settingsButton(variant: ButtonVariant = "secondary", size: "sm" | "md" = "sm") {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50",
-    size === "sm" ? "h-8" : "h-9",
+    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50",
+    size === "sm" ? "h-9" : "h-10",
     BUTTON_VARIANTS[variant]
   );
 }
@@ -84,8 +84,8 @@ export function settingsButton(variant: ButtonVariant = "secondary", size: "sm" 
 /** Classes for a settings text input. */
 export function settingsInput({ size = "md", invalid = false }: { size?: "sm" | "md"; invalid?: boolean } = {}) {
   return cn(
-    "w-full rounded-lg border bg-surface px-3 text-sm text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-subtle focus:ring-2",
-    size === "sm" ? "h-8" : "h-9",
-    invalid ? "border-danger/50 focus:border-danger focus:ring-danger/15" : "border-hairline focus:border-primary focus:ring-primary/15"
+    "vs-input w-full px-3 text-sm",
+    size === "sm" ? "h-9" : "h-10",
+    invalid && "border-danger/50! focus:border-danger!"
   );
 }

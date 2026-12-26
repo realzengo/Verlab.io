@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Check, Link2, Loader2 } from "lucide-react";
 import type { NicheBendJobStatus, NicheBendPlatform, NicheBendVideo, NicheBendVideoType } from "@/lib/types";
-import { BEZEL_FIELD, BEZEL_FIELD_ROW, BezelPanel, INK_BUTTON, INK_TITLE, MonoChip } from "@/components/brand/BrandKit";
+import { BezelPanel, INK_BUTTON, MonoChip } from "@/components/brand/BrandKit";
+import { ToolStage } from "@/components/studio/ToolStage";
 import { TikTokIcon, YouTubeIcon } from "@/components/landing/PlatformIcons";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { detectPlatform } from "@/lib/niche-bend/platform";
@@ -81,17 +82,24 @@ export function StepAnalyze({
   const missingLink = attempted && trimmedUrl.length === 0;
 
   return (
-    <div className="animate-bend-in flex flex-col items-center">
-      <section className="flex flex-col items-center pt-12 text-center sm:pt-20">
-        <h1 className={cn(INK_TITLE, "text-[44px] leading-[1.02] tracking-[-0.045em] sm:text-[64px]")}>
-          Niche Bending
-        </h1>
-        <p className="mt-4 max-w-md text-balance text-base leading-relaxed text-subtle sm:text-[17px]">
-          Paste a channel that&apos;s winning. Verlab finds its format and bends it into three new niches for you.
-        </p>
-      </section>
-
-      <div className="mt-10 w-full max-w-2xl sm:mt-12">
+    <div className="animate-bend-in">
+      <ToolStage
+        pill={
+          <>
+            Works with <YouTubeIcon className="h-4 w-4" /> YouTube <TikTokIcon className={cn("h-4 w-4", TIKTOK_ON_DARK)} /> TikTok
+          </>
+        }
+        accent="Niche Bending"
+        accent3d="bending"
+        text="Paste a channel that's winning. Verlab finds its format and bends it into three new niches for you."
+        cards={[
+          { scene: "fisherman", tag: "Original", line: "Untold sea stories" },
+          { scene: "astronaut", tag: "Bend 1", line: "Untold space stories" },
+          { scene: "surfer", tag: "Bend 2", line: "Untold surf stories" },
+          { scene: "dancer", tag: "Bend 3", line: "Untold stage stories" },
+        ]}
+        titleClass="w-[min(86vw,640px)]"
+      >
         {showForm && (
           <>
             <form
@@ -104,9 +112,9 @@ export function StepAnalyze({
                 setAttempted(true);
                 inputRef.current?.focus();
               }}
-              className={BEZEL_FIELD}
+              className="vs-composer relative rounded-[24px] p-2.5 text-left"
             >
-              <div className={BEZEL_FIELD_ROW}>
+              <div className="flex items-center gap-3 pl-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                   {detected ? (
                     <PlatformMark platform={detected} className="h-[18px] w-[18px]" />
@@ -125,13 +133,11 @@ export function StepAnalyze({
                   placeholder="Paste a channel link"
                   aria-label="Channel link"
                   aria-invalid={missingLink || showValidation || showUrlFormatError}
-                  className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-heading outline-none placeholder:text-subtle"
+                  className="h-14 min-w-0 flex-1 bg-transparent text-[17px] text-heading outline-none placeholder:text-subtle"
                 />
-                {/* mb-1 matches the button's 4px pressed lip (a shadow, outside
-                    its box), so the face and lip center in the row together. */}
                 <PlasticButton
                   type="submit"
-                  className="mb-1 h-11 shrink-0 rounded-nested-16"
+                  className="h-12 shrink-0 rounded-[14px]! px-6! text-[15px]!"
                   text="Analyze"
                   trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   loading={analyzeState === "submitting"}
@@ -143,7 +149,7 @@ export function StepAnalyze({
             {/* One line under the field so nothing jumps: what's wrong with
                 the link, the detected platform with its video type, or which
                 platforms work. */}
-            <div className="mt-4 flex min-h-9 flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
+            <div className="mt-4 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
               {missingLink ? (
                 <p className="text-danger">Paste a YouTube or TikTok channel link first</p>
               ) : showValidation ? (
@@ -160,7 +166,7 @@ export function StepAnalyze({
                     <div
                       role="radiogroup"
                       aria-label="Video type"
-                      className="inline-flex items-center gap-0.5 rounded-full bg-(--app-fill) p-1"
+                      className="inline-flex items-center gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px]"
                     >
                       {VIDEO_TYPES.map((type) => {
                         const active = videoType === type.id;
@@ -172,9 +178,9 @@ export function StepAnalyze({
                             aria-checked={active}
                             onClick={() => onVideoTypeChange(type.id)}
                             className={cn(
-                              "h-7 rounded-full px-3 text-[13px] font-medium transition-colors duration-150",
+                              "h-8 rounded-[9px] px-3.5 text-[13px] font-medium transition-colors duration-150",
                               active
-                                ? "bg-white text-heading shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)] dark:bg-[#232326]"
+                                ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
                                 : "text-subtle hover:text-heading"
                             )}
                           >
@@ -185,17 +191,7 @@ export function StepAnalyze({
                     </div>
                   )}
                 </>
-              ) : (
-                <span className="flex items-center gap-3 text-subtle">
-                  Works with
-                  <span className="flex items-center gap-1.5 text-heading">
-                    <YouTubeIcon className="h-4 w-4" /> YouTube
-                  </span>
-                  <span className="flex items-center gap-1.5 text-heading">
-                    <TikTokIcon className={cn("h-4 w-4", TIKTOK_ON_DARK)} /> TikTok
-                  </span>
-                </span>
-              )}
+              ) : null}
             </div>
 
             {analyzeState === "error" && (
@@ -263,7 +259,7 @@ export function StepAnalyze({
             <ManualPasteFallback onSubmit={onManualSubmit} submitting={manualSubmitting} />
           </BezelPanel>
         )}
-      </div>
+      </ToolStage>
     </div>
   );
 }

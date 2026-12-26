@@ -244,7 +244,7 @@ function AssetThumbnail({ asset, width }: { asset: LibraryAsset; width: number }
 function PlayIndicator() {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
         <Play className="h-4 w-4 translate-x-px" fill="currentColor" aria-hidden="true" />
       </span>
     </div>
@@ -254,7 +254,7 @@ function PlayIndicator() {
 function TypeTag({ type }: { type: LibraryAssetType }) {
   const { label, icon: Icon } = TYPE_META[type];
   return (
-    <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+    <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
       <Icon className="h-3 w-3" aria-hidden="true" />
       {label}
     </span>
@@ -404,7 +404,7 @@ function VoiceoverPreviewPlayer({ asset }: { asset: LibraryAsset }) {
         onClick={togglePlayPause}
         disabled={!durations}
         aria-label={isPlaying ? "Pause" : "Play"}
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-btn-primary text-white shadow-[0_1px_2px_rgba(16,24,40,0.15),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-btn-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.97] disabled:opacity-40"
+        className="flex h-14 w-14 shrink-0 items-center justify-center vs-btn focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.97] disabled:opacity-40"
       >
         {isPlaying ? (
           <Pause className="h-5 w-5" fill="currentColor" aria-hidden="true" />
@@ -454,20 +454,20 @@ function VoiceoverPreviewPlayer({ asset }: { asset: LibraryAsset }) {
   );
 }
 
-const GRID = "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6";
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6";
 
 // The media sits straight on a neutral square -- no card around it. The
 // inset ring is drawn on ::after so it stays crisp over the image itself.
 const TILE =
-  "relative block aspect-square w-full cursor-pointer overflow-hidden rounded-xl bg-(--app-fill-strong) after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:after:ring-white/[0.06]";
+  "relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-(--vs-panel) after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:after:ring-white/[0.06]";
 
 const TOOLBAR_BUTTON =
-  "flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 text-[13px] font-medium text-body transition-colors hover:text-heading dark:bg-white/[0.03]";
+  "flex h-9 cursor-pointer items-center gap-1.5 rounded-xl vs-edge px-3 text-[13px] font-medium text-heading transition-colors hover:bg-(--vs-fill-hover)";
 
-const MENU_PANEL = "absolute top-full right-0 z-20 mt-1.5 rounded-xl border border-hairline bg-surface p-1 shadow-card-hover";
+const MENU_PANEL = "vs-pop vs-pop-in rounded-2xl absolute top-full right-0 z-20 mt-1.5 p-1.5";
 
 const MENU_ROW =
-  "flex w-full cursor-pointer items-center gap-2 rounded-nested-6 px-2.5 py-1.5 text-left text-[13px] transition-colors";
+  "flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] transition-colors";
 
 const EMPTY_TITLE: Record<TabValue, string> = {
   all: "Nothing here yet",
@@ -602,9 +602,9 @@ export default function LibraryPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 pt-2 sm:pt-4">
+    <div className="flex flex-col gap-6 pt-1">
       <header>
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-heading sm:text-[28px]">Library</h1>
+        <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Library</h1>
         <p className="mt-1.5 text-sm text-subtle">Every image, video and voiceover you&rsquo;ve generated, in one place.</p>
       </header>
 
@@ -861,7 +861,7 @@ export default function LibraryPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm dark:bg-black/70"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim"
             onClick={() => {
               setPreviewAsset(null);
             }}
@@ -875,7 +875,7 @@ export default function LibraryPage() {
               role="dialog"
               aria-modal="true"
               aria-label={previewAsset.title}
-              className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_24px_64px_-16px_rgba(16,24,40,0.28)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)]"
+              className="vs-modal relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden"
             >
               <button
                 type="button"
@@ -883,7 +883,7 @@ export default function LibraryPage() {
                   setPreviewAsset(null);
                 }}
                 aria-label="Close"
-                className="absolute top-3 right-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+                className="absolute top-3 right-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-black/50 text-white transition-colors hover:bg-black/70"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -946,7 +946,7 @@ export default function LibraryPage() {
                   <button
                     type="button"
                     onClick={() => handleDownload(previewAsset)}
-                    className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-btn-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-btn-primary-hover active:scale-[0.98] sm:flex-none"
+                    className="vs-btn flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 text-[13px] sm:flex-none"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Download

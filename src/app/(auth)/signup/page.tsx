@@ -130,10 +130,10 @@ function SignupForm() {
       transition={FADE_TRANSITION}
       className="text-center"
     >
-      <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#335cff]/10 text-[#335cff]">
+      <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4bff]/10 text-primary">
         <CheckCircle2 className="h-6 w-6" />
       </div>
-      <h1 className="text-[30px] font-bold leading-tight tracking-[-0.03em] text-heading">
+      <h1 className="vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
         Check your inbox
       </h1>
       <p className="mt-1.5 text-sm text-body">
@@ -143,7 +143,7 @@ function SignupForm() {
       </p>
       <Link
         href="/login"
-        className="mt-6 inline-flex text-sm font-semibold text-[#335cff] hover:underline"
+        className="mt-6 inline-flex text-sm font-semibold text-primary hover:underline"
       >
         Back to sign in
       </Link>
@@ -156,8 +156,8 @@ function SignupForm() {
       exit={{ opacity: 0, y: -6 }}
       transition={FADE_TRANSITION}
     >
-      <h1 className="text-center text-[30px] font-bold leading-tight tracking-[-0.03em] text-heading">
-        Create your Verlab account
+      <h1 className="text-center vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
+        Create your <span className="text-primary">Verlab</span> account
       </h1>
       <p className="mt-1.5 text-center text-sm text-body">
         Start building your faceless page today.
@@ -174,9 +174,9 @@ function SignupForm() {
       </button>
 
       <div className="my-6 flex items-center gap-4">
-        <div className="h-px flex-1 bg-hairline" />
+        <div className="h-px flex-1 bg-black/10" />
         <span className="text-xs font-medium uppercase text-subtle">or</span>
-        <div className="h-px flex-1 bg-hairline" />
+        <div className="h-px flex-1 bg-black/10" />
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -237,7 +237,7 @@ function SignupForm() {
 
       <p className="mt-4 text-center text-sm text-body">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[#335cff] hover:underline">
+        <Link href="/login" className="font-semibold text-primary hover:underline">
           Sign in here
         </Link>
       </p>

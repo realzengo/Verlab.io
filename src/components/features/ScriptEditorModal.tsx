@@ -253,9 +253,9 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
 
   return (
     <Portal>
-    <div className="fixed inset-0 z-[60] flex h-[100dvh] bg-black/40 md:backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex h-[100dvh] vs-scrim" onClick={onClose}>
       <div
-        className="m-auto flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl dark:bg-zinc-950 md:h-[85vh] md:max-h-[92vh] md:max-w-6xl md:rounded-2xl"
+        className="vs-modal max-md:rounded-none! m-auto flex h-[100dvh] w-full flex-col overflow-hidden md:h-[85vh] md:max-h-[92vh] md:max-w-6xl"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Mobile pane switcher -- desktop shows editor + AI chat side by side,
@@ -265,27 +265,27 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute left-4 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+            className="absolute left-3 grid size-10 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill-hover) hover:text-slate-600 dark:hover:text-zinc-300"
           >
             <X className="h-4 w-4" />
           </button>
-          <div className="flex rounded-full bg-slate-100 p-1 dark:bg-zinc-900">
+          <div className="flex rounded-[12px] bg-(--vs-track) p-1">
             <button
               type="button"
               onClick={() => setMobilePane("editor")}
-              className="relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
+              className="relative flex items-center gap-1.5 rounded-[9px] px-4 py-2 text-sm font-semibold"
             >
               {mobilePane === "editor" && (
                 <motion.span
                   layoutId={`${mobilePanePillId}-active`}
                   transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-zinc-800"
+                  className="absolute inset-0 rounded-[9px] bg-white dark:bg-[#3a3d42]"
                 />
               )}
               <span
                 className={cn(
                   "relative z-10 flex items-center gap-1.5 transition-colors",
-                  mobilePane === "editor" ? "text-heading" : "text-slate-500 dark:text-zinc-400"
+                  mobilePane === "editor" ? "text-heading" : "text-subtle"
                 )}
               >
                 <FileText className="h-4 w-4" />
@@ -295,19 +295,19 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
             <button
               type="button"
               onClick={() => setMobilePane("chat")}
-              className="relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
+              className="relative flex items-center gap-1.5 rounded-[9px] px-4 py-2 text-sm font-semibold"
             >
               {mobilePane === "chat" && (
                 <motion.span
                   layoutId={`${mobilePanePillId}-active`}
                   transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-zinc-800"
+                  className="absolute inset-0 rounded-[9px] bg-white dark:bg-[#3a3d42]"
                 />
               )}
               <span
                 className={cn(
                   "relative z-10 flex items-center gap-1.5 transition-colors",
-                  mobilePane === "chat" ? "text-heading" : "text-slate-500 dark:text-zinc-400"
+                  mobilePane === "chat" ? "text-heading" : "text-subtle"
                 )}
               >
                 <MessageSquare className="h-4 w-4" />
@@ -331,7 +331,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="mr-1 hidden shrink-0 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 md:inline-flex"
+                className="mr-1 hidden size-9 shrink-0 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill-hover) hover:text-slate-600 dark:hover:text-zinc-300 md:grid"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -356,7 +356,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                     type="button"
                     onClick={() => setIsEditingTitle(true)}
                     aria-label="Edit title"
-                    className="shrink-0 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                    className="grid size-8 shrink-0 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill-hover) hover:text-slate-600 dark:hover:text-zinc-300"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -371,7 +371,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                   onClick={undo}
                   disabled={undoStack.length === 0}
                   aria-label="Undo"
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:pointer-events-none disabled:opacity-30 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                  className="grid size-9 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill-hover) hover:text-slate-600 disabled:pointer-events-none disabled:opacity-30 dark:hover:text-zinc-300"
                 >
                   <Undo2 className="h-4 w-4" />
                 </button>
@@ -380,21 +380,21 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                   onClick={redo}
                   disabled={redoStack.length === 0}
                   aria-label="Redo"
-                  className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:pointer-events-none disabled:opacity-30 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                  className="grid size-9 place-items-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill-hover) hover:text-slate-600 disabled:pointer-events-none disabled:opacity-30 dark:hover:text-zinc-300"
                 >
                   <Redo2 className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="flex rounded-lg bg-slate-100 p-1 text-xs font-semibold dark:bg-zinc-900 nest-r-8 nest-p-1">
+              <div className="flex rounded-[12px] bg-(--vs-track) p-1 text-[13px] font-semibold">
                 <button
                   type="button"
                   onClick={switchToLine}
                   className={cn(
-                    "rounded-nested-6 px-3 py-1.5 transition-colors",
+                    "rounded-[9px] px-3 py-1.5 transition-colors",
                     viewMode === "line"
-                      ? "bg-white text-heading shadow-sm dark:bg-zinc-800"
-                      : "text-slate-500 dark:text-zinc-400"
+                      ? "bg-white text-heading dark:bg-[#3a3d42]"
+                      : "text-subtle"
                   )}
                 >
                   Line by line
@@ -403,10 +403,10 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                   type="button"
                   onClick={switchToFull}
                   className={cn(
-                    "rounded-nested-6 px-3 py-1.5 transition-colors",
+                    "rounded-[9px] px-3 py-1.5 transition-colors",
                     viewMode === "full"
-                      ? "bg-white text-heading shadow-sm dark:bg-zinc-800"
-                      : "text-slate-500 dark:text-zinc-400"
+                      ? "bg-white text-heading dark:bg-[#3a3d42]"
+                      : "text-subtle"
                   )}
                 >
                   Full editor
@@ -434,7 +434,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 <button
                   type="button"
                   onClick={addSegment}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-hairline py-3 text-sm font-medium text-body transition-colors hover:border-primary hover:text-primary"
+                  className="flex items-center justify-center gap-1.5 rounded-[12px] bg-(--vs-grey) py-3 text-sm font-medium text-body transition-colors hover:border-primary hover:text-primary"
                 >
                   <Plus className="h-4 w-4" />
                   Add Segment
@@ -444,7 +444,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
               <textarea
                 value={fullText}
                 onChange={(event) => setFullText(event.target.value)}
-                className="h-full min-h-[300px] w-full resize-none rounded-xl border border-hairline bg-app p-4 text-sm leading-relaxed text-heading outline-none focus:border-primary"
+                className="h-full min-h-[300px] w-full resize-none rounded-[14px] border border-transparent bg-(--vs-grey) p-5 text-[15px] leading-relaxed text-heading outline-none focus:border-primary"
               />
             )}
           </div>
@@ -474,7 +474,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex h-11 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3.5 text-xs font-semibold text-heading shadow-sm transition-all duration-150 hover:bg-app hover:shadow active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
+                className="vs-btn-glass h-11 gap-2 px-4 text-[13px]"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied" : "Copy"}
@@ -483,12 +483,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 type="button"
                 onClick={handleGenerateVoiceover}
                 disabled={!currentScript.trim()}
-                className="relative flex h-11 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition-all duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
-                style={{
-                  background: "linear-gradient(to bottom, #4d70ff, var(--color-primary-hover))",
-                  boxShadow:
-                    "0 4px 12px -2px rgba(51,92,255,0.4), 0 1.5px 0 0 rgba(255,255,255,0.25) inset, 0 -2px 6px 0 rgba(34,70,214,0.45) inset",
-                }}
+                className="vs-btn h-11 gap-2 px-5 text-[13px]"
               >
                 <Mic2 className="relative h-3.5 w-3.5" />
                 <span className="relative">Generate Voiceover</span>
@@ -517,7 +512,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
           <div ref={chatScrollRef} className="flex-1 overflow-y-auto px-5 py-4">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-hairline bg-surface">
+                <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-(--vs-grey)">
                   <Bot className="h-6 w-6 text-heading" />
                 </span>
                 <div className="space-y-1.5">
@@ -535,7 +530,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                         setChatInput(prompt);
                         chatInputRef.current?.focus();
                       }}
-                      className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body transition-colors duration-150 hover:border-primary/40 hover:text-primary"
+                      className="rounded-[10px] bg-(--vs-grey) px-3 py-2 text-[13px] font-medium text-heading transition-colors hover:bg-(--vs-grey-hover)"
                     >
                       {prompt}
                     </button>
@@ -568,7 +563,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                       className={cn(
                         "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                         message.role === "user" && "rounded-br-md bg-btn-primary text-white",
-                        message.role === "assistant" && "rounded-bl-md border border-hairline bg-surface text-heading",
+                        message.role === "assistant" && "rounded-bl-md bg-(--vs-grey) text-heading",
                         message.role === "error" &&
                           "rounded-bl-md bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
                       )}
@@ -582,7 +577,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                     <span className="mb-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-heading text-white dark:bg-white dark:text-zinc-950">
                       <Bot className="h-3 w-3" />
                     </span>
-                    <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-hairline bg-surface px-4 py-3">
+                    <div className="flex items-center gap-2 rounded-2xl rounded-bl-md bg-(--vs-grey) px-4 py-3">
                       <span className="text-sm text-body">Updating your script</span>
                       <span className="flex items-center gap-0.5">
                         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.3s]" />
@@ -597,7 +592,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
           </div>
 
           <div className="border-t border-hairline px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-            <div className="flex h-11 items-center gap-1 rounded-2xl border border-hairline bg-app px-3 shadow-sm transition-all duration-150 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_rgba(51,92,255,0.12)]">
+            <div className="flex min-h-13 items-center gap-2 rounded-[16px] border border-transparent bg-(--vs-grey) py-2 pl-4 pr-2 transition-colors focus-within:border-(--vs-brand)">
               <textarea
                 ref={chatInputRef}
                 value={chatInput}
@@ -611,19 +606,14 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 placeholder="Ask to edit your script…"
                 rows={1}
                 disabled={isSendingChat}
-                className="max-h-24 flex-1 resize-none bg-transparent text-sm font-normal text-heading outline-none placeholder:font-normal placeholder:text-slate-400 disabled:opacity-60 dark:placeholder:text-zinc-500"
+                className="max-h-24 flex-1 resize-none bg-transparent text-sm font-normal text-heading outline-none placeholder:font-normal placeholder:text-subtle disabled:opacity-60"
               />
               <button
                 type="button"
                 onClick={handleSendChatEdit}
                 disabled={!chatInput.trim() || isSendingChat}
                 aria-label="Send"
-                className="relative shrink-0 rounded-full p-2 text-white transition-all duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
-                style={{
-                  background: "linear-gradient(to bottom, #4d70ff, var(--color-primary-hover))",
-                  boxShadow:
-                    "0 2px 8px 0 rgba(51,92,255,0.35), 0 1.5px 0 0 rgba(255,255,255,0.25) inset, 0 -2px 6px 0 rgba(34,70,214,0.45) inset",
-                }}
+                className="vs-btn size-9 shrink-0 p-0! disabled:opacity-40"
               >
                 <Send className="relative h-4 w-4" />
               </button>
@@ -657,13 +647,19 @@ function SegmentRow({ index, value, canRevert, onChange, onCommit, onRevert, onD
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    };
+    fit();
+    // Lines wrap differently when the window or phone is turned.
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, [value]);
 
   return (
     <div className="group flex items-start gap-3">
-      <span className="mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-xs font-semibold text-primary">
+      <span className="mt-3.5 w-6 shrink-0 text-right text-[13px] font-semibold tabular-nums text-subtle">
         {index + 1}
       </span>
       <textarea
@@ -675,7 +671,7 @@ function SegmentRow({ index, value, canRevert, onChange, onCommit, onRevert, onD
         }}
         onChange={(event) => onChange(event.target.value)}
         onBlur={() => onCommit(focusValueRef.current)}
-        className="min-w-0 flex-1 resize-none overflow-hidden rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-heading shadow-sm outline-none focus:border-primary"
+        className="min-w-0 flex-1 resize-none overflow-hidden rounded-[12px] border border-transparent bg-(--vs-grey) px-4 py-3 text-[15px] leading-relaxed text-heading outline-none transition-colors focus:border-(--vs-brand)"
       />
       <button
         type="button"
@@ -683,7 +679,7 @@ function SegmentRow({ index, value, canRevert, onChange, onCommit, onRevert, onD
         disabled={!canRevert}
         aria-label="Revert line"
         title="Revert to original"
-        className="shrink-0 rounded-full p-1.5 text-slate-400 opacity-100 transition-opacity hover:bg-slate-100 hover:text-slate-600 disabled:pointer-events-none disabled:opacity-0 md:opacity-0 md:group-hover:opacity-100 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+        className="mt-1.5 grid size-9 shrink-0 place-items-center rounded-[10px] text-subtle opacity-100 transition-opacity hover:bg-(--vs-fill-hover) hover:text-slate-600 disabled:hidden md:opacity-0 md:group-hover:opacity-100 dark:hover:text-zinc-300"
       >
         <RotateCcw className="h-3.5 w-3.5" />
       </button>
@@ -692,7 +688,7 @@ function SegmentRow({ index, value, canRevert, onChange, onCommit, onRevert, onD
         onClick={onDelete}
         aria-label="Delete line"
         title="Delete line"
-        className="shrink-0 cursor-pointer rounded-full p-1.5 text-slate-300 opacity-100 transition-opacity hover:bg-slate-100 hover:text-red-500 md:opacity-0 md:group-hover:opacity-100 dark:text-zinc-600 dark:hover:bg-zinc-800"
+        className="mt-1.5 grid size-9 shrink-0 cursor-pointer place-items-center rounded-[10px] text-slate-400 opacity-100 transition-opacity hover:bg-(--vs-fill-hover) hover:text-red-500 md:opacity-0 md:group-hover:opacity-100 dark:text-zinc-600"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>

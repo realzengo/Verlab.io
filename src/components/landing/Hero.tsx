@@ -1,9 +1,10 @@
 "use client";
 
+import { NeonEdge } from "@/components/ui/NeonEdge";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
-import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 // Dotted world-map fragments flanking the heading. One character per grid cell,
 // "o" = dot; each cluster renders at a fixed CSS pitch (see DotCluster).
@@ -66,7 +67,7 @@ function DotCluster({ rows, pitch, className }: { rows: string[]; pitch: number;
     >
       {rows.flatMap((row, r) =>
         [...row].map((cell, c) =>
-          cell === "o" ? <circle key={`${r}-${c}`} cx={c + 0.5} cy={r + 0.5} r={0.25} fill="#e1e2ec" /> : null,
+          cell === "o" ? <circle key={`${r}-${c}`} cx={c + 0.5} cy={r + 0.5} r={0.25} fill="#dfe1ea" /> : null,
         ),
       )}
     </svg>
@@ -94,9 +95,9 @@ export function Hero() {
         className="relative isolate flex flex-col overflow-hidden rounded-none sm:rounded-2xl"
       >
         {/* Map fragments: desktop only, top edge 3px above the rating pill (the
-            content starts at md:pt-44). Scaled down at xl so the right cluster
+            content starts at md:pt-40). Scaled down at xl so the right cluster
             keeps clear of the heading's first line on 1280px screens. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[173px] hidden xl:block">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[157px] hidden xl:block">
           <DotCluster
             rows={LEFT_MAP}
             pitch={10.3}
@@ -114,10 +115,10 @@ export function Hero() {
             from 28px to 900px of white between the CTA and the preview
             depending on screen height. */}
         <div
-          className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-32 lg:px-8 md:pt-44"
+          className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-32 lg:px-8 md:pt-40"
           style={{ fontFamily: '"Inter", -apple-system, system-ui, sans-serif' }}
         >
-          <div className="inline-flex h-[29px] items-center gap-3 rounded-full bg-[#f5f6fc] px-2 text-[12px] font-medium text-[#0f172a]">
+          <div className="inline-flex h-8 items-center gap-3 rounded-full bg-[#f5f6fa] px-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] text-[12px] font-medium text-[#0f172a]">
             <span className="inline-flex gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} />
@@ -126,7 +127,7 @@ export function Hero() {
             100k+ users worldwide
           </div>
 
-          <h1 className="mt-[22px] text-[clamp(24px,7.4vw,34px)] font-semibold leading-[1.1] text-[#0f172a] sm:text-[48px] sm:leading-[0.97] lg:text-[56px]">
+          <h1 className="mt-[22px] text-[clamp(26px,8.2vw,40px)] font-semibold leading-[1.04] tracking-[-0.05em] text-[#0c0c0c] sm:text-[60px] sm:leading-[0.98] lg:text-[80px]">
             <span className="whitespace-nowrap">
               Build a Non-Competitive
             </span>
@@ -134,65 +135,41 @@ export function Hero() {
             Faceless Page
           </h1>
 
-          <p className="mt-[22px] max-w-xs text-[15px] leading-[1.6] text-[#8f97a3] sm:hidden">
+          <p className="mt-[22px] max-w-xs text-[15px] leading-[1.6] text-[#686c76] sm:hidden">
             Everything you need to grow and profit.
           </p>
-          <p className="mt-[22px] hidden max-w-[420px] text-base leading-[1.6] text-balance text-[#8f97a3] sm:block">
+          <p className="mt-[22px] hidden max-w-[460px] text-lg leading-[1.5] text-balance text-[#686c76] sm:block">
             Everything you need to make money with social media, all in one place.
           </p>
 
-          <div className="relative z-20 mt-8 flex justify-center sm:mt-[29px]">
-            {/* Flat blue pill in a pale-blue ring, lit from below by a soft cyan
-                glow sitting a little left of center. Proportions are keyed off
-                the font size: face height ~2.85em, side padding ~1.45em, ring ~0.2em. */}
-            <a
-              href="/pricing"
-              className="group inline-flex rounded-full bg-[#dbe5ff] p-1 shadow-[0_2px_5px_rgba(0,0,0,0.05)] transition-transform duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3771ff]/40 focus-visible:ring-offset-2 sm:p-[5px]"
-            >
-              <span
-                className="flex h-[54px] items-center rounded-full bg-[#3771ff] px-7 text-[18px] font-semibold text-white transition-colors duration-200 group-hover:bg-[#3f78ff] sm:h-[68px] sm:px-[35px] sm:text-[24px]"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(ellipse 39% 69% at 39% 100%, #7cd3ff 0%, rgba(124,211,255,0.58) 50%, rgba(124,211,255,0) 100%)",
-                }}
-              >
-                Get Started
-              </span>
-            </a>
+          <div className="relative z-20 mt-8 flex justify-center gap-3 sm:mt-9">
+            <Link href="/pricing" className="vs-btn h-14 px-9 text-lg sm:h-16 sm:px-11 sm:text-xl">
+              Get Started
+            </Link>
           </div>
 
         </div>
       </section>
     </div>
 
-    {/* Product preview: a fixed step below the CTA on every screen size. */}
-    <div className="relative z-20 mx-auto mt-4 w-full max-w-6xl px-3 sm:mt-6 sm:px-6 lg:mt-8 lg:px-8">
-      <div className="relative p-2.5 sm:p-4">
-        {/* The video carries a small bottom fade so the footage dissolves into the
-            white page background instead of hard-cutting at the corner. */}
-        <div
-          className={cn(
-            "relative overflow-hidden rounded-lg bg-surface sm:rounded-[22px] nest-r-8 sm:nest-r-22",
-            "[mask-image:none] sm:[mask-image:linear-gradient(to_bottom,black_0%,black_92%,transparent_100%)]",
-            "[-webkit-mask-image:none] sm:[-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_92%,transparent_100%)]",
-          )}
-        >
-          <video
-            src="/videos/hero-preview.mp4"
-            poster="/videos/hero-preview-poster.jpg"
-            autoPlay
-            loop
-            muted
-            playsInline
-            controlsList="nodownload noremoteplayback"
-            disablePictureInPicture
-            onContextMenu={(event) => event.preventDefault()}
-            className="w-full rounded-nested-8 sm:rounded-nested-20"
-          />
-        </div>
+    {/* Product preview: the Verlab film, light running round its edge. */}
+    <div className="relative z-20 mx-auto mt-10 w-full max-w-[1240px] px-3 sm:mt-14 sm:px-6">
+      <div className="relative">
+        <video
+          src="/videos/hd/hero.mp4"
+          poster="/videos/hd/hero.jpg"
+          autoPlay
+          loop
+          muted
+          playsInline
+          controlsList="nodownload noremoteplayback"
+          disablePictureInPicture
+          onContextMenu={(event) => event.preventDefault()}
+          className="block aspect-video w-full rounded-[18px] bg-white sm:rounded-[26px]"
+        />
+        <NeonEdge className="[--edge-r:18px] sm:[--edge-r:26px]" />
       </div>
     </div>
-
     </>
   );
 }

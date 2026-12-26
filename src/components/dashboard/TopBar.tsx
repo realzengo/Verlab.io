@@ -1,15 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Title3D } from "@/components/studio/Title3D";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
-import { Menu, Rocket } from "lucide-react";
-import { SIDEBAR_NAV } from "@/lib/mock-data";
+import { ChevronDown, Menu, Rocket, Search, ShieldCheck } from "lucide-react";
+import { SIDEBAR_NAV, TOOLS_MENU } from "@/lib/mock-data";
+import { MegaPanel } from "@/components/dashboard/MegaPanel";
 import { ProfileDropdown } from "@/components/dashboard/ProfileDropdown";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
-import { button3d, BUTTON_3D_MOTION } from "@/components/landing/button3d";
+import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+
+// The top bar's links, in order. Shorter than the drawer's labels so the row
+// fits; below `xl` the ones marked `wide` are only in the Tools menu.
+const NAV_LINKS: { label: string; href: string; wide?: boolean; badge?: string }[] = [
+  { label: "Home", href: "/" },
+  { label: "Video", href: "/video-generator" },
+  { label: "Image", href: "/image-generator" },
+  { label: "Clipping", href: "/clipping", wide: true, badge: "Beta" },
+  { label: "Niche Finder", href: "/niches" },
+  { label: "Niche Bending", href: "/bend", wide: true },
+  { label: "Tools", href: "/tools" },
+  { label: "MCP", href: "/mcp" },
+  { label: "My library", href: "/library" },
+];
+// Tools with no link of their own light up "Tools".
+const TOOLS_ONLY = ["/scripts", "/voiceover-generator", "/transcripts"];
+const MENU_CLOSE_DELAY_MS = 140;
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
+/** Opens the ⌘K palette, which lives in the Sidebar. */
+export const OPEN_SEARCH_EVENT = "verlab-open-search";
+
+const ICON_BUTTON = "vs-btn-glass h-8! w-8 shrink-0 items-center justify-center";
 
 function defaultHeading(pathname: string): string {
   const match = SIDEBAR_NAV.find((item) => pathname.startsWith(item.href) && item.href !== "/");
@@ -38,8 +66,10 @@ export function TopBar({
   heading,
   onMenuClick,
   isPaywalled = false,
+  isAdmin = false,
 }: {
   heading?: string;
+  isAdmin?: boolean;
   onMenuClick: () => void;
   /** Hides the Upgrade button and credit balance -- both point at a plan/credits the user doesn't have yet while the main content area is already the pricing view (see AppShell). */
   isPaywalled?: boolean;
@@ -53,6 +83,29 @@ export function TopBar({
   const [justSignedIn, setJustSignedIn] = useState(
     () => typeof window !== "undefined" && sessionStorage.getItem(FRESH_LOGIN_KEY) === "1"
   );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openMenu = (event: React.PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMenuOpen(true);
+  };
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMenuOpen(false), MENU_CLOSE_DELAY_MS);
+  };
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   useEffect(() => {
     if (!isHome) return;
     const supabase = createClient();
@@ -87,73 +140,150 @@ export function TopBar({
       pathname.startsWith("/tools") ||
       pathname.startsWith("/settings"));
 
+  const showHeading = !hideHeading || (!isPaywalled && (isHome || isTools));
+
   return (
-    <div
-      className={cn(
-        "relative z-30 flex items-center justify-between gap-2 px-3 pb-2.5 pt-3 sm:gap-4 sm:px-6 md:px-8 sm:pb-4 sm:pt-5",
-        // Niche Finder's tabs/search bar sit on the app background -- match
-        // it here so the two don't show a seam before the page is scrolled.
-        // Scoped to this one route rather than applied globally, since other
-        // pages (home, MCP) rely on TopBar staying transparent over their
-        // own background effects.
-        pathname.startsWith("/niches") && "bg-(--app-canvas)",
-        isHome && "bg-(--app-canvas)"
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+    <>
+      <header className="sticky top-0 z-40 flex h-(--app-nav-h) items-center gap-2 bg-(--app-canvas)/85 px-3 backdrop-blur-xl sm:px-5">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open menu"
-          className="shrink-0 rounded-lg p-1 text-body hover:bg-accent lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-heading hover:bg-(--vs-fill-hover) lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
-        {isHome && !isPaywalled ? (
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight text-heading sm:text-xl" suppressHydrationWarning>
-              {greeting(justSignedIn)}
-              {firstName(user) && <>, {firstName(user)}</>}
-            </h1>
-            <p className="truncate text-xs text-subtle sm:text-sm">What will you create?</p>
-          </div>
-        ) : isTools && !isPaywalled ? (
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight text-heading sm:text-xl">Tools</h1>
-            <p className="truncate text-xs text-subtle sm:text-sm">Everything Verlab can do, in one place.</p>
-          </div>
-        ) : (
-          !hideHeading && (
-            <h1 className="min-w-0 truncate text-lg font-bold tracking-tight text-heading sm:text-2xl">
-              {resolvedHeading}
-            </h1>
-          )
-        )}
-      </div>
+        <Link href="/" aria-label="Verlab home" className="flex shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mr-2">
+          <Image src="/logo-full-light.png" alt="Verlab Studio" width={600} height={178} priority draggable={false} className="h-7 w-auto dark:hidden sm:h-8" />
+          <Image src="/logo-full-dark.png" alt="Verlab Studio" width={600} height={178} priority draggable={false} className="hidden h-7 w-auto dark:block sm:h-8" />
+        </Link>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        {!isPaywalled && (
-          // Landing's 3D blue CTA face (button3d), kept in the top bar's
-          // compact pill shape. The 3px lip is drawn below the face, so the
-          // face is 33px and mb-[3px] reserves the lip: face + lip fill the
-          // same 36px box as the account pill beside it, centered together.
+        <nav aria-label="Main" className="hidden min-w-0 items-center lg:flex">
+          {NAV_LINKS.map((link) => {
+            const isMenu = link.href === "/tools";
+            const current = isActive(link.href);
+            const lit = current || (isMenu && (menuOpen || TOOLS_ONLY.some(isActive)));
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                onPointerEnter={isMenu ? openMenu : scheduleClose}
+                onPointerLeave={isMenu ? scheduleClose : undefined}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm font-medium outline-none transition-colors duration-200 hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-primary 2xl:px-2.5",
+                  link.wide ? "hidden xl:flex" : "flex",
+                  lit ? "text-heading" : "text-subtle",
+                  isMenu && "relative z-20"
+                )}
+              >
+                {link.label}
+                {link.badge && <span className="vs-tag-soft">{link.badge}</span>}
+                {isMenu && <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", menuOpen && "rotate-180")} />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {isAdmin && (
+            <Link href="/admin" aria-label="Admin" title="Admin" className={cn(ICON_BUTTON, "hidden! lg:inline-flex!")}>
+              <ShieldCheck className="h-4 w-4" />
+            </Link>
+          )}
+          <Link href="/discord" aria-label="Discord" title="Discord" className={cn(ICON_BUTTON, "hidden! lg:inline-flex!")}>
+            <DiscordIcon className="h-4 w-4" />
+          </Link>
           <button
             type="button"
-            onClick={() => setIsUpgradeOpen(true)}
-            className={cn(
-              "mb-[3px] flex h-[33px] items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-white",
-              BUTTON_3D_MOTION
-            )}
-            style={button3d(3)}
+            onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
+            aria-label="Search"
+            title="Search (⌘K)"
+            className={cn(ICON_BUTTON, "hidden! sm:inline-flex!")}
           >
-            <Rocket className="h-3.5 w-3.5" fill="currentColor" />
-            <span>Upgrade</span>
+            <Search className="h-4 w-4" />
           </button>
+          {!isPaywalled && (
+            <button type="button" onClick={() => setIsUpgradeOpen(true)} className="vs-btn h-8! gap-1.5 px-3 text-sm">
+              <Rocket className="h-3.5 w-3.5" fill="currentColor" />
+              <span>Upgrade</span>
+            </button>
+          )}
+          <ProfileDropdown isPaywalled={isPaywalled} />
+        </div>
+        {/* The header's own share of the dark; the word that opened the menu sits above it. */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              key="header-dim"
+              aria-hidden
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none absolute inset-0 z-10 hidden bg-black/50 dark:bg-black/60 lg:block"
+            />
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Tools mega menu: the page and the header go dark behind it, never blurred. */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              key="dim"
+              aria-hidden
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none fixed inset-0 z-[35] hidden bg-black/50 dark:bg-black/60 lg:block"
+            />
+            <motion.div
+              key="panel"
+              initial={{ opacity: 0, y: -8, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.26, ease: EASE }}
+              onPointerEnter={openMenu}
+              onPointerLeave={scheduleClose}
+              className="fixed left-5 top-(--app-nav-h) z-[46] hidden lg:block"
+            >
+              <MegaPanel columns={TOOLS_MENU} isActive={isActive} onNavigate={() => setMenuOpen(false)} />
+            </motion.div>
+          </>
         )}
-        <ProfileDropdown isPaywalled={isPaywalled} />
-      </div>
+      </AnimatePresence>
+
+      {showHeading ? (
+        <div className="mx-auto w-full max-w-[1760px] px-4 pb-4 pt-6 md:px-5">
+          {isHome && !isPaywalled ? (
+            // Home opens straight on its films; the greeting is for screen readers.
+            <div className="sr-only">
+              <p suppressHydrationWarning>
+                {greeting(justSignedIn)}
+                {firstName(user) && <>, {firstName(user)}</>}
+              </p>
+              <h1>What will you create?</h1>
+            </div>
+          ) : isTools && !isPaywalled ? (
+            <>
+              <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Tools</h1>
+              <p className="mt-2 text-sm text-subtle">Everything Verlab can do, in one place.</p>
+            </>
+          ) : (
+            <h1 className={`vs-title text-[28px] leading-none text-heading sm:text-[40px] ${pathname === "/niches" ? "flex justify-center pb-1 pt-1 sm:pt-3" : ""}`}>
+              {pathname === "/niches" ? <Title3D name="niche-finder" text="Niche Finder" className="w-[min(72vw,440px)]" /> : resolvedHeading}
+            </h1>
+          )}
+        </div>
+      ) : (
+        <div aria-hidden className="h-4 shrink-0 sm:h-6" />
+      )}
 
       {!isPaywalled && <UpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />}
-    </div>
+    </>
   );
 }

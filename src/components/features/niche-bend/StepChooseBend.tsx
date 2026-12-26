@@ -47,7 +47,7 @@ export function StepChooseBend({
   return (
     <div className="animate-bend-in flex flex-col items-center pb-8">
       <section className="flex flex-col items-center pt-8 text-center sm:pt-12">
-        <h2 className={cn(INK_TITLE, "text-[36px] leading-[1.05] tracking-[-0.04em] sm:text-[48px]")}>
+        <h2 className={cn(INK_TITLE, "text-[42px] leading-[0.94] sm:text-[72px]")}>
           Pick your bend
         </h2>
         <p className="mt-3 max-w-lg text-base leading-relaxed text-subtle">
@@ -56,7 +56,7 @@ export function StepChooseBend({
       </section>
 
       <BezelPanel className="mt-10 w-full sm:mt-12">
-        <div className="flex items-center gap-4 border-b border-hairline px-5 py-4 sm:px-8">
+        <div className="flex items-center gap-4 px-5 py-4 sm:px-6">
           <ChannelAvatar name={analysis.channelName} avatarUrl={analysis.avatarUrl} platform={analysis.platform} size={36} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-heading">{analysis.channelName}</p>
@@ -66,7 +66,7 @@ export function StepChooseBend({
             type="button"
             onClick={() => setAnalysisOpen((open) => !open)}
             aria-expanded={analysisOpen}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-(--app-fill) px-3.5 text-[13px] font-medium text-heading transition-colors duration-150 hover:text-heading/80"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 vs-edge rounded-[10px] px-3.5 text-[13px] font-medium text-heading"
           >
             {analysisOpen ? "Hide analysis" : "View analysis"}
             <ChevronDown
@@ -77,12 +77,13 @@ export function StepChooseBend({
         </div>
 
         {analysisOpen && (
-          <div className="border-b border-hairline px-5 py-6 sm:px-8">
+          <div className="border-t border-hairline px-5 py-6 sm:px-8">
             <ChannelAnalysisSummary analysis={analysis} hideChannel />
           </div>
         )}
+      </BezelPanel>
 
-        <div className="grid grid-cols-1 divide-y divide-hairline p-5 sm:p-8 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:py-10">
+        <div className="mt-4 grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
           {candidatesRegenerating || !candidates
             ? [0, 1, 2].map((i) => <BendCandidateSkeleton key={i} />)
             : candidates.map((candidate) => (
@@ -99,7 +100,6 @@ export function StepChooseBend({
                 />
               ))}
         </div>
-      </BezelPanel>
 
       {sopError && (
         <p className="mt-6 flex items-start gap-2 text-sm text-danger">

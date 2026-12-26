@@ -10,8 +10,8 @@ interface TubesBackgroundProps {
 
 // Brand blue/violet/pink — kept in the same family as the other tool
 // backgrounds instead of the library's default random-neon palette.
-const TUBE_COLORS = ["#335cff", "#8b5cf6", "#3987e5"];
-const LIGHT_COLORS = ["#8b5cf6", "#335cff", "#60aed5", "#c2447a"];
+const TUBE_COLORS = ["#1a4bff", "#8b5cf6", "#3987e5"];
+const LIGHT_COLORS = ["#8b5cf6", "#1a4bff", "#60aed5", "#c2447a"];
 
 export function TubesBackground({ className }: TubesBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

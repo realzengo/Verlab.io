@@ -94,7 +94,7 @@ export function ReferenceImagesPicker({ images, onChange, max, className }: Refe
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   aria-label="Add reference image"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#D9DCE1] text-subtle transition-colors hover:border-[#BFC4CC] hover:text-heading dark:border-white/[0.12] dark:hover:border-white/[0.24]"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-(--vs-line) text-subtle transition-colors hover:bg-(--vs-fill) hover:text-heading"
                 >
                   <ImagePlus className="h-4 w-4" />
                 </button>

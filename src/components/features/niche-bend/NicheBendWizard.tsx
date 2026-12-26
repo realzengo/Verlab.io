@@ -25,6 +25,9 @@ import type {
 } from "@/lib/types";
 import { BendHistory } from "./BendHistory";
 import { Stepper } from "./Stepper";
+import { HowItWorks } from "@/components/studio/ToolStage";
+import { cn } from "@/lib/utils";
+import { BEND_STEPS } from "./bendSteps";
 import { StepAnalyze, type AnalyzeState } from "./StepAnalyze";
 import { StepChooseBend } from "./StepChooseBend";
 import { StepSop } from "./StepSop";
@@ -497,7 +500,7 @@ export function NicheBendWizard() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-16 pt-2">
+    <div className={cn("mx-auto flex w-full flex-col gap-8 pb-16", state.step === 3 ? "max-w-6xl" : "max-w-[1400px]")}>
       {/* Step 1 is a single focused column; the compact tracker appears once
           you're inside the flow. */}
       {state.step > 1 && (
@@ -522,8 +525,11 @@ export function NicheBendWizard() {
       )}
 
       {state.step === 1 && (state.analyzeState === "idle" || state.analyzeState === "error") && (
-        <div className="animate-bend-in mx-auto mt-6 w-full max-w-2xl" style={{ animationDelay: "100ms" }}>
-          <BendHistory onResume={handleResumeFromHistory} />
+        <div className="animate-bend-in mt-4 flex w-full flex-col gap-16" style={{ animationDelay: "100ms" }}>
+          <div className="mx-auto w-full max-w-3xl">
+            <BendHistory onResume={handleResumeFromHistory} />
+          </div>
+          <HowItWorks title="Same format. New niche." steps={BEND_STEPS} />
         </div>
       )}
 

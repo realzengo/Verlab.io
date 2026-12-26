@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { ArrowRight, Link2 } from "lucide-react";
+import { ArrowRight, FileText, Link2 } from "lucide-react";
 import type { TranscriptRow } from "@/lib/types";
-import { BEZEL_FIELD, BEZEL_FIELD_ROW, INK_TITLE } from "@/components/brand/BrandKit";
+import { HowItWorks, ToolStage } from "@/components/studio/ToolStage";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { TranscriptHistoryTable } from "@/components/transcripts/TranscriptHistoryTable";
 import { TranscriptReader, transcriptText } from "@/components/transcripts/TranscriptReader";
 import { ExtractionDialog } from "@/components/transcripts/ExtractionDialog";
 import { ExportModal } from "@/components/transcripts/ExportModal";
-import { LinkFieldNote } from "@/components/transcripts/LinkFieldNote";
+import { TRANSCRIPT_STEPS } from "@/components/transcripts/transcriptSteps";
 import {
   TRANSCRIPT_PLATFORMS,
   TRANSCRIPT_PLATFORM_ORDER,
@@ -20,6 +20,7 @@ import { detectTranscriptPlatform } from "@/lib/transcript-platform";
 import { exportTranscripts } from "@/lib/transcript-export";
 import { pollUntilSettled } from "@/lib/polling";
 import { isValidUrl } from "@/lib/validation";
+
 
 type PageView = "history" | "result";
 
@@ -228,30 +229,38 @@ export default function TranscriptsPage() {
         </div>
       ) : (
         <>
-          <section className="flex flex-col items-center pt-10 text-center sm:pt-16">
-            <h1 className={`${INK_TITLE} text-[44px] leading-[1.02] tracking-[-0.045em] sm:text-[64px]`}>
-              Transcripts
-            </h1>
-            <p className="mt-4 max-w-md text-balance text-base leading-relaxed text-subtle sm:text-[17px]">
-              Paste a TikTok, Instagram or YouTube link and get every word it says, timestamped line by line.
-            </p>
-          </section>
-
-          <div className="relative mx-auto mt-10 w-full max-w-2xl sm:mt-12">
-            <LinkFieldNote />
+          <ToolStage
+            pill={
+              <>
+                <FileText className="h-4 w-4 text-subtle" /> The full text, second by second
+              </>
+            }
+            title="Every word of"
+            accent="any video"
+            accent3d="any-video"
+            text="Paste a TikTok, Instagram or YouTube link and get every word it says, timestamped line by line."
+            cards={[
+              { scene: "fisherman", tag: "0:04", line: "My father built this boat himself." },
+              { scene: "barrel", tag: "0:09", line: "You get about two seconds in there." },
+              { scene: "astronaut", tag: "0:12", line: "Nobody expected the horse." },
+              { scene: "dancer", tag: "0:17", line: "She practised in the rain on purpose." },
+              { scene: "rider", tag: "0:21", line: "And that was only day one." },
+            ]}
+            titleClass="w-[min(86vw,600px)]"
+          >
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!submitting) handleExtract();
               }}
-              className={BEZEL_FIELD}
+              className="vs-composer relative rounded-[24px] p-2.5 text-left"
             >
-              <div className={BEZEL_FIELD_ROW}>
+              <div className="flex items-center gap-3 pl-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                   {detected ? (
                     <TranscriptPlatformMark platform={detected} className="h-[18px] w-[18px]" />
                   ) : (
-                    <Link2 className="h-[18px] w-[18px] text-subtle" strokeWidth={1.75} />
+                    <Link2 className="h-5 w-5 text-subtle" strokeWidth={1.75} />
                   )}
                 </span>
                 <input
@@ -268,13 +277,11 @@ export default function TranscriptsPage() {
                   placeholder="Paste a video link"
                   aria-label="Video link"
                   aria-invalid={Boolean(error)}
-                  className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-heading outline-none placeholder:text-subtle"
+                  className="h-12 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-subtle"
                 />
-                {/* mb-1 matches the button's 4px pressed lip (a shadow, outside
-                    its box), so the face and lip center in the row together. */}
                 <PlasticButton
                   type="submit"
-                  className="mb-1 h-11 shrink-0 rounded-nested-16"
+                  className="h-12 shrink-0 rounded-full px-6"
                   text="Extract"
                   trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   loading={submitting}
@@ -305,9 +312,9 @@ export default function TranscriptsPage() {
                 </span>
               )}
             </div>
-          </div>
+          </ToolStage>
 
-          <div className="mt-14 sm:mt-20">
+          <div className="mt-12 sm:mt-16">
             <TranscriptHistoryTable
               rows={rows}
               isLoading={isLoadingRows}
@@ -316,6 +323,8 @@ export default function TranscriptsPage() {
               onExportAll={() => setExportModalOpen(true)}
             />
           </div>
+
+          <HowItWorks title="From a link to every line" className="mt-16 sm:mt-24" steps={TRANSCRIPT_STEPS} />
         </>
       )}
 

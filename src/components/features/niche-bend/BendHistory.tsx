@@ -53,7 +53,7 @@ function StatusLabel({ status }: { status: NicheBendJobStatus }) {
 function HistorySkeleton() {
   return (
     <div className="w-full">
-      <div className="divide-y divide-hairline rounded-[30px] border border-[#EBEDF0] bg-white p-1.5 dark:border-white/[0.06] dark:bg-[#0E0E10]">
+      <div className="divide-y divide-hairline rounded-[30px] border border-(--vs-line-soft) bg-(--vs-panel) p-1.5">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-4 px-4 py-3 sm:px-5">
             <span className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-hairline" />
@@ -113,7 +113,7 @@ export function BendHistory({ onResume }: { onResume: (item: NicheBendHistoryIte
 
       <BezelPanel>
         <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-6">
-          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-heading">Recent bends</h2>
+          <h2 className="vs-title text-xl text-heading">Recent bends</h2>
           <span className="font-mono text-[11px] uppercase tracking-wider text-subtle">
             {items.length} {items.length === 1 ? "bend" : "bends"}
           </span>

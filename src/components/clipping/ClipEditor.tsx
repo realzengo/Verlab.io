@@ -355,7 +355,7 @@ export function ClipEditor({
       {/* The stage: which clip, its name, the preview and the timeline */}
       <section
         className={cn(
-          "flex h-[min(82dvh,780px)] min-h-[520px] flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-6 xl:h-[calc(100dvh-190px)]",
+          "flex h-[min(82dvh,780px)] min-h-[520px] flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-[calc(var(--app-nav-h)+16px)] xl:h-[calc(100dvh-var(--app-nav-h)-32px)]",
           SURFACE,
           "max-md:h-auto max-md:min-h-0 max-md:flex-1 max-md:rounded-none max-md:border-0 max-md:shadow-none"
         )}
@@ -440,7 +440,7 @@ export function ClipEditor({
       {/* Settings, by tab, with the export pinned at the foot */}
       <aside
         className={cn(
-          "flex flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-6 xl:h-[calc(100dvh-190px)] xl:min-h-[520px]",
+          "flex flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-[calc(var(--app-nav-h)+16px)] xl:h-[calc(100dvh-var(--app-nav-h)-32px)] xl:min-h-[520px]",
           SURFACE,
           "max-md:shrink-0",
           sheet
@@ -730,7 +730,7 @@ const TEMPLATE_SWATCHES: {
 ];
 
 const SWATCH_BACKDROP = "bg-[radial-gradient(120%_120%_at_30%_20%,#3a3f4b,#121318)]";
-const CAPTION_COLORS = ["#FFE14D", "#4ADE80", "#335CFF", "#22D3EE", "#F472B6", "#FF5C5C", "#FFFFFF"];
+const CAPTION_COLORS = ["#FFE14D", "#4ADE80", "#1a4bff", "#22D3EE", "#F472B6", "#FF5C5C", "#FFFFFF"];
 const HOOK_LOOK_SWATCHES: { value: HookStyle; label: string; chip: string }[] = [
   { value: "card", label: "Card", chip: "bg-white text-[#0B0D12]" },
   {
@@ -1284,7 +1284,7 @@ function PlacementPad({
             className={cn(
               "absolute flex -translate-x-1/2 -translate-y-1/2 cursor-grab items-center gap-[3px] ring-1 active:cursor-grabbing",
               what === "caption"
-                ? "h-[14px] rounded-[5px] bg-black/60 px-[5px] backdrop-blur-sm"
+                ? "h-[14px] rounded-[5px] bg-black/60 px-[5px]"
                 : cn(
                     "h-[17px] rounded-[5px] px-[6px] shadow-[0_2px_6px_rgba(0,0,0,0.35)]",
                     HOOK_MARKERS[settings.hookStyle].box
@@ -2702,7 +2702,7 @@ function ClipPreview({
                         {!active && !single && (
                           <span
                             aria-hidden
-                            className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/60 px-2 text-[10.5px] font-medium text-white backdrop-blur-md"
+                            className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/60 px-2 text-[10.5px] font-medium text-white"
                           >
                             <Move className="h-3 w-3" />
                             {!narrow && name}
@@ -2717,7 +2717,7 @@ function ClipPreview({
                             onPointerLeave={() => setHoveredPanel(null)}
                             onClick={(event) => event.stopPropagation()}
                             className={cn(
-                              "absolute right-2 top-2 inline-flex h-7 items-center rounded-full bg-black/60 p-0.5 text-white ring-1 ring-white/10 backdrop-blur-md",
+                              "absolute right-2 top-2 inline-flex h-7 items-center rounded-full bg-black/60 p-0.5 text-white ring-1 ring-white/10",
                               shown && "pointer-events-auto"
                             )}
                           >
@@ -2863,7 +2863,7 @@ function ClipPreview({
                       type="button"
                       onClick={toggle}
                       aria-label="Play preview"
-                      className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/20 backdrop-blur-md transition-colors hover:bg-black/60"
+                      className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/20 transition-colors hover:bg-black/60"
                     >
                       <Play className="ml-0.5 h-6 w-6 fill-white" />
                     </button>
@@ -2873,7 +2873,7 @@ function ClipPreview({
                   {(canPan || panels.length > 0) && !panned && !corrected && !playing && !moving && !panning && (
                     <span
                       className={cn(
-                        "pointer-events-none absolute bottom-3 left-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white backdrop-blur-md transition-opacity duration-150",
+                        "pointer-events-none absolute bottom-3 left-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white transition-opacity duration-150",
                         touch ? "opacity-100" : "opacity-0 group-hover/stage:opacity-100"
                       )}
                     >
@@ -2894,14 +2894,14 @@ function ClipPreview({
                         onClick={resetPan}
                         aria-label="Reset framing"
                         title={settings.reframe === "auto" ? "Back to the AI's framing" : "Back to the middle"}
-                        className="pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white ring-1 ring-white/10 backdrop-blur-md transition-colors hover:bg-black/75"
+                        className="pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white ring-1 ring-white/10 transition-colors hover:bg-black/75"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         {!narrow && "Reset framing"}
                       </button>
                     )}
                     {reframing && track?.status === "ready" && (
-                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white backdrop-blur-md">
+                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[11px] font-medium text-white">
                         <ScanFace className="h-3.5 w-3.5" />
                         {`AI · ${LAYOUTS.find((l) => l.id === (liveLayout ?? "fill"))?.label}`}
                       </span>
@@ -3157,7 +3157,7 @@ function StageLoader({
       )}
       <div className="absolute left-1/2 top-1/2 w-[min(280px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 text-center text-white">
         {children ? (
-          <div className="rounded-2xl bg-black/60 p-4 backdrop-blur-xl">{children}</div>
+          <div className="rounded-2xl bg-black/60 p-4">{children}</div>
         ) : (
           <>
             <p
@@ -3279,7 +3279,7 @@ function MoveHandle({
       ))}
       <span
         className={cn(
-          "pointer-events-none absolute bottom-full left-1/2 mb-2.5 inline-flex h-6 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/65 px-2.5 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10 backdrop-blur-md transition-opacity group-data-[flip=true]/handle:bottom-auto group-data-[flip=true]/handle:top-full group-data-[flip=true]/handle:mb-0 group-data-[flip=true]/handle:mt-2.5",
+          "pointer-events-none absolute bottom-full left-1/2 mb-2.5 inline-flex h-6 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/65 px-2.5 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10 transition-opacity group-data-[flip=true]/handle:bottom-auto group-data-[flip=true]/handle:top-full group-data-[flip=true]/handle:mb-0 group-data-[flip=true]/handle:mt-2.5",
           held || (visibility === "shown" && covered)
             ? "opacity-100"
             : "opacity-0 group-hover/handle:opacity-100 group-focus-visible/handle:opacity-100"
@@ -3331,7 +3331,7 @@ function PanelNavigator({ panel, adjust }: { panel: PanelPlacement; adjust: Pane
   const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
   const name = panel.layout === "fit" ? "" : PANEL_NAMES[panel.layout][panel.index];
   return (
-    <div className="pointer-events-none absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[12px] bg-black/65 py-1.5 pl-1.5 pr-3 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10 backdrop-blur-md">
+    <div className="pointer-events-none absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[12px] bg-black/65 py-1.5 pl-1.5 pr-3 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10">
       <span className="relative overflow-hidden rounded-[6px] bg-white/15" style={{ width: mapWidth, height: mapHeight }}>
         <span
           className="absolute rounded-[3px] border-[1.5px] border-white bg-white/25"
@@ -3364,7 +3364,7 @@ function PanNavigator({ crop, auto, panned }: { crop: FrameCrop; auto: boolean; 
   const mapHeight = Math.round(Math.min(26, (mapWidth * crop.srcH) / crop.srcW));
   const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
   return (
-    <div className="pointer-events-none absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[12px] bg-black/65 py-1.5 pl-1.5 pr-3 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10 backdrop-blur-md">
+    <div className="pointer-events-none absolute left-1/2 top-3 inline-flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[12px] bg-black/65 py-1.5 pl-1.5 pr-3 text-[11px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-1 ring-white/10">
       <span className="relative overflow-hidden rounded-[6px] bg-white/15" style={{ width: mapWidth, height: mapHeight }}>
         <span
           className="absolute rounded-[3px] border-[1.5px] border-white bg-white/25"
@@ -3484,7 +3484,7 @@ function paintWave(
   const span = Math.max(0.001, view.to - view.from);
   const xOf = (t: number) => ((t - view.from) / span) * width;
   const trail = ctx.createLinearGradient(xOf(view.start), 0, Math.max(xOf(view.start) + 1, xOf(view.time)), 0);
-  trail.addColorStop(0, "rgba(51, 92, 255, 0.55)");
+  trail.addColorStop(0, "rgba(26,75,255, 0.55)");
   trail.addColorStop(1, "#4F75FF");
   const room = height - 14;
   const mid = height / 2;
@@ -3705,13 +3705,13 @@ function Timeline({
       {cuts.map(([a, b]) => (
         <span
           key={a}
-          className="pointer-events-none absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgba(51,92,255,0.18)_0_3px,transparent_3px_6px)]"
+          className="pointer-events-none absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgba(26,75,255,0.18)_0_3px,transparent_3px_6px)]"
           style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
         />
       ))}
       {/* the kept part, between the handles */}
       <div
-        className="absolute inset-y-0 rounded-[10px] border-y-2 border-primary bg-[linear-gradient(180deg,rgba(51,92,255,0.12),rgba(51,92,255,0.03))] shadow-[0_0_22px_-8px_rgba(51,92,255,0.7)]"
+        className="absolute inset-y-0 rounded-[10px] border-y-2 border-primary bg-[linear-gradient(180deg,rgba(26,75,255,0.12),rgba(26,75,255,0.03))] shadow-[0_0_22px_-8px_rgba(26,75,255,0.7)]"
         style={{ left: `${pct(start)}%`, width: `${pct(end) - pct(start)}%` }}
       >
         {handle("start")}

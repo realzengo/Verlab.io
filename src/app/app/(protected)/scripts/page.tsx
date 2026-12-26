@@ -12,7 +12,6 @@ import {
   FileBadge,
   FileText,
   FileX,
-  Folder,
   Loader2,
   MoreHorizontal,
   Search,
@@ -35,6 +34,8 @@ import {
   subscribeScriptJob,
 } from "@/lib/client/script-generation";
 import { formatRelativeTime, parseScriptOutput, type ScriptRecord } from "@/lib/script-format";
+import { HowItWorks, ToolStage } from "@/components/studio/ToolStage";
+import { SCRIPT_STEPS } from "@/components/features/scriptSteps";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ProgressiveFluxLoader } from "@/components/ui/ProgressiveFluxLoader";
 import { PlasticButton } from "@/components/ui/plastic-button";
@@ -138,8 +139,8 @@ function DropZone({ label, icon: Icon, file, isUploading, onSelect, onClear, inp
       className={cn(
         "group relative flex min-w-0 flex-1 aspect-square cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFile
-          ? "border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900"
-          : "border border-dashed border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:bg-white/[0.02] dark:hover:border-blue-400/50 dark:hover:bg-blue-500/[0.06]",
+          ? "border border-(--vs-line) bg-(--vs-fill)"
+          : "border border-dashed border-(--vs-line) bg-(--vs-fill) hover:border-primary/60 hover:bg-primary/[0.06]",
         isDragOver && "border-blue-400 bg-blue-50/60 dark:border-blue-400/50 dark:bg-blue-500/10",
         isUploading && "pointer-events-none opacity-70"
       )}
@@ -169,26 +170,26 @@ function DropZone({ label, icon: Icon, file, isUploading, onSelect, onClear, inp
               onClear();
             }}
             aria-label={`Remove ${label}`}
-            className="absolute right-1.5 top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500 opacity-0 transition-opacity duration-150 hover:bg-slate-200 hover:text-slate-700 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20 dark:hover:text-white"
+            className="absolute right-1.5 top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-(--vs-fill) text-slate-500 opacity-0 transition-opacity duration-150 hover:bg-(--vs-fill-hover) hover:text-heading group-hover:opacity-100 group-focus-within:opacity-100 dark:text-slate-300"
           >
             <X className="h-3 w-3" />
           </button>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-primary dark:bg-blue-500/10">
             <Icon className="h-4 w-4" />
           </div>
           <div className="flex w-full min-w-0 flex-col items-center gap-0.5 px-2">
-            <span className="block w-full truncate text-center text-xs font-medium text-slate-700 dark:text-slate-200">
+            <span className="block w-full truncate text-center text-xs font-medium text-body">
               {file.name}
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-subtle">
               {label}
             </span>
           </div>
         </>
       ) : (
         <>
-          <Icon className="h-5 w-5 text-slate-400 transition-colors duration-200 group-hover:text-blue-500 dark:text-slate-500 dark:group-hover:text-blue-400" />
-          <span className="text-xs font-medium text-slate-500 transition-colors duration-200 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200">
+          <Icon className="h-5 w-5 text-subtle transition-colors duration-200 group-hover:text-blue-500 dark:group-hover:text-blue-400" />
+          <span className="text-xs font-medium text-subtle transition-colors duration-200 group-hover:text-slate-700 dark:group-hover:text-slate-200">
             {label}
           </span>
         </>
@@ -241,8 +242,8 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
       className={cn(
         "group relative flex min-w-0 flex-1 aspect-square flex-col overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFiles
-          ? "border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900"
-          : "border border-dashed border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/50 dark:border-zinc-700 dark:bg-white/[0.02] dark:hover:border-blue-400/50 dark:hover:bg-blue-500/[0.06]",
+          ? "border border-(--vs-line) bg-(--vs-fill)"
+          : "border border-dashed border-(--vs-line) bg-(--vs-fill) hover:border-primary/60 hover:bg-primary/[0.06]",
         isDragOver && "border-blue-400 bg-blue-50/60 dark:border-blue-400/50 dark:bg-blue-500/10"
       )}
     >
@@ -273,8 +274,8 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
             </>
           ) : (
             <>
-              <FileText className="h-5 w-5 text-slate-400 transition-colors duration-200 group-hover:text-blue-500 dark:text-slate-500 dark:group-hover:text-blue-400" />
-              <span className="text-xs font-medium text-slate-500 transition-colors duration-200 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-200">
+              <FileText className="h-5 w-5 text-subtle transition-colors duration-200 group-hover:text-blue-500 dark:group-hover:text-blue-400" />
+              <span className="text-xs font-medium text-subtle transition-colors duration-200 group-hover:text-slate-700 dark:group-hover:text-slate-200">
                 Transcript
               </span>
             </>
@@ -286,24 +287,24 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
             {files.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center gap-1.5 rounded-nested-8 bg-slate-50 px-1.5 py-1 text-left dark:bg-white/5"
+                className="flex items-center gap-1.5 rounded-nested-8 bg-(--vs-fill) px-1.5 py-1 text-left"
               >
                 <FileText className="h-3 w-3 shrink-0 text-blue-500" />
-                <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-slate-700 dark:text-slate-200">
+                <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-body">
                   {file.name}
                 </span>
                 <button
                   type="button"
                   onClick={() => onRemove(file.id)}
                   aria-label={`Remove ${file.name}`}
-                  className="shrink-0 rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                  className="shrink-0 rounded-full p-0.5 text-slate-400 hover:bg-(--vs-fill-hover) hover:text-heading"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
               </div>
             ))}
             {isUploading && (
-              <div className="flex items-center gap-1.5 rounded-nested-8 bg-slate-50 px-1.5 py-1 dark:bg-white/5">
+              <div className="flex items-center gap-1.5 rounded-nested-8 bg-(--vs-fill) px-1.5 py-1">
                 <Loader2 className="h-3 w-3 shrink-0 animate-spin text-blue-500" />
                 <span className="text-[10px] font-medium text-slate-500">Reading file…</span>
               </div>
@@ -313,7 +314,7 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
             type="button"
             onClick={openPicker}
             disabled={isUploading || atLimit}
-            className="flex shrink-0 items-center justify-center gap-1 border-t border-hairline py-1.5 text-[10px] font-semibold text-slate-500 transition-colors hover:text-blue-500 disabled:pointer-events-none disabled:opacity-40 dark:text-slate-400"
+            className="flex shrink-0 items-center justify-center gap-1 border-t border-hairline py-1.5 text-[10px] font-semibold text-subtle transition-colors hover:text-blue-500 disabled:pointer-events-none disabled:opacity-40"
           >
             {atLimit ? `${MAX_TRANSCRIPTS} max` : "+ Add transcript"}
           </button>
@@ -627,21 +628,29 @@ function ScriptWriterPageInner() {
 
   return (
     <div className="relative">
-      <div className="relative mx-auto w-full max-w-3xl pt-8 sm:pt-12">
-      {/* Header */}
-      <div>
-        <h1 className="bg-gradient-to-br from-heading via-heading to-primary bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-          Scriptwriter
-        </h1>
-        <p className="mt-2 text-xs font-medium tracking-wide text-body/60 sm:text-sm">
-          Create engaging scripts for your videos with AI-powered writing assistance.
-        </p>
-      </div>
-
-      {/* Prompter */}
-      <div className="group relative mt-8">
-        <div className="relative rounded-2xl border border-slate-200 shadow-sm transition-shadow duration-300 dark:border-white/10 dark:bg-[#111013]/80">
-          <div className="relative flex flex-col gap-6 rounded-[calc(1rem-1px)] bg-[#F9FAFC] p-5 md:flex-row dark:bg-[#111013]">
+      <div className="relative w-full">
+      <ToolStage
+        pill={
+          <>
+            <FileText className="h-4 w-4 text-subtle" /> Add transcripts and an SOP to match a style
+          </>
+        }
+        title="Write your next"
+        accent="viral script"
+        accent3d="viral-script"
+        text="Create engaging scripts for your videos with AI-powered writing assistance."
+        cards={[
+          { scene: "rider", tag: "Hook", line: "He took a horse to Mars. Here is why." },
+          { scene: "dancer", tag: "Hook", line: "She only danced when it rained." },
+          { scene: "surfer", tag: "Hook", line: "This wave has a two second exit." },
+          { scene: "fisherman", tag: "Hook", line: "He never told anyone what he saw." },
+          { scene: "barrel", tag: "Hook", line: "Ten metres of water, one way out." },
+        ]}
+        titleClass="w-[min(86vw,660px)]"
+      >
+      <div className="group relative">
+        <div className="vs-composer relative rounded-[24px] text-left">
+          <div className="relative flex flex-col gap-4 p-3 md:flex-row">
             {/* Text Input Area */}
             <div className="relative flex flex-1 gap-3">
               <textarea
@@ -652,15 +661,12 @@ function ScriptWriterPageInner() {
                 placeholder={PLACEHOLDER}
                 disabled={isGenerating}
                 maxLength={FREE_TEXT_MAX}
-                className="h-full min-h-[150px] w-full resize-none bg-transparent text-sm font-normal leading-relaxed text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:opacity-60 dark:text-white dark:placeholder:text-zinc-500"
+                className="h-full min-h-[150px] w-full resize-none bg-transparent px-2 pt-2 text-[15px] font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle disabled:opacity-60"
               />
             </div>
 
-            {/* Divider */}
-            <div className="relative hidden w-px self-stretch bg-gradient-to-b from-transparent via-slate-200 to-transparent dark:via-white/10 md:block" />
-
             {/* Square Drop Zones */}
-            <div className="relative flex w-full flex-col gap-3 md:w-[280px] nest-r-16 nest-b-1 nest-p-5">
+            <div className="relative flex w-full flex-col gap-3 md:w-[248px] nest-r-16 nest-b-1 nest-p-5">
               <div className="flex gap-3 nest-r-16 nest-b-1 nest-p-5">
                 <TranscriptDropZone
                   files={transcriptFiles}
@@ -685,21 +691,22 @@ function ScriptWriterPageInner() {
                 loading={isGenerating}
                 disabled={!canSubmit}
                 onClick={handleGenerateClick}
-                className="w-full py-3 rounded-nested-16"
-                trailing={<CreditCost amount={TOOL_CREDIT_COSTS.script.generation} className="text-blue-200/80" />}
+                className="h-12 w-full rounded-full text-[15px]"
+                trailing={<CreditCost amount={TOOL_CREDIT_COSTS.script.generation} className="opacity-80" />}
               />
             </div>
           </div>
         </div>
       </div>
+      </ToolStage>
 
       {job && !job.dismissed && (isGenerating || isReady) && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
           onClick={dismissScriptJob}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-hairline bg-surface text-center shadow-2xl"
+            className="vs-modal w-full max-w-md overflow-hidden text-center"
             onClick={(event) => event.stopPropagation()}
           >
             {isGenerating ? (
@@ -755,13 +762,13 @@ function ScriptWriterPageInner() {
               })()
             ) : (
               <>
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">Script Ready</h3>
+                <div className="flex items-center justify-between border-b border-(--vs-line) px-5 py-4">
+                  <h3 className="text-base font-semibold text-heading">Script Ready</h3>
                   <button
                     type="button"
                     onClick={dismissScriptJob}
                     aria-label="Close"
-                    className="text-slate-400 hover:text-slate-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                    className="text-subtle hover:text-slate-600 dark:hover:text-zinc-300"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -772,8 +779,8 @@ function ScriptWriterPageInner() {
                     <Check className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
                   </div>
 
-                  <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">Script ready!</h3>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+                  <h3 className="mt-4 text-lg font-semibold text-heading">Script ready!</h3>
+                  <p className="mt-1 text-sm text-subtle">
                     Your script has been generated successfully
                   </p>
 
@@ -781,7 +788,7 @@ function ScriptWriterPageInner() {
                     <button
                       type="button"
                       onClick={() => handleCopy()}
-                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-nested-12 border border-slate-200 px-2 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5"
+                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap vs-btn-glass rounded-nested-12 px-2 py-3 text-sm"
                     >
                       <Copy className="h-4 w-4 shrink-0" />
                       {copiedResult ? "Copied!" : "Copy"}
@@ -789,7 +796,7 @@ function ScriptWriterPageInner() {
                     <button
                       type="button"
                       onClick={handleViewScript}
-                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-nested-12 bg-btn-primary px-2 py-3 text-sm font-semibold text-white hover:bg-btn-primary-hover"
+                      className="vs-btn flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-nested-12 px-2 py-3 text-sm"
                     >
                       <Eye className="h-4 w-4 shrink-0" />
                       View Script
@@ -803,7 +810,7 @@ function ScriptWriterPageInner() {
       )}
 
       {error && (
-        <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+        <p className="mt-4 text-center text-sm font-medium text-red-500" role="alert">
           {error}
         </p>
       )}
@@ -812,46 +819,42 @@ function ScriptWriterPageInner() {
       {/* History -- deliberately outside the max-w-3xl wrapper above (unlike
           the header/composer/popups) so the card shelf can use the full
           content width instead of being squeezed into a narrow column. */}
-      <div className="mt-12 w-full px-4 md:px-8">
-      <div className="flex items-center gap-2 text-lg font-semibold text-slate-700 dark:text-slate-200">
-        <Folder className="h-5 w-5" />
-        Recently Created
-      </div>
+      <div className="mt-12 w-full sm:mt-16">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 className="vs-title text-[26px] leading-none text-heading sm:text-[32px]">Recently Created</h2>
 
-      <div className="relative mt-4">
+      <div className="relative w-full sm:w-72">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search Scripts..."
-          className={cn(
-            "w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-11 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400",
-            "focus:border-slate-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500"
-          )}
+          className="vs-input h-10 w-full pl-11 pr-4 text-sm"
         />
       </div>
+      </div>
 
-      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50 sm:p-5">
+      <div className="mt-4">
         {isLoadingHistory ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 nest-r-16 nest-b-1 nest-p-4 sm:nest-p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-28 w-full rounded-nested-20" />
             ))}
           </div>
         ) : filteredHistory.length === 0 ? (
-          <div className="flex h-40 flex-col items-center justify-center gap-2 text-slate-400">
+          <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-[20px] border border-(--vs-line-soft) text-subtle">
             <FileX className="h-8 w-8" />
             <p className="text-sm font-medium">Nothing Here!</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 nest-r-16 nest-b-1 nest-p-4 sm:nest-p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {(showAllHistory ? filteredHistory : filteredHistory.slice(0, RECENT_LIMIT)).map((item) => {
               const parsed = parseScriptOutput(item.content);
               return (
               <div
                 key={item.id}
-                className="group relative overflow-hidden rounded-nested-20 border border-hairline bg-surface transition-colors hover:bg-app"
+                className="vs-card vs-card-hover group relative"
               >
                 <button
                   type="button"
@@ -862,7 +865,7 @@ function ScriptWriterPageInner() {
                   <p className="mt-1 line-clamp-2 text-sm text-body">{parsed.script || item.content}</p>
                 </button>
 
-                <div className="flex items-center gap-1.5 border-t border-hairline px-4 py-2.5 text-xs text-body">
+                <div className="flex items-center gap-1.5 border-t border-(--vs-line-soft) px-4 py-2.5 text-xs text-subtle">
                   <Clock className="h-3.5 w-3.5" />
                   Updated {formatRelativeTime(item.updated_at ?? item.created_at)}
                 </div>
@@ -883,14 +886,14 @@ function ScriptWriterPageInner() {
                   {openMenuId === item.id && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setOpenMenuId(null)} />
-                      <div className="absolute right-0 top-9 z-50 w-36 overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-card-hover">
+                      <div className="vs-pop vs-pop-in rounded-2xl absolute right-0 top-9 z-50 w-36 overflow-hidden p-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             handleCopyHistoryItem(item.id, item.content);
                             setOpenMenuId(null);
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-heading hover:bg-app"
+                          className="flex w-full items-center gap-2 px-3 py-2 rounded-[10px] text-left text-sm text-heading hover:bg-(--vs-fill)"
                         >
                           {copiedHistoryId === item.id ? (
                             <Check className="h-3.5 w-3.5 text-success" />
@@ -905,7 +908,7 @@ function ScriptWriterPageInner() {
                             setDeletingScript(item);
                             setOpenMenuId(null);
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
+                          className="flex w-full items-center gap-2 px-3 py-2 rounded-[10px] text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
@@ -926,7 +929,7 @@ function ScriptWriterPageInner() {
           <button
             type="button"
             onClick={() => setShowAllHistory((value) => !value)}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-app dark:border-zinc-800"
+            className="inline-flex items-center gap-1 rounded-full border border-(--vs-line) px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-app"
           >
             {showAllHistory ? "Show less" : "History"}
             <ChevronRight className={cn("h-4 w-4 transition-transform", showAllHistory && "rotate-90")} />
@@ -952,11 +955,11 @@ function ScriptWriterPageInner() {
 
       {showBriefModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
           onClick={() => setShowBriefModal(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-hairline bg-surface shadow-2xl"
+            className="vs-modal w-full max-w-md overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative border-b border-hairline px-6 py-5">
@@ -1027,14 +1030,14 @@ function ScriptWriterPageInner() {
                   setShowBriefModal(false);
                   handleSubmit();
                 }}
-                className="rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-body hover:bg-app"
+                className="vs-btn-glass rounded-xl px-4 py-2.5 text-sm"
               >
                 Generate anyway
               </button>
               <button
                 type="button"
                 onClick={() => setShowBriefModal(false)}
-                className="rounded-full bg-btn-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-btn-primary-hover"
+                className="vs-btn rounded-xl px-5 py-2.5 text-sm"
               >
                 Add details
               </button>
@@ -1042,6 +1045,8 @@ function ScriptWriterPageInner() {
           </div>
         </div>
       )}
+
+      <HowItWorks title="Hook, story, payoff" className="mt-16 sm:mt-24" steps={SCRIPT_STEPS} />
 
       <TopUpModal isOpen={showTopUp} onClose={() => setShowTopUp(false)} />
 

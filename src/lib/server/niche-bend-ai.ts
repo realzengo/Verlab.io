@@ -8,7 +8,14 @@ import {
   type ScrapedChannelVideo,
 } from "./apify-client";
 import { VideoProviderError } from "./video-provider";
-import { OPENROUTER_MAX_OUTPUT_TOKENS, openrouterInstructModel } from "./openrouter-client";
+import {
+  NICHE_BEND_ANALYSIS_EFFORT,
+  NICHE_BEND_ANALYSIS_MODEL,
+  OPENROUTER_INSTRUCT_MODEL,
+  OPENROUTER_MAX_OUTPUT_TOKENS,
+  nicheBendAnalysisModel,
+  openrouterInstructModel,
+} from "./openrouter-client";
 import type {
   NicheBendCandidate,
   NicheBendChannelAnalysis,
@@ -51,12 +58,53 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, timeoutMessage: s
   }
 }
 
+interface ExtractOptions {
+  maxOutputTokens: number;
+  wallClockTimeoutMs?: number;
+  // Run on the analysis model (Claude) first, under its own caps. Its
+  // thinking counts toward maxOutputTokens, hence a separate cap: several
+  // times what a bend uses (~700 tokens with thinking, measured 2026-12-14),
+  // but no more, because OpenRouter refuses a request whose worst-case cost
+  // exceeds the remaining balance.
+  // The instruct model, under the caps above, takes over if that call fails
+  // (an error, a timeout, a malformed object, or OpenRouter credit too low
+  // for this model).
+  analysis?: { maxOutputTokens: number; timeoutMs: number };
+}
+
 async function runExtract<Schema extends z.ZodTypeAny>(
   messages: ModelMessage[],
   schema: Schema,
-  opts: { maxOutputTokens: number; wallClockTimeoutMs?: number }
+  opts: ExtractOptions
 ): Promise<{ object: z.infer<Schema>; messages: ModelMessage[] }> {
   const wallClockTimeoutMs = opts.wallClockTimeoutMs ?? 200_000;
+  const done = (object: unknown) => ({
+    object: object as z.infer<Schema>,
+    messages: [...messages, { role: "assistant", content: JSON.stringify(object) } as ModelMessage],
+  });
+
+  if (opts.analysis) {
+    const { maxOutputTokens, timeoutMs } = opts.analysis;
+    try {
+      const { object } = await withTimeout(
+        generateObject({
+          model: nicheBendAnalysisModel,
+          system: SYSTEM_PROMPT,
+          messages,
+          schema,
+          maxOutputTokens,
+          providerOptions: { openrouter: { reasoningEffort: NICHE_BEND_ANALYSIS_EFFORT } },
+          abortSignal: AbortSignal.timeout(timeoutMs),
+        }),
+        timeoutMs,
+        `${NICHE_BEND_ANALYSIS_MODEL} took over ${Math.round(timeoutMs / 1000)}s`
+      );
+      return done(object);
+    } catch (error) {
+      console.error(`[niche-bend] ${NICHE_BEND_ANALYSIS_MODEL} failed, falling back to ${OPENROUTER_INSTRUCT_MODEL}:`, error);
+    }
+  }
+
   try {
     const { object } = await withTimeout(
       generateObject({
@@ -69,10 +117,7 @@ async function runExtract<Schema extends z.ZodTypeAny>(
       wallClockTimeoutMs,
       `OpenRouter took too long to respond (over ${Math.round(wallClockTimeoutMs / 1000)}s). Try again.`
     );
-    return {
-      object: object as z.infer<Schema>,
-      messages: [...messages, { role: "assistant", content: JSON.stringify(object) }],
-    };
+    return done(object);
   } catch (error) {
     wrapProviderError(error);
   }
@@ -211,6 +256,7 @@ export async function regenerateOneCandidate(
   const { object, messages: nextMessages } = await runExtract(messages, CandidateOnlySchema, {
     maxOutputTokens: 1000,
     wallClockTimeoutMs: 90_000,
+    analysis: { maxOutputTokens: 3000, timeoutMs: 60_000 },
   });
 
   return {
@@ -234,6 +280,7 @@ export async function regenerateCandidates(
   const { object, messages: nextMessages } = await runExtract(messages, CandidatesOnlySchema, {
     maxOutputTokens: 2000,
     wallClockTimeoutMs: 120_000,
+    analysis: { maxOutputTokens: 6000, timeoutMs: 90_000 },
   });
 
   return {
@@ -250,9 +297,12 @@ async function extractAnalysisAndCandidates(
 ): Promise<ResearchOutcome> {
   const messages: ModelMessage[] = [...conversation, { role: "user", content: extractionPrompt }];
 
+  // Transcripts usually land well under a minute, so a Claude miss at 150s
+  // still leaves the fallback room inside the route's 300s.
   const { object, messages: nextMessages } = await runExtract(messages, AnalysisAndCandidatesSchema, {
     maxOutputTokens: 8000,
     wallClockTimeoutMs: 300_000,
+    analysis: { maxOutputTokens: 8000, timeoutMs: 150_000 },
   });
 
   const analysis: NicheBendChannelAnalysis = {

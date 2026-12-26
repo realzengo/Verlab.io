@@ -1,4 +1,4 @@
-import { Children, type CSSProperties, type ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { AnimatedNumber } from "@/components/admin/AnimatedNumber";
 import { cn } from "@/lib/utils";
@@ -25,17 +25,12 @@ export interface KpiDelta {
 
 export type KpiTone = "positive" | "warning" | "negative" | "neutral";
 
-/** Status ink for the figure, and the tint its disc and glow take. */
+/** Status ink for the figure. */
 const TONE_TEXT: Record<KpiTone, string> = {
   positive: "text-success",
   warning: "text-warning",
   negative: "text-danger",
   neutral: "text-heading",
-};
-const TONE_TINT: Record<Exclude<KpiTone, "neutral">, string> = {
-  positive: "var(--viz-good)",
-  warning: "var(--viz-warning)",
-  negative: "var(--viz-critical)",
 };
 
 /**
@@ -66,12 +61,11 @@ export function Kpi({
   indicator?: ReactNode;
   /** A Phosphor icon (from "@phosphor-icons/react/dist/ssr"); drawn filled. */
   icon?: PhosphorIcon;
-  /** The page's lead figure: its icon takes the accent. */
+  /** The page's lead figure: a blue card. */
   accent?: boolean;
   /**
-   * Whether the figure is good news: green, amber or red ink on the figure
-   * and its icon. Left out, it follows the delta's sentiment; figures with
-   * no judgement to make stay in plain ink.
+   * Whether the figure is good news: green, amber or red ink. Left out, it
+   * stays in plain ink.
    */
   tone?: KpiTone;
 }) {
@@ -79,61 +73,41 @@ export function Kpi({
   const context = [delta ? `${delta.value}${delta.label ? ` ${delta.label}` : ""}` : null, footnote]
     .filter(Boolean)
     .join(" · ");
-  const status: KpiTone = tone ?? delta?.sentiment ?? "neutral";
-  const tinted = accent || status !== "neutral";
+  const status: KpiTone = tone ?? "neutral";
+  const change: KpiTone = delta?.sentiment ?? "neutral";
   return (
-    // A stat chip: a disc a little taller than the chip, pushed past its left
-    // edge so the chip clips it, then two lines -- the figure and what it is. The change and its
-    // context ("+12 last 30 days", "of last 150") ride in the tooltip and the
-    // accessible name; status shows as the figure's color.
-    <div
-      title={context ? `${label} · ${context}` : label}
-      className={cn(
-        "admin-kpi group/kpi flex h-[72px] min-w-0 items-center gap-[18px] pr-5",
-        accent && "admin-kpi-lead",
-        // Plain tiles light up in their own hue on hover (globals.css).
-        !tinted && "admin-kpi-hover"
-      )}
-      style={status !== "neutral" ? ({ "--kpi-tint": TONE_TINT[status] } as CSSProperties) : undefined}
-    >
-      {Icon ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "-my-1.5 -ml-3 flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full pl-3",
-            tinted ? "admin-kpi-disc-tinted" : "admin-kpi-disc"
-          )}
-        >
-          <Icon className="admin-kpi-glyph h-8 w-8" weight="fill" />
-        </span>
-      ) : (
-        <span className="w-1 shrink-0" />
-      )}
-      <div className="admin-kpi-text min-w-0 flex-1">
-        <p
-          className={cn(
-            "truncate font-semibold leading-[1.15] tracking-[-0.01em]",
-            isWord ? "text-[18px]" : "text-[22px]",
-            status !== "neutral"
-              ? TONE_TEXT[status]
-              : accent
-                ? "text-heading"
-                : "text-body transition-colors duration-200 group-hover/kpi:text-heading"
-          )}
-        >
-          {typeof value === "string" ? <AnimatedNumber value={value} /> : value}
-        </p>
-        <p
-          className={cn(
-            "mt-0.5 flex min-w-0 items-center gap-1.5 text-[15px] leading-5",
-            tinted ? "text-body" : "text-subtle transition-colors duration-200 group-hover/kpi:text-body"
-          )}
-        >
+    // Label and icon on top, the figure under them, then what it moved by.
+    <div className={cn("admin-figure flex min-h-[148px] min-w-0 flex-col p-5", accent && "admin-figure-lead")}>
+      <div className="flex items-start justify-between gap-3">
+        <p className={cn("flex min-w-0 items-center gap-1.5 pt-1.5 text-[14px] font-medium leading-5", accent ? "text-white/80" : "text-subtle")}>
           <span className="truncate">{label}</span>
           {indicator}
-          {context && <span className="sr-only">, {context}</span>}
         </p>
+        {Icon && (
+          <span aria-hidden="true" className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]", accent ? "bg-white/18 text-white" : "admin-tile text-heading")}>
+            <Icon className="h-[18px] w-[18px]" weight="fill" />
+          </span>
+        )}
       </div>
+      <p
+        className={cn(
+          "mt-auto truncate pt-4 font-semibold leading-none tracking-[-0.04em]",
+          isWord ? "text-[24px]" : "text-[34px]",
+          accent ? "text-white" : TONE_TEXT[status]
+        )}
+      >
+        {typeof value === "string" ? <AnimatedNumber value={value} /> : value}
+      </p>
+      <p title={context || undefined} className={cn("mt-2.5 min-h-5 truncate text-[13px] leading-5", accent ? "text-white/75" : "text-subtle")}>
+        {delta && (
+          <>
+            <span className={cn("font-medium", !accent && (change === "neutral" ? "text-body" : TONE_TEXT[change]))}>{delta.value}</span>
+            {delta.label && ` ${delta.label}`}
+          </>
+        )}
+        {delta && footnote && " · "}
+        {footnote}
+      </p>
     </div>
   );
 }

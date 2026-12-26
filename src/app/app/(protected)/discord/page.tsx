@@ -34,7 +34,7 @@ const AVATARS = [
 export default function DiscordPage() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md flex-col items-center justify-center py-8">
-      <h1 className="flex items-center gap-2.5 text-center text-3xl font-bold tracking-tight text-heading sm:text-4xl">
+      <h1 className="flex items-center gap-2.5 vs-title text-center text-[28px] leading-none text-heading sm:text-[40px]">
         Join our
         <DiscordIcon className="h-7 w-7 shrink-0 text-[#5865F2] dark:text-white sm:h-8 sm:w-8" />
         Discord

@@ -7,12 +7,12 @@ type Variant = "primary" | "secondary" | "ghost" | "text" | "white" | "tactileLi
 type Size = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: "bg-btn-primary text-white hover:bg-btn-primary-hover",
+  primary: "vs-btn",
   secondary:
-    "bg-btn-secondary text-heading border border-btn-secondary-border hover:bg-btn-secondary-hover hover:-translate-y-px active:scale-95 btn-secondary",
-  ghost: "bg-transparent text-heading hover:bg-accent",
+    "vs-btn-glass",
+  ghost: "bg-transparent text-heading hover:bg-(--vs-fill-hover)",
   text: "bg-transparent text-primary hover:underline underline-offset-4 px-0",
-  white: "btn-white bg-white text-primary hover:bg-[#f2f4ff] hover:-translate-y-px",
+  white: "vs-btn-white",
   tactileLight: "btn-tactile-light rounded-[1.25rem]! text-[#0f172a]",
   tactileBlue: "btn-tactile-blue rounded-[1.25rem]! text-white",
   flatBlue: "btn-flat-blue rounded-[1.25rem]! text-white",
@@ -21,9 +21,9 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 const TACTILE_VARIANTS: Variant[] = ["tactileLight", "tactileBlue", "flatBlue"];
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: "text-xs px-3.5 py-1.5 gap-1.5",
-  md: "text-sm px-5 py-2.5 gap-2",
-  lg: "text-base px-6 py-3 gap-2",
+  sm: "h-8 text-[13px] px-3 gap-1.5",
+  md: "h-10 text-sm px-4 gap-2",
+  lg: "h-12 rounded-xl text-base px-6 gap-2",
 };
 
 interface BaseProps {
@@ -64,7 +64,7 @@ export function Button(props: ButtonProps | LinkProps) {
 
   const classes = cn(
     "inline-flex items-center justify-center font-ui font-semibold transition-[background-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-app disabled:opacity-50 disabled:pointer-events-none",
-    !isTactile && variant !== "text" && "rounded-full",
+    !isTactile && variant !== "text" && "rounded-[10px]",
     !isTactile && variant !== "text" && bevel && "btn-bevel",
     VARIANT_CLASSES[variant],
     isTactile ? "px-8 py-4 gap-2.5" : SIZE_CLASSES[size],

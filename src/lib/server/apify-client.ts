@@ -1,6 +1,7 @@
 import "server-only";
 import convertHeic from "heic-convert";
 import { VideoProviderError, fetchTranscript, scrapeCreatorsGet } from "./video-provider";
+import { fetchYoutubeChannelInfo, listYoutubeChannelTopVideos } from "./youtube-client";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
 import type { NicheBendPlatform, NicheBendVideo, NicheBendVideoType } from "@/lib/types";
 
@@ -232,12 +233,13 @@ async function mirrorAvatar(sourceUrl: string, platform: NicheBendPlatform, requ
   }
 }
 
-// ScrapeCreators is the primary channel scraper (since 2026-11-20, when the
-// Apify account got blocked with "Too many outstanding invoices" and every
-// bend fell through to a fallback that was itself broken). It's the provider
-// transcript fetching already depends on, and its listing carries per-video
-// URLs, so one listing feeds both the title list and the transcripts. Apify
-// stays as the fallback so a ScrapeCreators outage isn't a dead end either.
+// YouTube channels are listed through the official YouTube Data API (free
+// quota, since 2026-12-14), TikTok profiles through ScrapeCreators (since
+// 2026-11-20, when the Apify account got blocked with "Too many outstanding
+// invoices"). ScrapeCreators also backs up the YouTube listing. Every listing
+// carries per-video URLs, so one listing feeds both the title list and the
+// transcripts. Apify stays as the last fallback so a ScrapeCreators outage
+// isn't a dead end either.
 export async function scrapeChannelVideos(
   url: string,
   platform: NicheBendPlatform,
@@ -498,6 +500,22 @@ async function scrapeCreatorsYoutubeChannel(
   };
 }
 
+async function youtubeChannel(url: string, videoType: NicheBendVideoType, limit: number): Promise<ScrapedChannel> {
+  try {
+    const listed = await listYoutubeChannelTopVideos(url, videoType, limit);
+    if (listed && listed.videos.length > 0) return listed;
+    // The official API is authoritative on a channel it found empty; asking
+    // ScrapeCreators the same question would only spend a credit.
+    if (listed) throw new ApifyScraperError("not_found", "No videos found for that YouTube channel.");
+    // null: the link couldn't be placed on a channel. ScrapeCreators reads a
+    // few more link shapes, so it gets a try.
+  } catch (error) {
+    if (error instanceof ApifyScraperError) throw error;
+    console.error("[scrape] YouTube Data API listing failed, falling back to ScrapeCreators:", error);
+  }
+  return scrapeCreatorsYoutubeChannel(url, videoType, limit);
+}
+
 export async function scrapeChannelVideosWithUrls(
   url: string,
   platform: CreatorPlatform,
@@ -505,8 +523,18 @@ export async function scrapeChannelVideosWithUrls(
   limit = 5
 ): Promise<ScrapedChannel> {
   return platform === "youtube"
-    ? scrapeCreatorsYoutubeChannel(url, videoType, limit)
+    ? youtubeChannel(url, videoType, limit)
     : scrapeCreatorsTikTokChannel(url, videoType, limit);
+}
+
+async function fetchYoutubeAvatarUrl(sourceUrl: string): Promise<string | undefined> {
+  const viaDataApi = await fetchYoutubeChannelInfo(sourceUrl).catch(() => null);
+  if (viaDataApi?.avatarUrl) return viaDataApi.avatarUrl;
+  const info = await scrapeCreatorsGet<ScrapeCreatorsChannelInfoResponse>(
+    "/v1/youtube/channel",
+    extractYoutubeChannelParams(sourceUrl)
+  );
+  return info.avatar?.image?.sources?.[0]?.url;
 }
 
 // One-off repair for history rows that were scraped before the TikTok/
@@ -519,12 +547,7 @@ export async function scrapeChannelVideosWithUrls(
 export async function backfillAvatarUrl(sourceUrl: string, platform: NicheBendPlatform): Promise<string | undefined> {
   const rawAvatarUrl =
     platform === "youtube"
-      ? (
-          await scrapeCreatorsGet<ScrapeCreatorsChannelInfoResponse>(
-            "/v1/youtube/channel",
-            extractYoutubeChannelParams(sourceUrl)
-          )
-        ).avatar?.image?.sources?.[0]?.url
+      ? await fetchYoutubeAvatarUrl(sourceUrl)
       : await fetchTiktokAvatarViaScrapeCreators(extractTikTokHandle(sourceUrl));
 
   if (!rawAvatarUrl) return undefined;

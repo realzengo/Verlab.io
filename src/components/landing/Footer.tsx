@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { BUTTON_3D_MOTION, button3d } from "@/components/landing/button3d";
 import { europaGrotesk } from "@/lib/fonts";
 import { APP_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -46,7 +45,7 @@ function InstagramGlyph({ className }: { className?: string }) {
 }
 
 const GLOW_GRADIENT =
-  "radial-gradient(251% 163% at 48.2% 0%, rgba(255, 255, 255, 0) 21.2961%, rgba(88, 124, 255, 0.84) 42.4039%, rgb(43, 73, 230) 59.6847%, rgb(18, 28, 110) 73.7683%)";
+  "radial-gradient(251% 163% at 48.2% 0%, rgba(255, 255, 255, 0) 21.2961%, rgba(74, 128, 255, 0.84) 42.4039%, rgb(26, 75, 255) 59.6847%, rgb(10, 26, 120) 73.7683%)";
 
 const CONTAINER = "mx-auto max-w-[1600px] px-6 sm:px-10 lg:px-20";
 
@@ -70,15 +69,14 @@ export function Footer({ backgroundClassName = "bg-white" }: { backgroundClassNa
             <div className="h-px w-full bg-black/10" />
 
             <div className="flex flex-col items-start gap-4">
-              <p className="text-[15px] leading-snug tracking-[-0.01em] text-slate-600">
+              <p className="text-[15px] leading-snug tracking-[-0.01em] text-[#3f434b]">
                 Generate videos, images, voiceovers, and scripts, all in one place.
               </p>
 
               <div className="flex items-center gap-2.5">
                 <Link
                   href="/pricing"
-                  className={cn("group inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold tracking-[-0.02em] text-white", BUTTON_3D_MOTION)}
-                  style={button3d(3)}
+                  className="vs-btn group h-11 gap-1.5 rounded-xl px-5 text-sm"
                 >
                   Get Started
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-45" />
@@ -88,9 +86,9 @@ export function Footer({ backgroundClassName = "bg-white" }: { backgroundClassNa
                   aria-label="Instagram"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black transition-opacity duration-200 hover:opacity-80"
+                  className="vs-edge flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-heading"
                 >
-                  <InstagramGlyph className="h-4 w-4 text-white" />
+                  <InstagramGlyph className="h-4 w-4" />
                 </a>
               </div>
             </div>
@@ -108,14 +106,14 @@ export function Footer({ backgroundClassName = "bg-white" }: { backgroundClassNa
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="whitespace-nowrap text-[12.5px] tracking-[-0.02em] text-[#545454] transition-colors hover:text-black sm:whitespace-normal sm:text-[15px]"
+                          className="whitespace-nowrap text-[12.5px] tracking-[-0.02em] text-[#545454] transition-colors hover:text-primary sm:whitespace-normal sm:text-[15px]"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="whitespace-nowrap text-[12.5px] tracking-[-0.02em] text-[#424242] transition-colors hover:text-black sm:whitespace-normal sm:text-[15px]"
+                          className="whitespace-nowrap text-[12.5px] tracking-[-0.02em] text-[#424242] transition-colors hover:text-primary sm:whitespace-normal sm:text-[15px]"
                         >
                           {link.label}
                         </Link>
@@ -133,7 +131,7 @@ export function Footer({ backgroundClassName = "bg-white" }: { backgroundClassNa
         <div aria-hidden className="absolute inset-0" style={{ backgroundImage: GLOW_GRADIENT }} />
 
         <div
-          className="relative flex h-[150px] items-end justify-center overflow-hidden px-6 select-none sm:h-[200px] lg:h-[250px]"
+          className="relative flex h-[170px] items-end justify-center overflow-hidden px-4 select-none sm:h-[260px] lg:h-[340px]"
           style={{ perspective: "600px" }}
         >
           <span
@@ -141,7 +139,7 @@ export function Footer({ backgroundClassName = "bg-white" }: { backgroundClassNa
             style={{
               userSelect: "none",
               WebkitUserSelect: "none",
-              fontSize: "clamp(2.75rem, 9vw, 8rem)",
+              fontSize: "clamp(2.75rem, 11.4vw, 13rem)",
               color: "transparent",
               backgroundImage:
                 "linear-gradient(0deg, rgb(255, 255, 255) 9.55976%, rgba(61, 61, 255, 0) 100%)",

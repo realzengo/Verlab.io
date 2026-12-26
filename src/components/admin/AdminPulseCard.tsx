@@ -194,7 +194,7 @@ export function AdminPulseCard({ state, onNavigate }: { state: PulseState; onNav
     <section
       aria-label="App status"
       aria-busy={loading}
-      className="overflow-hidden rounded-xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(10,10,30,0.04)]"
+      className="overflow-hidden rounded-[14px] bg-surface shadow-[inset_0_0_0_1px_var(--color-hairline)] dark:bg-(--admin-side-row)"
     >
       <button
         type="button"

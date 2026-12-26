@@ -45,10 +45,10 @@ const ROW_GRID =
   "grid grid-cols-[16px_minmax(0,1fr)_32px] items-center gap-x-4 sm:grid-cols-[16px_minmax(0,1fr)_56px_120px_32px]";
 
 const QUIET_BUTTON =
-  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-[13px] font-medium text-heading outline-none transition-colors hover:bg-(--app-fill) focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-8 items-center gap-1.5 rounded-lg vs-edge px-3 text-[13px] font-medium text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
 
 const MENU_SURFACE =
-  "rounded-xl border border-hairline bg-surface p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(16,24,40,0.2)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]";
+  "vs-pop vs-pop-in rounded-2xl p-1.5";
 
 const MENU_ITEM =
   "flex h-8 w-full items-center gap-2 rounded-nested-8 px-2.5 text-left text-[13px] font-medium text-body outline-none transition-colors hover:bg-(--app-fill) hover:text-heading focus-visible:bg-(--app-fill) disabled:pointer-events-none disabled:opacity-40";
@@ -392,7 +392,7 @@ export function TranscriptHistoryTable({
   return (
     <section className="flex min-w-0 flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-medium tracking-[-0.01em] text-heading">History</h2>
+        <h2 className="vs-title text-xl text-heading">History</h2>
         {hasRows && (
           <button type="button" onClick={onExportAll} className={QUIET_BUTTON}>
             <Download className="h-3.5 w-3.5 text-subtle" />

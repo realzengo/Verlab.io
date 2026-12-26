@@ -25,7 +25,7 @@ const TILE =
 const INK = "text-zinc-900 dark:text-zinc-50";
 const MUTED = "text-zinc-500 dark:text-zinc-400";
 const BLUE_BUTTON =
-  "bg-[linear-gradient(180deg,#4a6fff_0%,#335cff_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]";
+  "bg-[linear-gradient(180deg,#4a6fff_0%,#1a4bff_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]";
 
 /** Sets a CSS custom property inline (animation delays, row pitch). */
 function vars(v: Record<string, string | number>): CSSProperties {
@@ -34,7 +34,7 @@ function vars(v: Record<string, string | number>): CSSProperties {
 
 function ToolStage({ children }: { children: ReactNode }) {
   return (
-    <Stage width={W} height={H} background={<div className="absolute inset-0 bg-[#EFEFEF] dark:bg-[#1c1c1f]" />}>
+    <Stage width={W} height={H} background={<div className="absolute inset-0 bg-[#EFEFEF] dark:bg-[#1c1e21]" />}>
       {children}
     </Stage>
   );
@@ -70,7 +70,7 @@ function Panel({
 }
 
 function Caret() {
-  return <span className="tool-art-caret ml-0.5 inline-block h-[13px] w-[1.5px] translate-y-[2px] bg-[#335cff]" />;
+  return <span className="tool-art-caret ml-0.5 inline-block h-[13px] w-[1.5px] translate-y-[2px] bg-[#1a4bff]" />;
 }
 
 /** A thin playback bar along a clip's foot. */
@@ -139,14 +139,14 @@ export function NicheBendingArt() {
             key={n.name}
             d={`M156 113 C 192 113, 182 ${n.cy}, 218 ${n.cy}`}
             className="tool-art-dash"
-            stroke="#335cff"
+            stroke="#1a4bff"
             strokeOpacity={n.match > 90 ? 0.7 : 0.3}
             strokeWidth={1.5}
             strokeDasharray="4 5"
             strokeLinecap="round"
           />
         ))}
-        <path d="M128 113 H156" stroke="#335cff" strokeOpacity={0.5} strokeWidth={1.5} />
+        <path d="M128 113 H156" stroke="#1a4bff" strokeOpacity={0.5} strokeWidth={1.5} />
       </motion.svg>
 
       <Clip poster="/videos/einstein-poster.jpg" left={36} top={28} width={96} height={170}>
@@ -157,7 +157,7 @@ export function NicheBendingArt() {
 
       <motion.span
         variants={rise(0.35, 0)}
-        className={cn("absolute grid h-8 w-8 place-items-center rounded-full ring-4 ring-[#EFEFEF] dark:ring-[#1c1c1f]", BLUE_BUTTON)}
+        className={cn("absolute grid h-8 w-8 place-items-center rounded-full ring-4 ring-[#EFEFEF] dark:ring-[#1c1e21]", BLUE_BUTTON)}
         style={{ left: 140, top: 97 }}
       >
         <Wand2 className="h-4 w-4" strokeWidth={2.25} />
@@ -167,10 +167,10 @@ export function NicheBendingArt() {
         const picked = i === 0;
         return (
           <motion.div key={n.name} variants={rise(0.45 + i * 0.12, 6)} className="absolute" style={{ left: 218, top: n.cy - 21, width: 162, height: 42 }}>
-            <Surface className={cn("flex h-full items-center gap-2 rounded-[12px] pl-1.5 pr-2.5", picked && "ring-[1.5px] ring-[#335cff]/60")}>
+            <Surface className={cn("flex h-full items-center gap-2 rounded-[12px] pl-1.5 pr-2.5", picked && "ring-[1.5px] ring-[#1a4bff]/60")}>
               <Avatar src={n.src} size={28} />
               <span className={cn("min-w-0 flex-1 truncate text-[11px] font-semibold tracking-[-0.01em]", INK)}>{n.name}</span>
-              <span className={cn("text-[10.5px] font-semibold tabular-nums", picked ? "text-[#335cff]" : MUTED)}>{n.match}%</span>
+              <span className={cn("text-[10.5px] font-semibold tabular-nums", picked ? "text-[#1a4bff]" : MUTED)}>{n.match}%</span>
             </Surface>
           </motion.div>
         );
@@ -241,8 +241,8 @@ export function ClippingArt() {
           className="absolute inset-y-0 rounded-[6px] shadow-[0_0_0_400px_rgba(0,0,0,0.6)]"
           style={{ left: CROP_LEFT, width: CROP_W }}
         >
-          <span className="tool-art-clip-lock absolute inset-0 rounded-[6px] border-2 border-[#335cff]" />
-          <span className="absolute left-1/2 top-1.5 -translate-x-1/2 rounded-[4px] bg-[#335cff] px-1 py-[2px] text-[8px] font-bold leading-none text-white">
+          <span className="tool-art-clip-lock absolute inset-0 rounded-[6px] border-2 border-[#1a4bff]" />
+          <span className="absolute left-1/2 top-1.5 -translate-x-1/2 rounded-[4px] bg-[#1a4bff] px-1 py-[2px] text-[8px] font-bold leading-none text-white">
             9:16
           </span>
         </span>
@@ -269,8 +269,8 @@ export function ClippingArt() {
       <svg className="absolute inset-0" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none">
         <defs>
           <linearGradient id={beam}>
-            <stop offset="0" stopColor="#335cff" stopOpacity={0.24} />
-            <stop offset="1" stopColor="#335cff" stopOpacity={0.1} />
+            <stop offset="0" stopColor="#1a4bff" stopOpacity={0.24} />
+            <stop offset="1" stopColor="#1a4bff" stopOpacity={0.1} />
           </linearGradient>
         </defs>
         <path
@@ -292,11 +292,11 @@ export function ClippingArt() {
             <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" />
             <span className="absolute inset-x-0 bottom-[22%] flex flex-col items-center gap-[3px]">
               <span className={cn(CAPTION, "text-[9.5px] [text-shadow:0_1px_0_rgba(0,0,0,0.85),0_0_4px_rgba(0,0,0,0.6)]")}>{m.lead}</span>
-              <span className={cn(CAPTION, "whitespace-nowrap rounded-[4px] bg-[#335cff] px-1 py-[3px] text-[11px]")}>{m.word}</span>
+              <span className={cn(CAPTION, "whitespace-nowrap rounded-[4px] bg-[#1a4bff] px-1 py-[3px] text-[11px]")}>{m.word}</span>
             </span>
             {/* bottom-left: covered on the cards stacked behind */}
             <span className="absolute bottom-1.5 left-1.5 inline-flex h-4 items-center gap-[2px] rounded-full bg-white/95 pl-1 pr-1.5 text-[9.5px] font-bold tabular-nums leading-none text-zinc-800">
-              <Flame className="h-2.5 w-2.5 fill-[#335cff] text-[#335cff]" strokeWidth={2} />
+              <Flame className="h-2.5 w-2.5 fill-[#1a4bff] text-[#1a4bff]" strokeWidth={2} />
               {m.score}
             </span>
           </div>
@@ -334,7 +334,7 @@ export function ImageGeneratorArt() {
         const delay = 0.3 + i * 0.1;
         return i === 1 ? (
           <Clip key={src} poster={src} left={left} top={80} width={TILE_W} height={110} delay={delay}>
-            <span className="absolute right-1.5 top-1.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-[#335cff] ring-2 ring-white">
+            <span className="absolute right-1.5 top-1.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-[#1a4bff] ring-2 ring-white">
               <Check className="h-2.5 w-2.5 text-white" strokeWidth={4} />
             </span>
           </Clip>
@@ -391,7 +391,7 @@ export function VideoGeneratorArt() {
         height={199}
         delay={0.2}
       >
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/50 px-1.5 py-[3px] text-[9.5px] font-semibold leading-none text-white backdrop-blur-sm">
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/50 px-1.5 py-[3px] text-[9.5px] font-semibold leading-none text-white">
           <Check className="h-2.5 w-2.5 text-emerald-300" strokeWidth={3.5} />
           Ready
         </span>
@@ -573,10 +573,10 @@ export function TranscriptArt() {
             const { pulse, lit } = TX_BEATS[i];
             return (
               <g key={seg.t} style={vars({ "--at": lit })}>
-                <path d={d} className="tool-art-tx-on" stroke="#335cff" strokeWidth={1.5} strokeDasharray="4 5" strokeLinecap="round" />
+                <path d={d} className="tool-art-tx-on" stroke="#1a4bff" strokeWidth={1.5} strokeDasharray="4 5" strokeLinecap="round" />
                 {/* the pulse: a crisp head inside a soft glow */}
                 <path d={d} pathLength={1} className="tool-art-tx-pulse" style={{ animationDelay: pulse }} stroke="#8fb2ff" strokeWidth={6} filter={`url(#${glow})`} />
-                <path d={d} pathLength={1} className="tool-art-tx-pulse" style={{ animationDelay: pulse }} stroke="#335cff" strokeWidth={2} />
+                <path d={d} pathLength={1} className="tool-art-tx-pulse" style={{ animationDelay: pulse }} stroke="#1a4bff" strokeWidth={2} />
               </g>
             );
           })}
@@ -595,10 +595,10 @@ export function TranscriptArt() {
           >
             <div className="h-full" style={vars({ "--clear": TX_BEATS[i].clear, "--at": TX_BEATS[i].lit })}>
               <Surface className="h-full rounded-[14px]">
-                <span className="tool-art-tx-on absolute inset-0 rounded-[14px] ring-[1.5px] ring-[#335cff]/60" />
+                <span className="tool-art-tx-on absolute inset-0 rounded-[14px] ring-[1.5px] ring-[#1a4bff]/60" />
                 <span className="absolute left-3 top-2.5 text-[13px] font-semibold leading-none tabular-nums tracking-[-0.01em]">
                   <span className={cn("tool-art-tx-off", INK)}>{seg.t}</span>
-                  <span className="tool-art-tx-on absolute inset-0 text-[#335cff] dark:text-[#6d8dff]">{seg.t}</span>
+                  <span className="tool-art-tx-on absolute inset-0 text-[#1a4bff] dark:text-[#6d8dff]">{seg.t}</span>
                 </span>
                 <span className="tool-art-tx-ink absolute inset-0">
                   {TX_BEATS[i].lines.map((line, j) => (
@@ -678,7 +678,7 @@ export function VoiceoverArt() {
         <span className="relative">
           <Bars className="bg-zinc-200 dark:bg-zinc-600" />
           <span className="tool-art-played absolute inset-y-0 left-0 overflow-hidden">
-            <Bars className="bg-[#335cff]" />
+            <Bars className="bg-[#1a4bff]" />
           </span>
         </span>
         <span className={cn("ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full", BLUE_BUTTON)}>

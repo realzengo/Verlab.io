@@ -1,61 +1,92 @@
 /* Design tokens and shared pieces for Verlab's MCP App widgets. Sandboxed
    iframes get none of the host page's fonts or CSS, so everything lives
-   here. System font stack on purpose: the logo, the one blue accent and the
+   here. System font stack on purpose: the logo, the brand blue and the
    layout carry the brand without a webfont download.
 
-   Light only, by design: every widget is the same white Verlab panel in a
-   light or dark host chat (see connectApp in shared/host.ts).
+   The same look as the app (the VERLAB STUDIO KIT in app/globals.css):
+   near-black panels, soft white fills, uppercase titles, one saturated blue.
+   Dark is the default; data-theme="light" on <html> switches to the white
+   version (set from the host's theme by connectApp in shared/host.ts).
 
    Each widget is one full-bleed panel that fills the host's frame: a brand
-   bar, the content, then an optional grey action tray. No gutter, no card
-   border, no drop shadow -- the host already draws the frame, and a second
-   stroke inside it read as a small card floating in a box. Built to the
-   unslop and Stageshow craft rules: zinc neutrals, one accent, hairlines
-   for structure, mono for figures, indices and timecodes. */
+   bar, the content, then an optional action row. No outer card border: the
+   host already draws the frame. */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --v-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --v-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   /* Figures, timecodes, indices and ids read as data, not prose. */
   --v-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
-  /* One zinc ramp. */
-  --surface-2: #ffffff; /* the panel */
-  --surface-1: #f4f4f5; /* insets, fields, hover */
-  --surface-3: #e9e9ec; /* hover on an inset, tracks */
-  --surface-tray: #fafafa; /* the action tray */
+  --surface-2: #131416; /* the panel */
+  --surface-1: rgba(255, 255, 255, 0.055); /* insets, fields, hover */
+  --surface-3: rgba(255, 255, 255, 0.11); /* hover on an inset, tracks */
+  --surface-tray: #131416; /* the action row */
+  --surface-canvas: #0c0d0e; /* behind media */
+  --surface-raised: rgba(255, 255, 255, 0.13); /* the selected segment */
+  --surface-pop: #1c1e21; /* menus */
+  --shimmer: rgba(255, 255, 255, 0.17);
+  --sheen: rgba(255, 255, 255, 0.07);
 
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
-  --text-faint: #a1a1aa; /* separators and empty glyphs only, never text people read */
+  --text-primary: #f7f7f8;
+  --text-secondary: #b4b6bc;
+  --text-muted: #8d9098;
+  --text-faint: #55585f; /* separators and empty glyphs only, never text people read */
 
-  --border: rgba(24, 24, 27, 0.08);
-  --border-strong: rgba(24, 24, 27, 0.14);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.12);
 
   /* Verlab blue: the main action, a live state, the one figure that matters. */
-  --accent: #335cff;
-  --accent-hover: #2a50ec;
-  --text-accent: #2447d8;
-  --bg-accent: #eef1ff;
+  --accent: #1a4bff;
+  --accent-hover: #2f5dff;
+  --text-accent: #7c9cff;
+  --bg-accent: rgba(26, 75, 255, 0.2);
   --text-on-accent: #ffffff;
 
   /* Status colors carry meaning only. */
-  --dot-success: #16a34a;
-  --text-success: #15803d;
-  --text-danger: #dc2626;
-  --bg-danger: #fef2f2;
-  --dot-warning: #d97706;
+  --dot-success: #34d17a;
+  --text-success: #4ade8a;
+  --text-danger: #ff6b6b;
+  --bg-danger: rgba(255, 80, 80, 0.14);
+  --dot-warning: #f5a524;
 
   /* Legibility scrim for text sitting on photos and video frames. */
   --overlay-scrim: rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.8);
 
   --pad: 20px;
-  --radius: 8px; /* controls */
-  --radius-lg: 12px; /* insets and media */
+  --radius: 10px; /* controls */
+  --radius-lg: 16px; /* insets and media */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --v-ease: 160ms var(--ease);
+  --v-ease: 200ms var(--ease);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-2: #ffffff;
+  --surface-1: rgba(19, 20, 22, 0.045);
+  --surface-3: rgba(19, 20, 22, 0.09);
+  --surface-tray: #ffffff;
+  --surface-canvas: #f3f3f5;
+  --surface-raised: #ffffff;
+  --surface-pop: #ffffff;
+  --shimmer: rgba(255, 255, 255, 0.85);
+  --sheen: rgba(255, 255, 255, 0.9);
+  --text-primary: #131416;
+  --text-secondary: #4c4f56;
+  --text-muted: #6d7078;
+  --text-faint: #b3b5bb;
+  --border: rgba(19, 20, 22, 0.08);
+  --border-strong: rgba(19, 20, 22, 0.13);
+  --text-accent: #1a4bff;
+  --bg-accent: rgba(26, 75, 255, 0.1);
+  --dot-success: #16a34a;
+  --text-success: #15803d;
+  --text-danger: #dc2626;
+  --bg-danger: rgba(220, 38, 38, 0.08);
+  --dot-warning: #d97706;
+  --shadow-pop: 0 0 0 1px rgba(19, 20, 22, 0.07), 0 24px 48px -16px rgba(19, 20, 22, 0.28);
 }
 
 @media (max-width: 480px) {
@@ -134,15 +165,14 @@ h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 8px var(--pad);
-  border-bottom: 1px solid var(--border);
+  min-height: 60px;
+  padding: 12px var(--pad) 4px;
 }
 
 .v-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   font-size: 14px;
   font-weight: 500;
@@ -150,25 +180,33 @@ h3 {
 }
 
 .v-brand svg {
-  width: 18px;
-  height: 18px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
   flex: none;
-  color: var(--accent);
+  padding: 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #4a72ff 0%, var(--accent) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #fff;
 }
 
 .v-brand-name {
-  color: var(--text-primary);
+  display: none;
 }
 
 .v-brand-sep {
-  color: var(--text-faint);
-  font-weight: 400;
+  display: none;
 }
 
 .v-brand-tool {
   min-width: 0;
   overflow: hidden;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -196,12 +234,23 @@ h3 {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 12px;
   font-weight: 500;
-  line-height: 20px;
-  color: var(--text-secondary);
+  line-height: 1;
+  color: var(--text-primary);
   white-space: nowrap;
+}
+
+.v-status.is-live {
+  background: var(--bg-accent);
+  box-shadow: none;
+  color: var(--text-accent);
 }
 
 .v-status::before {
@@ -217,7 +266,7 @@ h3 {
 }
 
 .v-status.is-live::before {
-  background: var(--accent);
+  background: var(--text-accent);
   animation: v-breathe 1.6s ease-in-out infinite;
 }
 
@@ -244,6 +293,11 @@ h3 {
   padding: var(--pad);
 }
 
+/* The first block under the brand bar sits close to it. */
+.v-body.is-flush > .v-section:first-child {
+  padding-top: 12px;
+}
+
 .v-section + .v-section,
 .v-rule {
   border-top: 1px solid var(--border);
@@ -255,8 +309,7 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 12px var(--pad);
-  border-top: 1px solid var(--border);
+  padding: 12px var(--pad) var(--pad);
   background: var(--surface-tray);
 }
 
@@ -278,7 +331,7 @@ h3 {
   .v-footer .v-btn-primary {
     flex: 1 1 100%;
     order: -1;
-    height: 40px;
+    height: 44px;
   }
 }
 
@@ -299,24 +352,28 @@ h3 {
 .v-canvas {
   display: flex;
   justify-content: center;
-  padding: var(--pad);
-  background: var(--surface-1);
-  border-bottom: 1px solid var(--border);
+  margin: 8px var(--pad) 0;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-canvas);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* ------------------------------------------------------------------- type */
 
 .v-title-lg {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 22px;
+  font-weight: 700;
   line-height: 26px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
 .v-title-md {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 22px;
   color: var(--text-primary);
 }
@@ -370,12 +427,12 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface-2);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+  background: var(--surface-1);
+  box-shadow: inset 0 1px 0 var(--sheen);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
@@ -391,7 +448,7 @@ h3 {
 }
 
 .v-btn:hover {
-  background: var(--surface-1);
+  background: var(--surface-3);
 }
 
 .v-btn:active {
@@ -408,15 +465,17 @@ h3 {
 /* One per panel: the result's main action. */
 .v-btn-primary {
   border-color: transparent;
-  background: var(--accent);
+  background: linear-gradient(180deg, #2f5dff 0%, var(--accent) 55%, #1443f5 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 1px 2px rgba(24, 24, 27, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(8, 32, 150, 0.45),
+    0 10px 20px -12px rgba(26, 75, 255, 0.7);
   color: var(--text-on-accent);
+  font-weight: 600;
 }
 
 .v-btn-primary:hover {
-  background: var(--accent-hover);
+  background: linear-gradient(180deg, #4470ff 0%, #2a58ff 55%, #1f4dfb 100%);
 }
 
 .v-btn-primary svg {
@@ -436,7 +495,7 @@ h3 {
 }
 
 .v-btn-sm {
-  height: 28px;
+  height: 30px;
   padding: 0 10px;
   font-size: 12px;
 }
@@ -516,12 +575,13 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--surface-1);
-  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -547,9 +607,9 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
   background: var(--surface-1);
   color: var(--text-secondary);
   font-size: 12px;
@@ -567,16 +627,16 @@ h3 {
 .v-segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius);
+  padding: 3px;
+  border-radius: 12px;
   background: var(--surface-1);
 }
 
 .v-segmented button {
-  height: 28px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
@@ -592,19 +652,19 @@ h3 {
 }
 
 .v-segmented button.is-active {
-  background: var(--surface-2);
+  background: var(--surface-raised);
   box-shadow:
-    0 1px 2px rgba(24, 24, 27, 0.08),
-    0 0 0 1px rgba(24, 24, 27, 0.04);
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 var(--sheen);
   color: var(--text-primary);
 }
 
 .v-input {
   display: block;
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   background: var(--surface-1);
   color: var(--text-primary);
   font: inherit;
@@ -627,8 +687,8 @@ h3 {
 
 .v-input:focus {
   border-color: var(--accent);
-  background: var(--surface-2);
-  box-shadow: 0 0 0 3px var(--bg-accent);
+  background: var(--surface-1);
+  box-shadow: 0 0 0 4px var(--bg-accent);
 }
 
 /* -------------------------------------------------------------- feedback */
@@ -723,16 +783,16 @@ h3 {
 
 .v-progress-track {
   position: relative;
-  height: 4px;
+  height: 6px;
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--surface-1);
+  border-radius: 999px;
+  background: var(--surface-3);
 }
 
 .v-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent) 0%, #5c86ff 100%);
   transition: width 600ms var(--ease);
 }
 
@@ -800,8 +860,8 @@ h3 {
 
 .v-stage.is-done .v-stage-dot {
   border-color: transparent;
-  background: var(--text-primary);
-  color: var(--surface-2);
+  background: var(--accent);
+  color: #fff;
 }
 
 .v-stage.is-active {
@@ -869,7 +929,7 @@ h3 {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
-  background: rgba(24, 24, 27, 0.16);
+  background: var(--border-strong);
   background-clip: padding-box;
 }
 

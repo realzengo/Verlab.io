@@ -23,7 +23,7 @@ function Cell({ value, highlighted }: { value: boolean | string; highlighted: bo
 
 export function PricingComparisonTable({ plans, rows }: { plans: PricingPlan[]; rows: ComparisonRow[] }) {
   return (
-    <div className="mx-auto max-w-5xl overflow-hidden rounded-[28px] border border-hairline bg-surface shadow-card">
+    <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-(--vs-panel) shadow-[inset_0_0_0_1px_var(--vs-line)]">
       <table className="w-full min-w-[640px] border-collapse text-left">
         <thead>
           <tr className="border-b border-hairline">

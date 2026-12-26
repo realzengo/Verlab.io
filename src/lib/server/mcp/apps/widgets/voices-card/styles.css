@@ -1,17 +1,25 @@
-/* Search as the list's own top row, like a command menu: no box. */
+/* Search sits above the list as its own field. */
 .vv-search {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 48px;
-  padding: 0 var(--pad);
-  border-bottom: 1px solid var(--border);
+  height: 46px;
+  margin: 8px var(--pad) 4px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-1);
   color: var(--text-muted);
   cursor: text;
-  transition: color var(--v-ease);
+  transition:
+    color var(--v-ease),
+    border-color var(--v-ease),
+    box-shadow var(--v-ease);
 }
 
 .vv-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg-accent);
   color: var(--text-primary);
 }
 
@@ -62,7 +70,7 @@
   gap: 12px;
   min-height: 56px;
   padding: 8px;
-  border-radius: var(--radius);
+  border-radius: 14px;
   transition: background-color var(--v-ease);
 }
 
@@ -94,12 +102,10 @@
   height: 12px;
 }
 
-/* On a hovered (grey) row the button lifts onto white so it still reads. */
+/* On a hovered (grey) row the button turns solid so it still reads. */
 .vv-row:hover .vv-play:not(.is-playing) {
-  background: var(--surface-2);
-  box-shadow:
-    0 0 0 1px var(--border-strong),
-    0 1px 2px rgba(24, 24, 27, 0.06);
+  background: var(--text-primary);
+  color: var(--surface-2);
 }
 
 .vv-play.is-playing {

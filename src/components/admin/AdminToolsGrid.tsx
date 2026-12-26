@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type StatusTone = "default" | "success" | "warning" | "danger";
@@ -24,32 +24,30 @@ export interface AdminToolCardData {
 
 export function AdminToolsGrid({ items }: { items: AdminToolCardData[] }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
       {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="admin-card group flex min-w-0 flex-col gap-3 rounded-card border border-hairline p-4 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-[color-mix(in_srgb,var(--color-hairline),var(--color-heading)_10%)] hover:shadow-card-hover"
-        >
-          <div className="flex items-center gap-2.5 nest-r-14 nest-b-1 nest-p-4">
-            <span className="admin-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors group-hover:text-primary">
-              <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
+        <li key={item.href} className="border-b border-hairline">
+          <Link
+            href={item.href}
+            className="group -mx-2 my-1 flex min-w-0 items-center gap-3.5 rounded-[14px] p-2 outline-none transition-colors hover:bg-(--admin-fill) focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <span className="admin-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-heading">
+              <item.icon className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="truncate text-[13px] font-semibold text-heading">{item.label}</p>
-            <ArrowUpRight
-              className="ml-auto h-3.5 w-3.5 shrink-0 -translate-x-1 text-subtle opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-              aria-hidden="true"
-            />
-          </div>
-          <p className="line-clamp-2 text-[12px] leading-[1.45] text-subtle">{item.description}</p>
-          {item.badge && (
-            <p className="mt-auto flex items-center gap-1.5 text-[12px] font-medium text-body">
-              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[item.badgeTone ?? "default"])} aria-hidden="true" />
-              <span className="truncate">{item.badge}</span>
-            </p>
-          )}
-        </Link>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold leading-5 tracking-[-0.015em] text-heading">{item.label}</span>
+              <span className="block truncate text-[13px] leading-5 text-subtle">{item.description}</span>
+            </span>
+            {item.badge && (
+              <span className="hidden shrink-0 items-center gap-1.5 text-[13px] text-body sm:flex">
+                <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[item.badgeTone ?? "default"])} aria-hidden="true" />
+                {item.badge}
+              </span>
+            )}
+            <ChevronRight className="h-4 w-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

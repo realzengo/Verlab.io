@@ -14,19 +14,19 @@ export const ADMIN_LABEL = "mb-1.5 block text-[13px] font-medium text-heading";
 export const ADMIN_HINT = "mt-1.5 text-[12px] leading-[1.45] text-subtle";
 
 const BUTTON =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-nested-8 px-3.5 text-[13.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--admin-float) disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] px-4 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--admin-float) disabled:pointer-events-none disabled:opacity-50";
 export const ADMIN_BUTTON = {
   secondary: cn(
     BUTTON,
-    "bg-surface text-heading shadow-[0_0_0_1px_var(--color-hairline),0_1px_2px_rgba(10,10,30,0.05)] hover:bg-(--admin-fill-strong) dark:bg-white/[0.04]"
+    "vs-btn-glass"
   ),
   primary: cn(
     BUTTON,
-    "bg-btn-primary text-white shadow-[0_1px_2px_rgba(16,24,80,0.2),inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-btn-primary-hover"
+    "vs-btn"
   ),
   danger: cn(
     BUTTON,
-    "bg-[#dc2626] text-white shadow-[0_1px_2px_rgba(80,16,16,0.2),inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#c81e1e]"
+    "bg-[#dc2626] text-white hover:bg-[#c81e1e]"
   ),
 };
 

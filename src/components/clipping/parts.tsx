@@ -63,7 +63,7 @@ export function ScoreChip({
     >
       <Flame
         className={cn(
-          "fill-[#335cff] text-[#335cff]",
+          "fill-[#1a4bff] text-[#1a4bff]",
           size === "md" ? "h-3.5 w-3.5" : size === "sm" ? "h-3 w-3" : "h-2.5 w-2.5"
         )}
         strokeWidth={2}

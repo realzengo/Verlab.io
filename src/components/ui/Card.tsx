@@ -12,7 +12,7 @@ export function Card({ children, padded = true, hoverLift = false, shadow = true
   return (
     <div
       className={cn(
-        "rounded-card border border-hairline bg-surface",
+        "rounded-card border border-hairline bg-(--vs-panel)",
         shadow && "shadow-card",
         padded && "p-6",
         hoverLift && "transition-[transform,box-shadow] hover:-translate-y-[3px] hover:shadow-card-hover",

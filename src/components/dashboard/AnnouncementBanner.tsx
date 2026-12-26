@@ -137,12 +137,8 @@ function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) 
   );
 }
 
-// Verlab's announcement bar: solid brand blue, white text, nothing else.
-// Follows unslop's interface rules (github.com/heydamir/unslop, by Damir
-// Sokolovsky, CC BY 4.0): no gradients, glows or shimmer; weights 400/500;
-// sentence-case labels; tabular numbers; one short fade-and-rise entrance;
-// visible focus rings. White on #335cff is about 5.1:1. Same in light and
-// dark mode.
+// Verlab's announcement: one blue card with the light of the Pro plan head,
+// a slanted tag, and a white button.
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
 /** "4d 04:51:46" / "04:51:46" until `expiresAt`; null with no end date or once it has passed. */
@@ -180,46 +176,30 @@ export function AnnouncementBar({ announcement, onDismiss }: { announcement: Ann
   const countdown = useCountdown(announcement.expiresAt);
 
   return (
-    <aside
-      aria-label={isPromo ? "Offer" : "Product update"}
-      className="relative w-full border-b border-[#2b52f0] bg-[#335cff] text-white"
-    >
-      <div className="announce-in flex min-h-10 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-12 py-2 text-center text-[13px] leading-5 sm:text-sm">
+    <aside aria-label={isPromo ? "Offer" : "Product update"} className="relative w-full bg-(--vs-canvas,transparent) px-3 pt-2 text-white sm:px-4">
+      <div className="announce-in relative isolate flex min-h-12 items-center gap-3 overflow-hidden rounded-[14px] bg-[#1a4bff] bg-[url(/images/plans/pro.webp)] bg-[length:160%_auto] bg-center py-2 pl-3 pr-12 text-sm leading-5 sm:justify-center sm:pl-12">
         {/* The tag is extra context; on phones the message alone keeps the bar to two lines. */}
-        <span className="hidden rounded-full bg-white/15 px-2 py-0.5 text-xs font-medium leading-4 sm:inline">{isPromo ? "Offer" : "Update"}</span>
-        <span className="font-medium">{announcement.message}</span>
+        <span className="hidden h-6 -skew-x-12 items-center rounded-[5px] bg-white px-2 text-xs font-bold uppercase text-[#1a4bff] sm:inline-flex">
+          <span className="skew-x-12">{isPromo ? "Offer" : "New"}</span>
+        </span>
+        <span className="min-w-0 font-semibold tracking-[-0.01em]">{announcement.message}</span>
         {countdown && (
-          <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-xs font-medium leading-4 tabular-nums" aria-label={`Ends in ${countdown}`}>
+          <span className="rounded-[7px] bg-black/25 px-2 py-0.5 text-[13px] font-semibold tabular-nums" aria-label={`Ends in ${countdown}`}>
             {countdown}
           </span>
         )}
         {href && (
-          <CtaLink
-            href={href}
-            className={cn(
-              "inline-flex items-center gap-1 whitespace-nowrap rounded-sm font-medium text-white underline decoration-white/40 underline-offset-4 transition-colors duration-150 hover:decoration-white",
-              FOCUS_RING
-            )}
-          >
+          <CtaLink href={href} className={cn("inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[9px] bg-white px-3 text-[13px] font-semibold text-[#0c0c0c] transition-colors duration-150 hover:bg-[#e9eefc]", FOCUS_RING)}>
             {label}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </CtaLink>
         )}
+        {onDismiss && (
+          <button type="button" onClick={onDismiss} aria-label="Dismiss announcement" className={cn("absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[9px] text-white/80 transition-colors duration-150 hover:bg-black/20 hover:text-white", FOCUS_RING)}>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
-
-      {onDismiss && (
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Dismiss announcement"
-          className={cn(
-            "absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-white/70 transition-colors duration-150 hover:bg-white/10 hover:text-white",
-            FOCUS_RING
-          )}
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      )}
     </aside>
   );
 }

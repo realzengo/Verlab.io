@@ -40,14 +40,16 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
   return (
     // `admin-theme` scopes the admin token set (globals.css) to this subtree
     // -- every shared primitive below re-skins off it automatically. One flat
-    // page tone; a hairline divides the sidebar from a centered column that
-    // holds the page title, the account controls and the page itself.
+    // page tone, a floating sidebar that holds the navigation, search and the
+    // account, and a centered column for the page.
     <div className="admin-theme flex min-h-screen w-full">
       <AdminSidebar
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((v) => !v)}
+        onOpenSearch={() => setSearchOpen(true)}
+        email={email}
       />
 
       {showBackdrop && (
@@ -63,8 +65,8 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-10">
-          <AdminTopBar onMenuClick={openMobileNav} onOpenSearch={() => setSearchOpen(true)} email={email} />
-          <main className="admin-stage pb-16 pt-2">{children}</main>
+          <AdminTopBar onMenuClick={openMobileNav} onOpenSearch={() => setSearchOpen(true)} />
+          <main className="admin-stage pb-16 pt-4 md:pt-12">{children}</main>
         </div>
       </div>
 

@@ -56,9 +56,8 @@ async function buildWidget(name) {
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    // Light only (see shared/base.css): with "light dark", a dark host turned
-    // native controls and scrollbars dark inside the white panel.
-    '<meta name="color-scheme" content="light">',
+    // The panel sets its own scheme from the host's theme (see shared/base.css).
+    '<meta name="color-scheme" content="dark light">',
     `<style>${sharedCss}\n${widgetCss}</style>`,
     "</head>",
     '<body><div id="root"></div>',

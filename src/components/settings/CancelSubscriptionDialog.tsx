@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+import { ChevronDown, Loader2, X } from "lucide-react";
 import { CANCEL_CONFIRM_LABEL, CANCELLATION_REASONS, type CancellationReason } from "@/lib/cancellation";
 
 // Settings > Subscription > "Cancel subscription" opens this. One plain
@@ -59,14 +59,14 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
       onClick={() => !submitting && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="cancel-subscription-title"
-        className="relative w-full max-w-md rounded-2xl bg-surface p-6 shadow-card-hover"
+        className="vs-modal relative w-full max-w-md p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -74,9 +74,9 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
           onClick={onClose}
           disabled={submitting}
           aria-label="Close"
-          className="absolute right-4 top-4 text-body hover:text-heading disabled:opacity-50"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors hover:bg-(--vs-line) disabled:opacity-50"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
         <h2 id="cancel-subscription-title" className="pr-8 text-lg font-semibold text-heading">
@@ -91,12 +91,13 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
         <label htmlFor="cancel-reason" className="mt-5 block text-sm font-medium text-heading">
           Why are you cancelling? <span className="font-normal text-subtle">(optional)</span>
         </label>
+        <div className="relative mt-1.5">
         <select
           id="cancel-reason"
           value={reason}
           disabled={submitting}
           onChange={(event) => setReason(event.target.value as CancellationReason | "")}
-          className="mt-1.5 h-10 w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="vs-input h-11 w-full appearance-none pl-3.5 pr-10 text-sm"
         >
           <option value="">Prefer not to say</option>
           {CANCELLATION_REASONS.map((option) => (
@@ -105,15 +106,17 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
             </option>
           ))}
         </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+        </div>
 
         {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
-        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-hairline pt-5 sm:flex-row">
+        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-(--vs-line-soft) pt-5 sm:flex-row">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="flex-1 rounded-full border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-body hover:bg-app disabled:opacity-50"
+            className="vs-btn-glass h-11 flex-auto whitespace-nowrap px-4 text-sm"
           >
             Keep subscription
           </button>
@@ -121,7 +124,7 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
             type="button"
             onClick={confirm}
             disabled={submitting}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-danger px-4 py-2.5 text-sm font-semibold text-white hover:bg-danger/90 disabled:opacity-70"
+            className="flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-4 disabled:opacity-70 bg-[#e5264b] text-sm font-semibold text-white transition-colors hover:bg-[#cf1f41]"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? "Cancelling…" : CANCEL_CONFIRM_LABEL}

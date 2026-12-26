@@ -18,11 +18,13 @@ function render(data: StatData | null) {
     tool: "Credits",
     aside: data.plan ? `<span class="v-aside">${escapeHtml(data.plan)} plan</span>` : "",
     body: `
-      <div class="sc-label">Credits remaining</div>
-      <div class="sc-value">${data.credits.toLocaleString("en-US")}</div>`,
+      <div class="sc-hero">
+        <div class="sc-label">Credits remaining</div>
+        <div class="sc-value">${data.credits.toLocaleString("en-US")}</div>
+      </div>`,
     footer: data.topUpUrl
       ? `<span class="v-footer-note">Credits never expire while your plan is active</span>
-         <button type="button" class="v-btn" data-open-url="${escapeHtml(data.topUpUrl)}">Top up credits${EXTERNAL_ICON}</button>`
+         <button type="button" class="v-btn v-btn-primary" data-open-url="${escapeHtml(data.topUpUrl)}">Top up credits${EXTERNAL_ICON}</button>`
       : "",
   });
 }
