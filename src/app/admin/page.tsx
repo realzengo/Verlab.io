@@ -274,7 +274,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-heading">Admin tools</h2>
+        <h2 className="vs-title text-[28px]! leading-none! text-heading">Admin tools</h2>
         <AdminToolsGrid items={toolItems} />
       </section>
     </div>

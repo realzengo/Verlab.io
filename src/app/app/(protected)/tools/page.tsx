@@ -5,17 +5,9 @@ import type { LucideIcon } from "lucide-react";
 import { Captions, Clapperboard, Image as ImageIcon, Mic2, PenLine, Scissors, Wand2 } from "lucide-react";
 import { ToolGridCard, type ToolTone } from "@/components/dashboard/ToolGridCard";
 import { TOOLS_GRID } from "@/components/skeletons/DashboardSkeletons";
-import {
-  ClippingArt,
-  ImageGeneratorArt,
-  NicheBendingArt,
-  ScriptwriterArt,
-  TranscriptArt,
-  VideoGeneratorArt,
-  VoiceoverArt,
-} from "@/components/dashboard/ToolArt";
+import { ToolFilm } from "@/components/dashboard/ToolFilm";
 
-// Each card's preview is coded art from ToolArt.tsx. A tool without `art`
+// Each card's preview is a motion film (ToolFilm.tsx). A tool without `art`
 // can still use a screenshot (`thumbnail`, /public/tools/<slug>.webp) or
 // falls back to a tinted icon tile.
 const TOOLS: {
@@ -35,7 +27,7 @@ const TOOLS: {
     href: "/bend",
     icon: Wand2,
     tone: "cat-7",
-    art: <NicheBendingArt />,
+    art: <ToolFilm className="vs-media-zoom" name="bend" />,
   },
   {
     title: "Clipping",
@@ -44,7 +36,7 @@ const TOOLS: {
     icon: Scissors,
     tone: "cat-2",
     badge: "Beta",
-    art: <ClippingArt />,
+    art: <ToolFilm className="vs-media-zoom" name="clipping" />,
   },
   {
     title: "Image Generator",
@@ -52,7 +44,7 @@ const TOOLS: {
     href: "/image-generator",
     icon: ImageIcon,
     tone: "cat-3",
-    art: <ImageGeneratorArt />,
+    art: <ToolFilm className="vs-media-zoom" name="image" />,
   },
   {
     title: "Video Generator",
@@ -60,7 +52,7 @@ const TOOLS: {
     href: "/video-generator",
     icon: Clapperboard,
     tone: "cat-4",
-    art: <VideoGeneratorArt />,
+    art: <ToolFilm className="vs-media-zoom" name="video" />,
   },
   {
     title: "Scriptwriter",
@@ -68,7 +60,7 @@ const TOOLS: {
     href: "/scripts",
     icon: PenLine,
     tone: "cat-6",
-    art: <ScriptwriterArt />,
+    art: <ToolFilm className="vs-media-zoom" name="script" />,
   },
   {
     title: "Transcript Extractor",
@@ -76,7 +68,7 @@ const TOOLS: {
     href: "/transcripts",
     icon: Captions,
     tone: "cat-5",
-    art: <TranscriptArt />,
+    art: <ToolFilm className="vs-media-zoom" name="transcript" />,
   },
   {
     title: "Voiceover",
@@ -84,7 +76,7 @@ const TOOLS: {
     href: "/voiceover-generator",
     icon: Mic2,
     tone: "cat-2",
-    art: <VoiceoverArt />,
+    art: <ToolFilm className="vs-media-zoom" name="voice" />,
   },
 ];
 

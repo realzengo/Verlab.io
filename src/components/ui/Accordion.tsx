@@ -18,7 +18,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
       {items.map((item) => {
         const isOpen = openId === item.id;
         return (
-          <div key={item.id} className="overflow-hidden rounded-2xl border border-hairline bg-surface">
+          <div key={item.id} className="overflow-hidden rounded-2xl border border-(--vs-line-soft) bg-(--vs-fill)">
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? null : item.id)}

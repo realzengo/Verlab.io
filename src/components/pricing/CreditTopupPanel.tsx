@@ -106,7 +106,7 @@ function SaveBadge({ percent, featured, small }: { percent: number; featured?: b
       className={cn(
         "inline-flex items-center rounded-full font-semibold tabular-nums text-white",
         small ? "h-5 px-1.5 text-[11px]" : "h-6 px-2 text-xs",
-        featured ? "bg-white/15 ring-1 ring-inset ring-white/25" : "bg-[#e11d63]"
+        featured ? "bg-white/15 ring-1 ring-inset ring-white/25" : "bg-[linear-gradient(100deg,#ff2f9e,#c81fd0)]"
       )}
     >
       −{percent}%
@@ -195,7 +195,7 @@ function PackRow({
         "relative rounded-[20px] p-4 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:rounded-3xl sm:px-7 sm:py-6",
         featured
           ? "topup-featured-card isolate overflow-hidden"
-          : "border border-[#E8EAEE] bg-[#F6F7F9] dark:border-white/[0.07] dark:bg-white/[0.025]"
+          : "vs-card rounded-[20px] sm:rounded-3xl"
       )}
     >
       {featured && (

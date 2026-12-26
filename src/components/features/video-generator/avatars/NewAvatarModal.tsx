@@ -46,22 +46,22 @@ function OptionCard({
         disabled && "opacity-50",
         dragging
           ? "border-blue-400 bg-blue-50/60 dark:border-blue-400/60 dark:bg-blue-500/[0.08]"
-          : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.4)] dark:border-white/[0.08] dark:bg-white/[0.02] dark:hover:border-white/[0.16] dark:hover:bg-white/[0.04]"
+          : "border-(--vs-line) bg-(--vs-fill) hover:border-(--color-subtle)/40 hover:bg-white hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.4)] dark:hover:bg-white/[0.04]"
       )}
     >
       <span
         className={cn(
-          "relative flex h-[88px] w-[88px] items-center justify-center rounded-[22px] border bg-white text-slate-700 transition-transform duration-200 group-hover:-translate-y-0.5 dark:bg-white/[0.04] dark:text-slate-200",
-          dashed ? "border-dashed border-slate-300 dark:border-white/[0.18]" : "border-slate-200 dark:border-white/[0.10]"
+          "relative flex h-[88px] w-[88px] items-center justify-center rounded-[22px] border bg-(--vs-panel) text-body transition-transform duration-200 group-hover:-translate-y-0.5",
+          dashed ? "border-dashed border-(--vs-line)" : "border-(--vs-line)"
         )}
       >
         {busy ? <Loader2 className="h-8 w-8 animate-spin text-blue-500" /> : <Icon className="h-9 w-9" strokeWidth={1.5} />}
-        <span className="absolute -right-3.5 -top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-blue-600 shadow-[0_4px_10px_-4px_rgba(15,23,42,0.25)] dark:border-white/[0.12] dark:bg-zinc-900 dark:text-blue-400">
+        <span className="absolute -right-3.5 -top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-(--vs-line) bg-(--vs-panel) text-primary shadow-[0_4px_10px_-4px_rgba(15,23,42,0.25)]">
           <Badge className="h-4 w-4" />
         </span>
       </span>
-      <span className="mt-7 text-lg font-semibold text-slate-900 dark:text-white">{busy ? "Preparing photo…" : title}</span>
-      <span className="mt-1 text-[15px] text-slate-500 dark:text-slate-400">{subtitle}</span>
+      <span className="mt-7 text-lg font-semibold text-heading">{busy ? "Preparing photo…" : title}</span>
+      <span className="mt-1 text-[15px] text-subtle">{subtitle}</span>
     </button>
   );
 }
@@ -88,10 +88,10 @@ export function NewAvatarModal({
     <AvatarDialog onClose={onClose} labelledBy="new-avatar-title" layer="top" className="max-w-[760px]">
       <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-7">
         <div>
-          <h2 id="new-avatar-title" className="text-xl font-semibold tracking-[-0.01em] text-slate-900 dark:text-white">
+          <h2 id="new-avatar-title" className="text-xl font-semibold tracking-[-0.01em] text-heading">
             New avatar
           </h2>
-          <p className="mt-1 text-[15px] text-slate-500 dark:text-slate-400">Add an avatar you can drop into any video.</p>
+          <p className="mt-1 text-[15px] text-subtle">Add an avatar you can drop into any video.</p>
         </div>
         <DialogCloseButton onClick={onClose} className="-mr-2 -mt-1" />
       </div>

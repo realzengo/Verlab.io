@@ -8,7 +8,6 @@ import {
   ChevronDown,
   CircleCheck,
   Download,
-  History as HistoryIcon,
   Loader2,
   Mic2,
   Pause,
@@ -157,21 +156,20 @@ function FilterChip({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "flex h-7 w-full items-center gap-1 rounded-md px-2 text-xs font-medium outline-none ring-1 ring-inset transition-colors",
-          isActive ? "bg-(--app-fill-strong) text-heading ring-transparent" : "text-subtle ring-hairline hover:bg-(--app-fill) hover:text-heading",
-          open && "bg-(--app-fill)"
+          "flex h-9 w-full items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40",
+          isActive ? "bg-primary/10 text-primary dark:bg-primary/25 dark:text-[#9db4ff]" : "bg-(--vs-grey) text-heading hover:bg-(--vs-grey-hover)"
         )}
       >
-        <Icon className="h-3 w-3 shrink-0" />
+        <Icon className="h-3.5 w-3.5 shrink-0 opacity-70" />
         <span className="min-w-0 flex-1 truncate text-left">{isActive ? options.find((o) => o.value === value)?.label : label}</span>
-        <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform duration-150", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-150", open && "rotate-180")} />
       </button>
 
       {open && (
         <div
           role="listbox"
           className={cn(
-            "absolute top-full z-50 mt-1.5 max-h-64 w-44 overflow-y-auto rounded-xl border border-hairline bg-surface p-1 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)] nest-r-12 nest-b-1 nest-p-1",
+            "absolute top-full z-50 mt-1.5 max-h-64 w-48 overflow-y-auto vs-pop vs-pop-in rounded-[16px] p-1.5",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -188,12 +186,12 @@ function FilterChip({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-nested-8 px-2.5 py-1.5 text-left text-xs transition-colors",
-                  selected ? "bg-(--app-fill-strong) font-medium text-heading" : "text-body hover:bg-(--app-fill)"
+                  "flex h-9 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-[13px] font-medium transition-colors",
+                  selected ? "bg-(--vs-grey) text-heading" : "text-body hover:bg-(--vs-grey) hover:text-heading"
                 )}
               >
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                {selected && <Check className="h-3 w-3 shrink-0" />}
+                {selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary dark:text-[#7d9bff]" strokeWidth={2.5} />}
               </button>
             );
           })}
@@ -367,7 +365,7 @@ export function HistoryPanel({
   }
 
   return (
-    <div className="flex h-full max-h-[720px] flex-col">
+    <div className="flex h-full max-h-[max(720px,calc(100dvh-190px))] flex-col">
       <audio
         ref={audioRef}
         className="hidden"
@@ -376,15 +374,15 @@ export function HistoryPanel({
         onPause={() => setIsPlaying(false)}
       />
 
-      <div className="space-y-2.5 border-b border-hairline p-4">
+      <div className="space-y-2 pb-3 pt-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
           <input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search history"
             aria-label="Search history"
-            className="h-9 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-heading outline-none placeholder:text-subtle transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+            className="h-11 w-full rounded-[12px] bg-(--vs-grey) pl-10 pr-3 text-sm text-heading outline-none transition-[background-color,box-shadow] placeholder:text-subtle hover:bg-(--vs-grey-hover) focus:bg-(--vs-panel) focus:shadow-[inset_0_0_0_1.5px_var(--vs-brand)]"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -418,7 +416,7 @@ export function HistoryPanel({
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="-mx-1 flex-1 overflow-y-auto px-1 pb-1 [scrollbar-width:thin]">
         {error && (
           <p className="mb-2 rounded-xl bg-danger-tint px-3 py-2 text-xs font-medium text-danger" role="alert">
             {error}
@@ -430,10 +428,14 @@ export function HistoryPanel({
             <Loader2 className="h-5 w-5 animate-spin text-subtle" />
           </div>
         ) : groups.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-            <HistoryIcon className="h-6 w-6 text-subtle" />
-            <p className="text-sm font-semibold text-heading">{hasActiveFilters ? "No matches" : "No voiceovers yet"}</p>
-            <p className="text-xs text-subtle">
+          <div className="flex flex-col items-center justify-center rounded-[16px] bg-(--vs-grey) px-6 py-14 text-center">
+            <span aria-hidden className="mb-5 flex h-9 items-center gap-1">
+              {[10, 20, 32, 16, 36, 24, 30, 12, 22].map((height, i) => (
+                <span key={i} className="w-1 rounded-full bg-primary dark:bg-[#5c86ff]" style={{ height, opacity: 0.35 + height / 56 }} />
+              ))}
+            </span>
+            <p className="text-base font-semibold tracking-[-0.02em] text-heading">{hasActiveFilters ? "No matches" : "No voiceovers yet"}</p>
+            <p className="mt-1 text-[13px] leading-5 text-subtle">
               {hasActiveFilters ? "Try a different search or filter." : "Generations you create will show up here."}
             </p>
           </div>
@@ -441,108 +443,87 @@ export function HistoryPanel({
           <div className="space-y-4">
             {groups.map(([label, groupItems]) => (
               <div key={label}>
-                <p className="mb-1 px-2.5 text-xs font-medium text-subtle">{label}</p>
-                <div className="space-y-0.5">
+                <p className="mb-2 px-1 text-[13px] font-medium text-subtle">{label}</p>
+                <div className="space-y-2">
                   {groupItems.map((item) => {
                     const isSelecting = selectingId === item.id;
+                    const isCurrent = playingId === item.id;
                     return (
-                      <div
+                      <article
                         key={item.id}
                         className={cn(
-                          "group flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors",
-                          playingId === item.id ? "bg-(--app-fill-strong)" : "hover:bg-(--app-fill)"
+                          "rounded-[16px] bg-(--vs-grey) p-3 transition-[background-color,box-shadow] duration-200",
+                          isCurrent ? "shadow-[inset_0_0_0_1.5px_var(--vs-brand)]" : "hover:bg-(--vs-grey-hover)"
                         )}
                       >
-                        <button
-                          type="button"
-                          onClick={() => item.status === "completed" && !isSelecting && onSelect(item)}
-                          disabled={item.status !== "completed"}
-                          className="flex min-w-0 flex-1 items-start gap-2.5 text-left disabled:cursor-default"
-                        >
-                          <Avatar name={item.voiceName} size="sm" hideInitials className="mt-0.5 shrink-0" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <p className="truncate text-[13px] font-medium text-heading">{item.title || item.voiceName}</p>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => togglePlay(item)}
+                            disabled={item.status !== "completed"}
+                            aria-label={isCurrent && isPlaying ? "Pause" : "Play"}
+                            title={isCurrent && isPlaying ? "Pause" : "Play"}
+                            className="group/play relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-default"
+                          >
+                            <Avatar name={item.voiceName} size="lg" hideInitials className="absolute inset-0 h-full! w-full! rounded-[12px]!" />
+                            {item.status === "generating" ? (
+                              <Loader2 className="relative h-4 w-4 animate-spin text-white" />
+                            ) : item.status === "completed" ? (
+                              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0c0c0c] transition-transform duration-200 group-hover/play:scale-110">
+                                {isCurrent && isPlaying ? <Pause className="h-3 w-3 fill-current" /> : <Play className="ml-0.5 h-3 w-3 fill-current" />}
+                              </span>
+                            ) : null}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => item.status === "completed" && !isSelecting && onSelect(item)}
+                            disabled={item.status !== "completed"}
+                            className="min-w-0 flex-1 text-left outline-none disabled:cursor-default"
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold tracking-[-0.01em] text-heading">{item.title || item.voiceName}</span>
                               {item.status === "failed" && <Badge variant="danger">Failed</Badge>}
                               {item.status === "generating" && <Badge variant="warning">Generating</Badge>}
-                            </div>
-                            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-subtle">
-                              {item.scriptPreview || "(empty script)"}
-                            </p>
-                            <div className="mt-1 flex items-center gap-1.5 text-[11px] tabular-nums text-subtle">
-                              <span>{formatRelativeTime(item.createdAt)}</span>
-                              {item.status === "completed" && (
-                                <>
-                                  <span>·</span>
-                                  <span>
-                                    {item.segmentCount} segment{item.segmentCount === 1 ? "" : "s"}
-                                  </span>
-                                  <span>·</span>
-                                  <span>{formatDuration(item.durationSeconds)}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </button>
-
-                        <div className="flex shrink-0 items-center gap-0.5 nest-r-8 nest-p-2.5">
-                          {isSelecting ? (
-                            <Loader2 className="mt-1 h-3.5 w-3.5 animate-spin text-primary" />
-                          ) : (
-                            <>
-                              {item.status === "completed" && (
-                                <>
-                                  <IconButton
-                                    title={playingId === item.id && isPlaying ? "Pause" : "Play"}
-                                    onClick={() => togglePlay(item)}
-                                    active={playingId === item.id}
-                                  >
-                                    {playingId === item.id && isPlaying ? (
-                                      <Pause className="h-3.5 w-3.5" />
-                                    ) : (
-                                      <Play className="h-3.5 w-3.5" />
-                                    )}
-                                  </IconButton>
-                                  <IconButton
-                                    title="Download"
-                                    onClick={() => handleDownload(item)}
-                                    disabled={downloadingId === item.id}
-                                  >
-                                    {downloadingId === item.id ? (
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                    ) : (
-                                      <Download className="h-3.5 w-3.5" />
-                                    )}
-                                  </IconButton>
-                                </>
-                              )}
-                              {confirmingDeleteId === item.id ? (
-                                <>
-                                  <IconButton
-                                    title="Confirm delete"
-                                    destructive
-                                    disabled={deletingId === item.id}
-                                    onClick={() => handleDelete(item)}
-                                  >
-                                    {deletingId === item.id ? (
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                    ) : (
-                                      <Check className="h-3.5 w-3.5" />
-                                    )}
-                                  </IconButton>
-                                  <IconButton title="Cancel" onClick={() => setConfirmingDeleteId(null)}>
-                                    <X className="h-3.5 w-3.5" />
-                                  </IconButton>
-                                </>
-                              ) : (
-                                <IconButton title="Delete" destructive onClick={() => setConfirmingDeleteId(item.id)}>
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </IconButton>
-                              )}
-                            </>
-                          )}
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs tabular-nums text-subtle">
+                              {item.title ? `${item.voiceName}, ` : ""}
+                              {formatRelativeTime(item.createdAt)}
+                            </span>
+                          </button>
+                          {item.status === "completed" && <span className="shrink-0 rounded-[8px] bg-heading/8 px-2 py-1 text-xs font-semibold tabular-nums text-heading">{formatDuration(item.durationSeconds)}</span>}
                         </div>
-                      </div>
+
+                        <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.45] text-body">{item.scriptPreview || "(empty script)"}</p>
+
+                        <div className="mt-2 flex h-8 items-center justify-between gap-2">
+                          <span className="text-xs tabular-nums text-subtle">{item.status === "completed" ? `${item.segmentCount} segment${item.segmentCount === 1 ? "" : "s"}` : ""}</span>
+                          <div className="flex items-center gap-0.5">
+                            {isSelecting ? (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
+                            ) : confirmingDeleteId === item.id ? (
+                              <>
+                                <button type="button" onClick={() => setConfirmingDeleteId(null)} className="h-8 rounded-[8px] px-2.5 text-xs font-semibold text-heading transition-colors hover:bg-heading/8">
+                                  Cancel
+                                </button>
+                                <button type="button" title="Confirm delete" disabled={deletingId === item.id} onClick={() => handleDelete(item)} className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[#e5264b] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#cf1f41]">
+                                  {deletingId === item.id && <Loader2 className="h-3 w-3 animate-spin" />} Delete
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                {item.status === "completed" && (
+                                  <IconButton title="Download" onClick={() => handleDownload(item)} disabled={downloadingId === item.id}>
+                                    {downloadingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                                  </IconButton>
+                                )}
+                                <IconButton title="Delete" destructive onClick={() => setConfirmingDeleteId(item.id)}>
+                                  <Trash2 className="h-4 w-4" />
+                                </IconButton>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </article>
                     );
                   })}
                 </div>

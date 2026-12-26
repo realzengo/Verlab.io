@@ -33,10 +33,10 @@ export function McpConnectSection({ className, compact = false }: { className?: 
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-black/[0.03] px-3 py-1.5 dark:border-white/10 dark:bg-white/[0.06]">
             <ClaudeIcon className="h-4 w-4 rounded-[5px]" />
-            <span className="text-xs font-semibold text-slate-900 sm:text-sm dark:text-white">Claude and ChatGPT</span>
+            <span className="text-xs font-semibold text-heading sm:text-sm">Claude and ChatGPT</span>
           </div>
 
-          <h1 className="mt-5 text-[32px] font-black leading-[1.15] tracking-[-1px] text-slate-900 sm:mt-6 sm:text-[40px] sm:leading-[1.08] sm:tracking-[-1.5px] md:text-[46px] lg:text-[52px] dark:text-white">
+          <h1 className="mt-5 text-[32px] font-black leading-[1.15] tracking-[-1px] text-heading sm:mt-6 sm:text-[40px] sm:leading-[1.08] sm:tracking-[-1.5px] md:text-[46px] lg:text-[52px]">
             Verlab now works
             <br />
             inside Claude and ChatGPT
@@ -48,7 +48,7 @@ export function McpConnectSection({ className, compact = false }: { className?: 
           </p>
 
           <div className="mt-6 flex w-full max-w-md items-center gap-2 rounded-full border-2 border-black/10 bg-white p-1.5 pl-4 sm:mt-8 sm:pl-6 dark:border-white/15 dark:bg-black">
-            <span className="min-w-0 flex-1 truncate text-left font-mono text-sm text-slate-700 sm:text-base dark:text-slate-200">
+            <span className="min-w-0 flex-1 truncate text-left font-mono text-sm text-body sm:text-base">
               {url}
             </span>
             <button
@@ -60,7 +60,7 @@ export function McpConnectSection({ className, compact = false }: { className?: 
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="mt-2 max-w-md text-xs text-slate-500 dark:text-slate-500">
+          <p className="mt-2 max-w-md text-xs text-subtle">
             Same link for everyone. You&apos;ll log into Verlab and approve access when you connect.
           </p>
         </div>

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PixelBanner } from "@/components/studio/sections";
 import { cn } from "@/lib/utils";
 
 const GOOGLE_ICON = "/logos/ai/google-color.svg";
@@ -28,8 +30,7 @@ const MODELS: FeaturedModel[] = [
     kind: "Video",
     href: "/video-generator",
     logo: SEEDANCE_ICON,
-    featured: true,
-  },
+      },
   {
     name: "Kling 3.0",
     description: "Best for cinematic shots",
@@ -81,52 +82,57 @@ const MODELS: FeaturedModel[] = [
   },
 ];
 
-// Card chrome measured off the reference grid: white 24px-radius cards with a
-// 1px rail-line border, 28px mono logo top left, stadium tags top right
-// (same pill as the sidebar badge), then a 15.5px semibold name and a
-// 13.4px description, in the rail's Open Sauce One.
 const CARD =
-  "group flex flex-col rounded-3xl border bg-white p-4 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary/40 dark:bg-[#101115]";
-const CARD_LIT =
-  "border-[#c5d6f8] shadow-[0_2px_10px_-2px_rgba(43,96,189,0.16),0_0_0_3px_rgba(197,214,248,0.28)] dark:border-[#2d4170] dark:shadow-[0_0_0_3px_rgba(64,110,220,0.12)]";
-const CARD_IDLE =
-  "border-(--rail-line) hover:border-[#c5d6f8] hover:shadow-[0_2px_10px_-2px_rgba(43,96,189,0.16),0_0_0_3px_rgba(197,214,248,0.28)] dark:hover:border-[#2d4170] dark:hover:shadow-[0_0_0_3px_rgba(64,110,220,0.12)]";
-const PILL = "inline-flex h-4 items-center rounded-full px-[6.5px] text-[10.6px] leading-4";
+  "vs-card vs-card-hover text-heading group flex flex-col p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+const CARD_LIT = "plan-head plan-head-pro rounded-2xl p-4 flex flex-col group outline-none transition-[filter] hover:brightness-110";
 
-export function FeaturedTools() {
+export function FeaturedTools({ base = "" }: { base?: string }) {
   return (
     <section>
-      <h2 className="text-xl font-bold tracking-tight text-heading">Top models</h2>
+      <h2 className="sr-only">Top models</h2>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 font-['Open_Sauce_One',ui-sans-serif,system-ui,sans-serif] sm:mt-5 sm:grid-cols-4">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <PixelBanner
+        href={`${base}/bend`}
+        cta="Start with a niche"
+        title="Find the niche."
+        accent="Make the video."
+        text="Start from a format that already works and bend it into yours."
+      />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-3">
         {MODELS.map((model) => (
-          <Link key={model.name} href={model.href} className={cn(CARD, model.featured ? CARD_LIT : CARD_IDLE)}>
+          <Link key={model.name} href={`${base}${model.href}`} className={model.featured ? CARD_LIT : CARD}>
             <div className="flex items-start justify-between gap-2">
-              <Image
-                src={model.logo}
-                alt=""
-                width={28}
-                height={28}
-                className="h-7 w-7 shrink-0 object-contain brightness-0 dark:invert"
-              />
-              <div className="mt-px flex items-center gap-1.5">
-                {model.isNew && (
-                  <span className={cn(PILL, "bg-[#e6edfc] text-[#2b60bd] dark:bg-[#2b60bd]/20 dark:text-[#8fb0f0]")}>
-                    New
-                  </span>
-                )}
-                <span className={cn(PILL, "bg-[#f0f1f2] text-(--rail-text) dark:bg-(--rail-badge)")}>{model.kind}</span>
+              <span className={cn("vs-tile h-9 w-9", model.featured && "bg-white/20!")}>
+                <Image
+                  src={model.logo}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className={cn("h-5 w-5 object-contain brightness-0", model.featured ? "invert" : "dark:invert")}
+                />
+              </span>
+              <div className="flex items-center gap-1.5">
+                {model.isNew && <span className="vs-tag">New</span>}
+                <span className={cn("vs-tag-soft", "shadow-none!", model.featured ? "bg-black/25! text-white!" : "bg-(--vs-fill-hover)! text-subtle!")}>{model.kind}</span>
               </div>
             </div>
 
-            <h3 className="mt-6 truncate text-[15.5px] font-semibold leading-5 tracking-[-0.03em] text-(--rail-ink)">
+            <h3 className="mt-6 truncate text-base font-semibold leading-5 tracking-[-0.02em]">
               {model.name}
             </h3>
-            <p className="mt-[5px] truncate text-[13.4px] leading-5 tracking-[-0.01em] text-(--rail-text)">
+            <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] opacity-60">
               {model.description}
             </p>
           </Link>
         ))}
+        <Link href={`${base}/video-generator`} className={cn(CARD, "bg-(--vs-grey) hover:bg-(--vs-grey-hover) items-start justify-between sm:max-xl:hidden max-sm:hidden")}>
+          <span className="vs-tile h-9 w-9">
+            <ArrowRight className="h-[18px] w-[18px]" />
+          </span>
+          <span className="mt-6 text-base font-semibold leading-5 tracking-[-0.02em]">All the models</span>
+        </Link>
+      </div>
       </div>
     </section>
   );

@@ -49,7 +49,7 @@ export function AvatarDialog({
   return createPortal(
     <div
       className={cn(
-        "fixed inset-0 flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4",
+        "fixed inset-0 flex items-center justify-center p-2 sm:p-4 vs-scrim",
         layer === "top" ? "z-[70]" : "z-[60]"
       )}
       onClick={dismissible ? onClose : undefined}
@@ -63,7 +63,7 @@ export function AvatarDialog({
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "relative flex w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#131318]",
+          "vs-modal relative flex w-full flex-col overflow-hidden",
           className
         )}
       >
@@ -81,7 +81,7 @@ export function DialogCloseButton({ onClick, className }: { onClick: () => void;
       onClick={onClick}
       aria-label="Close"
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white",
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50",
         className
       )}
     >
@@ -105,7 +105,7 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("flex shrink-0 items-center gap-0.5 rounded-full bg-slate-100 p-1 dark:bg-white/[0.06]", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("flex shrink-0 items-center gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px]", className)}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -116,10 +116,10 @@ export function SegmentedControl<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-8 whitespace-nowrap rounded-full px-3 text-sm font-medium outline-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-blue-400/50",
+              "h-8 whitespace-nowrap rounded-[9px] px-3 text-sm font-medium outline-none transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-blue-400/50",
               active
-                ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)] dark:bg-white/[0.14] dark:text-white dark:shadow-none"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                ? "bg-white text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
+                : "text-subtle hover:text-heading"
             )}
           >
             {option.label}

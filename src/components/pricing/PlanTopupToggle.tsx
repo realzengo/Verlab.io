@@ -18,7 +18,7 @@ export function PlanTopupToggle({
 }) {
   return (
     <div className="flex w-full justify-center mb-10">
-      <div className="inline-flex items-center gap-0.5 rounded-full border border-white/60 bg-white/40 p-1 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
+      <div className="inline-flex h-10 items-center vs-edge rounded-full p-[3px]">
         {TABS.map((t) => {
           const active = activeTab === t.id;
           return (
@@ -26,16 +26,16 @@ export function PlanTopupToggle({
               key={t.id}
               type="button"
               onClick={() => onChange(t.id)}
-              className="relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300"
+              className="relative h-full rounded-full px-4 text-[13px] font-medium transition-colors duration-300"
             >
               {active && (
                 <motion.span
                   layoutId="plan-topup-pill"
                   transition={{ type: "spring", stiffness: 500, damping: 34, mass: 0.9 }}
-                  className="absolute inset-0 rounded-full bg-primary"
+                  className="absolute inset-0 rounded-full bg-[#131416] dark:bg-white"
                 />
               )}
-              <span className={active ? "relative text-white" : "relative text-subtle hover:text-heading"}>
+              <span className={active ? "relative text-white dark:text-[#131416]" : "relative text-subtle hover:text-heading"}>
                 {t.label}
               </span>
             </button>

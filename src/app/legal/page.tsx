@@ -22,7 +22,7 @@ export default function LegalHubPage() {
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-4 pb-24 pt-32 sm:px-8 sm:pt-40 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:gap-16">
           <div className="max-w-xl">
             <p className="text-sm text-subtle">Legal</p>
-            <h1 className={cn(INK_TITLE, "mt-3 text-[40px] leading-[1.05] tracking-[-0.03em] sm:text-[56px]")}>
+            <h1 className={cn(INK_TITLE, "mt-3 text-[36px] leading-none sm:text-[56px]")}>
               The fine print, made readable
             </h1>
             <p className="mt-4 text-lg leading-7 text-subtle">
@@ -43,7 +43,7 @@ export default function LegalHubPage() {
                 <li key={doc.href}>
                   <Link
                     href={doc.href}
-                    className="group flex items-center gap-4 px-6 py-5 transition-colors hover:bg-app"
+                    className="group flex items-center gap-4 px-6 py-5 transition-colors hover:bg-(--vs-fill)"
                   >
                     <doc.icon className="size-[18px] shrink-0 text-subtle" strokeWidth={1.5} />
                     <span className="min-w-0 flex-1">

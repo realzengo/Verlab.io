@@ -52,28 +52,24 @@
   -webkit-box-orient: vertical;
 }
 
-/* Candidates: three rows with a mono index, divided by hairlines. */
+/* Candidates: three cards with a mono index. */
 .bd-candidates {
   display: grid;
+  gap: 8px;
 }
 
 .bd-candidate {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 16px 0;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  transition: background-color var(--v-ease);
 }
 
-.bd-candidate:first-child {
-  padding-top: 8px;
-}
-
-.bd-candidate:last-child {
-  padding-bottom: 0;
-}
-
-.bd-candidate + .bd-candidate {
-  border-top: 1px solid var(--border);
+.bd-candidate:hover {
+  background: var(--surface-3);
 }
 
 .bd-candidate > .v-index {
@@ -94,8 +90,8 @@
 }
 
 .bd-cand-title {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 24px;
   color: var(--text-primary);
 }
@@ -200,7 +196,7 @@
 }
 
 .bd-section-head:hover {
-  background: var(--surface-tray);
+  background: var(--surface-1);
 }
 
 .bd-section-head svg {

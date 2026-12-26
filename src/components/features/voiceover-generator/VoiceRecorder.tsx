@@ -370,7 +370,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
               <button
                 type="button"
                 onClick={stop}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 border border-hairline bg-surface px-3 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong)"
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 vs-edge px-3 text-sm font-medium text-heading transition-colors"
               >
                 <Square className="h-3 w-3 fill-danger text-danger" />
                 Stop
@@ -382,7 +382,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
                 type="button"
                 onClick={() => void start()}
                 disabled={disabled}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 border border-hairline bg-surface px-3.5 text-sm font-medium text-heading transition-colors hover:bg-(--app-fill-strong) disabled:opacity-50"
+                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 vs-edge px-3.5 text-sm font-medium text-heading transition-colors disabled:opacity-50"
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-danger" aria-hidden />
                 Start recording
@@ -519,7 +519,7 @@ function TakePlayer({ take, disabled, onDiscard }: TakePlayerProps) {
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pause recording" : "Play recording"}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-btn-primary text-white transition-colors hover:bg-btn-primary-hover"
+          className="flex h-9 w-9 shrink-0 items-center justify-center vs-btn"
         >
           {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
         </button>

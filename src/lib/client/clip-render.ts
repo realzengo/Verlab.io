@@ -385,7 +385,7 @@ export const CAPTION_TEMPLATES: Record<Exclude<CaptionTemplate, "off">, Template
     upper: false,
     fill: "#FFFFFF",
     shadow: { color: "rgba(0,0,0,0.55)", blur: 12, dy: 3 },
-    slide: "#335CFF",
+    slide: "#1a4bff",
   },
   reveal: {
     label: "Reveal",
@@ -441,7 +441,7 @@ export const CAPTION_TEMPLATES: Record<Exclude<CaptionTemplate, "off">, Template
     upper: true,
     fill: "#FFFFFF",
     stroke: { color: "#000000", width: 12 },
-    active: { box: "#335CFF" },
+    active: { box: "#1a4bff" },
   },
   beast: {
     label: "Beast",
@@ -1206,9 +1206,9 @@ function drawCaption(
 }
 
 const HOOK_LOOKS: Record<HookStyle, { box: string | null; ink: string; base: string | null; accent: string }> = {
-  card: { box: "#FFFFFF", ink: DARK_INK, base: "#FFFFFF", accent: "#335CFF" },
+  card: { box: "#FFFFFF", ink: DARK_INK, base: "#FFFFFF", accent: "#1a4bff" },
   dark: { box: "rgba(11, 13, 18, 0.9)", ink: "#FFFFFF", base: "#0B0D12", accent: "#FFE14D" },
-  brand: { box: "#335CFF", ink: "#FFFFFF", base: "#335CFF", accent: "#FFE14D" },
+  brand: { box: "#1a4bff", ink: "#FFFFFF", base: "#1a4bff", accent: "#FFE14D" },
   outline: { box: null, ink: "#FFFFFF", base: null, accent: "#FFE14D" },
 };
 

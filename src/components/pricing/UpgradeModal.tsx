@@ -185,18 +185,18 @@ export function UpgradeModal({
   // modal below sibling elements like the sidebar.
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 sm:px-4 sm:py-8 sm:backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 sm:px-4 sm:py-8"
       onClick={onClose}
     >
       <div
-        className="relative flex h-full max-h-none w-full flex-col overflow-hidden rounded-none border-0 bg-surface sm:h-[94vh] sm:w-full sm:max-w-7xl sm:rounded-card-lg sm:border sm:border-primary/15 sm:shadow-card-hover"
+        className="relative flex h-full max-h-none w-full flex-col overflow-hidden vs-pop-in rounded-none bg-(--app-canvas) sm:h-[94vh] sm:w-full sm:max-w-[1240px] sm:rounded-[28px] sm:shadow-(--vs-pop)"
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-subtle shadow-sm backdrop-blur-sm transition-colors hover:bg-app hover:text-heading sm:right-5 sm:top-5"
+          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading backdrop-blur-md transition-colors hover:bg-(--vs-line) sm:right-5 sm:top-5"
         >
           <X className="h-4 w-4" />
         </button>
@@ -215,7 +215,7 @@ export function UpgradeModal({
             {userHasActiveSubscription && <PlanTopupToggle activeTab={effectiveTab} onChange={setTab} />}
 
           <div className="mt-4 text-center sm:mt-6">
-            <h2 className="text-2xl font-bold tracking-tight text-heading sm:text-3xl">
+            <h2 className="text-[28px] font-medium leading-tight tracking-[-0.035em] text-heading sm:text-[36px]">
               {effectiveTab === "plan" ? "Upgrade your plan" : "Top up your credits"}
             </h2>
             <p
@@ -241,7 +241,7 @@ export function UpgradeModal({
 
               {planError && <p className="mt-4 text-center text-sm text-danger">{planError}</p>}
 
-              <div className="mx-auto mt-5 grid w-full max-w-6xl grid-cols-1 gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+              <div className="mx-auto mt-5 grid w-full max-w-[1080px] grid-cols-1 gap-4 sm:mt-8 lg:grid-cols-3">
                 {plans.map((plan) => (
                   <div key={plan.id} className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
                     <PricingCard

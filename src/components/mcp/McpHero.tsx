@@ -26,13 +26,13 @@ export function McpHero() {
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-white pb-16 pt-40 sm:pb-24 sm:pt-60">
+    <section className="relative w-full overflow-hidden pb-16 pt-40 sm:pb-24 sm:pt-44">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-20"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(51,92,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(51,92,255,0.06) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(26,75,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(26,75,255,0.06) 1px, transparent 1px)",
           backgroundSize: "64px 64px",
           maskImage: "radial-gradient(60% 60% at 50% 0%, black 30%, transparent 100%)",
           WebkitMaskImage: "radial-gradient(60% 60% at 50% 0%, black 30%, transparent 100%)",
@@ -41,30 +41,30 @@ export function McpHero() {
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white px-3.5 py-1.5 shadow-card">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5">
             <span className="flex items-center -space-x-1.5">
-              <ClaudeIcon className="h-4 w-4 rounded-[5px] ring-2 ring-white" />
-              <ChatGPTIcon className="h-4 w-4 rounded-[5px] ring-2 ring-white" />
+              <ClaudeIcon className="h-4 w-4 rounded-[5px] ring-2 ring-[#131416]" />
+              <ChatGPTIcon className="h-4 w-4 rounded-[5px] ring-2 ring-[#131416]" />
             </span>
             <span className="text-xs font-semibold text-heading sm:text-sm">Available on Claude &amp; ChatGPT</span>
           </div>
 
-          <h1 className="mt-6 font-display text-[36px] font-black leading-[1.12] tracking-[-1px] text-heading sm:text-[46px] sm:leading-[1.08] sm:tracking-[-1.5px] lg:text-[52px]">
+          <h1 className="vs-title mt-6 text-[36px] leading-[1.02] text-heading sm:text-[52px]">
             Verlab now works
             <br />
-            inside Claude and ChatGPT
+            <span className="text-[#2f62ff]">inside Claude and ChatGPT</span>
           </h1>
 
           <p className="mt-5 max-w-lg text-base leading-relaxed text-body sm:text-lg">
             Ask anything about any creator or video. Pull niche research, creator breakdowns, and scripts straight into Claude &amp; ChatGPT — get real insights, plan, and create directly in chat.
           </p>
 
-          <div className="mt-7 flex w-full max-w-md items-center gap-2 rounded-full border border-hairline bg-white p-1.5 pl-5 shadow-card">
+          <div className="mt-7 flex w-full max-w-md items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-1.5 pl-5">
             <span className="min-w-0 flex-1 truncate text-left font-mono text-sm text-body">{url}</span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-btn-primary px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-btn-primary-hover active:scale-[0.97] sm:text-sm"
+              className="vs-btn h-10 shrink-0 px-4 text-sm"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy"}
@@ -76,13 +76,13 @@ export function McpHero() {
           <div
             aria-hidden
             className="pointer-events-none absolute -inset-8 -z-10 rounded-[48px] blur-3xl"
-            style={{ background: "radial-gradient(closest-side, rgba(100,116,139,0.14), transparent 72%)" }}
+            style={{ background: "radial-gradient(closest-side, rgba(26,75,255,0.45), transparent 72%)" }}
           />
           <div
-            className="rounded-[29px] p-px shadow-[0_30px_70px_-24px_rgba(15,23,42,0.35)]"
+            className="rounded-[29px] p-px shadow-[0_30px_80px_-24px_rgba(26,75,255,0.5)]"
             style={{
               backgroundImage:
-                "linear-gradient(135deg, #d3d8e2 0%, #f4f5f8 22%, #eef0f4 45%, #c7cddb 58%, #f7f8fa 78%, #d6dae4 100%)",
+                "linear-gradient(160deg, rgba(92,134,255,0.8) 0%, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.06) 100%)",
             }}
           >
             <VerlabClaudeChatDemo className="w-full" />

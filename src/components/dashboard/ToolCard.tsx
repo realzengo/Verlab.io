@@ -34,7 +34,7 @@ export function ToolCard({
         className
       )}
     >
-      <div className="flex h-44 items-center justify-center bg-zinc-100 px-6 dark:bg-zinc-800/40">
+      <div className="flex h-44 items-center justify-center bg-(--vs-fill) px-6">
         {previewSlot}
       </div>
       <div className="flex flex-1 flex-col p-5 nest-r-24 nest-b-1 nest-p-5">

@@ -14,6 +14,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 import { IdentifyUser } from "@/components/analytics/IdentifyUser";
+import { inter, spaceGrotesk } from "@/lib/fonts";
 import "./globals.css";
 
 // Mirrors isThemedRoute() in ThemeProvider.tsx -- keep the two in sync.
@@ -27,9 +28,11 @@ const THEME_INIT_SCRIPT = `
     var host = window.location.hostname;
     var isAppRoute = path.indexOf("/app") === 0 || path.indexOf("/admin") === 0 ||
       ((host === "app.verlab.io" || host === "app.localhost") && !unthemed.some(function (p) { return path === p || path.indexOf(p + "/") === 0; }));
+    // The marketing site, login and signup are always light; the app is light until dark is chosen.
     if (!isAppRoute) return;
     var stored = localStorage.getItem("verlab-theme");
-    document.documentElement.classList.toggle("dark", stored === "dark");
+    var dark = stored === "dark" || (stored === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", dark);
   } catch (e) {}
 })();
 `;
@@ -76,7 +79,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${GeistSans.variable}`}
+      className={`h-full antialiased ${GeistSans.variable} ${inter.variable} ${spaceGrotesk.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">

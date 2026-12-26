@@ -220,12 +220,12 @@ export function CloneVoiceModal({ isOpen, onClose, onCreated }: CloneVoiceModalP
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={requestClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 vs-scrim" onClick={requestClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${ids}-title`}
-        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_24px_64px_-16px_rgba(16,24,40,0.3)] dark:ring-1 dark:ring-white/[0.08]"
+        className="vs-modal flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 px-6 pt-6">
@@ -433,7 +433,7 @@ export function CloneVoiceModal({ isOpen, onClose, onCreated }: CloneVoiceModalP
             type="button"
             onClick={() => void handleSubmit()}
             disabled={!canSubmit}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-btn-primary text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.15),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-btn-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
+            className="vs-btn flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px]"
           >
             {isWorking && <Loader2 className="h-4 w-4 animate-spin" />}
             {stage === "uploading"

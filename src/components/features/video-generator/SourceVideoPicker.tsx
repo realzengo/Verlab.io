@@ -30,8 +30,8 @@ interface SourceVideoPickerProps {
   library: SourceVideoOption[];
   /** The selected edit model's accepted clip length, shown under the title. */
   durationRange: { min: number; max: number };
-  /** "lg" is a full-width square tile for the mobile Edit panel (MobileEditPanel); default "sm" is the desktop card, sized like the Clone tab's video card. */
-  size?: "sm" | "lg";
+  /** "lg" is a full-width square tile for the mobile Edit panel (MobileEditPanel); "panel" fills the desktop control panel; default "sm" is a fixed card. */
+  size?: "sm" | "panel" | "lg";
 }
 
 /**
@@ -42,7 +42,8 @@ interface SourceVideoPickerProps {
  * non-interactive placeholder text.
  */
 export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isUploading, library, durationRange, size = "sm" }: SourceVideoPickerProps) {
-  const lg = size === "lg";
+  const lg = size !== "sm";
+  const shape = size === "lg" ? "aspect-square w-full" : size === "panel" ? "h-[148px] w-full" : "h-[168px] w-[200px]";
   const [open, setOpen] = useState(false);
   const [libraryModalOpen, setLibraryModalOpen] = useState(false);
   // Portal target isn't available during SSR; the modal only ever opens
@@ -117,7 +118,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
       <div
         className={cn(
           "relative shrink-0 overflow-hidden rounded-nested-16 bg-black ring-1 ring-slate-200 dark:ring-white/10",
-          lg ? "aspect-square w-full" : "h-[168px] w-[200px]"
+          shape
         )}
       >
         <video
@@ -132,12 +133,12 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
           type="button"
           onClick={onClear}
           aria-label="Remove attached video"
-          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
         >
           <X className="h-3.5 w-3.5" />
         </button>
         {source.durationSeconds != null && (
-          <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-0.5 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+          <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-0.5 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">
             <Clock className="h-3 w-3" /> {formatClipDuration(source.durationSeconds)}
           </span>
         )}
@@ -161,23 +162,23 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
         disabled={isUploading}
         className={cn(
           "flex shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-3 text-center outline-none transition-colors duration-200 disabled:cursor-not-allowed",
-          lg ? "aspect-square w-full" : "h-[168px] w-[200px]",
+          shape,
           open || isDragOver
-            ? "border-blue-400 bg-blue-50/60 dark:border-blue-400/60 dark:bg-blue-500/[0.08]"
-            : "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 dark:border-white/[0.10] dark:bg-white/[0.02] dark:hover:border-blue-400/40 dark:hover:bg-blue-500/[0.04]",
+            ? "border-primary/60 bg-primary/[0.07]"
+            : "border-(--vs-line) bg-(--vs-fill) hover:bg-(--vs-fill-hover)",
           "focus-visible:ring-2 focus-visible:ring-blue-400/50"
         )}
       >
         {isUploading ? (
           <>
             <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
-            <span className="mt-2 text-[13px] font-medium text-slate-600 dark:text-slate-300">Uploading…</span>
+            <span className="mt-2 text-[13px] font-medium text-body">Uploading…</span>
           </>
         ) : (
           <>
             <UploadOrb icon={Video} className="h-12 w-12" />
-            <span className="mt-3 text-[13px] font-medium text-slate-900 dark:text-white">{isDragOver ? "Drop video" : "Add the video to edit"}</span>
-            <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <span className="mt-3 text-[13px] font-medium text-heading">{isDragOver ? "Drop video" : "Add the video to edit"}</span>
+            <span className="mt-0.5 text-xs text-subtle">
               {durationRange.min} to {Math.floor(durationRange.max)} seconds
             </span>
           </>
@@ -192,17 +193,15 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute left-0 top-full z-50 mt-2 w-56 origin-top-left rounded-2xl border p-1.5 nest-r-16 nest-b-1 nest-p-1.5",
-              "border-slate-200/70 bg-white/95 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl",
-              "dark:border-white/[0.08] dark:bg-zinc-900/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.03)]"
+              "vs-pop absolute left-0 top-full z-50 mt-2 w-56 origin-top-left rounded-2xl p-1.5"
             )}
           >
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full items-center gap-2.5 rounded-nested-12 px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-2.5 rounded-nested-12 px-3 py-2.5 text-left text-sm font-medium text-body transition-colors hover:bg-(--vs-fill-hover)"
             >
-              <Upload className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+              <Upload className="h-4 w-4 text-subtle" />
               Upload video
             </button>
             <button
@@ -212,9 +211,9 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                 setLibraryModalOpen(true);
               }}
               disabled={library.length === 0}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-body transition-colors hover:bg-(--vs-fill-hover) disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Folder className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+              <Folder className="h-4 w-4 text-subtle" />
               Your generated videos
             </button>
 
@@ -243,7 +242,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-[60] flex items-center justify-center p-4 vs-scrim"
                 onClick={() => setLibraryModalOpen(false)}
               >
                 <motion.div
@@ -251,16 +250,16 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: 8 }}
                   transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900"
+                  className="w-full max-w-2xl overflow-hidden vs-pop rounded-3xl"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/[0.08]">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">Choose a video</h2>
+                  <div className="flex items-center justify-between border-b border-(--vs-line) px-5 py-4">
+                    <h2 className="text-base font-bold text-heading">Choose a video</h2>
                     <button
                       type="button"
                       onClick={() => setLibraryModalOpen(false)}
                       aria-label="Close"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 dark:text-slate-500 dark:hover:bg-white/[0.06]"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-(--vs-fill-hover)"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -289,7 +288,7 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                               className="h-full w-full object-cover"
                             />
                             {item.durationSeconds != null && (
-                              <span className="pointer-events-none absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                              <span className="pointer-events-none absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                                 <Clock className="h-2.5 w-2.5" /> {formatClipDuration(item.durationSeconds)}
                               </span>
                             )}

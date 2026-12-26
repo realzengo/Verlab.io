@@ -41,37 +41,37 @@ export function ConfirmDialog({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim" onClick={onClose}>
       <div
-        className="relative w-full max-w-sm rounded-2xl bg-surface p-6 text-center shadow-card-hover"
+        className="vs-pop vs-pop-in relative w-full max-w-sm rounded-3xl p-6 text-center"
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 text-body hover:text-heading"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors hover:bg-(--vs-line)"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
         <div
           className={cn(
-            "mx-auto flex h-14 w-14 items-center justify-center rounded-full",
-            danger ? "bg-danger" : "bg-btn-primary"
+            "mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-2xl",
+            danger ? "bg-danger" : "vs-btn rounded-2xl!"
           )}
         >
           <Icon className="h-6 w-6 text-white" />
         </div>
 
-        <h2 className="mt-4 text-lg font-semibold text-heading">{title}</h2>
-        <p className="mt-2 text-sm text-body">{description}</p>
+        <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-heading">{title}</h2>
+        <p className="mt-2 text-sm leading-5 text-subtle">{description}</p>
 
-        <div className="mt-6 flex gap-3 border-t border-hairline pt-5">
+        <div className="mt-6 flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-full border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-body hover:bg-app"
+            className="vs-btn-glass h-11 flex-1 rounded-xl px-4 text-sm"
           >
             {cancelLabel}
           </button>
@@ -82,8 +82,8 @@ export function ConfirmDialog({
               onClose();
             }}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-white",
-              danger ? "bg-danger hover:bg-danger/90" : "bg-btn-primary hover:bg-btn-primary-hover"
+              "h-11 flex-1 rounded-[12px] px-4 text-sm font-semibold text-white",
+              danger ? "flex items-center justify-center gap-1.5 bg-[#e5264b] transition-colors hover:bg-[#cf1f41]" : "vs-btn"
             )}
           >
             {danger && <Trash2 className="h-4 w-4" />}

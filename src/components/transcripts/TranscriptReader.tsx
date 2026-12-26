@@ -42,7 +42,7 @@ const VIEW_MODES: { value: ViewMode; label: string }[] = [
 ];
 
 const PILL_BUTTON =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-[13px] font-medium text-heading outline-none transition-colors hover:bg-(--app-fill) focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50 dark:bg-transparent";
+  "inline-flex h-9 items-center gap-1.5 rounded-full vs-edge px-4 text-[13px] font-medium text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
 
 // Timestamps come as "m:ss" or "h:mm:ss" -- convert to seconds for video.currentTime.
 function timestampToSeconds(timestamp: string): number {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ComposerResizeHandle, useComposerSize } from "@/components/features/ComposerResize";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import {
   AlignLeft,
@@ -37,7 +38,7 @@ import {
   TRAY_PANEL,
   SHEET_BUTTON,
 } from "@/components/ui/PillDropdown";
-import { COMPOSER_RIM, COMPOSER_SHEET, COMPOSER_TRAY, COMPOSER_TRAY_RULE, SubmitHint } from "@/components/ui/ComposerKit";
+import { Title3D } from "@/components/studio/Title3D";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CreditCost } from "@/components/ui/CreditCost";
@@ -271,7 +272,7 @@ function PendingGenerationTile({
 
   return (
     <div
-      className="relative block w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900"
+      className="relative block w-full overflow-hidden rounded-2xl border border-(--vs-line) bg-(--vs-fill)"
       style={fill ? { height: "100%" } : { aspectRatio: `${w} / ${h}` }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800" />
@@ -283,7 +284,7 @@ function PendingGenerationTile({
           <div className="absolute inset-0 rounded-full animate-render-orb" />
         </div>
         <div className="flex flex-col items-center gap-1">
-          <span className="flex text-[11px] font-medium tracking-tight text-slate-400 dark:text-slate-500">
+          <span className="flex text-[11px] font-medium tracking-tight text-subtle">
             {"Generating".split("").map((letter, index) => (
               <span key={index} className="inline-block animate-generating-letter" style={{ animationDelay: `${index * 0.08}s` }}>
                 {letter}
@@ -297,9 +298,38 @@ function PendingGenerationTile({
   );
 }
 
+/** Three pictures fanned out: what the page makes. */
+// What the empty page shows: five finished pictures, fanned out like a hand of cards.
+const FAN = [
+  { src: "/clone-presets/kai.jpg", className: "-rotate-[14deg] translate-y-7 -mr-9" },
+  { src: "/images/models/kling-3.jpg", className: "-rotate-[7deg] translate-y-2 -mr-8 z-10" },
+  { src: "/clone-presets/hana.jpg", className: "z-20 scale-[1.12]" },
+  { src: "/images/models/sora-2.jpg", className: "rotate-[7deg] translate-y-2 -ml-8 z-10" },
+  { src: "/clone-presets/sofia.jpg", className: "rotate-[14deg] translate-y-7 -ml-9" },
+];
+
+function EmptyCollage() {
+  return (
+    <div aria-hidden="true" className="group/fan flex items-center justify-center px-6 pb-4 pt-8">
+      {FAN.map((card) => (
+        // eslint-disable-next-line @next/next/no-img-element -- static art
+        <img
+          key={card.src}
+          src={card.src}
+          alt=""
+          className={cn(
+            "relative aspect-[3/4] w-[clamp(84px,11vw,168px)] rounded-[22px] bg-(--vs-grey) object-cover shadow-[0_24px_48px_-18px_rgba(0,0,0,0.45)] ring-4 ring-(--app-canvas) transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-2",
+            card.className,
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
 function HistoryGridSkeleton() {
   return (
-    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
       {Array.from({ length: 12 }).map((_, index) => (
         <Skeleton key={index} className="aspect-square rounded-2xl" />
       ))}
@@ -411,7 +441,7 @@ function HistoryTile({
   return (
     <div
       className={cn(
-        "group relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950",
+        "group relative w-full overflow-hidden rounded-2xl border border-(--vs-line) bg-(--vs-panel) shadow-sm transition-shadow hover:shadow-md",
         className
       )}
       style={style && naturalAspect ? { ...style, aspectRatio: String(naturalAspect) } : style}
@@ -444,11 +474,11 @@ function HistoryTile({
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/50" />
 
         <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-          <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
             <Sparkles className="h-3 w-3 shrink-0" />
             {item.model}
           </span>
-          <span className="whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/80 backdrop-blur-md">
+          <span className="whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/80">
             {formatRelativeTime(item.created_at)}
           </span>
         </div>
@@ -462,7 +492,7 @@ function HistoryTile({
             }}
             disabled={busyAction !== null}
             aria-label="Download"
-            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-nested-12 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80 disabled:opacity-60"
+            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-nested-12 bg-black/60 text-white transition-colors hover:bg-black/80 disabled:opacity-60"
           >
             {busyAction === "download" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
           </button>
@@ -475,7 +505,7 @@ function HistoryTile({
               setTimeout(() => setCopied(false), 1500);
             }}
             aria-label="Copy prompt"
-            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80"
+            className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl bg-black/60 text-white transition-colors hover:bg-black/80"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Clipboard className="h-3.5 w-3.5" />}
           </button>
@@ -486,7 +516,7 @@ function HistoryTile({
             aria-label="More options"
             aria-expanded={menuOpen}
             className={cn(
-              "pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80",
+              "pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl bg-black/60 text-white transition-colors hover:bg-black/80",
               menuOpen && "bg-black/80"
             )}
           >
@@ -504,7 +534,7 @@ function HistoryTile({
                 void runAction("remix", onRemix);
               }}
               disabled={busyAction !== null}
-              className="pointer-events-auto flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20 disabled:opacity-60"
+              className="pointer-events-auto flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20 disabled:opacity-60"
             >
               {busyAction === "remix" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
               Remix
@@ -516,7 +546,7 @@ function HistoryTile({
                 void runAction("animate", onAnimate);
               }}
               disabled={busyAction !== null}
-              className="pointer-events-auto flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20 disabled:opacity-60"
+              className="pointer-events-auto flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20 disabled:opacity-60"
             >
               {busyAction === "animate" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Video className="h-3.5 w-3.5" />}
               Animate
@@ -537,7 +567,7 @@ function HistoryTile({
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
                 style={{ top: menuPos.top, left: menuPos.left, width: HISTORY_MENU_WIDTH }}
-                className="fixed z-[110] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/95 py-1.5 shadow-2xl backdrop-blur-xl"
+                className="fixed z-[110] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/95 py-1.5 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
@@ -646,7 +676,7 @@ function RefPreviewThumbnail({ src, onRemove, size = "h-16 w-16" }: { src: strin
       onMouseLeave={() => setHovering(false)}
       onMouseMove={handleMouseMove}
     >
-      <div className={cn("overflow-hidden rounded-xl border border-slate-200 shadow-sm dark:border-white/[0.1]", size)}>
+      <div className={cn("overflow-hidden rounded-xl border border-(--vs-line) shadow-sm", size)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, not a static asset */}
         <img src={src} alt="Reference" className="h-full w-full object-cover" />
       </div>
@@ -657,7 +687,7 @@ function RefPreviewThumbnail({ src, onRemove, size = "h-16 w-16" }: { src: strin
           onRemove();
         }}
         aria-label="Remove reference image"
-        className="absolute -right-1.5 -top-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 hover:text-slate-800 dark:border-white/[0.12] dark:bg-zinc-800 dark:text-slate-400 dark:hover:text-slate-200"
+        className="absolute -right-1.5 -top-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-(--vs-line) bg-white text-subtle opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 hover:text-heading dark:bg-zinc-800"
       >
         <X className="h-2.5 w-2.5" />
       </button>
@@ -692,6 +722,7 @@ function RefPreviewThumbnail({ src, onRemove, size = "h-16 w-16" }: { src: strin
 
 export function ImageGenerator() {
   const router = useRouter();
+  const [composerSize, setComposerSize] = useComposerSize();
   const [prompt, setPrompt] = useState("");
   const [selectedModel, setSelectedModel] = useState("Nano Banana 2");
 
@@ -1309,18 +1340,16 @@ export function ImageGenerator() {
           inside this stacking context and can no longer paint (and blur)
           above the sidebar, which sits in the page's root stacking context. */}
       <div className="relative isolate">
-      <div className="relative w-full px-0 pt-8 pb-20 sm:px-6 sm:pt-12">
-        <div className="mx-auto w-full max-w-4xl md:max-w-[960px]">
-        <div>
-          <h1 className="bg-gradient-to-br from-heading via-heading to-primary bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-            AI Image Generator
-          </h1>
-          <p className="mt-2 text-xs font-medium tracking-wide text-body/60 sm:text-sm">Generate stunning images by AI.</p>
+      <div className="relative w-full pt-4 pb-20 md:pt-0 md:pb-56">
+        <div className="w-full">
+        <div className="md:hidden">
+          <h1 className="vs-title text-3xl text-heading">AI Image Generator</h1>
+          <p className="mt-1 text-sm text-subtle">Generate stunning images by AI.</p>
         </div>
 
         {/* ---------------- Mobile layout (< md) ---------------- */}
         <div className="mt-6 md:hidden">
-          <div className="flex rounded-full bg-slate-100 p-1 dark:bg-zinc-900">
+          <div className="flex rounded-xl bg-(--vs-fill) p-1">
             <button
               type="button"
               onClick={() => setActiveTab("generate")}
@@ -1330,12 +1359,12 @@ export function ImageGenerator() {
                 <motion.span
                   layoutId={`${activeTabPillId}-active`}
                   transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-zinc-800"
+                  className="absolute inset-0 rounded-[9px] bg-white shadow-sm dark:bg-white/12"
                 />
               )}
               <span
                 className={`relative z-10 transition-colors ${
-                  activeTab === "generate" ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"
+                  activeTab === "generate" ? "text-heading" : "text-subtle"
                 }`}
               >
                 Generate
@@ -1350,12 +1379,12 @@ export function ImageGenerator() {
                 <motion.span
                   layoutId={`${activeTabPillId}-active`}
                   transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                  className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-zinc-800"
+                  className="absolute inset-0 rounded-[9px] bg-white shadow-sm dark:bg-white/12"
                 />
               )}
               <span
                 className={`relative z-10 transition-colors ${
-                  activeTab === "history" ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"
+                  activeTab === "history" ? "text-heading" : "text-subtle"
                 }`}
               >
                 History
@@ -1365,19 +1394,19 @@ export function ImageGenerator() {
 
           {activeTab === "generate" ? (
             <div className="mt-6 flex flex-col gap-4 pb-36">
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950 nest-r-24 nest-b-1 nest-p-5">
-                <h2 className="text-xs font-semibold tracking-wide text-slate-500">PROMPT</h2>
+              <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5 nest-r-24 nest-b-1 nest-p-5">
+                <h2 className="text-xs font-medium text-subtle">Prompt</h2>
                 <textarea
                   value={prompt}
                   onChange={(event) => setPrompt(event.target.value)}
                   placeholder="Describe the image you want to generate..."
                   maxLength={PROMPT_MAX}
-                  className="mt-3 min-h-[140px] w-full resize-none rounded-nested-16 bg-slate-100 p-4 font-normal text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 dark:bg-zinc-900 dark:text-white"
+                  className="mt-3 min-h-[140px] w-full resize-none rounded-nested-16 bg-(--vs-fill) p-4 font-normal text-heading outline-none placeholder:font-normal placeholder:text-subtle"
                 />
               </section>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-                <h2 className="text-xs font-semibold tracking-wide text-slate-500">REFERENCE IMAGES</h2>
+              <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5">
+                <h2 className="text-xs font-medium text-subtle">Reference images</h2>
                 <p className="mt-1 text-sm text-slate-400">
                   {refImages.length} of {MAX_REF_IMAGES} reference images added.
                 </p>
@@ -1385,21 +1414,21 @@ export function ImageGenerator() {
                   {refImages.map((file, index) => (
                     <div
                       key={`${file.name}-${file.lastModified}-${index}`}
-                      className="flex items-center gap-3 rounded-nested-16 border border-slate-200 p-3 dark:border-zinc-800 nest-r-13 nest-b-1 nest-p-3"
+                      className="flex items-center gap-3 rounded-nested-16 border border-(--vs-line) p-3 nest-r-13 nest-b-1 nest-p-3"
                     >
                       <span className="h-10 w-10 shrink-0 overflow-hidden rounded-nested-12">
                         {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, not a static asset */}
                         <img src={refImagePreviewUrls[index]} alt="" className="h-full w-full object-cover" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{file.name}</span>
+                        <span className="block truncate text-sm font-semibold text-heading">{file.name}</span>
                         <span className="block truncate text-xs text-slate-400">{formatBytes(file.size)}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => removeRefImage(index)}
                         aria-label="Remove reference image"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-900 dark:text-slate-400"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--vs-fill) text-subtle"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -1409,13 +1438,13 @@ export function ImageGenerator() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex items-center gap-3 rounded-nested-16 border border-dashed border-slate-300 p-4 text-left dark:border-zinc-700"
+                      className="flex items-center gap-3 rounded-nested-16 border border-dashed border-(--vs-line) p-4 text-left"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-zinc-900">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--vs-fill)">
                         <Upload className="h-4 w-4 text-slate-500" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-slate-900 dark:text-white">Add reference image</span>
+                        <span className="block text-sm font-semibold text-heading">Add reference image</span>
                         <span className="block text-xs text-slate-400">PNG, JPG, WebP, or GIF</span>
                       </span>
                     </button>
@@ -1423,8 +1452,8 @@ export function ImageGenerator() {
                 </div>
               </section>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-                <h2 className="text-xs font-semibold tracking-wide text-slate-500">MODEL</h2>
+              <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5">
+                <h2 className="text-xs font-medium text-subtle">Model</h2>
                 <div className="mt-3 flex flex-col gap-2 nest-r-24 nest-b-1 nest-p-5">
                   {MODEL_OPTIONS.map((option) => {
                     const selected = option.value === selectedModel;
@@ -1435,8 +1464,8 @@ export function ImageGenerator() {
                         onClick={() => setSelectedModel(option.value)}
                         className={`flex items-center gap-3 rounded-nested-16 border p-3 text-left transition-colors ${
                           selected
-                            ? "border-blue-400 bg-blue-50 dark:border-blue-500/50 dark:bg-blue-500/10"
-                            : "border-transparent bg-slate-50 dark:bg-zinc-900"
+                            ? "border-primary/60 bg-primary/10"
+                            : "border-transparent bg-(--vs-fill)"
                         }`}
                       >
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white shadow-sm dark:bg-zinc-800">
@@ -1449,7 +1478,7 @@ export function ImageGenerator() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span
-                            className={`block text-sm font-semibold ${selected ? "text-blue-600 dark:text-blue-400" : "text-slate-900 dark:text-white"}`}
+                            className={`block text-sm font-semibold ${selected ? "text-primary" : "text-heading"}`}
                           >
                             {option.label}
                           </span>
@@ -1457,7 +1486,7 @@ export function ImageGenerator() {
                             {option.description}
                           </span>
                         </span>
-                        {selected && <Check className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />}
+                        {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
                       </button>
                     );
                   })}
@@ -1465,8 +1494,8 @@ export function ImageGenerator() {
               </section>
 
               {QUALITY_LADDER_MODELS.has(selectedModel) && (
-                <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-                  <h2 className="text-xs font-semibold tracking-wide text-slate-500">QUALITY</h2>
+                <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5">
+                  <h2 className="text-xs font-medium text-subtle">Quality</h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {QUALITY_OPTIONS.map((option) => {
                       const selected = option.value === quality;
@@ -1477,8 +1506,8 @@ export function ImageGenerator() {
                           onClick={() => setQuality(option.value)}
                           className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                             selected
-                              ? "border border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-500/10 dark:text-blue-400"
-                              : "border border-transparent bg-slate-100 text-slate-700 dark:bg-zinc-900 dark:text-slate-300"
+                              ? "border border-primary/60 bg-primary/10 text-primary"
+                              : "border border-transparent bg-(--vs-fill) text-body"
                           }`}
                         >
                           {option.label}
@@ -1489,8 +1518,8 @@ export function ImageGenerator() {
                 </section>
               )}
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-                <h2 className="text-xs font-semibold tracking-wide text-slate-500">ASPECT RATIO</h2>
+              <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5">
+                <h2 className="text-xs font-medium text-subtle">Aspect ratio</h2>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {ASPECT_RATIOS.map((ratio) => {
                     const selected = ratio === aspectRatio;
@@ -1501,8 +1530,8 @@ export function ImageGenerator() {
                         onClick={() => setAspectRatio(ratio)}
                         className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
                           selected
-                            ? "border border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-500/10 dark:text-blue-400"
-                            : "border border-transparent bg-slate-100 text-slate-700 dark:bg-zinc-900 dark:text-slate-300"
+                            ? "border border-primary/60 bg-primary/10 text-primary"
+                            : "border border-transparent bg-(--vs-fill) text-body"
                         }`}
                       >
                         <RatioIcon ratio={ratio} />
@@ -1513,8 +1542,8 @@ export function ImageGenerator() {
                 </div>
               </section>
 
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-                <h2 className="text-xs font-semibold tracking-wide text-slate-500">OUTPUTS</h2>
+              <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5">
+                <h2 className="text-xs font-medium text-subtle">Outputs</h2>
                 <p className="mt-1 text-sm text-slate-400">Generate multiple variations from the same prompt in one run.</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {[1, 2, 3, 4].map((count) => {
@@ -1526,8 +1555,8 @@ export function ImageGenerator() {
                         onClick={() => setOutputs(count)}
                         className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${
                           selected
-                            ? "border border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-500/10 dark:text-blue-400"
-                            : "border border-transparent bg-slate-100 text-slate-700 dark:bg-zinc-900 dark:text-slate-300"
+                            ? "border border-primary/60 bg-primary/10 text-primary"
+                            : "border border-transparent bg-(--vs-fill) text-body"
                         }`}
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -1539,8 +1568,8 @@ export function ImageGenerator() {
               </section>
 
               {RESOLUTION_MODELS.has(selectedModel) && (
-                <section className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950 nest-r-24 nest-b-1 nest-p-5">
-                  <h2 className="text-xs font-semibold tracking-wide text-slate-500">RESOLUTION</h2>
+                <section className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-5 nest-r-24 nest-b-1 nest-p-5">
+                  <h2 className="text-xs font-medium text-subtle">Resolution</h2>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {RESOLUTIONS.map((value) => {
                       const selected = value === resolution;
@@ -1551,8 +1580,8 @@ export function ImageGenerator() {
                           onClick={() => setResolution(value)}
                           className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                             selected
-                              ? "border border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-500/10 dark:text-blue-400"
-                              : "border border-transparent bg-slate-100 text-slate-700 dark:bg-zinc-900 dark:text-slate-300"
+                              ? "border border-primary/60 bg-primary/10 text-primary"
+                              : "border border-transparent bg-(--vs-fill) text-body"
                           }`}
                         >
                           {value}
@@ -1561,13 +1590,13 @@ export function ImageGenerator() {
                     })}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between rounded-nested-16 bg-slate-50 p-3 dark:bg-white/[0.04]">
+                  <div className="mt-4 flex items-center justify-between rounded-nested-16 bg-(--vs-fill) p-3">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-900/[0.04] dark:bg-zinc-800 dark:ring-white/[0.06]">
-                        <Search className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+                        <Search className="h-3.5 w-3.5 text-subtle" />
                       </span>
                       <div>
-                        <p className="text-sm font-medium text-slate-900 dark:text-white">Web Search</p>
+                        <p className="text-sm font-medium text-heading">Web Search</p>
                         <p className="text-xs text-slate-500">Coming soon</p>
                       </div>
                     </div>
@@ -1609,7 +1638,7 @@ export function ImageGenerator() {
                           createdAt: new Date().toISOString(),
                         })
                       }
-                      className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-inset ring-slate-200 dark:bg-zinc-950 dark:ring-surface"
+                      className="overflow-hidden rounded-2xl bg-(--vs-panel) shadow-sm ring-1 ring-inset ring-slate-200 dark:ring-surface"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- generated images arrive as data URLs, not static assets */}
                       <img src={src} alt={`Generated image ${index + 1}`} draggable={false} className="h-full w-full object-cover" />
@@ -1625,7 +1654,7 @@ export function ImageGenerator() {
               ) : historyError ? (
                 <p className="mt-4 text-center text-sm font-medium text-red-500">{historyError}</p>
               ) : !history || history.filter((item) => item.status === "completed").length === 0 ? (
-                <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-2xl bg-slate-50 text-slate-400 dark:bg-zinc-900/50">
+                <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-2xl bg-(--vs-fill) text-slate-400">
                   <ImageIcon className="h-8 w-8" />
                   <p className="text-sm font-medium">Nothing Here!</p>
                 </div>
@@ -1637,9 +1666,9 @@ export function ImageGenerator() {
                       type="button"
                       disabled={loadingPreviewId === item.id}
                       onClick={() => openHistoryPreview(item)}
-                      className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left dark:border-zinc-800 dark:bg-zinc-950 nest-r-16 nest-b-1 nest-p-3"
+                      className="flex items-center gap-3 rounded-2xl border border-(--vs-line) bg-(--vs-panel) p-3 text-left nest-r-16 nest-b-1 nest-p-3"
                     >
-                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-nested-12 bg-slate-100 dark:bg-zinc-900">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-nested-12 bg-(--vs-fill)">
                         {/* eslint-disable-next-line @next/next/no-img-element -- lazily-resized thumbnail served by /api/library/image, not a static asset */}
                         <img
                           src={`/api/library/image/${item.id}/0?w=112`}
@@ -1656,7 +1685,7 @@ export function ImageGenerator() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-medium text-slate-900 dark:text-white">{item.prompt}</p>
+                        <p className="line-clamp-2 text-sm font-medium text-heading">{item.prompt}</p>
                         <p className="mt-0.5 text-xs text-slate-400">
                           {item.model} · {formatDate(item.created_at)}
                         </p>
@@ -1680,7 +1709,7 @@ export function ImageGenerator() {
                     <>
                       <Sparkles className="h-4 w-4" />
                       {outputs}
-                      <CreditCost amount={estimatedCost} className="text-blue-200/80" />
+                      <CreditCost amount={estimatedCost} className="opacity-80" />
                     </>
                   }
                 />
@@ -1689,11 +1718,19 @@ export function ImageGenerator() {
           )}
         </div>
 
-        {/* ---------------- Desktop layout (>= md) ---------------- */}
-        <div className="hidden md:block">
-          <div className="relative z-20 mt-8">
-            <div className={COMPOSER_RIM}>
-              <div className={cn(COMPOSER_SHEET, "px-5 pt-4 pb-3")}>
+        </div>
+
+        {/* The composer floats over the gallery's foot. */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden bg-gradient-to-t from-(--app-canvas)/80 to-transparent px-5 pb-6 pt-16 md:block">
+          <div className="pointer-events-auto mx-auto w-full" style={{ maxWidth: composerSize.width }}>
+            {(error || promptHint) && (
+              <p role={error ? "alert" : "status"} className={cn("vs-pop mx-auto mb-3 w-fit rounded-xl px-3.5 py-2 text-[13px] font-medium", error ? "text-red-500" : "text-heading")}>
+                {error || "Describe the image first"}
+              </p>
+            )}
+            <div className="vs-composer relative flex items-stretch gap-3 rounded-[24px] p-3">
+              <ComposerResizeHandle size={composerSize} onResize={setComposerSize} />
+              <div className="min-w-0 flex-1">
                 {referenceImageStrip}
                 <textarea
                   ref={promptRef}
@@ -1711,31 +1748,18 @@ export function ImageGenerator() {
                   placeholder="Describe the image you want to create"
                   aria-label="Prompt"
                   maxLength={PROMPT_MAX}
-                  className="block min-h-[112px] w-full resize-none bg-transparent text-[15px] leading-6 text-heading outline-none placeholder:text-[#9AA0AB] dark:placeholder:text-zinc-500"
+                  style={{ height: composerSize.height }}
+                  className="block px-2 pt-1.5 w-full resize-none bg-transparent text-[15px] leading-6 text-heading outline-none placeholder:text-[#9AA0AB] dark:placeholder:text-zinc-500"
                 />
-
-                <div className="mt-2 flex items-center gap-3">
-                  {refImageToolbarButton}
-                  <div className="ml-auto flex items-center gap-3 nest-r-21 nest-b-1 nest-p-5">
-                    <SubmitHint hint={promptHint ? "Describe the image first" : null} />
-                    <PlasticButton
-                      text="Generate"
-                      onClick={submitPrompt}
-                      trailing={<CreditCost amount={estimatedCost} className="text-blue-200/80" />}
-                      className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className={COMPOSER_TRAY}>
-                <PillDropdown variant="tray" value={selectedModel} options={MODEL_OPTIONS} onChange={setSelectedModel} />
-                <span aria-hidden="true" className={COMPOSER_TRAY_RULE} />
-                <PillDropdown variant="tray" value={aspectRatio} options={ASPECT_RATIO_OPTIONS} onChange={setAspectRatio} />
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                {refImageToolbarButton}
+                <PillDropdown openUp variant="tray" value={selectedModel} options={MODEL_OPTIONS} onChange={setSelectedModel} />
+                <PillDropdown openUp variant="tray" value={aspectRatio} options={ASPECT_RATIO_OPTIONS} onChange={setAspectRatio} />
                 {QUALITY_LADDER_MODELS.has(selectedModel) && (
-                  <PillDropdown variant="tray" value={quality} options={QUALITY_OPTIONS} onChange={setQuality} labelPrefix="Quality" />
+                  <PillDropdown openUp variant="tray" value={quality} options={QUALITY_OPTIONS} onChange={setQuality} labelPrefix="Quality" />
                 )}
                 <PillDropdown
+                  openUp
                   variant="tray"
                   value={String(outputs)}
                   options={OUTPUT_OPTIONS}
@@ -1762,11 +1786,11 @@ export function ImageGenerator() {
                     <AnimatePresence>
                       {isSettingsOpen && (
                         <motion.div
-                          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                          initial={{ opacity: 0, y: 6, scale: 0.97 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.98 }}
                           transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                          className={cn("absolute top-full left-0 z-50 mt-2 w-72 origin-top-left rounded-2xl p-3", TRAY_PANEL)}
+                          className={cn("absolute bottom-full left-0 z-50 mb-2 w-72 origin-bottom-left rounded-2xl p-3", TRAY_PANEL)}
                         >
                           <p className="mb-2 text-xs font-medium text-subtle">Resolution</p>
                           <div className="flex gap-1 rounded-[10px] bg-[var(--app-fill)] p-1">
@@ -1788,7 +1812,7 @@ export function ImageGenerator() {
                             ))}
                           </div>
 
-                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EEF0F2] pt-3 dark:border-white/[0.06]">
+                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-(--vs-line-soft) pt-3">
                             <div className="flex items-center gap-2.5">
                               <Search className="h-4 w-4 shrink-0 text-subtle" />
                               <div>
@@ -1817,22 +1841,27 @@ export function ImageGenerator() {
                   </div>
                 )}
               </div>
+              </div>
+              <button
+                type="button"
+                onClick={submitPrompt}
+                className="vs-generate flex w-[124px] shrink-0 flex-col items-center justify-center gap-1 self-stretch rounded-[18px]! text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-(--vs-panel)"
+              >
+                Generate
+                <span className="inline-flex items-center gap-1 text-[13px] font-medium text-white/80">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {estimatedCost}
+                </span>
+              </button>
             </div>
           </div>
-
-          {error && (
-            <p className="mt-4 text-sm font-medium text-red-500" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
         </div>
 
-        <div className="hidden md:block mt-12">
+        <div className="hidden md:block">
           {pendingCount > 0 || (history && history.length > 0) ? (
-            <div className="mt-10">
+            <div className="pt-3">
               <div className="mb-4 flex w-full items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-500">Recent Generations</h2>
+                <h1 className="vs-title text-[28px] leading-9 text-heading">AI Image Generator</h1>
 
                 <div ref={filterMenuRef} className="relative">
                   <button
@@ -1840,17 +1869,17 @@ export function ImageGenerator() {
                     onClick={() => setIsFilterOpen((prev) => !prev)}
                     aria-label="Gallery settings & filters"
                     aria-expanded={isFilterOpen}
-                    className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-transparent bg-zinc-100 transition-all hover:border-slate-200 dark:bg-zinc-900 dark:hover:border-zinc-700"
+                    className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-(--vs-line-soft) bg-(--vs-fill) transition-colors hover:bg-(--vs-fill-hover)"
                   >
                     <SlidersHorizontal className="h-4 w-4 text-slate-600 dark:text-zinc-400" />
                   </button>
 
                   {isFilterOpen && (
-                    <div className="absolute right-0 top-12 z-50 flex w-72 flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-[#1C1C1E]">
+                    <div className="vs-pop vs-pop-in absolute right-0 top-11 z-50 flex w-72 flex-col gap-6 p-5">
                       <div>
-                        <h3 className="mb-3 text-sm font-medium text-slate-900 dark:text-zinc-100">Filter by</h3>
+                        <h3 className="mb-3 text-sm font-medium text-heading">Filter by</h3>
                         <div className="flex flex-col gap-2.5">
-                          <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-600 select-none dark:text-zinc-300 nest-r-16 nest-b-1 nest-p-5">
+                          <label className="flex cursor-pointer items-center gap-3 text-sm text-body select-none nest-r-16 nest-b-1 nest-p-5">
                             <input
                               type="checkbox"
                               checked={filterGenerations}
@@ -1860,15 +1889,15 @@ export function ImageGenerator() {
                             <span
                               className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-nested-6 border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-zinc-400 dark:peer-focus-visible:ring-offset-[#1C1C1E] ${
                                 filterGenerations
-                                  ? "border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
-                                  : "border-slate-300 bg-white dark:border-zinc-600 dark:bg-transparent"
+                                  ? "border-primary bg-primary"
+                                  : "border-(--vs-line) bg-white dark:bg-transparent"
                               }`}
                             >
-                              {filterGenerations && <Check className="h-3 w-3 text-white dark:text-zinc-900" strokeWidth={3} />}
+                              {filterGenerations && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                             </span>
                             Generations
                           </label>
-                          <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-600 select-none dark:text-zinc-300">
+                          <label className="flex cursor-pointer items-center gap-3 text-sm text-body select-none">
                             <input
                               type="checkbox"
                               checked={filterUpscales}
@@ -1878,15 +1907,15 @@ export function ImageGenerator() {
                             <span
                               className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-zinc-400 dark:peer-focus-visible:ring-offset-[#1C1C1E] ${
                                 filterUpscales
-                                  ? "border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
-                                  : "border-slate-300 bg-white dark:border-zinc-600 dark:bg-transparent"
+                                  ? "border-primary bg-primary"
+                                  : "border-(--vs-line) bg-white dark:bg-transparent"
                               }`}
                             >
-                              {filterUpscales && <Check className="h-3 w-3 text-white dark:text-zinc-900" strokeWidth={3} />}
+                              {filterUpscales && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                             </span>
                             Upscales
                           </label>
-                          <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-600 select-none dark:text-zinc-300 nest-r-16 nest-b-1 nest-p-5">
+                          <label className="flex cursor-pointer items-center gap-3 text-sm text-body select-none nest-r-16 nest-b-1 nest-p-5">
                             <input
                               type="checkbox"
                               checked={filterUploads}
@@ -1896,11 +1925,11 @@ export function ImageGenerator() {
                             <span
                               className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-nested-6 border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-zinc-400 dark:peer-focus-visible:ring-offset-[#1C1C1E] ${
                                 filterUploads
-                                  ? "border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
-                                  : "border-slate-300 bg-white dark:border-zinc-600 dark:bg-transparent"
+                                  ? "border-primary bg-primary"
+                                  : "border-(--vs-line) bg-white dark:bg-transparent"
                               }`}
                             >
-                              {filterUploads && <Check className="h-3 w-3 text-white dark:text-zinc-900" strokeWidth={3} />}
+                              {filterUploads && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                             </span>
                             Uploads
                           </label>
@@ -1908,16 +1937,16 @@ export function ImageGenerator() {
                       </div>
 
                       <div>
-                        <h3 className="mb-3 text-sm font-medium text-slate-900 dark:text-zinc-100">Layout</h3>
+                        <h3 className="mb-3 text-sm font-medium text-heading">Layout</h3>
 
-                        <div className="mb-4 flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#2C2C2E]">
+                        <div className="mb-4 flex gap-1 rounded-xl bg-(--vs-fill) p-1">
                           <button
                             type="button"
                             onClick={() => setGalleryLayout("Grid")}
                             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors ${
                               galleryLayout === "Grid"
-                                ? "bg-white text-slate-900 shadow-sm dark:bg-[#4A4A4C] dark:text-white"
-                                : "text-slate-500 dark:text-zinc-400"
+                                ? "bg-white text-heading shadow-sm dark:bg-white/12"
+                                : "text-subtle"
                             }`}
                           >
                             <LayoutGrid className="h-3.5 w-3.5" />
@@ -1928,8 +1957,8 @@ export function ImageGenerator() {
                             onClick={() => setGalleryLayout("Mosaic")}
                             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors ${
                               galleryLayout === "Mosaic"
-                                ? "bg-white text-slate-900 shadow-sm dark:bg-[#4A4A4C] dark:text-white"
-                                : "text-slate-500 dark:text-zinc-400"
+                                ? "bg-white text-heading shadow-sm dark:bg-white/12"
+                                : "text-subtle"
                             }`}
                           >
                             <GalleryVerticalEnd className="h-3.5 w-3.5" />
@@ -1945,7 +1974,7 @@ export function ImageGenerator() {
                             max={100}
                             value={galleryZoom}
                             onChange={(event) => setGalleryZoom(Number(event.target.value))}
-                            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-white dark:bg-zinc-700"
+                            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-primary dark:bg-zinc-700"
                           />
                           <Plus className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         </div>
@@ -1956,9 +1985,9 @@ export function ImageGenerator() {
               </div>
 
               {galleryLayout === "Mosaic" ? (
-                <div className="flex w-full gap-4">
+                <div className="flex w-full gap-2">
                   {mosaicColumns.map((column, columnIndex) => (
-                    <div key={columnIndex} className="flex flex-1 flex-col gap-4">
+                    <div key={columnIndex} className="flex flex-1 flex-col gap-2">
                       {column.map((cell, cellIndex) => {
                         if (cell.kind === "pending") {
                           return (
@@ -1992,7 +2021,7 @@ export function ImageGenerator() {
                   ))}
                 </div>
               ) : (
-                <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+                <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                   {Array.from({ length: pendingCount }).map((_, index) => (
                     <div key={`pending-${index}`} className="aspect-square overflow-hidden rounded-2xl">
                       <PendingGenerationTile aspectRatio="1:1" fill elapsedSeconds={pendingElapsedSeconds} />
@@ -2028,9 +2057,12 @@ export function ImageGenerator() {
               <HistoryGridSkeleton />
             </div>
           ) : (
-            <div className="mt-6 flex h-48 flex-col items-center justify-center gap-2 rounded-2xl bg-slate-50 text-slate-400 dark:bg-zinc-900/50">
-              <ImageIcon className="h-8 w-8" />
-              <p className="text-sm font-medium">Nothing Here!</p>
+            <div className="flex min-h-[calc(100dvh-var(--app-nav-h)-250px)] flex-col items-center justify-center text-center">
+              <EmptyCollage />
+              <h1 className="mt-10 flex justify-center">
+                <Title3D name="image-generator" text="AI Image Generator" className="w-[min(86vw,820px)]" />
+              </h1>
+              <p className="mt-5 text-base text-subtle">Generate stunning images by AI.</p>
             </div>
           )}
         </div>
@@ -2086,7 +2118,7 @@ export function ImageGenerator() {
 
                     {/* Floating dark-glass action bar, bottom-center */}
                     <div
-                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 backdrop-blur-xl nest-r-16 nest-b-1 nest-p-1.5"
+                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 nest-r-16 nest-b-1 nest-p-1.5"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <button
@@ -2146,7 +2178,7 @@ export function ImageGenerator() {
                   </div>
 
                   {/* Right-hand floating dark glass info panel (desktop only) */}
-                  <div className="hidden h-full w-[380px] shrink-0 flex-col gap-5 overflow-y-auto border-l border-white/10 bg-black/30 p-6 backdrop-blur-2xl lg:flex">
+                  <div className="hidden h-full w-[380px] shrink-0 flex-col gap-5 overflow-y-auto border-l border-white/10 bg-black/30 p-6 lg:flex">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         {previewModel && (

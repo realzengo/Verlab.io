@@ -1,22 +1,78 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, PanelLeft, Search, X } from "lucide-react";
 import { AdminPulseCard, AdminPulseDot, useAdminPulse } from "@/components/admin/AdminPulseCard";
+import { UserAvatar } from "@/components/admin/UserAvatar";
+import { VerlabMark } from "@/components/brand/VerlabMark";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { ADMIN_NAV_SECTIONS } from "@/lib/mock/nav";
 import { cn } from "@/lib/utils";
 
-const rowBase =
-  "group relative flex h-9 items-center gap-3 rounded-[10px] px-3 text-[14px] leading-none transition-colors duration-150";
+const ROW =
+  "group flex h-[33px] w-full shrink-0 items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] font-medium leading-none tracking-[-0.01em] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/50";
 
-const iconButton =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-(--admin-fill-strong) hover:text-heading";
+const ICON_BUTTON =
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-subtle outline-none transition-colors hover:bg-(--admin-side-row) hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50";
 
 function isActive(href: string, pathname: string) {
   return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+}
+
+/** The logo tile, the name and a small menu of ways out. */
+function Workspace({ onNavigate }: { onNavigate: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const leave = () => {
+    setOpen(false);
+    onNavigate();
+  };
+  return (
+    <div ref={ref} className="relative min-w-0 flex-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex h-10 max-w-full items-center gap-2.5 rounded-[11px] pl-1.5 pr-2 outline-none transition-colors hover:bg-(--admin-side-row) focus-visible:ring-2 focus-visible:ring-primary/50"
+      >
+        <VerlabMark className="h-7 w-7 shrink-0" />
+        <span className="truncate text-[15px] font-semibold tracking-[-0.02em] text-heading">Verlab Admin</span>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="admin-select-menu absolute left-0 top-[calc(100%+6px)] z-20 w-[210px] rounded-[16px] bg-(--admin-float) p-1.5 shadow-(--admin-menu-shadow)">
+          <Link href="/" onClick={leave} className={cn(ROW, "text-heading hover:bg-(--admin-fill-strong)")}>
+            <span className="flex-1">Open Verlab</span>
+            <ArrowUpRight className="h-4 w-4 text-subtle" aria-hidden="true" />
+          </Link>
+          <Link href="/admin/system" onClick={leave} className={cn(ROW, "text-heading hover:bg-(--admin-fill-strong)")}>
+            System status
+          </Link>
+          <Link href="/admin/settings" onClick={leave} className={cn(ROW, "text-heading hover:bg-(--admin-fill-strong)")}>
+            Admin settings
+          </Link>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function AdminSidebar({
@@ -24,137 +80,128 @@ export function AdminSidebar({
   onCloseMobile,
   collapsed,
   onToggleCollapsed,
+  onOpenSearch,
+  email,
 }: {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  onOpenSearch: () => void;
+  email: string;
 }) {
   const pathname = usePathname();
-  const listRef = useRef<HTMLDivElement>(null);
-  // Where the active pill sits; null until measured, so it never animates in
-  // from the top of the list on first paint.
-  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
-  const [pillMoves, setPillMoves] = useState(false);
   const pulse = useAdminPulse();
-
-  // One raised pill glides to whichever row is active, instead of each row
-  // painting its own background.
-  useLayoutEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    setPill(el ? { top: el.offsetTop, height: el.offsetHeight } : null);
-  }, [pathname, collapsed]);
-
-  useEffect(() => {
-    if (!pill || pillMoves) return;
-    const frame = requestAnimationFrame(() => setPillMoves(true));
-    return () => cancelAnimationFrame(frame);
-  }, [pill, pillMoves]);
+  const [folded, setFolded] = useState<string[]>([]);
+  const toggle = (label: string) => setFolded((now) => (now.includes(label) ? now.filter((l) => l !== label) : [...now, label]));
 
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col border-r border-hairline bg-(--admin-sidebar) transition-transform md:bg-(--admin-sidebar-desktop) duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 md:shrink-0 md:transition-[width]",
-        mobileOpen ? "translate-x-0 shadow-elevated" : "-translate-x-full",
-        collapsed ? "md:w-[72px]" : "md:w-64"
+        "fixed inset-y-2 left-2 z-50 flex w-[264px] flex-col rounded-[18px] bg-(--admin-side) shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-[transform,width] duration-200 md:sticky md:top-2 md:z-30 md:my-2 md:ml-2 md:h-[calc(100dvh-16px)] md:shrink-0 md:translate-x-0",
+        mobileOpen ? "translate-x-0" : "-translate-x-[calc(100%+16px)]",
+        collapsed ? "md:w-[60px]" : "md:w-[238px]"
       )}
     >
-      <div className={cn("flex h-[72px] shrink-0 items-center justify-between pl-5 pr-3", collapsed && "md:justify-center md:px-0")}>
-        <Link href="/admin" onClick={onCloseMobile} aria-label="Admin overview" className={cn("relative block h-9 w-[134px]", collapsed && "md:hidden")}>
-          <Image src="/admin-logo.png" alt="Verlab Admin" fill className="object-contain object-left dark:hidden" sizes="134px" priority />
-          {/* Same artwork with the wordmark in white, for the dark canvas. */}
-          <Image src="/admin-logo-dark.png" alt="" fill className="hidden object-contain object-left dark:block" sizes="134px" priority />
+      <div className={cn("flex shrink-0 items-center gap-1 p-2.5", collapsed && "md:flex-col md:gap-2")}>
+        <div className={cn("flex min-w-0 flex-1", collapsed && "md:hidden")}>
+          <Workspace onNavigate={onCloseMobile} />
+        </div>
+        <Link href="/admin" aria-label="Admin overview" className={cn("hidden", collapsed && "md:block")}>
+          <VerlabMark className="h-8 w-8" />
         </Link>
-        <Link href="/admin" aria-label="Admin overview" className={cn("relative hidden h-9 w-9 overflow-hidden", collapsed && "md:block")}>
-          <Image src="/admin-logo.png" alt="" fill className="object-cover object-left" sizes="36px" />
-        </Link>
-        <button
-          type="button"
-          onClick={onToggleCollapsed}
-          aria-label="Collapse sidebar"
-          title="Collapse sidebar"
-          className={cn(iconButton, "hidden md:flex", collapsed && "md:hidden")}
-        >
-          <PanelLeftClose className="h-4 w-4" />
+        <button type="button" onClick={onToggleCollapsed} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={cn(ICON_BUTTON, "hidden md:flex")}>
+          <PanelLeft className="h-[18px] w-[18px]" />
         </button>
-        <button type="button" onClick={onCloseMobile} aria-label="Close menu" className={cn(iconButton, "md:hidden")}>
-          <X className="h-4 w-4" />
+        <button type="button" onClick={onCloseMobile} aria-label="Close menu" className={cn(ICON_BUTTON, "md:hidden")}>
+          <X className="h-[18px] w-[18px]" />
         </button>
       </div>
 
-      <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
-        <div ref={listRef} className="relative flex flex-col gap-6">
-          {pill && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "admin-nav-pill pointer-events-none absolute inset-x-0 top-0 rounded-[10px] bg-surface shadow-[0_0_0_1px_var(--color-hairline),0_1px_2px_rgba(10,10,30,0.06),0_2px_8px_-2px_rgba(10,10,30,0.06)] dark:bg-[linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.05))] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.13),inset_0_1px_0_rgba(255,255,255,0.06)]",
-                !pillMoves && "transition-none!"
-              )}
-              style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
-            />
-          )}
+      <nav aria-label="Admin" className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-5 [mask-image:linear-gradient(180deg,#000_calc(100%-24px),transparent)] [scrollbar-width:none]">
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMobile();
+            onOpenSearch();
+          }}
+          aria-label="Search the admin"
+          title={collapsed ? "Search" : undefined}
+          className={cn(ROW, "text-body hover:bg-(--admin-side-row) hover:text-heading", collapsed && "md:justify-center md:px-0")}
+        >
+          <Search className="h-[17px] w-[17px] shrink-0 text-subtle group-hover:text-heading" aria-hidden="true" />
+          <span className={cn("flex-1 text-left", collapsed && "md:hidden")}>Search</span>
+          <kbd className={cn("font-sans text-[12px] font-medium text-subtle", collapsed && "md:hidden")}>⌘K</kbd>
+        </button>
 
-          {ADMIN_NAV_SECTIONS.map((section) => (
-            <div key={section.label ?? "root"} className="flex flex-col gap-1">
+        {ADMIN_NAV_SECTIONS.map((section) => {
+          const closed = Boolean(section.label && folded.includes(section.label)) && !collapsed;
+          return (
+            <div key={section.label ?? "root"} className={cn(section.label && "mt-1.5 border-t border-hairline pt-1.5")}>
               {section.label && (
-                <p className={cn("mb-1 px-3 text-[12px] font-medium text-subtle", collapsed && "md:sr-only")}>{section.label}</p>
+                <button
+                  type="button"
+                  onClick={() => toggle(section.label!)}
+                  aria-expanded={!closed}
+                  className={cn(
+                    "flex h-8 items-center gap-1 rounded-[9px] px-2.5 text-[13px] font-medium text-subtle outline-none transition-colors hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50",
+                    collapsed && "md:hidden"
+                  )}
+                >
+                  {section.label}
+                  <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", closed && "-rotate-90")} aria-hidden="true" />
+                </button>
               )}
-              {section.items.map((item) => {
-                const active = isActive(item.href, pathname);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    aria-current={active ? "page" : undefined}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      rowBase,
-                      collapsed && "md:justify-center md:px-0",
-                      active ? "font-medium text-heading" : "text-body hover:bg-(--admin-fill) hover:text-heading"
-                    )}
-                  >
-                    <item.icon
-                      className={cn(
-                        "relative h-[18px] w-[18px] shrink-0 transition-colors",
-                        active ? "text-heading" : "text-subtle group-hover:text-body"
-                      )}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <span className={cn("relative truncate", collapsed && "md:hidden")}>{item.label}</span>
-                  </Link>
-                );
-              })}
+              <div className={cn("grid transition-[grid-template-rows] duration-200", closed ? "grid-rows-[0fr]" : "grid-rows-[1fr]")} inert={closed}>
+                <div className="flex min-h-0 flex-col gap-0.5 overflow-hidden">
+                  {section.items.map((item) => {
+                    const active = isActive(item.href, pathname);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onCloseMobile}
+                        aria-current={active ? "page" : undefined}
+                        title={collapsed ? item.label : undefined}
+                        className={cn(
+                          ROW,
+                          collapsed && "md:justify-center md:px-0",
+                          active ? "bg-(--admin-side-row) text-heading" : "text-body hover:bg-(--admin-side-row) hover:text-heading"
+                        )}
+                      >
+                        <item.icon className={cn("h-[17px] w-[17px] shrink-0 transition-colors", active ? "text-primary" : "text-subtle group-hover:text-heading")} aria-hidden="true" />
+                        <span className={cn("truncate leading-5", collapsed && "md:hidden")}>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </nav>
 
-      <div className="shrink-0 p-3">
-        {/* Expanded: how the app is doing -- problems first, then growth. */}
+      <div className={cn("flex shrink-0 flex-col gap-2 p-2.5", collapsed && "md:items-center")}>
+        {/* How the app is doing: problems first, then growth. */}
         <div className={cn(collapsed && "md:hidden")}>
           <AdminPulseCard state={pulse} onNavigate={onCloseMobile} />
-          <Link
-            href="/"
-            onClick={onCloseMobile}
-            className="group mt-1.5 flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-subtle transition-colors hover:text-heading"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-            Back to Verlab
-          </Link>
         </div>
-
-        {/* Collapsed: the status as a dot, and the ways out as icons. */}
-        <div className={cn("hidden flex-col items-center gap-1", collapsed && "md:flex")}>
+        <div className={cn("hidden", collapsed && "md:block")}>
           <AdminPulseDot state={pulse} />
-          <button type="button" onClick={onToggleCollapsed} aria-label="Expand sidebar" title="Expand sidebar" className={iconButton}>
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
-          <Link href="/" aria-label="Back to Verlab" title="Back to Verlab" className={iconButton}>
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+        </div>
+        <Link
+          href="/"
+          onClick={onCloseMobile}
+          title={collapsed ? "Open Verlab" : undefined}
+          className={cn(ROW, "h-10 rounded-[12px] text-heading shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:bg-(--admin-side-row)", collapsed && "md:w-10 md:justify-center md:px-0")}
+        >
+          <span className={cn("flex-1", collapsed && "md:hidden")}>Open Verlab</span>
+          <ArrowUpRight className="h-4 w-4 text-subtle" aria-hidden="true" />
+        </Link>
+        <div className={cn("flex items-center gap-2.5 pl-1", collapsed && "md:flex-col md:pl-0")} title={email || undefined}>
+          <UserAvatar name={email || "Admin"} you size="sm" />
+          <span className={cn("min-w-0 flex-1 truncate text-[13px] font-medium text-heading", collapsed && "md:hidden")}>{email || "Admin"}</span>
+          <ThemeToggle className="h-9 w-9 shrink-0 rounded-[10px]! border-0 bg-transparent text-subtle hover:bg-(--admin-side-row) hover:text-heading" />
         </div>
       </div>
     </aside>

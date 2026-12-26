@@ -8,7 +8,7 @@
 
 .ig-list.is-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 560px;
+  max-width: 640px;
 }
 
 .ig-tile {
@@ -17,7 +17,7 @@
   max-height: 420px;
   margin: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   background: var(--surface-3);
   box-shadow: 0 0 0 1px var(--border);
 }
@@ -71,13 +71,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border: none;
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-  color: var(--text-primary);
+  color: #131416;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -95,7 +95,7 @@
 }
 
 .ig-act-icon {
-  width: 28px;
+  width: 32px;
   padding: 0;
 }
 
@@ -112,7 +112,7 @@
 
 .ig-skeleton {
   max-height: 300px;
-  background: linear-gradient(100deg, var(--surface-3) 30%, #f1f1f3 50%, var(--surface-3) 70%);
+  background: linear-gradient(100deg, var(--surface-3) 30%, var(--shimmer) 50%, var(--surface-3) 70%);
   background-size: 300% 100%;
   animation: ig-shimmer 1.6s ease-in-out infinite;
 }

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
 
@@ -17,25 +18,24 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh w-full bg-white">
-      {/* Form column: logo pinned top-left, form centered, legal row at the
-          bottom. Full width below lg, where the grey panel is hidden. */}
-      <div className="flex min-h-dvh w-full flex-1 flex-col">
-        <header className="px-6 pt-6 sm:px-10 sm:pt-8 lg:px-[12%]">
+      {/* The film panel, desktop only. Sticky so it stays put if the form
+          column ever grows past the viewport. */}
+      <aside className="sticky top-0 hidden h-dvh shrink-0 p-2 lg:block lg:w-[50%]">
+        <AuthShowcasePanel />
+      </aside>
+
+      <div className="relative isolate flex min-h-dvh w-full flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between px-6 pt-6 sm:px-8">
           <a href={SITE_URL} aria-label="Verlab home" className="inline-flex">
-            <Image
-              src="/verlab-studio-logo.png"
-              alt="Verlab Studio"
-              width={1600}
-              height={474}
-              sizes="140px"
-              priority
-              className="h-8 w-auto sm:h-9"
-            />
+            <Image src="/logo-full-light.png" alt="Verlab Studio" width={600} height={178} priority className="h-8 w-auto sm:h-9" />
+          </a>
+          <a href={SITE_URL} aria-label="Close" className="vs-edge flex h-10 w-10 items-center justify-center rounded-full text-[#0c0c0c]">
+            <X className="h-4 w-4" />
           </a>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
-          <div className="w-full max-w-[380px]">
+          <div className="w-full max-w-[400px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={pathname}
@@ -50,7 +50,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        <footer className="flex items-center justify-between gap-4 px-6 pb-6 text-[13px] text-subtle sm:px-10 sm:pb-8">
+        <footer className="flex items-center justify-between gap-4 px-6 pb-6 text-[13px] text-subtle sm:px-8 sm:pb-7">
           <span>&copy; {new Date().getFullYear()} Verlab</span>
           <nav className="flex items-center gap-4">
             <Link href="/legal/terms" className="transition-colors hover:text-heading">
@@ -62,12 +62,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </nav>
         </footer>
       </div>
-
-      {/* Grey showcase panel, desktop only. Sticky so it stays put if the
-          form column ever grows past the viewport. */}
-      <aside className="sticky top-0 hidden h-dvh shrink-0 bg-[#f5f5f6] lg:block lg:w-[42%] xl:w-[40%]">
-        <AuthShowcasePanel />
-      </aside>
     </div>
   );
 }

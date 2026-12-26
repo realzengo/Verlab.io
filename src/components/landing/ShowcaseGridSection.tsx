@@ -2,8 +2,6 @@
 
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/600.css";
 import {
   ClippingArt,
   ImageGeneratorArt,
@@ -14,8 +12,6 @@ import {
   VideoGeneratorArt,
   VoiceoverArt,
 } from "@/components/dashboard/ToolArt";
-import { BUTTON_3D_MOTION, button3d } from "@/components/landing/button3d";
-import { cn } from "@/lib/utils";
 
 interface ToolCardData {
   title: string;
@@ -75,16 +71,13 @@ const ROW_3: ToolCardData[] = [
 
 function ToolCard({ title, description, art }: ToolCardData) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[#e9e9e9] bg-white">
-      <div className="px-4 pt-4 sm:px-[18px] sm:pt-5">
-        <h3 className="text-lg font-semibold leading-7 text-[#505050] sm:text-[20px]">{title}</h3>
-        <p className="mt-0.5 text-[13.5px] leading-[18px] text-[#5c5c5f]">{description}</p>
-      </div>
-      {/* The art's 400x225 canvas scales up to 1.4x at most, so the slot caps at
-          that height (315px) -- wide two-up cards get gray side margins instead
-          of an empty band under the canvas. */}
-      <div className="mt-auto p-3 pt-4 nest-r-12 nest-b-1 nest-p-3">
-        <div className="relative aspect-video max-h-[315px] w-full overflow-hidden rounded-nested-8">{art}</div>
+    <div className="vs-card vs-card-hover group flex h-full flex-col overflow-hidden rounded-[20px]! p-2">
+      {/* The art's 400x225 canvas scales up to 1.4x at most, so the slot caps
+          at that height (315px) instead of leaving a band under the canvas. */}
+      <div className="relative aspect-video max-h-[315px] w-full overflow-hidden rounded-[13px]">{art}</div>
+      <div className="px-2.5 pb-3 pt-4">
+        <h3 className="vs-title text-base tracking-[-0.02em]! text-white sm:text-lg">{title}</h3>
+        <p className="mt-1.5 text-sm leading-5 text-white/50">{description}</p>
       </div>
     </div>
   );
@@ -93,42 +86,31 @@ function ToolCard({ title, description, art }: ToolCardData) {
 export function ShowcaseGridSection() {
   return (
     <section className="w-full py-10 sm:py-14 lg:py-16">
-      <div className="mx-auto max-w-[96rem] px-5 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <h2 className="ml-3 text-balance font-display text-[26px] font-bold leading-[1.15] tracking-[-0.015em] text-heading sm:ml-4 sm:text-3xl sm:tracking-tight md:text-5xl md:leading-[1.08]">
-              Verlab has everything you need to go viral.
+            <h2 className="vs-title vs-title-fade max-w-[18ch] text-balance text-[30px] leading-[1.04] sm:text-[44px] lg:text-[56px]">
+              Verlab has everything you need to <span className="text-[#2f62ff] [-webkit-text-fill-color:#2f62ff]">go viral.</span>
             </h2>
-            <p className="ml-3 mt-2 text-sm text-subtle sm:ml-4 sm:mt-3 sm:text-base">
+            <p className="mt-4 text-base text-white/55 sm:text-lg">
               One toolkit for every step, from finding a niche to shipping the video.
             </p>
           </div>
-          <a
-            href="/pricing"
-            className={cn("inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl px-9 py-3.5 text-lg font-bold text-white", BUTTON_3D_MOTION)}
-            style={button3d(4)}
-          >
+          <a href="/pricing" className="vs-btn h-11 shrink-0 px-6 text-base">
             Get Started
-            <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
+            <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
           </a>
         </div>
 
-        {/* Tray: one soft gray panel holding every card, 14px inset and 18px gutters. */}
-        <div
-          className="mt-8 rounded-2xl border border-[#f1f2f4] bg-[#fbfbfb] p-2.5 sm:mt-10 md:p-3.5"
-          style={{ fontFamily: '"Inter", -apple-system, system-ui, sans-serif' }}
-        >
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-[18px]">
-            {[...ROW_1, ...ROW_2].map((tool) => (
-              <ToolCard key={tool.title} {...tool} />
-            ))}
-          </div>
-
-          <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:mt-[18px] md:grid-cols-2 md:gap-[18px]">
-            {ROW_3.map((tool) => (
-              <ToolCard key={tool.title} {...tool} />
-            ))}
-          </div>
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-12 md:grid-cols-3 md:gap-4">
+          {[...ROW_1, ...ROW_2].map((tool) => (
+            <ToolCard key={tool.title} {...tool} />
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-3 md:mt-4 md:grid-cols-2 md:gap-4">
+          {ROW_3.map((tool) => (
+            <ToolCard key={tool.title} {...tool} />
+          ))}
         </div>
       </div>
     </section>

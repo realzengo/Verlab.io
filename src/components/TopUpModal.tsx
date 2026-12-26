@@ -138,14 +138,14 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
   return (
     <Portal>
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4 sm:backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 vs-scrim"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-hairline bg-surface shadow-[0_24px_48px_-12px_rgba(16,24,40,0.28)] sm:max-h-[85dvh] sm:rounded-card-lg"
+        className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden vs-pop vs-pop-in rounded-t-3xl sm:max-h-[85dvh] sm:rounded-3xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="shrink-0 px-5 pt-3 sm:px-6 sm:pt-6">
@@ -163,7 +163,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+              className="-mr-2 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors duration-150 hover:bg-(--vs-line)"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -183,7 +183,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
                   onClick={() => setSelectedPack(pack.id)}
                   className={cn(
                     "flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left outline-none transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-                    selected ? "border-primary bg-accent" : "border-hairline bg-surface hover:border-subtle/30 hover:bg-app"
+                    selected ? "border-primary bg-accent" : "border-transparent bg-(--vs-fill) hover:bg-(--vs-fill-hover)"
                   )}
                 >
                   <span
@@ -249,7 +249,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
                   <button
                     type="submit"
                     disabled={redeeming || !promoCode.trim()}
-                    className="h-10 shrink-0 rounded-lg border border-hairline bg-btn-secondary px-4 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary-hover disabled:pointer-events-none disabled:opacity-50"
+                    className="vs-btn-glass h-10 shrink-0 px-4 text-sm disabled:pointer-events-none disabled:opacity-50"
                   >
                     {redeeming ? "Applying…" : "Apply"}
                   </button>
@@ -302,7 +302,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="h-11 flex-1 rounded-2xl border border-hairline bg-surface text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary"
+              className="vs-btn-glass h-11 flex-1 rounded-xl text-sm"
             >
               Cancel
             </button>

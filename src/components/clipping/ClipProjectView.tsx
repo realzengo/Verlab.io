@@ -77,7 +77,7 @@ const CHIP = "bg-(--app-fill)";
 const LINE = "border-hairline";
 const SPLIT = "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_420px]";
 const PANEL = cn(
-  "relative flex flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)]",
+  "relative flex flex-col overflow-hidden rounded-[24px] xl:sticky xl:top-[calc(var(--app-nav-h)+16px)] xl:max-h-[calc(100dvh-var(--app-nav-h)-32px)]",
   SURFACE
 );
 
@@ -398,7 +398,7 @@ function MomentFrame({
       )}
       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
       <ScoreChip score={clip.score} size="xs" className="absolute left-1.5 top-1.5" />
-      <span className="absolute bottom-1.5 right-1.5 rounded-nested-5 bg-black/60 px-1 py-[2px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-white backdrop-blur-sm">
+      <span className="absolute bottom-1.5 right-1.5 rounded-nested-5 bg-black/60 px-1 py-[2px] font-mono text-[10.5px] font-medium leading-none tabular-nums text-white">
         {lengthLabel(clip.end - clip.start)}
       </span>
       <span
@@ -407,7 +407,7 @@ function MomentFrame({
           active ? "opacity-0" : "opacity-0 group-hover/row:opacity-100"
         )}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white ring-1 ring-white/30 backdrop-blur-md">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white ring-1 ring-white/30">
           <Play className="ml-[1px] h-3.5 w-3.5 fill-current" />
         </span>
       </span>
@@ -476,7 +476,7 @@ function ChooseStep({
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25" />
                 {/* a frosted play button, like Apple TV's */}
-                <span className="absolute left-1/2 top-1/2 flex h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_10px_30px_-8px_rgba(0,0,0,0.5)] ring-1 ring-white/30 backdrop-blur-xl transition-colors duration-200 group-hover:bg-white/30">
+                <span className="absolute left-1/2 top-1/2 flex h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_10px_30px_-8px_rgba(0,0,0,0.5)] ring-1 ring-white/30 transition-colors duration-200 group-hover:bg-white/30">
                   <Play className="ml-1 h-7 w-7 fill-white text-white" strokeWidth={0} />
                 </span>
               </button>
@@ -709,7 +709,7 @@ function ProcessingState({ project }: { project: ClipProject }) {
         )}
         <span className="absolute inset-0 bg-black/25" />
         {/* a glass HUD over the video */}
-        <div className="absolute left-1/2 top-1/2 w-[min(340px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[22px] bg-black/30 p-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_20px_50px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15 backdrop-blur-2xl backdrop-saturate-150 sm:p-5">
+        <div className="absolute left-1/2 top-1/2 w-[min(340px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[22px] bg-black/30 p-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_20px_50px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15 sm:p-5">
           <div className="flex items-center gap-3">
             <Loader2 className="h-5 w-5 shrink-0 animate-spin text-white/90" />
             <div className="min-w-0">
@@ -810,7 +810,7 @@ function FailedState({ project, onBack }: { project: ClipProject; onBack: () => 
       <button
         type="button"
         onClick={onBack}
-        className="relative inline-flex h-10 items-center rounded-full border border-hairline px-5 text-[14px] font-medium text-heading transition-colors hover:bg-(--app-fill)"
+        className="relative inline-flex h-10 items-center rounded-full vs-edge px-5 text-[14px] font-medium text-heading transition-colors"
       >
         Try another video
       </button>

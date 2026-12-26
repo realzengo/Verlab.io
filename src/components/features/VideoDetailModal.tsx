@@ -88,36 +88,28 @@ function captionWithoutHashtags(title: string): string {
   return title.replace(/#\w+/g, "").replace(/\s+/g, " ").trim() || title;
 }
 
-// Same quiet chrome as the Niche Finder toolbar. One filled button per
-// section: Watch up top, Generate ideas below.
-const PRIMARY_BUTTON =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-btn-primary px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-btn-primary-hover disabled:pointer-events-none disabled:opacity-60";
-const SECONDARY_BUTTON =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-nested-8 border border-hairline bg-surface px-3.5 text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) dark:bg-white/[0.03]";
+const PRIMARY_BUTTON = "vs-btn inline-flex h-11 cursor-pointer items-center justify-center gap-2 px-4 text-sm font-semibold disabled:pointer-events-none";
+const SECONDARY_BUTTON = "vs-edge inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px]! px-4 text-sm font-semibold text-heading";
+/** A block of the panel: flat grey, no border. */
+const BLOCK = "rounded-[16px] bg-(--vs-grey) p-4";
 
-/** A separator in the header's meta line -- its own flex item, so the row's
- * gap spaces it evenly on both sides. */
-function MetaDot({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn("h-[3px] w-[3px] shrink-0 rounded-full bg-subtle/50", className)} />;
-}
-
-/** One derived metric: label and its basis on the left, a bar in the one
- * accent, the value pinned right. Every row shares one grid so the bars and
- * values line up down the panel. */
+/** One derived metric over its bar. */
 function InsightRow({ label, detail, value, barWidth }: { label: string; detail: string; value: string; barWidth: number }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-4 py-2.5 @md:grid-cols-[minmax(0,1fr)_9rem_4.5rem]">
-      <div className="min-w-0">
-        <p className="text-[13px] text-heading">{label}</p>
-        <p className="mt-0.5 truncate text-xs text-subtle">{detail}</p>
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-medium text-heading">{label}</p>
+        <p className="text-sm font-semibold tabular-nums text-heading">{value}</p>
       </div>
-      <div className="hidden h-1.5 overflow-hidden rounded-full bg-(--app-fill-strong) @md:block">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${barWidth}%` }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-heading/10">
+        <div className="h-full rounded-full bg-primary transition-[width] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] dark:bg-[#5c86ff]" style={{ width: `${barWidth}%` }} />
       </div>
-      <p className="text-right text-[13px] font-semibold tabular-nums text-heading">{value}</p>
+      <p className="mt-1.5 truncate text-xs text-subtle">{detail}</p>
     </div>
   );
 }
+
+type PanelTab = "overview" | "ideas" | "similar";
 
 function formatIdeaAsText(idea: VideoIdea): string {
   return [
@@ -153,6 +145,7 @@ export function VideoDetailModal({
   // through -- a broken one falls back to the platform mark.
   const [avatarFailed, setAvatarFailed] = useState(false);
 
+  const [tab, setTab] = useState<PanelTab>("overview");
   const [insights, setInsights] = useState<VideoInsights | null>(null);
   const [insightsError, setInsightsError] = useState(false);
   const [ideasResult, setIdeasResult] = useState<VideoIdeasResponse | null>(null);
@@ -254,271 +247,193 @@ export function VideoDetailModal({
     { label: "Shares", value: video.shareCount },
   ];
 
+  const tabs: { id: PanelTab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "ideas", label: "Video ideas" },
+    ...(related.length > 0 ? [{ id: "similar" as const, label: "Similar" }] : []),
+  ];
+
   return createPortal(
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 sm:p-5" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`Video by @${video.author}`}
-        className="relative flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-card-hover"
+        className="vs-modal relative flex h-dvh w-full max-w-[1180px] flex-col overflow-y-auto bg-(--vs-panel) sm:h-[min(92dvh,820px)] sm:rounded-[28px] md:flex-row md:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Who and where, said once: a fixed bar above the scroll content,
-            so the close action is always in reach. */}
-        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-hairline pl-5 pr-3 sm:pl-8">
-          <div className="flex min-w-0 items-center gap-2 text-[13px]">
-            {video.avatarUrl && !avatarFailed ? (
-              <span className="relative mr-0.5 shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={video.avatarUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  onError={() => setAvatarFailed(true)}
-                  className="h-7 w-7 rounded-full bg-(--app-fill-strong) object-cover"
-                />
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white shadow-[0_0_0_1.5px_var(--color-surface)]">
-                  <PlatformIcon className="h-2 w-2" aria-label={platformLabel} />
-                </span>
-              </span>
-            ) : (
-              <PlatformIcon className="h-4 w-4 shrink-0" aria-label={platformLabel} />
-            )}
-            <span className="truncate font-semibold text-heading">@{video.author}</span>
-            {video.followerCount > 0 && (
-              <>
-                <MetaDot />
-                <span className="shrink-0 tabular-nums text-subtle">
-                  {formatCompactNumber(video.followerCount)} {video.platform === "youtube" ? "subscribers" : "followers"}
-                </span>
-              </>
-            )}
-            <MetaDot className="hidden sm:block" />
-            <span className="hidden shrink-0 text-subtle sm:inline">{video.niche}</span>
-            {postedOn && (
-              <>
-                <MetaDot className="hidden md:block" />
-                <span className="hidden shrink-0 text-subtle md:inline" title={timeAgo ?? undefined}>
-                  {postedOn}
-                </span>
-              </>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
+        {/* The stage. The whole picture links out to the real video. */}
+        <div className="relative flex shrink-0 items-center justify-center bg-[#0b0c0e] p-4 md:min-w-0 md:flex-1 md:p-6">
+          <a
+            href={video.videoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Watch on ${platformLabel}`}
+            className="group/cover relative block aspect-[9/16] h-[56dvh] max-w-full overflow-hidden rounded-[20px] bg-[#17191c] outline-none focus-visible:ring-2 focus-visible:ring-white md:h-full"
           >
-            <X className="h-4 w-4" />
-          </button>
+            <span className={cn("absolute inset-0 bg-gradient-to-br", gradientForId(video.id))} />
+            {cover.src && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={cover.src} alt="" referrerPolicy="no-referrer" onError={cover.onError} decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/cover:scale-[1.03]" />
+            )}
+            <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.3),transparent_22%,transparent_62%,rgba(0,0,0,0.75))]" />
+            <span className="absolute left-3.5 top-3.5 flex h-8 items-center gap-1.5 rounded-[10px] bg-white px-2.5 text-xs font-semibold text-[#0c0c0c]">
+              <PlatformIcon className="h-3.5 w-3.5" /> {platformLabel}
+            </span>
+            <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#0c0c0c] transition-transform duration-300 group-hover/cover:scale-110">
+              <Play className="ml-1 h-6 w-6 fill-current" />
+            </span>
+            <span className="absolute bottom-4 left-4 flex items-center gap-1.5 text-[15px] font-semibold tabular-nums text-white">
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              {video.views}
+              <span className="sr-only"> views</span>
+            </span>
+          </a>
         </div>
 
-        <div className="@container overflow-y-auto">
-          <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-            {/* The cover is the way to the real video: the whole tile links
-                out, with the play mark saying so. */}
-            <a
-              href={video.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Watch on ${platformLabel}`}
-              className="group/cover relative mx-auto aspect-[9/16] w-full max-w-[240px] self-start overflow-hidden rounded-xl bg-ink after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:ring-inset sm:max-w-none lg:sticky lg:top-0 dark:after:ring-white/[0.08]"
-            >
-              <div className={cn("absolute inset-0 bg-gradient-to-br", gradientForId(video.id))} />
-              {cover.src && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={cover.src}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  onError={cover.onError}
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 via-35% to-black/20" />
-              <span className="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
-                <PlatformIcon className="h-3 w-3" />
+        <div className="flex min-h-0 w-full flex-col md:w-[420px] md:shrink-0 lg:w-[460px]">
+          <div className="flex items-center gap-3 px-5 pb-4 pt-5 sm:px-6">
+            {video.avatarUrl && !avatarFailed ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={video.avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="h-11 w-11 shrink-0 rounded-full bg-(--vs-grey) object-cover" />
+            ) : (
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--vs-grey)">
+                <PlatformIcon className="h-5 w-5" aria-label={platformLabel} />
               </span>
-              <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-card transition-transform duration-200 group-hover/cover:scale-105">
-                <Play className="ml-0.5 h-5 w-5 fill-ink text-ink" />
-              </span>
-              <span className="absolute bottom-2.5 left-3 flex items-center gap-1 text-xs font-semibold tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                {video.views}
-                <span className="sr-only"> views</span>
-              </span>
-            </a>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-semibold leading-5 text-heading">@{video.author}</p>
+              <p className="truncate text-[13px] leading-5 text-subtle" title={timeAgo ?? undefined}>
+                {[video.followerCount > 0 && `${formatCompactNumber(video.followerCount)} ${video.platform === "youtube" ? "subscribers" : "followers"}`, postedOn].filter(Boolean).join(", ")}
+              </p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="vs-edge fixed right-4 top-4 z-10 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full! text-heading md:static">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-            <div className="flex min-w-0 flex-col gap-6 nest-r-16 nest-b-1 nest-p-5 sm:nest-p-8">
-              <div className="flex flex-col gap-2.5">
-                <p className="text-lg font-semibold leading-snug text-pretty text-heading">{caption}</p>
-                {hashtags.length > 0 && caption !== video.title && (
-                  <p className="flex flex-wrap gap-x-2 gap-y-0.5 text-[13px] text-primary">
-                    {hashtags.map((tag) => (
-                      <span key={tag}>#{tag}</span>
-                    ))}
-                  </p>
-                )}
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" className={PRIMARY_BUTTON}>
-                    Watch on {platformLabel}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                  <button type="button" onClick={() => toggleSave(video)} aria-pressed={saved} className={SECONDARY_BUTTON}>
-                    <Heart className={cn("h-4 w-4", saved ? "fill-red-500 text-red-500" : "text-subtle")} />
-                    {saved ? "Saved" : "Save"}
-                  </button>
-                  {profileUrl && (
-                    <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={SECONDARY_BUTTON}>
-                      View profile
-                    </a>
-                  )}
+          <div role="tablist" aria-label="Video details" className="flex shrink-0 gap-6 border-b border-(--vs-line-soft) px-5 sm:px-6">
+            {tabs.map((item) => (
+              <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className="vs-line-tab cursor-pointer">
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 px-5 py-5 [scrollbar-width:thin] sm:px-6 md:overflow-y-auto">
+            {tab === "overview" && (
+              <div className="flex flex-col gap-3">
+                <div className="pb-2">
+                  <p className="text-[19px] font-semibold leading-[1.35] tracking-[-0.02em] text-pretty text-heading">{caption}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <span className="rounded-[8px] bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary dark:bg-primary/25 dark:text-[#9db4ff]">{video.niche}</span>
+                    {caption !== video.title &&
+                      hashtags.map((tag) => (
+                        <span key={tag} className="rounded-[8px] bg-(--vs-grey) px-2.5 py-1 text-xs font-medium text-subtle">
+                          #{tag}
+                        </span>
+                      ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* Raw counts in one strip (gap-px over a hairline ground draws
-                  the dividers, however the cells wrap). Full figures on hover. */}
-              <div>
-                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline @2xl:grid-cols-4">
+                <dl className="grid grid-cols-2 gap-2">
                   {stats.map((stat) => (
-                    <div key={stat.label} className="bg-surface px-4 py-3">
-                      <dt className="text-xs text-subtle">{stat.label}</dt>
-                      <dd className="mt-1 text-lg font-semibold tabular-nums text-heading" title={stat.value.toLocaleString()}>
+                    <div key={stat.label} className="rounded-[16px] bg-(--vs-grey) px-4 py-3.5">
+                      <dt className="text-[13px] text-subtle">{stat.label}</dt>
+                      <dd className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.03em] tabular-nums text-heading" title={stat.value.toLocaleString()}>
                         {formatCompactNumber(stat.value)}
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-2 text-xs text-subtle">From our latest scrape. The live video has the current numbers.</p>
-              </div>
 
-              {/* Derived metrics. One number leads -- how far this video beat
-                  its own creator's usual -- and the rest are rows. */}
-              <section aria-label="Outlier score" className="rounded-nested-12 border border-hairline">
-                <p className="border-b border-hairline px-4 py-3 text-[13px] font-semibold text-heading">Outlier score</p>
-                {insightsError ? (
-                  <p className="px-4 py-6 text-[13px] text-subtle">Couldn&apos;t load outlier stats.</p>
-                ) : (
-                  <div className="grid @2xl:grid-cols-[13rem_minmax(0,1fr)]">
-                    <div className="border-b border-hairline px-4 py-4 @2xl:border-b-0 @2xl:border-r">
-                      {insights ? (
-                        <>
-                          <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-heading">
-                            {insights.creator.viewsVsReach.toFixed(1)}×
-                          </p>
-                          <p className="mt-2.5 text-[13px] text-heading">
-                            {insights.creator.basis === "peer_videos" ? "Views vs their usual" : "Views vs followers"}
-                          </p>
-                          <p className="mt-0.5 text-xs text-subtle">
+                <section aria-label="Outlier score" className={BLOCK}>
+                  {insightsError ? (
+                    <p className="py-2 text-sm text-subtle">Couldn&apos;t load outlier stats.</p>
+                  ) : insights ? (
+                    <>
+                      <div className="flex items-end justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-heading">Outlier score</p>
+                          <p className="mt-0.5 text-xs leading-4 text-subtle">
                             {insights.creator.basis === "peer_videos"
-                              ? `Vs their other ${insights.creator.sampleSize} cached video${insights.creator.sampleSize === 1 ? "" : "s"}`
-                              : "No other cached videos to compare"}
+                              ? `Views vs their other ${insights.creator.sampleSize} cached video${insights.creator.sampleSize === 1 ? "" : "s"}`
+                              : "Views vs followers. No other cached videos to compare"}
                           </p>
-                        </>
-                      ) : (
-                        <>
-                          <Skeleton className="h-8 w-20 rounded-md" />
-                          <Skeleton className="mt-3 h-3 w-28 rounded-full" />
-                          <Skeleton className="mt-2 h-2.5 w-36 rounded-full" />
-                        </>
-                      )}
-                    </div>
-                    <div className="px-4 py-1.5">
-                      {insights ? (
-                        <>
-                          <InsightRow
-                            label="Outlier index"
-                            detail={`Engagement percentile in ${video.niche}`}
-                            value={`${insights.outlierIndex}%`}
-                            barWidth={insights.outlierIndex}
-                          />
-                          <InsightRow
-                            label="Vs niche average"
-                            detail={`${video.niche} average ${formatCompactNumber(insights.niche.avgViews)} views`}
-                            value={`${insights.niche.viewsVsAvg.toFixed(1)}×`}
-                            barWidth={xBarWidth(insights.niche.viewsVsAvg)}
-                          />
-                          <InsightRow
-                            label="Niche percentile"
-                            detail={`#${insights.niche.rank} of ${insights.niche.totalVideos} cached`}
-                            value={`Top ${insights.niche.percentileTop}%`}
-                            barWidth={100 - insights.niche.percentileTop}
-                          />
-                          <InsightRow
-                            label="Engagement rate"
-                            detail={`${insights.niche.engagementVsAvg.toFixed(2)}× the ${video.niche} average`}
-                            value={`${(insights.engagementRate * 100).toFixed(1)}%`}
-                            barWidth={xBarWidth(insights.niche.engagementVsAvg, 3)}
-                          />
-                        </>
-                      ) : (
-                        [0, 1, 2, 3].map((i) => (
-                          <div key={i} className="flex h-[55px] items-center gap-4">
-                            <Skeleton className="h-3 w-32 rounded-full" />
-                            <Skeleton className="hidden h-1.5 flex-1 rounded-full @md:block" />
-                            <Skeleton className="ml-auto h-3 w-10 rounded-full" />
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
-              </section>
-            </div>
-          </div>
-
-          <section className="border-t border-hairline px-5 py-6 sm:px-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-heading">Video ideas</p>
-                <p className="mt-0.5 text-[13px] text-subtle">
-                  Four new concepts for this niche, each with a hook, audience, production notes and hashtags.
-                </p>
-              </div>
-              <button type="button" onClick={handleGenerateIdeas} disabled={ideasLoading} className={PRIMARY_BUTTON}>
-                {ideasLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}
-                {ideasLoading ? "Generating…" : ideasResult ? "Regenerate ideas" : "Generate ideas"}
-              </button>
-            </div>
-
-            {ideasError && <p className="mt-3 text-[13px] text-danger">{ideasError}</p>}
-
-            {ideasResult && (
-              <div className="mt-5 grid grid-cols-1 gap-3 @3xl:grid-cols-2">
-                {ideasResult.ideas.map((idea, i) => (
-                  <article key={i} className="flex flex-col rounded-xl border border-hairline p-4 nest-r-12 nest-b-1 nest-p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs text-subtle">Idea {i + 1}</p>
-                        <p className="mt-0.5 text-sm font-semibold text-heading">
-                          {idea.title} {idea.emoji}
-                        </p>
+                        </div>
+                        <p className="shrink-0 text-[44px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-primary dark:text-[#7d9bff]">{insights.creator.viewsVsReach.toFixed(1)}×</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyIdea(idea, i)}
-                        aria-label="Copy idea"
-                        title="Copy idea"
-                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
-                      >
-                        {copiedIdeaIndex === i ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+                      <div className="my-4 h-px bg-(--vs-line)" />
+                      <div className="flex flex-col gap-4">
+                        <InsightRow label="Outlier index" detail={`Engagement percentile in ${video.niche}`} value={`${insights.outlierIndex}%`} barWidth={insights.outlierIndex} />
+                        <InsightRow
+                          label="Vs niche average"
+                          detail={`${video.niche} average ${formatCompactNumber(insights.niche.avgViews)} views`}
+                          value={`${insights.niche.viewsVsAvg.toFixed(1)}×`}
+                          barWidth={xBarWidth(insights.niche.viewsVsAvg)}
+                        />
+                        <InsightRow
+                          label="Niche percentile"
+                          detail={`#${insights.niche.rank} of ${insights.niche.totalVideos} cached`}
+                          value={`Top ${insights.niche.percentileTop}%`}
+                          barWidth={100 - insights.niche.percentileTop}
+                        />
+                        <InsightRow
+                          label="Engagement rate"
+                          detail={`${insights.niche.engagementVsAvg.toFixed(2)}× the ${video.niche} average`}
+                          value={`${(insights.engagementRate * 100).toFixed(1)}%`}
+                          barWidth={xBarWidth(insights.niche.engagementVsAvg, 3)}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col gap-5 py-1">
+                      <div className="flex items-end justify-between">
+                        <Skeleton className="h-4 w-28 rounded-full" />
+                        <Skeleton className="h-10 w-24 rounded-[10px]" />
+                      </div>
+                      {[0, 1, 2, 3].map((i) => (
+                        <Skeleton key={i} className="h-7 w-full rounded-[8px]" />
+                      ))}
+                    </div>
+                  )}
+                </section>
+                <p className="text-xs text-subtle">From our latest scrape. The live video has the current numbers.</p>
+              </div>
+            )}
+
+            {tab === "ideas" && (
+              <div className="flex flex-col gap-3">
+                <div className={BLOCK}>
+                  <p className="text-base font-semibold tracking-[-0.02em] text-heading">Four new concepts for this niche</p>
+                  <p className="mt-1 text-sm leading-5 text-subtle">Each with a hook, audience, production notes and hashtags.</p>
+                  <button type="button" onClick={handleGenerateIdeas} disabled={ideasLoading} className={cn(PRIMARY_BUTTON, "mt-4 w-full")}>
+                    {ideasLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}
+                    {ideasLoading ? "Generating…" : ideasResult ? "Regenerate ideas" : "Generate ideas"}
+                  </button>
+                  {ideasError && <p className="mt-3 text-[13px] text-danger">{ideasError}</p>}
+                </div>
+
+                {ideasResult?.ideas.map((idea, i) => (
+                  <article key={i} className={BLOCK}>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-base font-semibold leading-6 tracking-[-0.02em] text-heading">
+                        {idea.title} {idea.emoji}
+                      </p>
+                      <button type="button" onClick={() => handleCopyIdea(idea, i)} aria-label="Copy idea" title="Copy idea" className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-subtle transition-colors hover:bg-heading/10 hover:text-heading">
+                        {copiedIdeaIndex === i ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                       </button>
                     </div>
-                    <p className="mt-2 text-[13px] leading-relaxed text-body">{idea.description}</p>
-                    <dl className="mt-3 flex flex-col gap-3 text-[13px]">
+                    <p className="mt-2 text-sm leading-6 text-body">{idea.description}</p>
+                    <dl className="mt-4 flex flex-col gap-3 text-sm">
                       <div>
-                        <dt className="text-xs font-medium text-heading">Target audience</dt>
-                        <dd className="mt-0.5 text-body">{idea.targetAudience}</dd>
+                        <dt className="font-semibold text-heading">Target audience</dt>
+                        <dd className="mt-0.5 leading-5 text-body">{idea.targetAudience}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-medium text-heading">Production notes</dt>
+                        <dt className="font-semibold text-heading">Production notes</dt>
                         <dd>
-                          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-body marker:text-subtle">
+                          <ul className="mt-1 list-disc space-y-1 pl-4 leading-5 text-body marker:text-subtle">
                             {idea.productionNotes.map((note, j) => (
                               <li key={j}>{note}</li>
                             ))}
@@ -526,34 +441,44 @@ export function VideoDetailModal({
                         </dd>
                       </div>
                     </dl>
-                    <p className="mt-3 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-primary">
+                    <p className="mt-3 flex flex-wrap gap-x-2 gap-y-0.5 text-[13px] text-primary dark:text-[#7d9bff]">
                       {idea.hashtags.map((tag) => (
                         <span key={tag}>#{tag}</span>
                       ))}
                     </p>
-                    <Link
-                      href={`/scripts?idea=${encodeURIComponent(formatIdeaAsText(idea))}`}
-                      className={cn(SECONDARY_BUTTON, "mt-4 w-full")}
-                    >
-                      <FileText className="h-4 w-4 text-subtle" />
+                    <Link href={`/scripts?idea=${encodeURIComponent(formatIdeaAsText(idea))}`} className="vs-btn-white mt-4 flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold">
+                      <FileText className="h-4 w-4" />
                       Generate script
                     </Link>
                   </article>
                 ))}
               </div>
             )}
-          </section>
 
-          {related.length > 0 && (
-            <section className="border-t border-hairline px-5 py-6 sm:px-8">
-              <p className="mb-4 text-sm font-semibold text-heading">More in {video.niche}</p>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-6 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6 nest-r-16 nest-b-1 nest-p-6 sm:nest-p-8">
+            {tab === "similar" && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-5">
                 {related.map((v) => (
                   <TrendingVideoCard key={v.id} video={v} onOpen={onSelectVideo} />
                 ))}
               </div>
-            </section>
-          )}
+            )}
+          </div>
+
+          <div className="sticky bottom-0 flex shrink-0 gap-2 border-t border-(--vs-line-soft) bg-(--vs-panel) p-4 sm:px-6">
+            <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" className={cn(PRIMARY_BUTTON, "flex-1 whitespace-nowrap")}>
+              Watch on {platformLabel}
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <button type="button" onClick={() => toggleSave(video)} aria-pressed={saved} className={SECONDARY_BUTTON}>
+              <Heart className={cn("h-4 w-4", saved && "fill-[#e5264b] text-[#e5264b]")} />
+              {saved ? "Saved" : "Save"}
+            </button>
+            {profileUrl && (
+              <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={cn(SECONDARY_BUTTON, "hidden sm:inline-flex")}>
+                Profile
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>,

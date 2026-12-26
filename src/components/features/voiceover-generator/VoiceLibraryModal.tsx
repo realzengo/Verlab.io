@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Heart, Loader2, Pause, Play, Plus, Search, Trash2, X } from "lucide-react";
 import { VOICES, isElevenLabsVoiceId, voiceMeta, voiceTitle, type ElevenLabsVoice } from "@/lib/config/elevenlabs";
 import { VOICE_CLONING_ENABLED, type VoiceCloneSummary } from "@/lib/config/voices";
+import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
 
 type VoiceTab = "saved" | "elevenlabs" | "cloned";
@@ -31,8 +32,8 @@ function PlayButton({
       }}
       aria-label={label}
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-inset transition-colors active:scale-[0.94]",
-        isPlaying ? "bg-btn-primary text-white ring-transparent" : "bg-surface text-heading ring-hairline hover:bg-(--app-fill)"
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)] backdrop-blur-md transition-colors active:scale-[0.94]",
+        isPlaying ? "bg-btn-primary" : "bg-black/30 hover:bg-black/50"
       )}
     >
       {isLoading ? (
@@ -57,8 +58,8 @@ function HeartButton({ voiceName, saved, onToggle }: { voiceName: string; saved:
       aria-label={saved ? `Remove ${voiceName} from saved voices` : `Save ${voiceName}`}
       aria-pressed={saved}
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-(--app-fill)",
-        saved ? "text-rose-500" : "text-heading"
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors hover:bg-(--vs-fill-hover)",
+        saved ? "text-rose-500" : "text-subtle hover:text-heading"
       )}
     >
       <Heart className="h-[18px] w-[18px]" fill={saved ? "currentColor" : "none"} />
@@ -66,12 +67,23 @@ function HeartButton({ voiceName, saved, onToggle }: { voiceName: string; saved:
   );
 }
 
-const CARD = "flex w-full items-center gap-3 rounded-nested-16 border p-3 text-left outline-none transition-colors";
+/** The voice's own colour, with the play button in the middle. */
+function VoiceOrb({ name, children }: { name: string; children?: ReactNode }) {
+  return (
+    <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[14px]">
+      <Avatar name={name} hideInitials className="absolute inset-0 h-full! w-full! rounded-[14px]!" />
+      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_70%_at_25%_0%,rgba(255,255,255,0.45),transparent),linear-gradient(0deg,rgba(0,0,0,0.28),transparent_60%)]" />
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
+const CARD = "relative flex w-full items-center gap-3.5 rounded-[18px] p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-200";
 
 function cardState(selected: boolean): string {
   return selected
-    ? "border-primary/70 bg-accent/60 shadow-[0_0_0_1px_var(--color-primary)] dark:bg-primary/[0.08]"
-    : "border-hairline bg-surface hover:border-heading/20 hover:bg-(--app-fill)";
+    ? "bg-primary/[0.07] shadow-[inset_0_0_0_2px_var(--vs-brand),0_12px_32px_-12px_rgba(26,75,255,0.45)] dark:bg-primary/15"
+    : "bg-(--vs-fill) shadow-[inset_0_0_0_1px_var(--vs-line-soft)] hover:bg-(--vs-fill-hover)";
 }
 
 function VoiceCard({
@@ -111,18 +123,18 @@ function VoiceCard({
       }}
       className={cn(CARD, "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/30", cardState(selected || highlight))}
     >
-      {voice.previewUrl ? (
-        <PlayButton
-          label={isPreviewPlaying ? `Stop ${voice.name} preview` : `Preview ${voice.name}`}
-          isLoading={isPreviewLoading}
-          isPlaying={isPreviewPlaying}
-          onClick={onPlay}
-        />
-      ) : (
-        <span className="h-9 w-9 shrink-0" />
-      )}
+      <VoiceOrb name={voice.name}>
+        {voice.previewUrl && (
+          <PlayButton
+            label={isPreviewPlaying ? `Stop ${voice.name} preview` : `Preview ${voice.name}`}
+            isLoading={isPreviewLoading}
+            isPlaying={isPreviewPlaying}
+            onClick={onPlay}
+          />
+        )}
+      </VoiceOrb>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-heading">{voiceTitle(voice)}</p>
+        <p className="truncate text-[15px] font-semibold tracking-[-0.02em] text-heading" title={voiceTitle(voice)}>{voiceTitle(voice)}</p>
         <p className="mt-0.5 truncate text-[13px] text-subtle">{voiceMeta(voice)}</p>
       </div>
       <HeartButton voiceName={voice.name} saved={saved} onToggle={onToggleSave} />
@@ -133,7 +145,7 @@ function VoiceCard({
 // A pasted id that's still being checked, or that fal can't speak with.
 function VoiceIdCard({ voiceId, status, onRetry }: { voiceId: string; status: "checking" | "unavailable" | "error"; onRetry: () => void }) {
   return (
-    <div className={cn(CARD, "border-hairline bg-surface nest-r-16 nest-b-1 nest-p-3")}>
+    <div className={cn(CARD, "bg-(--vs-fill) nest-r-16 nest-b-1 nest-p-3")}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center">
         {status === "checking" && <Loader2 className="h-4 w-4 animate-spin text-subtle" />}
       </span>
@@ -447,36 +459,36 @@ export function VoiceLibraryModal({
       : null;
 
   const visibleError = error ?? cloneError;
-  const grid = "grid grid-cols-1 gap-2.5 sm:grid-cols-2";
+  const grid = "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3";
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim" onClick={onClose}>
       <audio ref={audioRef} className="hidden" onEnded={() => setPlayingId(null)} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="voice-library-title"
-        className="flex h-[min(88vh,840px)] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_24px_64px_-16px_rgba(16,24,40,0.3)] dark:ring-1 dark:ring-white/[0.08]"
+        className="vs-modal flex h-[min(88vh,820px)] w-full max-w-[1080px] flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+        <div className="relative flex items-start justify-between gap-3 px-5 pt-6 sm:px-7 sm:pt-7">
           <div>
-            <h2 id="voice-library-title" className="text-lg font-semibold text-heading">
+            <h2 id="voice-library-title" className="vs-title text-[28px] leading-none text-heading sm:text-[34px]">
               Select a voice
             </h2>
-            <p className="mt-1 text-sm text-subtle">Choose a saved, ElevenLabs, or cloned voice.</p>
+            <p className="mt-2 text-[15px] text-subtle">Choose a saved, ElevenLabs, or cloned voice.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hairline text-heading transition-colors hover:bg-(--app-fill)"
+            className="vs-edge relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-heading"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="px-5 pt-4 sm:px-6">
+        <div className="relative px-5 pt-5 sm:px-7">
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
             <input
@@ -485,7 +497,7 @@ export function VoiceLibraryModal({
               placeholder="Search your voices by name, or paste an ElevenLabs voice ID"
               aria-label="Search voices"
               autoFocus
-              className="h-11 w-full rounded-xl border border-hairline bg-surface pl-11 pr-10 text-sm text-heading outline-none placeholder:text-subtle transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+              className="h-12 w-full rounded-[14px] bg-(--vs-fill) pl-11 pr-10 text-[15px] text-heading shadow-[inset_0_0_0_1px_var(--vs-line-soft)] outline-none transition-shadow placeholder:text-subtle focus:shadow-[inset_0_0_0_1px_var(--vs-line)]"
             />
             {search && (
               <button
@@ -501,7 +513,7 @@ export function VoiceLibraryModal({
           {voiceIdCard && <div className="mt-3">{voiceIdCard}</div>}
         </div>
 
-        <div className="mt-5 flex shrink-0 gap-5 overflow-x-auto sm:gap-7 border-b border-hairline px-5 sm:px-6">
+        <div className="mx-5 mt-4 flex w-fit shrink-0 gap-0.5 self-start rounded-[12px] bg-(--vs-track) p-[3px] sm:mx-7">
           {tabs.map(({ key, label, count }) => (
             <button
               key={key}
@@ -509,15 +521,15 @@ export function VoiceLibraryModal({
               onClick={() => setTab(key)}
               aria-pressed={tab === key}
               className={cn(
-                "-mb-px flex shrink-0 items-center gap-2 border-b-2 pb-3.5 text-[15px] font-semibold transition-colors",
-                tab === key ? "border-primary text-heading" : "border-transparent text-subtle hover:text-heading"
+                "flex h-9 shrink-0 items-center gap-2 rounded-[9px] px-4 text-sm font-medium transition-colors",
+                tab === key ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none" : "text-subtle hover:text-heading"
               )}
             >
               {label}
               <span
                 className={cn(
-                  "min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold tabular-nums",
-                  tab === key ? "bg-primary/10 text-primary" : "bg-(--app-fill-strong) text-subtle"
+                  "text-xs tabular-nums",
+                  tab === key ? "text-primary dark:text-[#7d97ff]" : "text-subtle"
                 )}
               >
                 {count}
@@ -526,7 +538,7 @@ export function VoiceLibraryModal({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="mt-1 flex-1 overflow-y-auto px-5 pb-7 pt-4 [mask-image:linear-gradient(180deg,transparent,#000_16px,#000_calc(100%-36px),transparent)] sm:px-7">
           {visibleError && (
             <p className="mb-4 rounded-xl bg-danger-tint px-4 py-2.5 text-sm font-medium text-danger" role="alert">
               {visibleError}
@@ -567,7 +579,7 @@ export function VoiceLibraryModal({
                     type="button"
                     onClick={() => void loadMoreLibrary()}
                     disabled={isLoadingMore}
-                    className="flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-sm font-semibold text-heading transition-colors hover:bg-(--app-fill) disabled:opacity-60"
+                    className="flex items-center gap-2 vs-edge rounded-xl px-4 py-2 text-sm font-medium text-heading disabled:opacity-60"
                   >
                     {isLoadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Load more voices
@@ -587,7 +599,7 @@ export function VoiceLibraryModal({
                 <button
                   type="button"
                   onClick={onAddVoice}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-btn-primary px-4 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.15),inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-btn-primary-hover"
+                  className="vs-btn inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm"
                 >
                   <Plus className="h-4 w-4" /> Clone a voice
                 </button>
@@ -620,16 +632,16 @@ export function VoiceLibraryModal({
                       }}
                       className={cn(CARD, "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/30", cardState(selected))}
                     >
-                      {clone.hasPreview ? (
-                        <PlayButton
+                      <VoiceOrb name={clone.name}>
+                        {clone.hasPreview && (
+                          <PlayButton
                           label={playingCloneId === clone.id ? `Stop ${clone.name} preview` : `Preview ${clone.name}`}
                           isLoading={previewingCloneId === clone.id}
                           isPlaying={playingCloneId === clone.id}
                           onClick={() => onPlayClone(clone)}
                         />
-                      ) : (
-                        <span className="h-9 w-9 shrink-0" />
-                      )}
+                        )}
+                      </VoiceOrb>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[15px] font-semibold text-heading">{clone.name}</p>
                         <p className="mt-0.5 truncate text-[13px] text-subtle">

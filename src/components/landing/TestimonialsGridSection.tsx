@@ -1,8 +1,6 @@
 import { ArrowUpRight, Zap } from "lucide-react";
-import { BUTTON_3D_MOTION, button3d } from "@/components/landing/button3d";
 import { Avatar } from "@/components/ui/Avatar";
 import { VerifiedBadge } from "@/components/landing/VerifiedBadge";
-import { cn } from "@/lib/utils";
 
 interface Testimonial {
   name: string;
@@ -45,24 +43,24 @@ const TESTIMONIALS: Testimonial[] = [
 
 function TestimonialCard({ name, image, quote }: Testimonial) {
   return (
-    <div className="rounded-2xl border border-hairline bg-white px-5 py-7 sm:px-6 sm:py-8">
+    <div className="vs-card p-5 sm:p-6">
       <div className="flex items-center gap-2.5">
         <Avatar name={name} src={image} size="md" />
-        <span className="text-base font-bold text-heading">{name}</span>
+        <span className="text-[15px] font-semibold text-white">{name}</span>
       </div>
-      <p className="mt-4 text-base leading-relaxed text-subtle">{quote}</p>
+      <p className="mt-4 text-[15px] leading-[1.55] text-white/65 sm:text-base">{quote}</p>
     </div>
   );
 }
 
 export function TestimonialsGridSection() {
   return (
-    <section className="w-full bg-white py-10 sm:py-14 lg:py-16">
-      <div className="mx-auto max-w-[96rem] px-5 sm:px-6">
+    <section className="w-full py-10 sm:py-14 lg:py-16">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="flex justify-center">
           <VerifiedBadge label="Testimonials" className="mb-5 sm:mb-6" />
         </div>
-        <h2 className="text-center font-display text-xl font-bold leading-[1.15] tracking-[-0.015em] text-heading sm:text-3xl sm:tracking-tight md:text-5xl">
+        <h2 className="vs-title vs-title-fade text-center text-[26px] leading-[1.06] sm:text-[40px] lg:text-[52px]">
           <span className="sm:hidden">Verlab Has Generated Millions of Views. For Thousands of Creators.</span>
           <span className="hidden sm:inline">
             Verlab Has Generated Millions of Views.
@@ -71,7 +69,7 @@ export function TestimonialsGridSection() {
           </span>
         </h2>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-5">
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
           {TESTIMONIALS.map((testimonial) => (
             <TestimonialCard key={testimonial.name} {...testimonial} />
           ))}
@@ -80,8 +78,7 @@ export function TestimonialsGridSection() {
         <div className="mt-8 flex justify-center sm:mt-10">
           <a
             href="/pricing"
-            className={cn("inline-flex items-center gap-2 rounded-2xl px-8 py-4 text-base font-bold text-white", BUTTON_3D_MOTION)}
-            style={button3d(4)}
+            className="vs-btn h-12 rounded-xl! px-7 text-base"
           >
             <Zap className="h-4 w-4 fill-white" />
             See Plans

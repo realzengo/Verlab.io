@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Shared glassy pill styling so the toolbar buttons that live outside this
  * component (ref-image upload, settings) read as one continuous, premium
  * control bar rather than a mix of flat and glass surfaces. */
 export const GLASS_PILL_BASE =
-  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1 text-xs font-medium tracking-[-0.01em] outline-none transition-all duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 py-1 text-xs font-medium tracking-[-0.01em] outline-none transition-all duration-200 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50";
 
 // Opaque-leaning (not translucent) on purpose: these pills sit on top of an
 // already-frosted parent panel, so a genuinely translucent fill just
@@ -20,33 +20,29 @@ export const GLASS_PILL_BASE =
 // lifts each pill off the surface -- the macOS Control Center / Raycast
 // look, not a see-through one.
 export const GLASS_PILL_IDLE = cn(
-  "border-slate-200 bg-white text-slate-800 backdrop-saturate-150",
-  "hover:border-slate-300",
-  "dark:border-white/[0.14] dark:bg-white/[0.09] dark:text-slate-100 dark:backdrop-blur-md",
-  "dark:hover:border-white/[0.22] dark:hover:bg-white/[0.13]",
+  "border-(--vs-line-soft) bg-(--vs-fill) text-heading hover:bg-(--vs-fill-hover)",
 );
 
 export const GLASS_PILL_FOCUS =
   "focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:ring-offset-1 focus-visible:ring-offset-white dark:focus-visible:ring-blue-500/40 dark:focus-visible:ring-offset-zinc-950";
 
 export const GLASS_PILL_ACTIVE =
-  "border-blue-300 bg-blue-50 shadow-[0_1px_2px_rgba(37,99,235,0.08),0_8px_16px_-6px_rgba(37,99,235,0.18),inset_0_1px_0_rgba(255,255,255,1)] dark:border-blue-400/50 dark:bg-blue-500/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_8px_18px_-8px_rgba(0,0,0,0.7)]";
+  "!border-(--vs-line) !bg-(--vs-fill-hover)";
 
 export const GLASS_PANEL =
-  "border border-slate-200/80 bg-white/95 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl backdrop-saturate-150 " +
-  "dark:border-white/[0.10] dark:bg-zinc-900/95 dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.05)] dark:backdrop-blur-2xl";
+  "vs-pop";
 
 /** The quiet "tray" look: borderless chips sitting on a composer's gray rim
  * (the image generator's settings tray). Hover is a neutral fill; an open
  * chip lifts onto a white surface. No blue until something is chosen. */
 export const TRAY_CHIP =
-  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-nested-10 px-2.5 text-[13px] font-medium text-body outline-none transition-colors duration-150 hover:bg-[var(--app-fill-strong)] hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-(--vs-fill) px-2.5 text-[13px] font-medium text-heading outline-none transition-colors duration-150 hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const TRAY_CHIP_OPEN =
-  "bg-white text-heading shadow-[0_0_0_1px_#E6E8EC,0_1px_2px_rgba(16,24,40,0.06)] hover:bg-white dark:bg-white/[0.08] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)] dark:hover:bg-white/[0.08]";
+  "!bg-(--vs-fill-hover)";
 
 export const TRAY_PANEL =
-  "border border-[#E6E8EC] bg-white shadow-[0_2px_6px_rgba(16,24,40,0.05),0_20px_44px_-16px_rgba(16,24,40,0.22)] dark:border-white/[0.08] dark:bg-[#161619] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]";
+  "vs-pop";
 
 /** A row in a TRAY_PANEL menu. */
 export const TRAY_MENU_ITEM =
@@ -60,7 +56,20 @@ export const SHEET_BUTTON_OPEN = "bg-[var(--app-fill)] text-heading";
 
 /** A small app-icon tile for a model logo inside a tray chip or menu row. */
 export const TRAY_ICON_TILE =
-  "flex shrink-0 items-center justify-center border border-[#E6E8EC] bg-white dark:border-white/[0.08] dark:bg-[#1B1D20]";
+  "flex shrink-0 items-center justify-center text-heading bg-(--vs-fill) shadow-[inset_0_0_0_0.5px_var(--vs-line)]";
+
+/** A tall settings row: a faint label over its value, chevron at the end. */
+export const FIELD_ROW =
+  "vs-set flex h-14 w-full min-w-0 items-center gap-2.5 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50";
+
+export function FieldText({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block text-xs leading-4 text-subtle">{label}</span>
+      <span className="block truncate text-[13px] font-medium leading-[18px] text-heading">{children}</span>
+    </span>
+  );
+}
 
 interface PillDropdownOption {
   value: string;
@@ -108,8 +117,8 @@ interface PillDropdownProps {
   icon?: LucideIcon;
   /** Opens the menu above the trigger instead of below -- for pills docked near the bottom of a panel (e.g. a generator modal's control bar) where a downward menu would overflow. */
   openUp?: boolean;
-  /** "glass" (default) is the bordered pill; "tray" is the quiet chip for a composer's settings tray. */
-  variant?: "glass" | "tray";
+  /** "glass" (default) is the bordered pill; "tray" is the quiet chip for a composer's settings tray; "field" is a tall labelled row (labelPrefix is its label). */
+  variant?: "glass" | "tray" | "field";
 }
 
 export function PillDropdown({
@@ -122,7 +131,8 @@ export function PillDropdown({
   openUp = false,
   variant = "glass",
 }: PillDropdownProps) {
-  const tray = variant === "tray";
+  const field = variant === "field";
+  const tray = variant !== "glass";
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -161,20 +171,22 @@ export function PillDropdown({
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
           "group",
-          tray
+          field
+            ? cn(FIELD_ROW, open && "!bg-(--vs-fill-hover)")
+            : tray
             ? cn(TRAY_CHIP, open && TRAY_CHIP_OPEN)
             : cn(GLASS_PILL_BASE, GLASS_PILL_IDLE, GLASS_PILL_FOCUS, open && GLASS_PILL_ACTIVE),
         )}
       >
         {Icon && (
-          <Icon className={cn("shrink-0", tray ? "h-4 w-4 text-subtle" : "h-3 w-3 text-slate-500 dark:text-slate-400")} />
+          <Icon className={cn("shrink-0", tray ? "h-4 w-4 text-subtle" : "h-3 w-3 text-subtle")} />
         )}
         {current?.icon && (
           <span
             className={
               tray
                 ? cn(TRAY_ICON_TILE, "h-[18px] w-[18px] rounded-[5px]")
-                : "flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-100 ring-1 ring-slate-900/[0.04] dark:bg-white/[0.06] dark:ring-white/[0.06]"
+                : "flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-(--vs-fill) ring-1 ring-slate-900/[0.04] dark:ring-white/[0.06]"
             }
           >
             <Image
@@ -193,34 +205,38 @@ export function PillDropdown({
           <span
             className={cn(
               "flex h-4 w-4 shrink-0 items-center justify-center",
-              tray ? "text-subtle" : "text-slate-500 dark:text-slate-400",
+              tray ? "text-subtle" : "text-subtle",
             )}
           >
             <RatioIcon ratio={current.ratio} />
           </span>
         )}
+        {field ? (
+          <FieldText label={labelPrefix ?? ""}>{current?.label ?? value}</FieldText>
+        ) : (
         <span className={cn("whitespace-nowrap", !tray && "tracking-[-0.01em]")}>
           {labelPrefix && (
-            <span className={tray ? "font-normal text-subtle" : "text-slate-500 dark:text-slate-400"}>
+            <span className={tray ? "font-normal text-subtle" : "text-subtle"}>
               {labelPrefix}{" "}
             </span>
           )}
           <span
             className={
               labelPrefix && !tray
-                ? "font-semibold text-blue-600 dark:text-blue-400"
+                ? "font-semibold text-heading"
                 : undefined
             }
           >
             {current?.label ?? value}
           </span>
         </span>
+        )}
         <ChevronDown
           className={cn(
             "shrink-0 transition-transform duration-200",
-            tray ? "h-3.5 w-3.5 text-subtle" : "h-3 w-3 text-slate-500 dark:text-slate-400",
+            tray ? "h-3.5 w-3.5 text-subtle" : "h-3 w-3 text-subtle",
             open && "rotate-180",
-            open && !tray && "text-blue-500 dark:text-blue-400",
+            open && !tray && "text-heading",
           )}
         />
       </button>
@@ -234,7 +250,7 @@ export function PillDropdown({
             exit={{ opacity: 0, y: openUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute left-0 z-50 max-h-80 w-max min-w-[11rem] overflow-y-auto rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5",
+              "absolute left-0 z-50 max-h-80 w-max min-w-[11rem] overflow-y-auto overscroll-contain rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5",
               openUp
                 ? "bottom-full mb-2 origin-bottom-left"
                 : "top-full mt-2 origin-top-left",
@@ -265,8 +281,8 @@ export function PillDropdown({
                       : cn(
                           "gap-2.5 rounded-xl px-3 py-2 text-sm",
                           selected
-                            ? "bg-blue-500/10 font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
-                            : "text-slate-600 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-white/[0.06]",
+                            ? "bg-(--vs-fill-hover) font-medium text-heading"
+                            : "text-body hover:bg-(--vs-fill-hover)",
                         ),
                   )}
                 >
@@ -279,7 +295,7 @@ export function PillDropdown({
                               "flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1",
                               selected
                                 ? "bg-white ring-blue-500/20 dark:bg-zinc-800 dark:ring-blue-400/20"
-                                : "bg-slate-100 ring-slate-900/[0.04] dark:bg-white/[0.06] dark:ring-white/[0.06]",
+                                : "bg-(--vs-fill) ring-slate-900/[0.04] dark:ring-white/[0.06]",
                             )
                       }
                     >
@@ -302,8 +318,8 @@ export function PillDropdown({
                         tray
                           ? selected ? "text-heading" : "text-subtle"
                           : selected
-                            ? "text-blue-500 dark:text-blue-400"
-                            : "text-slate-400 dark:text-slate-500",
+                            ? "text-primary"
+                            : "text-subtle",
                       )}
                     >
                       <RatioIcon ratio={option.ratio} />
@@ -321,7 +337,7 @@ export function PillDropdown({
                             ? "text-subtle"
                             : selected
                               ? "text-blue-500/70 dark:text-blue-400/60"
-                              : "text-slate-400 dark:text-slate-500",
+                              : "text-subtle",
                         )}
                       >
                         {option.description}
@@ -332,7 +348,7 @@ export function PillDropdown({
                     <Check
                       className={cn(
                         "h-3.5 w-3.5 shrink-0",
-                        tray ? "text-[#335cff] dark:text-[#7d97ff]" : "text-blue-500 dark:text-blue-400",
+                        tray ? "text-[#1a4bff] dark:text-[#7d97ff]" : "text-primary",
                       )}
                     />
                   )}

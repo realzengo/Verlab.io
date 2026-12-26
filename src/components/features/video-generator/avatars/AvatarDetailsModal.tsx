@@ -29,9 +29,9 @@ const AGE_OPTIONS: { value: AgeChoice; label: string }[] = [
 ];
 
 const PRIMARY_BUTTON =
-  "flex h-10 items-center gap-2 rounded-full bg-btn-primary px-5 text-sm font-semibold text-white outline-none transition-colors hover:bg-btn-primary-hover focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-[#131318]";
+  "vs-btn flex h-10 items-center gap-2 rounded-xl px-5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 disabled:pointer-events-none dark:focus-visible:ring-offset-[#131318]";
 
-const FIELD_LABEL = "mb-2 block text-[13px] font-medium text-slate-700 dark:text-slate-300";
+const FIELD_LABEL = "mb-2 block text-[13px] font-medium text-body";
 
 /** Last step of "New avatar": name the image, tag it for the filters, save it to the library. */
 export function AvatarDetailsModal({
@@ -92,12 +92,12 @@ export function AvatarDetailsModal({
   return (
     <AvatarDialog onClose={onClose} dismissible={!saving} labelledBy="avatar-details-title" layer="top" className="max-h-[calc(100dvh-1rem)] max-w-[720px]">
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 dark:border-white/[0.06]">
+        <div className="flex items-start justify-between gap-4 border-b border-(--vs-line) px-6 py-5">
           <div>
-            <h2 id="avatar-details-title" className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 id="avatar-details-title" className="text-lg font-semibold text-heading">
               Save avatar
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Name it, and tag it so the filters can find it later.</p>
+            <p className="mt-0.5 text-sm text-subtle">Name it, and tag it so the filters can find it later.</p>
           </div>
           <DialogCloseButton onClick={onClose} className="-mr-2" />
         </div>
@@ -107,7 +107,7 @@ export function AvatarDetailsModal({
           <img
             src={image}
             alt="New avatar preview"
-            className="mx-auto aspect-[4/5] w-44 rounded-2xl border border-slate-200 bg-slate-100 object-cover sm:w-full dark:border-white/[0.08] dark:bg-white/[0.04]"
+            className="mx-auto aspect-[4/5] w-44 rounded-2xl border border-(--vs-line) bg-(--vs-fill) object-cover sm:w-full"
           />
 
           <div className="flex min-w-0 flex-col gap-5">
@@ -126,7 +126,7 @@ export function AvatarDetailsModal({
                 placeholder="e.g. Coach Maya"
                 autoFocus
                 autoComplete="off"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[15px] text-slate-900 outline-none transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-blue-500 focus:shadow-[0_0_0_4px_rgba(51,92,255,0.12)] dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-white dark:placeholder:text-zinc-500"
+                className="h-11 w-full rounded-xl border border-(--vs-line) bg-(--vs-panel) px-3.5 text-[15px] text-heading outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-blue-500 focus:shadow-[0_0_0_4px_rgba(26,75,255,0.12)]"
               />
             </div>
             <div>
@@ -156,12 +156,12 @@ export function AvatarDetailsModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 dark:border-white/[0.06]">
+        <div className="flex items-center justify-between gap-3 border-t border-(--vs-line) px-6 py-4">
           <button
             type="button"
             onClick={onBack}
             disabled={saving}
-            className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-slate-600 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-400/50 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-body outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50 disabled:opacity-50"
           >
             <ArrowLeft className="h-4 w-4" />
             Back

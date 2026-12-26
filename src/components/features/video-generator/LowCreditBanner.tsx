@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface LowCreditBannerProps {
   balance: number;
@@ -7,27 +7,22 @@ interface LowCreditBannerProps {
 }
 
 export function LowCreditBanner({ balance, cost, onTopUp }: LowCreditBannerProps) {
+  const share = Math.min(100, Math.max(4, (balance / Math.max(cost, 1)) * 100));
   return (
-    <div
-      role="alert"
-      className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/20 dark:bg-amber-500/10"
-    >
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
-          <AlertTriangle className="h-4 w-4" />
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">Low credit balance</p>
-          <p className="text-sm text-amber-700 dark:text-amber-300/80">
-            You have {balance} credit{balance === 1 ? "" : "s"} left, this generation needs {cost}.
-          </p>
-        </div>
+    <div role="alert" className="mt-2 rounded-[18px] bg-(--vs-grey) p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-heading">Low credit balance</p>
+        <p className="text-[13px] font-semibold tabular-nums text-heading">
+          {balance.toLocaleString("en-US")} <span className="font-medium text-subtle">/ {cost.toLocaleString("en-US")}</span>
+        </p>
       </div>
-      <button
-        type="button"
-        onClick={onTopUp}
-        className="flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:self-auto"
-      >
+      <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-heading/10">
+        <div className="h-full rounded-full bg-[#ff9d2e]" style={{ width: `${share}%` }} />
+      </div>
+      <p className="mt-2.5 text-[13px] leading-5 text-subtle">
+        You have {balance} credit{balance === 1 ? "" : "s"} left, this generation needs {cost}.
+      </p>
+      <button type="button" onClick={onTopUp} className="vs-btn mt-3 flex! h-11 w-full text-sm">
         Top up credits <ArrowRight className="h-4 w-4" />
       </button>
     </div>

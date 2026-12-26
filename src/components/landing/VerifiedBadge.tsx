@@ -1,25 +1,11 @@
-function Rivet() {
-  return (
-    <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border border-[#a1a1a1] bg-[#c9c9c9]">
-      <span className="h-1 w-1 rounded-full bg-[#666666]" />
-    </span>
-  );
-}
-
+/** The small glass label above a section title. */
 export function VerifiedBadge({ label, className = "" }: { label: string; className?: string }) {
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-[10px] border border-[#bababa] px-3 py-1 shadow-[0_1px_2px_rgba(15,23,42,0.25)] ${className}`}
-      style={{
-        background:
-          "linear-gradient(204deg, rgb(41,41,41) 3%, rgb(102,102,102) 51.6%, rgb(41,41,41) 100%)",
-      }}
+      className={`inline-flex h-7 items-center gap-2 rounded-full bg-(--vs-grey) px-3.5 ${className}`}
     >
-      <Rivet />
-      <span className="text-[13px] font-medium leading-[1.4em] tracking-[-0.03em] text-white sm:text-[15px]">
-        {label}
-      </span>
-      <Rivet />
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#2f62ff] shadow-[0_0_8px_2px_rgba(47,98,255,0.7)]" />
+      <span className="text-[12px] font-medium leading-none tracking-[0.01em] text-heading sm:text-[13px]">{label}</span>
     </div>
   );
 }

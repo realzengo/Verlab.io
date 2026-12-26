@@ -6,57 +6,37 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export function HomeSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="flex flex-col gap-10 pt-6 sm:pt-8">
-      {/* Creative tools */}
-      <section>
-        <Skeleton className="mb-6 h-6 w-36 rounded-full" />
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex flex-col">
-              <Skeleton className="aspect-video w-full rounded-2xl" />
-              <Skeleton className="mt-3.5 h-4 w-40 rounded-full" />
-              <Skeleton className="mt-2 h-3.5 w-56 max-w-full rounded-full" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Top models */}
-      <section>
-        <Skeleton className="h-6 w-32 rounded-full" />
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:grid-cols-4">
-          {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="flex flex-col rounded-3xl border border-(--rail-line) bg-white p-4 dark:bg-[#101115]">
-              <div className="flex items-start justify-between gap-2 nest-r-24 nest-b-1 nest-p-4">
-                <Skeleton className="h-7 w-7 rounded-nested-8" />
-                <Skeleton className="mt-px h-4 w-11 rounded-full" />
-              </div>
-              <Skeleton className="mt-7 h-3.5 w-28 rounded-full" />
-              <Skeleton className="mt-2.5 mb-1 h-3 w-40 max-w-full rounded-full" />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Browse our tools */}
-      <section>
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <Skeleton className="h-6 w-44 rounded-full" />
-            <Skeleton className="mt-2 h-3.5 w-60 max-w-full rounded-full" />
+    <div role="status" aria-label="Loading" className="flex flex-col gap-12 sm:gap-[60px]">
+      <section className="flex gap-4 overflow-hidden lg:grid lg:grid-cols-3 lg:gap-5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="w-[84vw] max-w-[512px] shrink-0 lg:w-auto lg:max-w-none">
+            <Skeleton className="aspect-video w-full rounded-2xl" />
+            <Skeleton className="mt-3 h-4 w-56 max-w-full rounded-full" />
           </div>
-          <Skeleton className="mb-1 h-4 w-24 shrink-0 rounded-full" />
-        </div>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex flex-col rounded-2xl border border-hairline bg-surface p-5 nest-r-16 nest-b-1 nest-p-5">
-              <Skeleton className="h-12 w-12 rounded-nested-14" />
-              <Skeleton className="mt-4 h-4 w-28 rounded-full" />
-              <Skeleton className="mt-2.5 h-3 w-full rounded-full" />
-              <Skeleton className="mt-1.5 h-3 w-3/4 rounded-full" />
-              <Skeleton className="mt-5 h-10 w-full rounded-nested-12" />
-            </div>
+        ))}
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <Skeleton className="h-60 w-full rounded-3xl xl:h-auto" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {Array.from({ length: 8 }, (_, i) => (
+            <Skeleton key={i} className="h-[132px] w-full rounded-2xl" />
           ))}
+        </div>
+      </section>
+
+      <section>
+        <Skeleton className="h-5 w-44 rounded-full" />
+        <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-8">
+          <Skeleton className="aspect-video w-full rounded-2xl" />
+          <div className="flex flex-col gap-6 py-3">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-5">
+                <Skeleton className="aspect-video w-[136px] shrink-0 rounded-[10px]" />
+                <Skeleton className="h-4 w-full max-w-72 rounded-full" />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
@@ -68,28 +48,17 @@ export function HomeSkeleton() {
 // three gaps, minus 1px of rounding slack), so extra width -- a collapsed
 // sidebar, a big screen -- widens the cards instead of adding a fifth column.
 export const TOOLS_GRID =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(320px,calc((100%_-_3_*_1.25rem)/4_-_1px))),1fr))] gap-4 sm:gap-5";
+  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(320px,calc((100%_-_3_*_1.25rem)/4_-_1px))),1fr))] gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10";
 
 export function ToolsSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="w-full pt-2">
       <div className={TOOLS_GRID}>
         {Array.from({ length: 7 }, (_, i) => (
-          <div
-            key={i}
-            className="flex flex-col overflow-hidden rounded-card border border-hairline bg-surface shadow-card dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="flex flex-1 flex-col p-2.5 nest-r-20 nest-b-1 nest-p-2.5">
-              <Skeleton className="aspect-video w-full rounded-nested-16" />
-              <div className="flex flex-col gap-2 pt-2.5 lg:pt-3.5">
-                <Skeleton className="h-4 w-32 rounded-full" />
-                <Skeleton className="h-3 w-full rounded-full" />
-                <Skeleton className="h-3 w-2/3 rounded-full" />
-              </div>
-            </div>
-            <div className="px-2.5 pb-2.5 pt-1 nest-r-20 nest-b-1 nest-p-2.5">
-              <Skeleton className="h-9 w-full rounded-nested-12 lg:h-10" />
-            </div>
+          <div key={i}>
+            <Skeleton className="aspect-video w-full rounded-2xl" />
+            <Skeleton className="mt-3 h-4 w-32 rounded-full" />
+            <Skeleton className="mt-2 h-3 w-4/5 rounded-full" />
           </div>
         ))}
       </div>
@@ -141,15 +110,15 @@ export function NichesSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="@container">
       {/* Discover / Liked */}
-      <div className="-mx-4 bg-surface px-4 pt-1 dark:bg-[#000000] sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
-        <div className="flex gap-6 border-b border-hairline">
+      <div className="-mx-4 bg-surface px-4 pt-1 dark:bg-[#000000] md:-mx-5 md:px-5">
+        <div className="flex justify-center gap-8 border-b border-hairline">
           <Skeleton className="mb-3 h-4 w-16 rounded-full" />
           <Skeleton className="mb-3 h-4 w-12 rounded-full" />
         </div>
       </div>
 
       {/* Search + filters bar */}
-      <div className="-mx-4 bg-surface px-4 dark:bg-[#000000] sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
+      <div className="-mx-4 bg-surface px-4 dark:bg-[#000000] md:-mx-5 md:px-5">
         <div className="flex flex-wrap items-center gap-2 py-3">
           <Skeleton className="h-9 w-full rounded-lg @4xl:w-auto @4xl:min-w-[240px] @4xl:flex-1" />
           <Skeleton className="h-9 w-[86px] rounded-lg" />

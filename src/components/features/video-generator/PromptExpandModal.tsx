@@ -45,7 +45,7 @@ export function PromptExpandModal({ value, onChange, images, onImagesChange, pla
       animate={{ opacity: 1, backdropFilter: "blur(10px)" }}
       exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 vs-scrim"
       onClick={onClose}
     >
       <motion.div
@@ -60,13 +60,13 @@ export function PromptExpandModal({ value, onChange, images, onImagesChange, pla
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200/70 px-8 py-5 dark:border-white/[0.08]">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Prompt</h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-(--vs-line) px-8 py-5">
+          <h2 className="text-base font-bold text-heading">Prompt</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[0.06] dark:text-slate-500 dark:hover:bg-white/[0.06]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -79,10 +79,10 @@ export function PromptExpandModal({ value, onChange, images, onImagesChange, pla
             onChange={onChange}
             images={images}
             placeholder={placeholder}
-            className="h-full w-full resize-none bg-transparent text-base font-normal leading-relaxed text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 dark:text-white dark:placeholder:text-zinc-500"
+            className="h-full w-full resize-none bg-transparent text-base font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle"
           />
           {maxLength !== undefined && (
-            <p className={cn("mt-2 shrink-0 self-end text-xs font-medium", overLimit ? "text-red-500" : "text-slate-400 dark:text-slate-500")}>
+            <p className={cn("mt-2 shrink-0 self-end text-xs font-medium", overLimit ? "text-red-500" : "text-subtle")}>
               {value.length} / {maxLength}
             </p>
           )}

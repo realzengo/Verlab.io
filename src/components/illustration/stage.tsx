@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 export const TAG_CLASS =
-  "inline-flex items-center gap-1 rounded-lg border border-[#8fa8ff] bg-[linear-gradient(155deg,#6d8dff_0%,#335cff_55%,#1c3fd6_100%)] font-bold text-white shadow-[0_6px_14px_-6px_rgba(51,92,255,0.75),inset_0_1px_0_rgba(255,255,255,0.35)]";
+  "inline-flex items-center gap-1 rounded-lg border border-[#8fa8ff] bg-[linear-gradient(155deg,#6d8dff_0%,#1a4bff_55%,#0b30d0_100%)] font-bold text-white shadow-[0_6px_14px_-6px_rgba(26,75,255,0.75),inset_0_1px_0_rgba(255,255,255,0.35)]";
 
 export function rise(delay: number, y = 12): Variants {
   return {

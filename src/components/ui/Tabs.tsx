@@ -17,7 +17,7 @@ export function Tabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div role="tablist" className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface p-1">
+    <div role="tablist" className="inline-flex h-10 items-center rounded-[12px] bg-(--vs-track) p-[3px]">
       {items.map((item) => {
         const isActive = item.id === active;
         return (
@@ -28,8 +28,8 @@ export function Tabs({
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
             className={cn(
-              "font-ui rounded-full px-4 py-1.5 text-base font-semibold transition-colors",
-              isActive ? "bg-primary text-white" : "text-body hover:text-heading"
+              "h-full rounded-[9px] px-4 text-sm font-medium transition-colors",
+              isActive ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none" : "text-subtle hover:text-heading"
             )}
           >
             {item.label}

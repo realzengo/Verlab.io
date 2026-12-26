@@ -27,7 +27,7 @@ function createMentionChip(label: string, image: string): HTMLSpanElement {
   chip.setAttribute(MENTION_LABEL_ATTR, label);
   chip.contentEditable = "false";
   chip.className =
-    "mx-0.5 inline-flex select-none items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 py-0.5 pl-0.5 pr-2 align-middle text-[0.85em] font-semibold text-slate-600 dark:bg-white/[0.08] dark:text-slate-300";
+    "mx-0.5 inline-flex select-none items-center gap-1 whitespace-nowrap rounded-full bg-(--vs-fill) py-0.5 pl-0.5 pr-2 align-middle text-[0.85em] font-semibold text-body";
 
   const avatar = document.createElement("span");
   avatar.className = "h-4 w-4 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-900/[0.06] dark:ring-white/10";
@@ -324,7 +324,7 @@ export function MentionTextarea({ value, onChange, images, placeholder, classNam
                 onMouseEnter={() => setActiveIndex(index)}
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-nested-12 px-2.5 py-2 text-left text-sm font-medium transition-colors duration-100",
-                  index === safeActiveIndex ? "bg-blue-500/10 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" : "text-slate-700 dark:text-slate-200"
+                  index === safeActiveIndex ? "bg-blue-500/10 text-primary dark:bg-blue-500/15" : "text-body"
                 )}
               >
                 <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-900/[0.06] dark:ring-white/10">

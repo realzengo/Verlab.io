@@ -151,11 +151,20 @@ export interface ConnectAppOptions {
 // handshake, route error results to a real error state (they used to fall
 // through to each widget's loading placeholder and spin forever), and make
 // any element with data-open-url open that link through the host.
-// Widgets are light-mode only (see shared/base.css) by design.
+// The panel follows the host's light or dark theme (see shared/base.css).
+function applyTheme(theme: string | undefined) {
+  const systemLight = window.matchMedia?.("(prefers-color-scheme: light)").matches;
+  document.documentElement.dataset.theme = theme === "light" || (!theme && systemLight) ? "light" : "dark";
+}
+
 export function connectApp({ name, onResult, onError, onLoading, onConnected }: ConnectAppOptions): App {
   const app = new App({ name, version: "2.0.0" });
   const root = document.getElementById("root");
 
+  applyTheme(undefined);
+  app.onhostcontextchanged = (context) => {
+    if (context.theme) applyTheme(context.theme);
+  };
   app.onteardown = async () => ({});
   app.onerror = (error) => console.error(`[verlab:${name}]`, error);
   app.ontoolinput = () => onLoading?.();
@@ -175,6 +184,7 @@ export function connectApp({ name, onResult, onError, onLoading, onConnected }: 
   startScrollFades();
 
   app.connect(new PostMessageTransport(window.parent, window.parent)).then(() => {
+    applyTheme(app.getHostContext()?.theme);
     onConnected?.(app);
   });
 

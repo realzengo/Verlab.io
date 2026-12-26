@@ -22,7 +22,7 @@ const SHADOW =
   "inset 0 1px 0 #fff, 0 0 0 1px rgba(15,23,42,0.06), 0 18px 34px -20px rgba(15,23,42,0.32), 0 3px 10px -4px rgba(15,23,42,0.08)";
 
 const BLUE_FILL =
-  "bg-[linear-gradient(180deg,#4a6fff_0%,#335cff_100%)] text-white shadow-[0_4px_12px_-4px_rgba(51,92,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)]";
+  "bg-[linear-gradient(180deg,#4a6fff_0%,#1a4bff_100%)] text-white shadow-[0_4px_12px_-4px_rgba(26,75,255,0.7),inset_0_1px_0_rgba(255,255,255,0.3)]";
 
 /** Sets CSS custom properties inline (packet targets, animation delays). */
 function vars(v: Record<string, string | number>): CSSProperties {
@@ -40,7 +40,7 @@ function ArtStage({ children }: { children: ReactNode }) {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: "radial-gradient(rgba(51,92,255,0.2) 0.8px, transparent 1.2px)",
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.35) 0.8px, transparent 1.2px)",
             backgroundSize: "8px 8px",
             WebkitMaskImage: "radial-gradient(ellipse at center, black 20%, transparent 72%)",
             maskImage: "radial-gradient(ellipse at center, black 20%, transparent 72%)",
@@ -106,8 +106,8 @@ export function ApplyArt() {
             {APPLY_PLATFORMS.map((p) => (
               <span key={p.logo} className="relative grid h-6 place-items-center rounded-lg bg-[#f3f4f6]">
                 {p.pick && (
-                  <span className={cn("absolute inset-0 rounded-lg bg-[#eef2ff] ring-[1.5px] ring-[#335cff]", p.pick)}>
-                    <span className="absolute -right-1 -top-1 grid h-3 w-3 place-items-center rounded-full bg-[#335cff]">
+                  <span className={cn("absolute inset-0 rounded-lg bg-[#eef2ff] ring-[1.5px] ring-[#1a4bff]", p.pick)}>
+                    <span className="absolute -right-1 -top-1 grid h-3 w-3 place-items-center rounded-full bg-[#1a4bff]">
                       <Check className="h-2 w-2 text-white" strokeWidth={4} />
                     </span>
                   </span>
@@ -157,7 +157,7 @@ export function ShareArt() {
           <path
             key={t.x}
             d={`M150 50 L${t.x} 92`}
-            stroke="#335cff"
+            stroke="#1a4bff"
             strokeOpacity="0.4"
             strokeWidth="1.5"
             strokeDasharray="4 5"
@@ -170,10 +170,10 @@ export function ShareArt() {
       <motion.div variants={rise(0, -8)} className="absolute" style={{ left: 46, top: 12, width: 208 }}>
         <Surface className="flex h-9 items-center gap-2 rounded-full pl-[5px] pr-1">
           <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-[#eef2ff]">
-            <Link2 className="h-3.5 w-3.5 text-[#335cff]" strokeWidth={2.5} />
+            <Link2 className="h-3.5 w-3.5 text-[#1a4bff]" strokeWidth={2.5} />
           </span>
           <span className="flex-1 truncate text-[11.5px] font-semibold text-[#111827]">
-            verlab.io/r/<span className="text-[#335cff]">alex</span>
+            verlab.io/r/<span className="text-[#1a4bff]">alex</span>
           </span>
           <span className={cn("affiliate-art-press-copy relative grid h-7 w-7 shrink-0 place-items-center rounded-full", BLUE_FILL)}>
             <Copy className="affiliate-art-copy absolute h-3.5 w-3.5" strokeWidth={2.5} />
@@ -187,7 +187,7 @@ export function ShareArt() {
         return (
           <div key={t.x}>
             <span
-              className="affiliate-art-packet absolute h-2 w-2 rounded-full bg-[#335cff] shadow-[0_0_0_2px_#fff,0_0_10px_2px_rgba(51,92,255,0.55)]"
+              className="affiliate-art-packet absolute h-2 w-2 rounded-full bg-[#1a4bff] shadow-[0_0_0_2px_#fff,0_0_10px_2px_rgba(26,75,255,0.55)]"
               style={{ left: 146, top: 46, ...delay, ...vars({ "--dx": `${t.x - 150}px`, "--dy": "42px" }) }}
             />
             <motion.div
@@ -200,7 +200,7 @@ export function ShareArt() {
                   <Image src={t.logo} alt="" width={16} height={16} className="h-4 w-4 object-contain" />
                   <span className="text-[9px] font-semibold leading-none text-[#6b7280]">{t.label}</span>
                 </Surface>
-                <span className="affiliate-art-linked absolute inset-0 rounded-xl ring-[1.5px] ring-[#335cff]" style={delay} />
+                <span className="affiliate-art-linked absolute inset-0 rounded-xl ring-[1.5px] ring-[#1a4bff]" style={delay} />
                 <span
                   className={cn("affiliate-art-linked-badge absolute -right-[5px] -top-[5px] grid h-4 w-4 place-items-center rounded-full", BLUE_FILL)}
                   style={delay}
@@ -262,7 +262,7 @@ export function EarnArt() {
                 show: { scaleY: 1, transition: { delay: 0.55, duration: 0.6, ease: EASE } },
               }}
             >
-              <span className="affiliate-art-bar relative block w-6 rounded-nested-5 bg-[linear-gradient(180deg,#5b7cff_0%,#335cff_100%)] shadow-[0_6px_14px_-6px_rgba(51,92,255,0.8)]">
+              <span className="affiliate-art-bar relative block w-6 rounded-nested-5 bg-[linear-gradient(180deg,#5b7cff_0%,#1a4bff_100%)] shadow-[0_6px_14px_-6px_rgba(26,75,255,0.8)]">
                 <span className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2">
                   <span className={cn(TAG_CLASS, "affiliate-art-commission h-[18px] whitespace-nowrap rounded-md px-1.5 text-[9.5px]")}>
                     +$29.70

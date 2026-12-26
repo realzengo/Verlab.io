@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Menu, Sparkle, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { MegaPanel } from "@/components/dashboard/MegaPanel";
+import { TOOLS_MENU } from "@/lib/mock-data";
+import { APP_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { GlassCtaButton } from "@/components/landing/GlassCtaButton";
-import { button3d } from "@/components/landing/button3d";
 
 const NAV_LINKS = [
   { label: "Features", href: "/#features" },
@@ -16,10 +17,35 @@ const NAV_LINKS = [
   { label: "FAQ", href: "/#faq" },
 ];
 
+// How long the mega menu stays up after the pointer leaves it.
+const CLOSE_DELAY_MS = 140;
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
 export function Nav() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openMega = (event: React.PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMegaOpen(true);
+  };
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMegaOpen(false), CLOSE_DELAY_MS);
+  };
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMegaOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen]);
 
   // Next's client-side router only scrolls on an actual pathname change --
   // clicking a "/#section" link while already on "/" leaves the hash in the
@@ -30,36 +56,19 @@ export function Nav() {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
+    setMegaOpen(false);
     target.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.pushState(null, "", href);
   };
 
-  // A single threshold flip -- not a value tied to scroll distance. Crossing it
-  // just sets a boolean, and the CSS transition below (duration-500) is what
-  // actually plays the fade/resize, so the morph always takes the same ~0.5s
-  // regardless of how fast or far the user scrolls.
   useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 20);
-        ticking = false;
-      });
-    };
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Full-page takeover locks the page underneath -- there's nothing to
-  // scroll-to-dismiss anymore, so this just stops the body from scrolling
-  // behind the overlay while it's open.
+  // Full-page takeover locks the page underneath.
   useEffect(() => {
     if (!mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -70,102 +79,104 @@ export function Nav() {
   }, [mobileOpen]);
 
   return (
-    <header className="fixed top-0 inset-x-0 z-[100] flex justify-center pt-4 sm:pt-5">
-      {/* Sits above the mobile menu overlay (z-110) so the logo and the
-          hamburger→X stay exactly where they are when the menu opens. */}
-      <div
+    <>
+      <header
         className={cn(
-          "contain-layout relative z-[120] transition-[width,max-width] duration-500 ease-in-out",
-          isScrolled ? "w-[92%] max-w-5xl sm:w-[80%]" : "w-full max-w-7xl",
+          "fixed inset-x-0 top-0 z-[120] flex h-[52px] items-center gap-1 px-4 transition-[background-color,backdrop-filter] duration-300 sm:px-5",
+          megaOpen ? "bg-white dark:bg-black" : isScrolled ? "bg-white/85 backdrop-blur-xl" : "bg-transparent",
+          mobileOpen && "bg-white! dark:bg-black!",
         )}
       >
-        <div
-          className={cn(
-            "flex items-center justify-between transition-all duration-500 ease-in-out",
-            isScrolled
-              ? "rounded-[16px] border border-white/70 bg-white px-6 py-2.5 shadow-[0_8px_30px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)]"
-              : "rounded-none border-transparent bg-transparent px-4 py-2.5 shadow-none sm:px-8 sm:py-2",
-            // The card sits on the white menu overlay -- no floating shadow there.
-            mobileOpen && "shadow-none!",
-          )}
-        >
-          <div className="flex w-full items-center justify-between">
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                "flex shrink-0 items-center transition-all duration-500 ease-in-out",
-                isScrolled ? "-ml-3.5" : "ml-0.5",
-              )}
-            >
-              <Image
-                src="/verlab-studio-logo.png"
-                alt="Verlab Studio"
-                width={1600}
-                height={474}
-                sizes="160px"
-                priority
-                className="h-9 w-auto sm:h-11"
-              />
-            </Link>
+        <Link href="/" onClick={() => setMobileOpen(false)} className="mr-3 flex shrink-0 items-center" aria-label="Verlab Studio">
+          <Image src="/logo-full-light.png" alt="Verlab Studio" width={600} height={178} priority className="h-8 w-auto dark:hidden" />
+          <Image src="/verlab-studio-logo-white.png" alt="Verlab Studio" width={1600} height={474} sizes="140px" priority className="hidden h-8 w-auto dark:block" />
+        </Link>
 
-            <div className="hidden items-center gap-8 md:flex">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleNavLinkClick(e, link.href)}
-                  className={cn(
-                    "font-ui cursor-pointer text-lg font-medium transition-colors",
-                    "text-heading hover:text-heading/70",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
+        <nav aria-label="Main" className="hidden items-center md:flex">
+          {NAV_LINKS.map((link) => {
+            const mega = link.label === "Features";
+            const active = pathname === link.href || (mega && megaOpen);
+            return (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={(e) => handleNavLinkClick(e, link.href)}
+                onPointerEnter={mega ? openMega : scheduleClose}
+                onPointerLeave={mega ? scheduleClose : undefined}
+                className={cn(
+                  "flex h-8 items-center rounded-lg px-2.5 text-sm font-medium tracking-[0.1px] transition-colors duration-300 hover:bg-(--vs-fill-hover) hover:text-heading",
+                  active ? "text-heading" : "text-subtle",
+                  mega && "relative z-20",
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-            {/* Same 3D blue as the Verlab Studio card's button, kept rectangular:
-                face glows lighter at the bottom centre, a thin bright rim along the
-                top, and a solid darker lip underneath. The lip is a 3px shadow
-                below the box, so the button sits 1.5px high to centre face + lip
-                in the bar. */}
-            <GlassCtaButton
-              href="/pricing"
-              radius={14}
-              className="-top-[1.5px] -mr-2 hidden! shrink-0 whitespace-nowrap font-semibold! text-white! sm:flex!"
-              style={{ ...button3d(3), backgroundBlendMode: "normal" }}
-            >
-              Get Started
-              <ArrowUpRight size={16} strokeWidth={2.25} className="relative ml-1.5 inline shrink-0" />
-            </GlassCtaButton>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle menu"
-              aria-expanded={mobileOpen}
-              className={cn(
-                "-mr-1 flex shrink-0 items-center justify-center overflow-hidden rounded-full p-2 text-heading outline-none transition-colors duration-200 active:bg-slate-900/5 focus:outline-none focus-visible:outline-none sm:hidden",
-              )}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={mobileOpen ? "close" : "open"}
-                  initial={{ opacity: 0, rotate: -60, scale: 0.7 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 60, scale: 0.7 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex"
-                >
-                  {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-          </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Link href="/login" className="vs-btn-glass hidden! h-8 px-3.5 text-sm sm:inline-flex!">
+            Sign in
+          </Link>
+          <Link href="/pricing" className="vs-btn hidden! h-8 px-3.5 text-sm sm:inline-flex!">
+            Get Started
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            className="-mr-1.5 flex h-9 w-9 items-center justify-center rounded-[10px] text-heading outline-none active:bg-(--vs-fill) md:hidden"
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
+        {/* The header's own share of the dark; the word that opened the menu sits above it. */}
+        <AnimatePresence>
+          {megaOpen && (
+            <motion.div
+              key="header-dim"
+              aria-hidden
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="pointer-events-none absolute inset-0 z-10 hidden bg-black/50 dark:bg-black/60 md:block"
+            />
+          )}
+        </AnimatePresence>
+      </header>
 
-      </div>
+      {/* Features mega menu: the page and the header go dark behind it, never blurred. */}
+      <AnimatePresence>
+        {megaOpen && (
+          <>
+            <motion.div
+              key="dim"
+              aria-hidden
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="pointer-events-none fixed inset-0 z-[110] hidden bg-black/50 dark:bg-black/60 md:block"
+            />
+            <motion.div
+              key="panel"
+              initial={{ opacity: 0, y: -8, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              style={{ transformOrigin: "20% 0" }}
+              onPointerEnter={openMega}
+              onPointerLeave={scheduleClose}
+              className="fixed left-4 top-[52px] z-[122] hidden pt-1 md:block"
+            >
+              <MegaPanel columns={TOOLS_MENU} hrefPrefix={APP_URL} onNavigate={() => setMegaOpen(false)} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {mobileOpen && (
@@ -173,19 +184,17 @@ export function Nav() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-[110] flex flex-col bg-white sm:hidden"
+            transition={{ duration: 0.25, ease: EASE }}
+            className="fixed inset-0 z-[115] flex flex-col bg-white md:hidden dark:bg-black"
           >
-            {/* Room for the real nav bar, which stays on top of the overlay. */}
-            <div aria-hidden className="h-[78px] shrink-0" />
-
-            <div className="relative flex flex-1 flex-col justify-center px-6">
+            <div aria-hidden className="h-[52px] shrink-0" />
+            <div className="flex flex-1 flex-col justify-center px-6">
               {NAV_LINKS.map((link, index) => (
                 <motion.div
                   key={link.label}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.15 + index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.45, delay: 0.08 + index * 0.06, ease: EASE }}
                 >
                   <Link
                     href={link.href}
@@ -193,40 +202,22 @@ export function Nav() {
                       handleNavLinkClick(e, link.href);
                       setMobileOpen(false);
                     }}
-                    className="group flex items-center justify-between gap-4 border-b border-slate-100 py-5 transition-colors duration-200 active:bg-slate-50"
+                    className="flex items-center justify-between gap-4 border-b border-(--vs-line-soft) py-5"
                   >
-                    <span className="font-ui text-2xl font-semibold tracking-tight text-heading">{link.label}</span>
-                    <ArrowUpRight
-                      size={20}
-                      strokeWidth={2.25}
-                      className="shrink-0 text-slate-300 transition-all duration-300 ease-out group-active:translate-x-1 group-active:text-primary"
-                    />
+                    <span className="vs-title text-3xl text-heading">{link.label}</span>
+                    <ArrowUpRight size={20} className="shrink-0 text-subtle" />
                   </Link>
                 </motion.div>
               ))}
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15 + NAV_LINKS.length * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="relative shrink-0 border-t border-slate-100 p-4"
-            >
-              <GlassCtaButton
-                href="/pricing"
-                onClick={() => setMobileOpen(false)}
-                radius={12}
-                icon={<Sparkle size={14} className="shrink-0 fill-current" />}
-                className="w-full! justify-center px-4! py-3.5! text-base! font-semibold!"
-                style={{ ...button3d(4), backgroundBlendMode: "normal" }}
-              >
+            <div className="shrink-0 border-t border-(--vs-line-soft) p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+              <Link href="/pricing" onClick={() => setMobileOpen(false)} className="vs-btn flex! h-12 w-full text-base">
                 Get Started
-                <ArrowRight size={16} className="relative -mb-px ml-1 inline shrink-0" />
-              </GlassCtaButton>
-            </motion.div>
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

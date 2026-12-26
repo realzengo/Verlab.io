@@ -13,6 +13,7 @@ import {
   MoreVertical,
   Pencil,
   RotateCcw,
+  Scan,
   Trash2,
   Volume2,
   VolumeX,
@@ -22,10 +23,10 @@ import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useSWR from "swr";
-import { PillDropdown, TRAY_CHIP } from "@/components/ui/PillDropdown";
-import { COMPOSER_RIM, COMPOSER_SHEET, COMPOSER_TRAY, COMPOSER_TRAY_RULE, SubmitHint } from "@/components/ui/ComposerKit";
-import { PlasticButton } from "@/components/ui/plastic-button";
-import { CreditCost } from "@/components/ui/CreditCost";
+import { PillDropdown } from "@/components/ui/PillDropdown";
+import { GenerateFoot, PROMPT_BOX } from "@/components/ui/ComposerKit";
+import { Title3D } from "@/components/studio/Title3D";
+import { GeneratorSteps } from "@/components/features/GeneratorSteps";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TopUpModal } from "@/components/TopUpModal";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
@@ -77,6 +78,17 @@ const MODE_TABS: { id: VideoMode; label: string; icon: LucideIcon }[] = [
   // Stored as mode "motion" in video_generations -- "Clone" is the UI name.
   { id: "motion", label: "Clone", icon: Copy },
 ];
+
+// What the model banner shows: one picture per model, made with Verlab.
+const MODEL_PICTURES: Record<string, string> = {
+  "Veo 3 Fast": "/images/models/veo-3-fast.jpg",
+  "Veo 3 Quality": "/images/models/veo-3-quality.jpg",
+  "Sora 2": "/images/models/sora-2.jpg",
+  "Kling 3.0": "/images/models/kling-3.jpg",
+  "Seedance 2": "/images/models/seedance-2.jpg",
+  "Seedance 2.5": "/images/models/seedance-25.jpg",
+  "Grok Imagine": "/images/models/grok-imagine.jpg",
+};
 
 interface GenerationHistoryItem {
   id: string;
@@ -350,7 +362,7 @@ function VideoTile({
     const isRendering = item.status === "processing";
     return (
       <div
-        className="relative block w-full overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950"
+        className="relative block w-full overflow-hidden rounded-2xl border border-(--vs-line) bg-gradient-to-b from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-950"
         style={{ aspectRatio: `${w} / ${h}` }}
       >
         <div className="absolute -left-1/4 -top-1/4 h-3/4 w-3/4 rounded-full bg-indigo-300/25 blur-3xl animate-render-drift dark:bg-indigo-500/10" />
@@ -364,7 +376,7 @@ function VideoTile({
           </div>
 
           <div className="flex flex-col items-center gap-1">
-            <span className="flex items-center gap-1 text-[12px] font-semibold tracking-tight text-slate-600 dark:text-slate-300">
+            <span className="flex items-center gap-1 text-[12px] font-semibold tracking-tight text-body">
               {item.status === "queued" ? "Queued" : "Rendering"}
               {isRendering && (
                 <span className="ml-0.5 flex items-center gap-0.5" aria-hidden>
@@ -375,7 +387,7 @@ function VideoTile({
               )}
             </span>
             {isRendering && (
-              <span className="text-[10px] tabular-nums text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] tabular-nums text-subtle">
                 {formatElapsed(elapsedSeconds)} · usually takes 2–4 min
               </span>
             )}
@@ -398,7 +410,7 @@ function VideoTile({
             onDelete();
           }}
           aria-label="Delete"
-          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-red-500 opacity-0 backdrop-blur-sm transition-opacity duration-150 hover:bg-white group-hover:opacity-100 dark:bg-black/40 dark:hover:bg-black/60"
+          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-red-500 opacity-0 transition-opacity duration-150 hover:bg-white group-hover:opacity-100 dark:bg-black/40 dark:hover:bg-black/60"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -417,7 +429,7 @@ function VideoTile({
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") onPreview();
       }}
-      className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-black outline-none dark:border-zinc-800"
+      className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-(--vs-line) bg-black outline-none"
       style={{ aspectRatio: String(tileAspectRatio) }}
     >
       <video
@@ -437,7 +449,7 @@ function VideoTile({
       />
 
       {model && (
-        <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-1 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
+        <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
           <ModelIcon model={model} small />
           <span className="truncate text-[11px] font-semibold text-white">{model.id}</span>
           {item.params.durationSeconds && <span className="shrink-0 text-[11px] text-white/60">· {formatClipSeconds(item.params.durationSeconds)}s</span>}
@@ -453,7 +465,7 @@ function VideoTile({
             onPreview();
           }}
           aria-label="Expand"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </button>
@@ -464,7 +476,7 @@ function VideoTile({
             onDownload();
           }}
           aria-label="Download"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
         >
           <Download className="h-3.5 w-3.5" />
         </button>
@@ -475,7 +487,7 @@ function VideoTile({
           aria-label="More options"
           aria-expanded={menuOpen}
           className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80",
+            "flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80",
             menuOpen && "bg-black/80"
           )}
         >
@@ -490,7 +502,7 @@ function VideoTile({
             event.stopPropagation();
             onRecreate();
           }}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-black/80"
         >
           <RotateCcw className="h-3 w-3" /> Recreate
         </button>
@@ -500,7 +512,7 @@ function VideoTile({
             event.stopPropagation();
             onEdit();
           }}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-black/80"
         >
           <Pencil className="h-3 w-3" /> Edit
         </button>
@@ -518,7 +530,7 @@ function VideoTile({
                 exit={{ opacity: 0, y: -4, scale: 0.97 }}
                 transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 style={{ top: menuPos.top, left: menuPos.left, width: VIDEO_TILE_MENU_WIDTH }}
-                className="fixed z-[110] origin-top-right overflow-hidden rounded-xl border border-slate-200/70 bg-white/95 shadow-[0_20px_45px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-zinc-900/95"
+                className="fixed z-[110] origin-top-right overflow-hidden vs-pop rounded-2xl"
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
@@ -527,7 +539,7 @@ function VideoTile({
                     setMenuOpen(false);
                     onEdit();
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-body transition-colors hover:bg-(--vs-fill-hover)"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit
                 </button>
@@ -607,7 +619,7 @@ export function VideoGenerator() {
   useEffect(() => {
     function updateGalleryColumns() {
       const width = window.innerWidth;
-      setGalleryColumns(width >= 1536 ? 6 : width >= 1280 ? 5 : width >= 1024 ? 4 : width >= 640 ? 3 : 2);
+      setGalleryColumns(width >= 1700 ? 5 : width >= 1400 ? 4 : width >= 640 ? 3 : 2);
     }
     updateGalleryColumns();
     window.addEventListener("resize", updateGalleryColumns);
@@ -1586,16 +1598,21 @@ export function VideoGenerator() {
     cloneHistory?.filter((item) => item.operation !== "uploaded" && item.status !== "queued" && item.status !== "processing") ?? [];
   const cloneGalleryItems = [...clonePendingTiles, ...completedCloneItems];
 
+  // What the desktop results panel shows for the open tab.
+  const desktopItems = activeTab === "edit" ? editGalleryItems : activeTab === "motion" ? cloneGalleryItems : galleryItems;
+  const desktopElapsed = activeTab === "edit" ? editElapsedSeconds : activeTab === "motion" ? cloneElapsedSeconds : createElapsedSeconds;
+
   return (
     <div className="relative">
       <div className="relative isolate">
-        <div className="relative w-full px-0 pt-8 pb-20 sm:px-6 sm:pt-12">
-          <div className="mx-auto w-full max-w-6xl">
-            <div>
-              <h1 className="bg-gradient-to-br from-heading via-heading to-primary bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+        <div className="relative w-full pt-4 pb-20 lg:-mx-2 lg:-mt-5 lg:-mb-12 lg:flex lg:w-auto lg:items-start lg:gap-3 lg:pt-1 lg:pb-2">
+          {/* The control panel: tabs, model, inputs, settings, Generate at its foot. */}
+          <div className="w-full lg:sticky lg:top-[calc(var(--app-nav-h)+4px)] lg:z-20 lg:flex lg:h-[calc(100dvh-var(--app-nav-h)-24px)] lg:w-[360px] lg:shrink-0 lg:flex-col vs-side-lg lg:p-3 lg:pt-1">
+            <div className="lg:hidden">
+              <h1 className="vs-title text-3xl text-heading">
                 AI Video Generator
               </h1>
-              <p className="mt-2 text-[13px] font-medium text-body/60 sm:text-sm sm:tracking-wide">
+              <p className="mt-1 text-sm text-subtle">
                 Generate stunning, watermark-free AI videos.
               </p>
             </div>
@@ -1622,49 +1639,15 @@ export function VideoGenerator() {
               ))}
             </div>
 
-            <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:flex-row lg:items-start">
-              {/* Mode rail -- desktop */}
-              {/* The composer's rim and sheet, at the rail's size: radius 22 = the item's 16 + 6px padding. */}
-              <div className="hidden shrink-0 flex-col gap-1 rounded-[22px] border border-[#EBEDF0] bg-[#F5F6F8] p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03] lg:flex nest-r-22 nest-b-1 nest-p-1.5">
-                {MODE_TABS.map((tab) => {
-                  const active = tab.id === activeTab;
-                  return (
-                    <motion.button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      aria-pressed={active}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.1 }}
-                      className={cn(
-                        "relative flex w-[72px] flex-col items-center gap-1 rounded-nested-16 py-2.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary/40 nest-r-15",
-                        active ? "text-heading" : "text-subtle transition-colors duration-150 hover:text-heading"
-                      )}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="mode-tab-desktop-active"
-                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                          className="absolute inset-0 rounded-nested-16 border border-[#E6E8EC] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06)] dark:border-white/[0.07] dark:bg-[#141417] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-                        />
-                      )}
-                      <span className="relative z-10 flex flex-col items-center gap-1">
-                        <tab.icon className="h-4 w-4" />
-                        {tab.label}
-                      </span>
-                    </motion.button>
-                  );
-                })}
-              </div>
-
-              {/* Mode tabs -- mobile, full width. Hidden in the History view: that's
+            <div className="mt-4 flex flex-col gap-4 lg:mt-0 lg:min-h-0 lg:flex-1 lg:gap-3">
+              {/* Mode tabs, full width. On phones hidden in the History view: that's
                   just a plain gallery of everything, not scoped per-tab. */}
-              {/* Track radius 14 = the pill's 10 + the 4px padding. */}
+              {/* Track radius 12 = the pill's 9 + the 3px padding. */}
               <div
                 role="tablist"
                 aria-label="Mode"
                 className={cn(
-                  "w-full gap-1 rounded-[14px] bg-slate-100 p-1 dark:bg-white/[0.06] lg:hidden",
+                  "w-full gap-5 border-b border-(--vs-line-soft) px-2 lg:flex",
                   mobileView === "history" ? "hidden" : "flex"
                 )}
               >
@@ -1679,20 +1662,8 @@ export function VideoGenerator() {
                       onClick={() => setActiveTab(tab.id)}
                       whileTap={{ scale: 0.96 }}
                       transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                      className={cn(
-                        // outline-none: iOS draws its own focus ring on a
-                        // tapped button; keyboard focus keeps a ring.
-                        "relative flex h-9 flex-1 items-center justify-center rounded-[10px] text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50",
-                        active ? "text-slate-900 dark:text-white" : "text-slate-500 transition-colors duration-300 ease-out dark:text-slate-400"
-                      )}
+                      className="vs-line-tab"
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="mode-tab-mobile-active"
-                          transition={{ type: "spring", stiffness: 450, damping: 38, mass: 0.9 }}
-                          className="absolute inset-0 rounded-[10px] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-white/[0.12] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                        />
-                      )}
                       <span className="relative z-10 flex items-center justify-center gap-1.5">
                         <tab.icon className="h-4 w-4" />
                         {tab.label}
@@ -1702,10 +1673,10 @@ export function VideoGenerator() {
                 })}
               </div>
 
-              <div className={cn("min-w-0 flex-1", mobileView === "history" && "hidden lg:block")}>
+              <div className={cn("min-w-0 lg:min-h-0 lg:flex-1 lg:flex-col [@media(max-height:690px)]:lg:overflow-y-auto", mobileView === "history" ? "hidden lg:flex" : "lg:flex")}>
                 {activeTab === "motion" ? (
                   // pb-8 on phones clears CloneComposer's fixed action bar.
-                  <div className="relative isolate z-20 pb-8 lg:pb-0">
+                  <div className="relative pb-8 lg:flex lg:flex-1 lg:flex-col lg:pb-0">
                     <CloneComposer
                       tools={CLONE_TOOLS}
                       tool={cloneTool}
@@ -1739,35 +1710,35 @@ export function VideoGenerator() {
                     />
 
                     {cloneSource && !cloneDurationValid && (
-                      <p className="mt-4 text-sm font-medium text-amber-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-amber-500" role="alert">
                         {cloneTool.label} needs a {cloneMode.minSourceDurationSeconds}-{Math.floor(cloneMode.maxSourceDurationSeconds)}s video (this one is{" "}
                         {formatClipSeconds(cloneSource.durationSeconds)}s).
                       </p>
                     )}
                     {cloneSourceTooSmall && cloneSource && (
-                      <p className="mt-4 text-sm font-medium text-amber-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-amber-500" role="alert">
                         {cloneTool.label} needs a video at least {cloneMode.minSourceSidePx}px on each side (this one is {cloneSource.width}×
                         {cloneSource.height}). Upload it again and it&apos;ll be scaled up automatically.
                       </p>
                     )}
                     {cloneTooManyImages && (
-                      <p className="mt-4 text-sm font-medium text-amber-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-amber-500" role="alert">
                         {cloneTool.label} takes up to {cloneMode.maxReferenceImages} images -- remove{" "}
                         {cloneImages.length - cloneMode.maxReferenceImages} to use it.
                       </p>
                     )}
                     {clonePromptTooLong && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         {clonePrompt.trim().length} / {cloneMode.maxPromptLength} characters -- shorten the prompt a little.
                       </p>
                     )}
                     {clonePromptUnsafe && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         Prompt contains characters that aren&apos;t allowed (e.g. raw HTML tags or control characters)
                       </p>
                     )}
                     {cloneError && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         {cloneError}
                       </p>
                     )}
@@ -1777,11 +1748,9 @@ export function VideoGenerator() {
                   </div>
                 ) : activeTab === "edit" ? (
                   <>
-                  <div className="relative isolate z-20 hidden lg:block">
-                    <div className={COMPOSER_RIM}>
-                      <div className={cn(COMPOSER_SHEET, "px-5 pt-4 pb-3")}>
-                        <div className="flex items-stretch gap-4 nest-r-21 nest-b-1 nest-p-5">
-                          <SourceVideoPicker
+                  <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:gap-2">
+                    <SourceVideoPicker
+                            size="panel"
                             source={
                               editSource
                                 ? { id: editSource.id, thumbnail_path: editSource.thumbnail_path, durationSeconds: editSourceDurationSeconds }
@@ -1803,81 +1772,68 @@ export function VideoGenerator() {
                                 durationSeconds: item.params.durationSeconds ?? null,
                               }))}
                           />
-
-                          <div ref={editPromptRef} className="flex min-h-28 min-w-0 flex-1 text-[15px] leading-6">
-                            <MentionTextarea
-                              value={editPrompt}
-                              onChange={(value) => {
-                                setEditPrompt(value);
-                                setEditHint(null);
-                              }}
-                              onSubmit={submitEdit}
-                              images={editReferenceImages}
-                              placeholder="Describe how you want to edit this video. Type @ to insert attached refs"
-                              className="h-full w-full resize-none bg-transparent text-heading outline-none"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="mt-3 flex items-center gap-3">
-                          <ReferenceImagesPicker
-                            className="-ml-2"
-                            images={editReferenceImages}
-                            onChange={setEditReferenceImages}
-                            max={editModelConfig.maxReferenceImages}
-                          />
-                          <div className="ml-auto flex items-center gap-3 nest-r-21 nest-b-1 nest-p-5">
-                            <SubmitHint
-                              hint={
-                                editHint === "source" && !editSource
-                                  ? "Add the video to edit first"
-                                  : editHint === "prompt" && !editPrompt.trim()
-                                    ? "Describe the edit first"
-                                    : null
-                              }
-                            />
-                            <PlasticButton
-                              text="Generate"
-                              loading={editIsGenerating}
-                              onClick={submitEdit}
-                              trailing={<CreditCost amount={estimatedEditCost} className="text-blue-200/80" />}
-                              className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className={COMPOSER_TRAY}>
-                        <VideoModelPicker value={editModel} onChange={setEditModel} models={EDIT_VIDEO_MODELS} />
-                        <span aria-hidden="true" className={COMPOSER_TRAY_RULE} />
-                        <PillDropdown
-                          variant="tray"
-                          value={String(editOutputs)}
-                          options={VIDEO_COUNT_OPTIONS}
-                          onChange={(value) => setEditOutputs(Number(value))}
+                    <VideoModelPicker field value={editModel} onChange={setEditModel} models={EDIT_VIDEO_MODELS} />
+                    <div className={cn(PROMPT_BOX, "p-3")}>
+                      <div ref={editPromptRef} className="h-32 text-sm leading-6">
+                        <MentionTextarea
+                          value={editPrompt}
+                          onChange={(value) => {
+                            setEditPrompt(value);
+                            setEditHint(null);
+                          }}
+                          onSubmit={submitEdit}
+                          images={editReferenceImages}
+                          placeholder="Describe how you want to edit this video. Type @ to insert attached refs"
+                          className="h-full w-full resize-none bg-transparent text-heading outline-none"
                         />
                       </div>
+                      <ReferenceImagesPicker
+                        className="-mb-1 -ml-1 mt-2"
+                        images={editReferenceImages}
+                        onChange={setEditReferenceImages}
+                        max={editModelConfig.maxReferenceImages}
+                      />
                     </div>
+                    <PillDropdown
+                      variant="field"
+                      labelPrefix="Outputs"
+                      icon={Copy}
+                      value={String(editOutputs)}
+                      options={VIDEO_COUNT_OPTIONS}
+                      onChange={(value) => setEditOutputs(Number(value))}
+                    />
 
                     {editSource && !editSourceDurationValid && (
-                      <p className="mt-4 text-sm font-medium text-amber-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-amber-500" role="alert">
                         {editModelConfig.id} needs a {editModelConfig.minSourceDurationSeconds}-{editModelConfig.maxSourceDurationSeconds}s source
                         video (this one is {editSourceDurationSeconds}s).
                       </p>
                     )}
                     {editPromptUnsafe && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         Prompt contains characters that aren&apos;t allowed (e.g. raw HTML tags or control characters)
                       </p>
                     )}
                     {editError && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         {editError}
                       </p>
                     )}
                     {creditBalance !== null && creditBalance < estimatedEditCost && (
                       <LowCreditBanner balance={creditBalance} cost={estimatedEditCost} onTopUp={() => setShowTopUp(true)} />
                     )}
+                    <GenerateFoot
+                      hint={
+                        editHint === "source" && !editSource
+                          ? "Add the video to edit first"
+                          : editHint === "prompt" && !editPrompt.trim()
+                            ? "Describe the edit first"
+                            : null
+                      }
+                      loading={editIsGenerating}
+                      onClick={submitEdit}
+                      cost={estimatedEditCost}
+                    />
                   </div>
 
                   <div className="lg:hidden">
@@ -1931,7 +1887,7 @@ export function VideoGenerator() {
                   </>
                 ) : (
                   <>
-                  <div className="relative isolate z-20 hidden lg:block">
+                  <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:gap-2">
                     <AnimatePresence>
                       {showPromptModal && (
                         <PromptExpandModal
@@ -1946,141 +1902,151 @@ export function VideoGenerator() {
                       )}
                     </AnimatePresence>
 
-                    <div className={COMPOSER_RIM}>
-                      <div className={cn(COMPOSER_SHEET, "px-5 pt-4 pb-3")}>
-                        <div className="flex gap-4">
-                          <div ref={createPromptRef} className="relative min-w-0 flex-1">
-                            <button
-                              type="button"
-                              onClick={() => setShowPromptModal(true)}
-                              aria-label="Expand prompt"
-                              className="absolute -right-1.5 -top-1 z-10 flex h-7 w-7 items-center justify-center rounded-lg text-subtle transition-colors duration-150 hover:bg-[var(--app-fill)] hover:text-heading"
-                            >
-                              <Maximize2 className="h-3.5 w-3.5" />
-                            </button>
-                            <div className="pr-8">
-                              <ReferenceImageChips images={referenceImages} onChange={setReferenceImages} />
-                            </div>
-                            {/* Fixed height regardless of prompt length -- a contenteditable div has no
-                                intrinsic "hug ~2 rows" sizing the way a plain <textarea> did, so without this
-                                cap a long prompt would balloon the whole docked card instead of scrolling
-                                inside it. Full content is still one click away via the expand button above.
-                                h-28 matches the frame tiles beside it. */}
-                            <div className="h-28 pr-8 text-[15px] leading-6">
-                              <MentionTextarea
-                                value={prompt}
-                                onChange={(value) => {
-                                  setPrompt(value);
-                                  setCreateHint(false);
-                                }}
-                                onSubmit={submitCreate}
-                                images={referenceImages}
-                                placeholder={referenceImages.length > 0 ? "Describe a new video. Type @ to insert a reference" : "Describe a new video"}
-                                className="h-full w-full resize-none bg-transparent text-heading outline-none"
-                              />
-                            </div>
-                            {promptTooLong && (
-                              <p className="mt-1 text-xs font-medium text-red-500">
-                                {prompt.length} / {model.maxPromptLength} -- tap the expand icon above to trim it
-                              </p>
-                            )}
-                            {!promptTooLong && promptUnsafe && (
-                              <p className="mt-1 text-xs font-medium text-red-500">
-                                Prompt contains characters that aren&apos;t allowed (e.g. raw HTML tags or control characters)
-                              </p>
-                            )}
-                          </div>
+                    {/* Tall screens only: the panel fits without scrolling on a laptop. */}
+                    <div className="relative hidden h-[104px] shrink-0 overflow-hidden rounded-2xl bg-[#101114] [@media(min-height:860px)]:block">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
+                      <img key={model.id} src={MODEL_PICTURES[model.id] ?? "/images/scenes/rider.jpg"} alt="" className="absolute inset-0 h-full w-full object-cover motion-safe:animate-[note-fade_350ms_ease-out]" />
+                      <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.85),rgba(0,0,0,0.1)_75%)]" />
+                      <span className="absolute inset-x-3 bottom-2.5 block">
+                        <span className="vs-title block truncate text-lg leading-6 text-white">{model.id}</span>
+                        <span className="block truncate text-xs text-white/75">{model.description}</span>
+                      </span>
+                    </div>
 
-                          {model.supportsImageToVideo && (
-                            <FrameImagePicker
-                              startFrame={startFrame}
-                              onStartFrameChange={setStartFrame}
-                              endFrame={endFrame}
-                              onEndFrameChange={setEndFrame}
-                              supportsEndFrame={model.supportsEndFrame}
-                              aspectRatio={aspectRatio}
-                            />
-                          )}
-                        </div>
+                    {model.supportsImageToVideo && (
+                      <FrameImagePicker
+                        startFrame={startFrame}
+                        onStartFrameChange={setStartFrame}
+                        endFrame={endFrame}
+                        onEndFrameChange={setEndFrame}
+                        supportsEndFrame={model.supportsEndFrame}
+                        aspectRatio={aspectRatio}
+                      />
+                    )}
 
-                        <div className="mt-3 flex items-center gap-3">
-                          {model.supportsReferenceImages && (
-                            <ReferencesPicker className="-ml-2" images={referenceImages} onChange={setReferenceImages} max={model.maxReferenceImages ?? 4} />
-                          )}
-                          <div className="ml-auto flex items-center gap-3 nest-r-21 nest-b-1 nest-p-5">
-                            <SubmitHint
-                              hint={createHint && !prompt.trim() && !startFrame.dataUrl && !endFrame.dataUrl ? "Describe the video first" : null}
-                            />
-                            <PlasticButton
-                              text="Generate"
-                              loading={isGenerating}
-                              onClick={submitCreate}
-                              trailing={<CreditCost amount={estimatedCost} className="text-blue-200/80" />}
-                              className="shrink-0 !px-5 !py-2.5 font-semibold rounded-nested-16"
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className={`${COMPOSER_TRAY} nest-r-28 nest-b-1 nest-p-4.25`}>
-                        <VideoModelPicker
-                          value={selectedModel}
-                          onChange={setSelectedModel}
-                          models={VIDEO_MODELS}
-                          isPro={isPro}
-                          isScale={isScale}
-                          onRequestUpgrade={() => setShowUpgrade(true)}
-                        />
-                        <span aria-hidden="true" className={COMPOSER_TRAY_RULE} />
-                        <PillDropdown
-                          variant="tray"
-                          icon={Clock}
-                          value={String(durationSeconds)}
-                          options={durationOptions}
-                          onChange={(value) => updateSettings({ durationSeconds: Number(value) })}
-                        />
-                        {model.resolutions && (
-                          <PillDropdown
-                            variant="tray"
-                            value={resolution}
-                            options={resolutionOptions}
-                            onChange={(value) => updateSettings({ resolution: value })}
+                    <div className={cn(PROMPT_BOX, "p-3")}>
+                      <div ref={createPromptRef} className="relative">
+                        <ReferenceImageChips images={referenceImages} onChange={setReferenceImages} />
+                        {/* Fixed height regardless of prompt length: a contenteditable has no
+                            "hug ~2 rows" sizing, so a long prompt scrolls in here instead of
+                            stretching the panel. The expand button opens the full text. */}
+                        <div className="h-28 text-sm leading-6">
+                          <MentionTextarea
+                            value={prompt}
+                            onChange={(value) => {
+                              setPrompt(value);
+                              setCreateHint(false);
+                            }}
+                            onSubmit={submitCreate}
+                            images={referenceImages}
+                            placeholder={referenceImages.length > 0 ? "Describe a new video. Type @ to insert a reference" : "Describe a new video"}
+                            className="h-full w-full resize-none bg-transparent text-heading outline-none"
                           />
+                        </div>
+                        {promptTooLong && (
+                          <p className="mt-1 text-xs font-medium text-red-500">
+                            {prompt.length} / {model.maxPromptLength} -- tap the expand icon below to trim it
+                          </p>
                         )}
-                        <PillDropdown
-                          variant="tray"
-                          value={aspectRatio}
-                          options={aspectRatioOptions}
-                          onChange={(value) => updateSettings({ aspectRatio: value })}
-                        />
-                        {model.supportsAudio && (
-                          <button
-                            type="button"
-                            onClick={() => updateSettings({ soundEnabled: !soundEnabled })}
-                            aria-pressed={soundEnabled}
-                            className={TRAY_CHIP}
-                          >
-                            {soundEnabled ? <Volume2 className="h-4 w-4 text-subtle" /> : <VolumeX className="h-4 w-4 text-subtle" />}
-                            {soundEnabled ? "Sound on" : "Sound off"}
-                          </button>
+                        {!promptTooLong && promptUnsafe && (
+                          <p className="mt-1 text-xs font-medium text-red-500">
+                            Prompt contains characters that aren&apos;t allowed (e.g. raw HTML tags or control characters)
+                          </p>
                         )}
-                        <PillDropdown
-                          variant="tray"
-                          value={String(outputs)}
-                          options={VIDEO_COUNT_OPTIONS}
-                          onChange={(value) => updateSettings({ outputs: Number(value) })}
-                        />
+                      </div>
+                      <div className="-mx-1 -mb-1 mt-2 flex items-center">
+                        {model.supportsReferenceImages && (
+                          <ReferencesPicker images={referenceImages} onChange={setReferenceImages} max={model.maxReferenceImages ?? 4} />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setShowPromptModal(true)}
+                          aria-label="Expand prompt"
+                          className="ml-auto flex h-8 w-8 items-center justify-center rounded-[10px] text-subtle transition-colors duration-150 hover:bg-(--vs-fill-hover) hover:text-heading"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
 
+                    <VideoModelPicker
+                      field
+                      value={selectedModel}
+                      onChange={setSelectedModel}
+                      models={VIDEO_MODELS}
+                      isPro={isPro}
+                      isScale={isScale}
+                      onRequestUpgrade={() => setShowUpgrade(true)}
+                    />
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <PillDropdown
+                        variant="field"
+                        labelPrefix="Duration"
+                        icon={Clock}
+                        value={String(durationSeconds)}
+                        options={durationOptions}
+                        onChange={(value) => updateSettings({ durationSeconds: Number(value) })}
+                      />
+                      <PillDropdown
+                        variant="field"
+                        labelPrefix="Aspect ratio"
+                        value={aspectRatio}
+                        options={aspectRatioOptions}
+                        onChange={(value) => updateSettings({ aspectRatio: value })}
+                      />
+                      {model.resolutions && (
+                        <PillDropdown
+                          variant="field"
+                          labelPrefix="Resolution"
+                          icon={Scan}
+                          value={resolution}
+                          options={resolutionOptions}
+                          onChange={(value) => updateSettings({ resolution: value })}
+                        />
+                      )}
+                      <PillDropdown
+                        variant="field"
+                        labelPrefix="Outputs"
+                        icon={Copy}
+                        value={String(outputs)}
+                        options={VIDEO_COUNT_OPTIONS}
+                        onChange={(value) => updateSettings({ outputs: Number(value) })}
+                      />
+                    </div>
+
+                    {model.supportsAudio && (
+                      <button
+                        type="button"
+                        onClick={() => updateSettings({ soundEnabled: !soundEnabled })}
+                        aria-pressed={soundEnabled}
+                        className="vs-set flex h-11 shrink-0 items-center gap-2.5 px-3 text-[13px] font-medium text-heading outline-none transition-colors duration-150 hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-primary/40"
+                      >
+                        {soundEnabled ? <Volume2 className="h-4 w-4 text-subtle" /> : <VolumeX className="h-4 w-4 text-subtle" />}
+                        {soundEnabled ? "Sound on" : "Sound off"}
+                        <span
+                          aria-hidden="true"
+                          className={cn("ml-auto flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-200", soundEnabled ? "bg-primary" : "bg-(--vs-fill-hover)")}
+                        >
+                          <span className={cn("h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200", soundEnabled && "translate-x-4")} />
+                        </span>
+                      </button>
+                    )}
+
                     {error && (
-                      <p className="mt-4 text-sm font-medium text-red-500" role="alert">
+                      <p className="mt-2 text-[13px] font-medium text-red-500" role="alert">
                         {error}
                       </p>
                     )}
                     {creditBalance !== null && creditBalance < estimatedCost && (
                       <LowCreditBanner balance={creditBalance} cost={estimatedCost} onTopUp={() => setShowTopUp(true)} />
                     )}
+                    <GenerateFoot
+                      hint={createHint && !prompt.trim() && !startFrame.dataUrl && !endFrame.dataUrl ? "Describe the video first" : null}
+                      loading={isGenerating}
+                      onClick={submitCreate}
+                      cost={estimatedCost}
+                    />
                   </div>
 
                   <div className="lg:hidden">
@@ -2171,77 +2137,43 @@ export function VideoGenerator() {
             </div>
           </div>
 
-          {activeTab === "create" && galleryItems.length > 0 && (
-            <div className="mt-10 hidden w-full px-4 sm:px-8 lg:block">
-              <h2 className="mb-4 text-sm font-semibold text-slate-500">Recent Generations</h2>
-              <div className="flex w-full gap-4">
-                {distributeColumns(galleryItems, galleryColumns).map((column, columnIndex) => (
-                  <div key={columnIndex} className="flex flex-1 flex-col gap-4">
-                    {column.map((item) => (
-                      <VideoTile
-                        key={item.id}
-                        item={item}
-                        elapsedSeconds={createElapsedSeconds}
-                        onPreview={() => setPreviewItem(item)}
-                        onRecreate={() => recreateFromHistory(item)}
-                        onEdit={() => attachSourceForEdit(item, false)}
-                        onDownload={() => downloadVideo(item.id)}
-                        onDelete={() => setDeleteTargetId(item.id)}
-                      />
-                    ))}
-                  </div>
-                ))}
+          {/* The results panel. */}
+          <section className="hidden min-w-0 flex-1 rounded-[24px] border border-(--vs-line-soft) p-6 lg:block lg:min-h-[calc(100dvh-var(--app-nav-h)-24px)] xl:p-8">
+            {desktopItems.length === 0 ? (
+              <div className="flex min-h-[calc(100dvh-var(--app-nav-h)-90px)] flex-col items-center justify-center text-center">
+                <h1 className="flex w-full justify-center">
+                  <Title3D name="video-generator" text="AI Video Generator" className="w-[min(100%,760px)]" />
+                </h1>
+                <p className="mt-5 text-base text-subtle">Generate stunning, watermark-free AI videos.</p>
+                <GeneratorSteps />
               </div>
-            </div>
-          )}
-
-          {activeTab === "motion" && cloneGalleryItems.length > 0 && (
-            <div className="mt-10 hidden w-full px-4 sm:px-8 lg:block">
-              <h2 className="mb-4 text-sm font-semibold text-slate-500">Recent Generations</h2>
-              <div className="flex w-full gap-4">
-                {distributeColumns(cloneGalleryItems, galleryColumns).map((column, columnIndex) => (
-                  <div key={columnIndex} className="flex flex-1 flex-col gap-4">
-                    {column.map((item) => (
-                      <VideoTile
-                        key={item.id}
-                        item={item}
-                        elapsedSeconds={cloneElapsedSeconds}
-                        onPreview={() => setPreviewItem(item)}
-                        onRecreate={() => recreateClone(item)}
-                        onEdit={() => attachSourceForEdit(item, false)}
-                        onDownload={() => downloadVideo(item.id)}
-                        onDelete={() => setDeleteTargetId(item.id)}
-                      />
-                    ))}
-                  </div>
-                ))}
+            ) : (
+              <div>
+                <h1 className="sr-only">AI Video Generator</h1>
+                <h2 className="vs-title mb-4 text-[26px] leading-none text-heading">Recent Generations</h2>
+                <div className="flex w-full gap-3">
+                  {distributeColumns(desktopItems, galleryColumns).map((column, columnIndex) => (
+                    <div key={columnIndex} className="flex min-w-0 flex-1 flex-col gap-3">
+                      {column.map((item) => (
+                        <VideoTile
+                          key={item.id}
+                          item={item}
+                          elapsedSeconds={desktopElapsed}
+                          onPreview={() => setPreviewItem(item)}
+                          onRecreate={() =>
+                            activeTab === "edit" ? attachSourceForEdit(item, true) : activeTab === "motion" ? recreateClone(item) : recreateFromHistory(item)
+                          }
+                          onEdit={() => attachSourceForEdit(item, false)}
+                          onDownload={() => downloadVideo(item.id)}
+                          onDelete={() => setDeleteTargetId(item.id)}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-
-          {activeTab === "edit" && editGalleryItems.length > 0 && (
-            <div className="mt-10 hidden w-full px-4 sm:px-8 lg:block">
-              <h2 className="mb-4 text-sm font-semibold text-slate-500">Recent Generations</h2>
-              <div className="flex w-full gap-4">
-                {distributeColumns(editGalleryItems, galleryColumns).map((column, columnIndex) => (
-                  <div key={columnIndex} className="flex flex-1 flex-col gap-4">
-                    {column.map((item) => (
-                      <VideoTile
-                        key={item.id}
-                        item={item}
-                        elapsedSeconds={editElapsedSeconds}
-                        onPreview={() => setPreviewItem(item)}
-                        onRecreate={() => attachSourceForEdit(item, true)}
-                        onEdit={() => attachSourceForEdit(item, false)}
-                        onDownload={() => downloadVideo(item.id)}
-                        onDelete={() => setDeleteTargetId(item.id)}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            )}
+          </section>
         </div>
       </div>
 
@@ -2300,7 +2232,7 @@ export function VideoGenerator() {
                     />
 
                     <div
-                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 backdrop-blur-xl nest-r-16 nest-b-1 nest-p-1.5"
+                      className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/10 bg-black/60 p-1.5 nest-r-16 nest-b-1 nest-p-1.5"
                       onClick={(event) => event.stopPropagation()}
                     >
                       <button
@@ -2349,7 +2281,7 @@ export function VideoGenerator() {
                     </div>
                   </div>
 
-                  <div className="hidden h-full w-[380px] shrink-0 flex-col gap-5 overflow-y-auto border-l border-white/10 bg-black/30 p-6 backdrop-blur-2xl lg:flex">
+                  <div className="hidden h-full w-[380px] shrink-0 flex-col gap-5 overflow-y-auto border-l border-white/10 bg-black/30 p-6 lg:flex">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         {previewModel ? (

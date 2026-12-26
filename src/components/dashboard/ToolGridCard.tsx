@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProtectedVideo } from "./ProtectedVideo";
 
@@ -26,7 +26,6 @@ interface ToolGridCardProps {
   href: string;
   icon: LucideIcon;
   tone: ToolTone;
-  cta?: string;
   badge?: string;
   /** Coded illustration for the preview slot (see ToolArt.tsx) -- fills the 16:9 slot and takes priority over `video` and `thumbnail`. */
   art?: ReactNode;
@@ -58,7 +57,6 @@ export function ToolGridCard({
   href,
   icon: Icon,
   tone,
-  cta = "Try Now",
   badge,
   art,
   thumbnail,
@@ -77,12 +75,11 @@ export function ToolGridCard({
     <Link
       href={href}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-card border border-hairline bg-surface p-0 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover dark:border-zinc-800 dark:bg-zinc-900",
+        "group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary",
         comingSoon && "opacity-70"
       )}
     >
-      <div className="flex flex-1 flex-col p-2.5 nest-r-20 nest-b-1 nest-p-2.5">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-nested-16">
+        <div className="vs-media aspect-video">
           {art ? (
             art
           ) : video ? (
@@ -151,37 +148,18 @@ export function ToolGridCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col pt-1.5 lg:pt-2.5">
+        <div className="pt-3">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold tracking-tight text-heading lg:text-base">{title}</h3>
+            <h3 className="vs-title text-sm leading-5 tracking-[0.1px]! text-heading">{title}</h3>
             {(badge || comingSoon) && (
-              <span
-                className="flex h-4 shrink-0 items-center gap-0.5 rounded-full bg-[#1E5CFE] px-1.5 text-[9px] font-semibold uppercase leading-none tracking-wide text-white"
-              >
+              <span className="vs-tag shrink-0 gap-0.5">
                 {comingSoon && <Lock className="h-2 w-2" />}
                 {comingSoon ? "Soon" : badge}
               </span>
             )}
           </div>
-          <p className="mt-0 mb-1 line-clamp-2 text-xs font-semibold leading-relaxed text-zinc-500 dark:text-zinc-400 lg:text-xs">{description}</p>
+          <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-subtle">{description}</p>
         </div>
-      </div>
-
-      <div className="mt-auto px-2.5 pb-2.5 nest-r-20 nest-b-1 nest-p-2.5">
-        <span className="flex w-full items-center justify-center gap-1.5 rounded-nested-12 bg-[#1E5CFE] py-2 text-sm font-semibold text-white transition-colors lg:py-2.5">
-          {comingSoon ? (
-            <>
-              <Lock className="h-3 w-3" />
-              Coming soon
-            </>
-          ) : (
-            <>
-              <span className="transition-transform duration-200 group-hover:-translate-x-0.5">{cta}</span>
-              <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
-            </>
-          )}
-        </span>
-      </div>
     </Link>
   );
 }

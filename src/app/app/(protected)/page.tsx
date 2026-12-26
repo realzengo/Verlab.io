@@ -1,15 +1,17 @@
-import { CreativeToolsSection } from "@/components/dashboard/home/CreativeToolsSection";
+import { CloneBanner } from "@/components/studio/CloneBanner";
+import { ToolWall } from "@/components/studio/ToolWall";
 import { FeaturedTools } from "@/components/dashboard/home/FeaturedTools";
-import { ToolsGrid } from "@/components/dashboard/home/ToolsGrid";
+import { CoverRow, MadeWithWall, McpBanner } from "@/components/studio/sections";
 
 export default function AppHome() {
   return (
-    <div className="flex flex-col gap-10 pt-6 sm:pt-8">
-      <CreativeToolsSection />
-
+    <div className="flex flex-col gap-14 pt-1 sm:gap-[76px]">
+      <CoverRow />
       <FeaturedTools />
-
-      <ToolsGrid />
+      <ToolWall />
+      <CloneBanner href="/bend" cta="Try Niche Bending" />
+      <MadeWithWall title="Made with Verlab" cta="Make yours" href="/video-generator" />
+      <McpBanner href="/mcp" />
     </div>
   );
 }

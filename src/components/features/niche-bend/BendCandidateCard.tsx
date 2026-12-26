@@ -22,7 +22,7 @@ const SOP_LOADING_PHASES = [
 ];
 
 const toolButton =
-  "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-hairline bg-white px-3 text-subtle shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition-colors duration-150 hover:bg-[#F7F8FA] hover:text-heading dark:bg-[#1C1C1F] dark:hover:bg-[#232326]";
+  "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl vs-edge px-3 text-subtle hover:text-heading";
 
 /** One bend as a column of the choose-step panel, like a step column on the MCP page. */
 export function BendCandidateCard({
@@ -57,7 +57,7 @@ export function BendCandidateCard({
   return (
     <div
       className={cn(
-        "flex flex-col py-8 transition-opacity duration-200 first:pt-0 last:pb-0 lg:px-8 lg:py-0 lg:first:pl-0 lg:last:pr-0",
+        "vs-card vs-card-hover flex flex-col rounded-[24px]! p-6 transition-opacity duration-200 sm:p-7",
         locked && "pointer-events-none opacity-40"
       )}
     >
@@ -65,7 +65,7 @@ export function BendCandidateCard({
         <MonoChip className={cn(generatingSop && "border-primary/30 text-primary")}>0{candidate.id}</MonoChip>
         <span className="text-[13px] text-subtle">{candidate.angle}</span>
       </div>
-      <h3 className="mt-6 min-h-[50px] text-balance text-[19px] font-semibold leading-[25px] tracking-[-0.015em] text-heading">
+      <h3 className="vs-title mt-6 min-h-[60px] text-balance text-[26px] leading-[1.08] text-heading">
         {candidate.nicheName}
       </h3>
 

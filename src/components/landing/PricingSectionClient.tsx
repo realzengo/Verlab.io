@@ -39,23 +39,15 @@ export function PricingSectionClient({
   const sectionRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={sectionRef} className="relative">
-      <div
-        className="absolute left-[10%] right-[10%] top-0 -z-10 h-full w-[80%]"
-        style={{
-          backgroundImage: "radial-gradient(circle at center, #335cff 0%, transparent 70%)",
-          opacity: 0.15,
-        }}
-        aria-hidden
-      />
+    <div ref={sectionRef} className="relative isolate">
 
-      <div className="mx-auto max-w-xl text-center">
+      <div className="mx-auto max-w-3xl text-center">
         <TimelineContent
           as="span"
           animationNum={0}
           timelineRef={sectionRef}
           customVariants={revealVariants}
-          className="text-[13px] font-bold uppercase tracking-[1.4px] text-primary"
+          className="text-sm font-medium text-subtle"
         >
           Pricing
         </TimelineContent>
@@ -64,18 +56,18 @@ export function PricingSectionClient({
           animationNum={1}
           timelineRef={sectionRef}
           customVariants={revealVariants}
-          className="mt-3.5 font-display text-[28px] font-bold tracking-tight text-heading sm:text-3xl md:text-5xl"
+          className="vs-title mt-3.5 text-[28px] leading-[1.04] text-heading sm:text-[44px] lg:text-[56px]"
         >
           Simple, transparent pricing
           <br />
-          <span className="text-primary">for creators.</span>
+          <span className="text-[#2f62ff]">for creators.</span>
         </TimelineContent>
         <TimelineContent
           as="p"
           animationNum={2}
           timelineRef={sectionRef}
           customVariants={revealVariants}
-          className="mt-3 whitespace-nowrap text-[12.5px] text-body sm:mt-3.5 sm:whitespace-normal sm:text-[17px]"
+          className="mt-3 whitespace-nowrap text-[12.5px] text-subtle sm:mt-4 sm:whitespace-normal sm:text-[17px]"
         >
           Reverse-engineer viral videos into your own scripts.
         </TimelineContent>

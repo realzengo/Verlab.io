@@ -176,7 +176,7 @@ function FrameBox({
       onDrop={handleDrop}
     >
       {slot.dataUrl ? (
-        <div className="group/frame relative h-28 w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/[0.06] dark:ring-white/10">
+        <div className="group/frame relative h-24 w-full overflow-hidden rounded-2xl ring-1 ring-(--vs-line)">
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL preview, not a static asset */}
           <img
             src={slot.dataUrl}
@@ -210,14 +210,16 @@ function FrameBox({
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           className={cn(
-            "flex h-28 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-1.5 text-center text-xs font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/40",
-            "border-[#D9DCE1] text-subtle hover:border-[#BFC4CC] hover:bg-[var(--app-fill)] hover:text-heading",
-            "dark:border-white/[0.12] dark:hover:border-white/[0.24]",
-            open && "border-[#BFC4CC] bg-[var(--app-fill)] text-heading dark:border-white/[0.24]",
+            "relative flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed px-1.5 text-center text-xs font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/40",
+            "border-(--vs-line) bg-(--vs-fill) text-subtle hover:bg-(--vs-fill-hover) hover:text-heading",
+            open && "!bg-(--vs-fill-hover) text-heading",
             isDragOver && "border-primary/60 bg-primary/[0.05] text-heading"
           )}
         >
-          <ImagePlus className="h-[18px] w-[18px]" />
+          <span className="absolute right-2 top-2 rounded-md bg-(--vs-fill) px-1.5 py-0.5 text-[10px] leading-3 text-subtle">Optional</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading">
+            <ImagePlus className="h-4 w-4" />
+          </span>
           <span className="leading-tight">{isDragOver ? "Drop image" : label}</span>
         </button>
       )}
@@ -229,7 +231,7 @@ function FrameBox({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className={cn("absolute right-0 top-full z-50 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5", TRAY_PANEL)}
+            className={cn("absolute left-0 top-full z-50 mt-2 w-52 origin-top-left overflow-hidden rounded-2xl p-1.5 nest-r-16 nest-b-1 nest-p-1.5", TRAY_PANEL)}
           >
             <button
               type="button"
@@ -334,7 +336,7 @@ export function FrameImagePicker({
   aspectRatio,
 }: FrameImagePickerProps) {
   return (
-    <div className="flex shrink-0 gap-2">
+    <div className={cn("grid shrink-0 gap-2", supportsEndFrame && "grid-cols-2")}>
       <FrameBox label="Start frame" frameLabel="first frame" slot={startFrame} onChange={onStartFrameChange} aspectRatio={aspectRatio} />
       {supportsEndFrame && (
         <FrameBox label="End frame" frameLabel="last frame" slot={endFrame} onChange={onEndFrameChange} aspectRatio={aspectRatio} />

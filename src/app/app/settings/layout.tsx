@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { CreditCard, Plug, ShieldCheck, UserRound, Zap, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { hasActiveSubscription } from "@/lib/subscription-status";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,14 @@ interface NavEntry {
   label: string;
   href: string;
 }
+
+const TAB_ICONS: Record<string, LucideIcon> = {
+  "/settings": UserRound,
+  "/settings/subscription": CreditCard,
+  "/settings/credits": Zap,
+  "/settings/security": ShieldCheck,
+  "/settings/mcp": Plug,
+};
 
 const ALL_TABS: NavEntry[] = [
   { label: "Account", href: "/settings" },
@@ -74,34 +83,38 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   return (
     <div className="text-heading">
-      <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-heading sm:text-[28px]">Settings</h1>
+      <div className="mx-auto w-full max-w-[1120px] pb-16 pt-2 sm:pt-6">
+        <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Settings</h1>
 
+        <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
         <nav
           aria-label="Settings"
-          className="-mx-4 mt-5 flex gap-6 overflow-x-auto border-b border-hairline px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:sticky lg:top-[calc(var(--app-nav-h)+24px)] lg:flex-col lg:self-start lg:rounded-[20px] lg:border lg:border-(--vs-line-soft) lg:bg-(--vs-panel) lg:p-2"
         >
           {tabs.map((tab) => {
             const active = pathname === tab.href;
+            const Icon = TAB_ICONS[tab.href];
             return (
               <Link
                 key={tab.href}
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex h-10 shrink-0 items-center whitespace-nowrap border-b-2 text-sm transition-colors duration-150",
+                  "flex h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors duration-150",
                   active
-                    ? "border-primary font-medium text-heading"
-                    : "border-transparent text-subtle hover:text-heading"
+                    ? "bg-(--vs-fill-hover) text-heading"
+                    : "text-subtle hover:bg-(--vs-fill) hover:text-heading"
                 )}
               >
+                {Icon && <Icon className={cn("h-[18px] w-[18px]", active && "text-primary")} strokeWidth={1.75} />}
                 {tab.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-8">{children}</div>
+        <div className="min-w-0">{children}</div>
+        </div>
       </div>
     </div>
   );

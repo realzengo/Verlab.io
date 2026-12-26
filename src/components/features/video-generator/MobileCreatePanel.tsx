@@ -13,9 +13,9 @@ import { LowCreditBanner } from "./LowCreditBanner";
 
 function MobileCard({ label, badge, children }: { label: string; badge?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#131318]">
+    <div className="rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel) p-4">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</span>
+        <span className="text-[13px] font-medium text-heading">{label}</span>
         {badge}
       </div>
       {children}
@@ -77,9 +77,9 @@ function MobileFrameSection({
   return (
     <div onDragOver={handleDragOver} onDragEnter={handleDragEnter} onDragLeave={handleDragLeave} onDrop={handleDrop}>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">{title}</span>
+        <span className="text-[13px] font-medium text-heading">{title}</span>
         {disabled && disabledHint && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
+          <span className="rounded-full bg-(--vs-fill) px-2 py-0.5 text-[10px] font-semibold text-subtle">
             {disabledHint}
           </span>
         )}
@@ -104,7 +104,7 @@ function MobileFrameSection({
               setError(null);
             }}
             aria-label={`Remove ${title.toLowerCase()}`}
-            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
+            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -120,7 +120,7 @@ function MobileFrameSection({
             type="button"
             disabled={disabled}
             onClick={() => setShowGenerateModal(true)}
-            className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-3.5 text-sm font-semibold text-slate-500 transition-colors disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-slate-400"
+            className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--vs-line) py-3.5 text-sm font-semibold text-subtle transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Sparkles className="h-4 w-4" /> AI Generate
           </button>
@@ -128,7 +128,7 @@ function MobileFrameSection({
             type="button"
             disabled={disabled}
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-slate-300 py-3.5 text-sm font-semibold text-slate-500 transition-colors disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-slate-400"
+            className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-(--vs-line) py-3.5 text-sm font-semibold text-subtle transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Upload className="h-4 w-4" /> {isDragOver ? "Drop image" : "Upload"}
           </button>
@@ -266,13 +266,13 @@ export function MobileCreatePanel({
   return (
     <div className="flex flex-col gap-3 pb-24">
       <MobileCard label="Prompt">
-        <div className="relative rounded-2xl bg-slate-100 p-3 dark:bg-white/[0.04]">
+        <div className="relative rounded-2xl bg-(--vs-fill) p-3">
           <textarea
             value={prompt}
             onChange={(event) => onPromptChange(event.target.value)}
             placeholder="Describe a new video"
             rows={expanded ? 12 : 5}
-            className="w-full resize-none bg-transparent pr-6 text-sm font-normal leading-relaxed text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 dark:text-white dark:placeholder:text-zinc-500"
+            className="w-full resize-none bg-transparent pr-6 text-sm font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle"
           />
           <button
             type="button"
@@ -323,16 +323,16 @@ export function MobileCreatePanel({
                 onClick={() => (locked ? onRequestUpgrade?.() : onSelectModel(m.id))}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors",
-                  selected ? "bg-blue-50 ring-1 ring-blue-400 dark:bg-blue-500/10 dark:ring-blue-400/50" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]",
+                  selected ? "bg-blue-50 ring-1 ring-blue-400 dark:bg-blue-500/10 dark:ring-blue-400/50" : "hover:bg-(--vs-fill-hover)",
                   locked && "opacity-60"
                 )}
               >
                 <ModelIcon model={m} />
                 <span className="min-w-0 flex-1">
-                  <span className={cn("flex items-center gap-1.5 text-sm font-semibold", selected ? "text-blue-600 dark:text-blue-400" : "text-slate-900 dark:text-white")}>
+                  <span className={cn("flex items-center gap-1.5 text-sm font-semibold", selected ? "text-primary" : "text-heading")}>
                     {m.id}
                     {locked && (
-                      <span className="flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:bg-white/[0.08] dark:text-slate-400">
+                      <span className="flex items-center gap-0.5 rounded-full bg-(--vs-fill) px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-subtle">
                         <Lock className="h-2.5 w-2.5" />
                         {lockLabel}
                       </span>
@@ -340,7 +340,7 @@ export function MobileCreatePanel({
                   </span>
                   <span className="block truncate text-xs text-slate-400">{m.description}</span>
                 </span>
-                {selected && !locked && <Check className="h-4 w-4 shrink-0 text-blue-500 dark:text-blue-400" />}
+                {selected && !locked && <Check className="h-4 w-4 shrink-0 text-primary" />}
               </button>
             );
           })}
@@ -348,7 +348,7 @@ export function MobileCreatePanel({
       </MobileCard>
 
       <MobileCard label="Format">
-        <div className="flex gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-white/[0.04]">
+        <div className="flex gap-2 rounded-2xl bg-(--vs-fill) p-1">
           {model.aspectRatios.map((ratio) => {
             const selected = ratio === aspectRatio;
             return (
@@ -358,7 +358,7 @@ export function MobileCreatePanel({
                 onClick={() => onAspectRatioChange(ratio)}
                 className={cn(
                   "flex flex-1 items-center justify-center rounded-xl py-2.5 text-sm font-semibold transition-colors",
-                  selected ? "bg-white text-blue-600 shadow-sm dark:bg-zinc-800 dark:text-blue-400" : "text-slate-500 dark:text-slate-400"
+                  selected ? "bg-white text-primary shadow-sm dark:bg-zinc-800" : "text-subtle"
                 )}
               >
                 {ratio}
@@ -380,8 +380,8 @@ export function MobileCreatePanel({
                 className={cn(
                   "flex flex-1 items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-sm font-semibold transition-colors",
                   selected
-                    ? "border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-400/50 dark:bg-blue-500/10 dark:text-blue-400"
-                    : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300"
+                    ? "border-blue-400 bg-blue-50 text-primary dark:border-blue-400/50 dark:bg-blue-500/10"
+                    : "border-(--vs-line) text-body"
                 )}
               >
                 <Clock className="h-3.5 w-3.5" /> {option.label}
@@ -404,8 +404,8 @@ export function MobileCreatePanel({
                   className={cn(
                     "flex flex-1 items-center justify-center rounded-2xl border py-2.5 text-sm font-semibold transition-colors",
                     selected
-                      ? "border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-400/50 dark:bg-blue-500/10 dark:text-blue-400"
-                      : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300"
+                      ? "border-blue-400 bg-blue-50 text-primary dark:border-blue-400/50 dark:bg-blue-500/10"
+                      : "border-(--vs-line) text-body"
                   )}
                 >
                   {option.label}
@@ -426,7 +426,7 @@ export function MobileCreatePanel({
             className={cn(
               "flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold transition-colors",
               soundEnabled
-                ? "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
+                ? "bg-blue-50 text-primary dark:bg-blue-500/10"
                 : "bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400"
             )}
           >
@@ -452,8 +452,8 @@ export function MobileCreatePanel({
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-2xl border py-2.5 text-sm font-semibold transition-colors",
                   selected
-                    ? "border-blue-400 bg-blue-50 text-blue-600 dark:border-blue-400/50 dark:bg-blue-500/10 dark:text-blue-400"
-                    : "border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300"
+                    ? "border-blue-400 bg-blue-50 text-primary dark:border-blue-400/50 dark:bg-blue-500/10"
+                    : "border-(--vs-line) text-body"
                 )}
               >
                 + {option.label}
@@ -472,14 +472,14 @@ export function MobileCreatePanel({
         <LowCreditBanner balance={creditBalance} cost={estimatedCost} onTopUp={onTopUp} />
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-slate-200/70 bg-white/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-white/[0.08] dark:bg-zinc-950/90 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-(--vs-line-soft) bg-(--vs-panel) p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <button
           type="button"
           onClick={() => {
             setShowBuilderNotice(true);
             setTimeout(() => setShowBuilderNotice(false), 1500);
           }}
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-(--vs-line-soft) bg-(--vs-fill) px-4 py-3 text-sm font-semibold text-heading transition-colors hover:bg-(--vs-fill-hover)"
         >
           <Wand2 className="h-4 w-4" /> {showBuilderNotice ? "Coming soon" : "Prompt Builder"}
         </button>
@@ -488,7 +488,7 @@ export function MobileCreatePanel({
           loading={isGenerating}
           disabled={!canSubmit}
           onClick={onGenerate}
-          trailing={<CreditCost amount={estimatedCost} className="text-blue-200/80" />}
+          trailing={<CreditCost amount={estimatedCost} className="opacity-80" />}
           className="!flex-1 !py-3 !text-sm font-semibold"
         />
       </div>

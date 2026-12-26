@@ -31,17 +31,19 @@ export function DiscoverGrid({ onPick }: { onPick: (video: ClipSourceVideo) => v
   });
 
   return (
-    <section className="mx-auto mt-16 w-full max-w-5xl sm:mt-24">
-      <div className="flex flex-col items-center text-center">
-        <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-heading sm:text-[32px]">Or choose</h2>
-        <p className="mt-1.5 text-sm text-subtle">Find a video worth clipping</p>
+    <section className="mt-16 w-full sm:mt-24">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <h2 className="vs-title vs-title-fade text-[28px] leading-none text-heading sm:text-[40px]">Or choose</h2>
+          <p className="mt-2 text-[15px] text-subtle">Find a video worth clipping</p>
+        </div>
 
         <form
           onSubmit={(event) => {
             event.preventDefault();
             setQuery(draft.trim());
           }}
-          className="mt-5 flex h-12 w-full max-w-md items-center sm:mt-6 sm:h-11 gap-2.5 rounded-full border border-hairline bg-surface pl-4 pr-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 dark:bg-white/[0.03]"
+          className="vs-input flex h-12 w-full max-w-md items-center gap-2.5 rounded-[14px] pl-4 pr-1.5"
         >
           <Search className="h-4 w-4 shrink-0 text-subtle" strokeWidth={1.75} />
           <input
@@ -58,7 +60,7 @@ export function DiscoverGrid({ onPick }: { onPick: (video: ClipSourceVideo) => v
           <button
             type="submit"
             aria-label="Search"
-            className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-(--app-fill) sm:h-8 sm:w-11 outline-none transition-colors hover:bg-(--app-fill-strong) focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="flex h-9 w-12 shrink-0 items-center justify-center vs-edge rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <YouTubeIcon className="h-4 w-4" />
           </button>
@@ -67,7 +69,7 @@ export function DiscoverGrid({ onPick }: { onPick: (video: ClipSourceVideo) => v
         <div
           role="tablist"
           aria-label="Categories"
-          className="-mx-4 mt-4 flex gap-2 self-stretch overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:justify-center sm:self-auto sm:overflow-visible sm:px-0"
+          className="-mx-4 flex basis-full gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
         >
           {DISCOVER_CATEGORIES.map((item) => {
             const active = !query && category === item.id;
@@ -83,10 +85,10 @@ export function DiscoverGrid({ onPick }: { onPick: (video: ClipSourceVideo) => v
                   setDraft("");
                 }}
                 className={cn(
-                  "h-9 shrink-0 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-8 sm:px-3.5",
+                  "h-9 shrink-0 whitespace-nowrap rounded-[10px] px-4 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                   active
-                    ? "border-transparent bg-heading text-surface dark:bg-white dark:text-[#0B0D12]"
-                    : "border-hairline text-body hover:bg-(--app-fill) hover:text-heading"
+                    ? "vs-btn-invert"
+                    : "vs-edge text-body hover:text-heading"
                 )}
               >
                 {item.label}
@@ -96,7 +98,7 @@ export function DiscoverGrid({ onPick }: { onPick: (video: ClipSourceVideo) => v
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-7 sm:mt-8 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-7 sm:mt-8 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 2xl:grid-cols-4">
         {isLoading || (!data && !error)
           ? Array.from({ length: SKELETON_CARDS }, (_, index) => <VideoCardSkeleton key={index} />)
           : null}
@@ -127,13 +129,13 @@ function VideoCard({ video, onPick }: { video: ClipSourceVideo; onPick: () => vo
       onClick={onPick}
       className="group flex flex-col text-left outline-none transition-transform duration-150 active:scale-[0.985] sm:active:scale-100"
     >
-      <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06] nest-r-14 nest-p-2">
+      <div className="relative aspect-video w-full overflow-hidden rounded-[18px] bg-(--app-fill-strong) ring-1 ring-black/[0.04] transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-white/[0.06] nest-r-14 nest-p-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbnail */}
         <img
           src={video.thumbnailUrl}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover transition-[filter] duration-200 group-hover:brightness-[0.92]"
+          className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
         />
         <span className="absolute bottom-2 right-2 rounded-nested-6 bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-white">
           {formatClock(video.durationSeconds)}

@@ -15,7 +15,7 @@ function renderHighlighted(text: string): ReactNode[] {
       // glyph-for-glyph aligned with the textarea's caret.
       <mark
         key={index}
-        className="-mx-[3px] rounded-md bg-primary/[0.06] px-[3px] py-[2px] text-primary shadow-[inset_0_0_0_1px_rgba(51,92,255,0.3)] [box-decoration-break:clone] dark:bg-primary/15 dark:text-blue-300 dark:shadow-[inset_0_0_0_1px_rgba(120,150,255,0.35)]"
+        className="-mx-[3px] rounded-md bg-primary/[0.06] px-[3px] py-[2px] text-primary shadow-[inset_0_0_0_1px_rgba(26,75,255,0.3)] [box-decoration-break:clone] dark:bg-primary/15 dark:text-blue-300 dark:shadow-[inset_0_0_0_1px_rgba(120,150,255,0.35)]"
       >
         {part}
       </mark>

@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 // title, three example titles, then the action row.
 export function BendCandidateSkeleton() {
   return (
-    <div className="flex flex-col py-8 first:pt-0 last:pb-0 lg:px-8 lg:py-0 lg:first:pl-0 lg:last:pr-0">
+    <div className="vs-card flex flex-col rounded-[24px]! p-6 sm:p-7">
       <div className="flex items-center gap-2.5">
         <Skeleton className="h-7 w-9 rounded-md" />
         <Skeleton className="h-3.5 w-16 rounded-full" />

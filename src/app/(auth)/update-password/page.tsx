@@ -43,10 +43,10 @@ function UpdatePasswordForm() {
   if (done) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#335cff]/10 text-[#335cff]">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1a4bff]/10 text-primary">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h1 className="text-[30px] font-bold leading-tight tracking-[-0.03em] text-heading">
+        <h1 className="vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
           Password updated
         </h1>
         <p className="mt-1.5 text-sm text-body">Taking you to your dashboard&hellip;</p>
@@ -56,7 +56,7 @@ function UpdatePasswordForm() {
 
   return (
     <div>
-      <h1 className="text-center text-[30px] font-bold leading-tight tracking-[-0.03em] text-heading">
+      <h1 className="text-center vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
         Set a new password
       </h1>
       <p className="mt-1.5 text-center text-sm text-body">

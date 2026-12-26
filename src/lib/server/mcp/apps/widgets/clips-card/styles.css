@@ -6,9 +6,9 @@
 
 .cl-thumb {
   flex: none;
-  width: 96px;
+  width: 112px;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--surface-1);
   box-shadow: 0 0 0 1px var(--border);
   object-fit: cover;
@@ -31,27 +31,25 @@
   -webkit-box-orient: vertical;
 }
 
-/* Stat strip: three figures divided by hairlines, edge to edge. */
+/* Stat strip: three figure tiles. */
 .cl-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  padding: 0 var(--pad) var(--pad);
 }
 
 .cl-stat {
-  padding: 16px var(--pad);
-}
-
-.cl-stat + .cl-stat {
-  border-left: 1px solid var(--border);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-1);
 }
 
 .cl-stat-value {
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 700;
   line-height: 28px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
@@ -82,7 +80,7 @@
 
 .cl-clip:hover,
 .cl-clip.is-open {
-  background: var(--surface-tray);
+  background: var(--surface-1);
 }
 
 .cl-clip-main {
@@ -94,17 +92,20 @@
 /* The score leads each row; the top one carries the accent. */
 .cl-score {
   flex: none;
-  width: 32px;
-  font-family: var(--v-mono);
+  width: 40px;
+  border-radius: 10px;
+  background: var(--surface-1);
   font-size: 16px;
-  font-weight: 500;
-  line-height: 20px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
 .cl-score.is-top {
-  color: var(--text-accent);
+  background: linear-gradient(180deg, #4a72ff 0%, var(--accent) 60%);
+  color: #fff;
 }
 
 .cl-clip-text {
@@ -138,7 +139,7 @@
 }
 
 .cl-details {
-  margin: 12px 0 4px 44px;
+  margin: 12px 0 4px 52px;
 }
 
 .cl-hook {
@@ -190,15 +191,14 @@
 .cl-bar-fill {
   height: 100%;
   border-radius: inherit;
-  background: var(--text-primary);
+  background: var(--accent);
 }
 
 .cl-caption {
   margin-top: 12px;
   padding: 8px 12px 12px;
   border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  box-shadow: 0 0 0 1px var(--border);
+  background: var(--surface-1);
 }
 
 .cl-caption-head {

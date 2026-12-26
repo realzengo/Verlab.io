@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="flex min-h-screen flex-col bg-white">
       <Nav />
       <main className="flex-1">
         <PricingSection showComparison={false} />
-        <Faq items={PRICING_FAQ_ITEMS} heading="Pricing questions" backgroundClassName="bg-white" />
+        <Faq items={PRICING_FAQ_ITEMS} heading="Pricing questions" />
       </main>
-      <Footer backgroundClassName="bg-white" />
+      <Footer />
     </div>
   );
 }

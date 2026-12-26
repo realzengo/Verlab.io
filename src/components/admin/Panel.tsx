@@ -30,7 +30,7 @@ export function Panel({
       {hasHeader && (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pt-5 sm:px-6">
           <div className="min-w-0">
-            {title && <h2 className="text-[14px] font-semibold leading-5 tracking-[-0.01em] text-heading">{title}</h2>}
+            {title && <h2 className="text-[17px] font-semibold leading-6 tracking-[-0.025em] text-heading">{title}</h2>}
             {description && <p className="mt-0.5 text-[13px] leading-5 text-subtle">{description}</p>}
           </div>
           {action && <div className="flex min-w-0 max-w-full shrink-0 items-center gap-2">{action}</div>}
@@ -146,7 +146,7 @@ export function MiniStat({
   // A column, so a tile stretched by its grid row keeps the label on top and
   // the figure on the bottom edge instead of a gap under the figure.
   return (
-    <div className="flex min-w-0 flex-col rounded-nested-10 bg-(--admin-fill) px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--admin-fill)]">
+    <div className="flex min-w-0 flex-col rounded-[14px] bg-(--admin-fill) px-3.5 py-3">
       <p className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-subtle">
         {tone !== "default" && (
           <span

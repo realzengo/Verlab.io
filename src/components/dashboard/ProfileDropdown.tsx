@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowUpCircle,
@@ -23,6 +22,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { SignOutScreen, signOutAndLeave } from "@/components/dashboard/SignOutScreen";
 import { cn } from "@/lib/utils";
 
 interface CreditsSummary {
@@ -62,7 +62,7 @@ const ITEM =
 const ITEM_ICON = "h-4 w-4 shrink-0 text-subtle transition-colors group-hover:text-body group-focus-visible:text-body";
 
 function Separator() {
-  return <div role="separator" className="-mx-1.5 my-1.5 h-px bg-hairline" />;
+  return <div role="separator" className="-mx-2 my-2 h-px bg-(--vs-line)" />;
 }
 
 export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean }) {
@@ -70,9 +70,9 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [summary, setSummary] = useState<CreditsSummary | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
   const { theme, setTheme } = useTheme();
 
   const name = displayName(user);
@@ -136,10 +136,12 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
   }, [isOpen, isPaywalled, refreshSummary]);
 
   async function handleLogout() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
+    if (isSigningOut) return;
+    // The screen goes up before anything is cleared, so the menu never shows
+    // a signed-out "?" profile while the redirect catches up.
+    setIsSigningOut(true);
+    setIsOpen(false);
+    await signOutAndLeave();
   }
 
   return (
@@ -152,19 +154,19 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
         aria-haspopup="true"
         aria-expanded={isOpen}
         className={cn(
-          "flex h-9 items-center gap-2 rounded-full border border-hairline bg-surface py-1 pl-1 pr-1 outline-none transition-colors hover:bg-(--app-fill) focus-visible:ring-2 focus-visible:ring-primary/40 sm:pr-3",
-          isOpen && "bg-(--app-fill)"
+          "vs-btn-glass h-8! gap-2 px-1! outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:pr-2!",
+          isOpen && "bg-(--vs-fill-hover)"
         )}
       >
-        <Avatar name={name} src={avatarUrl(user)} size="sm" className="h-7 w-7 shrink-0" />
+        <Avatar name={name} src={avatarUrl(user)} size="sm" className="h-6! w-6! shrink-0" />
         {name && (
-          <span className="hidden max-w-[10rem] truncate text-sm font-medium text-heading sm:inline">{name}</span>
+          <span className="hidden max-w-[7rem] truncate text-[13px] font-medium text-heading 2xl:inline">{name}</span>
         )}
-        <ChevronDown className={cn("hidden h-4 w-4 shrink-0 text-subtle transition-transform sm:block", isOpen && "rotate-180")} />
+        <ChevronDown className={cn("hidden h-3.5 w-3.5 shrink-0 text-subtle transition-transform sm:block", isOpen && "rotate-180")} />
       </button>
 
       {isOpen && (
-        <div className="animate-menu-pop absolute top-full right-0 z-50 mt-2 w-68 rounded-[14px] border border-hairline bg-surface p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(16,24,40,0.2)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)] nest-r-14 nest-b-1 nest-p-1.5">
+        <div className="vs-pop animate-menu-pop absolute top-full right-0 z-50 mt-2.5 w-[300px] rounded-[20px] p-2 nest-r-20 nest-p-2">
           <div className="flex items-center gap-3 px-2.5 py-2">
             <Avatar name={name} src={avatarUrl(user)} size="md" className="shrink-0" />
             <div className="min-w-0">
@@ -186,12 +188,12 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
                   <span className="text-[13px] text-subtle"> / {summary.allocated.toLocaleString()}</span>
                 </p>
               )}
-              <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-(--app-fill-strong)">
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-(--app-fill-strong)">
                 <div
                   className={cn(
                     "h-full rounded-full transition-[width] duration-500 ease-out",
                     remainingRatio == null || remainingRatio > 0.2
-                      ? "bg-primary"
+                      ? "bg-[linear-gradient(90deg,#1a4bff,#5c86ff)]"
                       : remainingRatio > 0.05
                         ? "bg-warning"
                         : "bg-danger"
@@ -272,6 +274,7 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
       )}
 
       {!isPaywalled && <UpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />}
+      {isSigningOut && <SignOutScreen />}
     </div>
   );
 }

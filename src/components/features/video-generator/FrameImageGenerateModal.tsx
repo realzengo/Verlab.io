@@ -106,8 +106,8 @@ function RatioGlyph({ ratio }: { ratio: string }) {
 function SettingRow({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
   return (
     <div>
-      <p className="mb-1.5 px-1 text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-white/[0.06]">
+      <p className="mb-1.5 px-1 text-xs font-medium text-subtle">{label}</p>
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-(--vs-fill) p-1">
         {options.map((option) => (
           <button
             key={option.value}
@@ -118,8 +118,8 @@ function SettingRow({ label, value, options, onChange }: { label: string; value:
             className={cn(
               "h-8 rounded-lg text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50",
               option.value === value
-                ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.1)] dark:bg-white/[0.14] dark:text-white"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                ? "bg-white text-heading shadow-[0_1px_2px_rgba(15,23,42,0.1)] dark:bg-white/[0.14]"
+                : "text-subtle hover:text-heading"
             )}
           >
             {option.label}
@@ -503,7 +503,7 @@ export function FrameImageGenerateModal({
   // traps a nested `fixed` element's z-index inside that stacking context
   // and stops it from painting above the app shell's header/sidebar.
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex bg-black/50 p-2 backdrop-blur-sm sm:p-3">
+    <div className="fixed inset-0 z-[60] flex p-2 sm:p-3 vs-scrim">
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -511,20 +511,20 @@ export function FrameImageGenerateModal({
         initial={{ opacity: 0, scale: 0.98, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:rounded-3xl dark:bg-[#131318]"
+        className="vs-modal flex min-h-0 w-full flex-col overflow-hidden"
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-4 py-3 sm:px-5 dark:border-white/[0.08]">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-(--vs-line) px-4 py-3 sm:px-5">
           <div className="min-w-0">
-            <h2 id="frame-image-title" className="text-[17px] font-semibold text-slate-900 dark:text-white">
+            <h2 id="frame-image-title" className="text-[17px] font-semibold text-heading">
               {title ?? copy.title}
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{description ?? copy.description}</p>
+            <p className="mt-0.5 text-sm text-subtle">{description ?? copy.description}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -532,15 +532,15 @@ export function FrameImageGenerateModal({
 
         <div className="flex min-h-0 flex-1">
           {/* History */}
-          <aside className="hidden w-[272px] shrink-0 flex-col border-r border-slate-200 sm:flex dark:border-white/[0.08]">
-            <div className="flex h-11 shrink-0 items-center justify-between border-b border-slate-200 pl-4 pr-2 dark:border-white/[0.08]">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">History</span>
+          <aside className="hidden w-[272px] shrink-0 flex-col border-r border-(--vs-line) sm:flex">
+            <div className="flex h-11 shrink-0 items-center justify-between border-b border-(--vs-line) pl-4 pr-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle">History</span>
               <button
                 type="button"
                 onClick={startNew}
                 aria-label="New generation"
                 title="New generation"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-400/50 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -561,11 +561,11 @@ export function FrameImageGenerateModal({
                 </div>
               ) : sidebarRows.length === 0 ? (
                 <div className="flex flex-col items-center px-4 pt-6 text-center">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-(--vs-fill) text-subtle">
                     <History className="h-[18px] w-[18px]" />
                   </span>
-                  <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">No generations yet</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Images you generate collect here, ready to reuse.</p>
+                  <p className="mt-3 text-sm font-semibold text-heading">No generations yet</p>
+                  <p className="mt-1 text-xs leading-relaxed text-subtle">Images you generate collect here, ready to reuse.</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-0.5 nest-r-16 nest-p-2 sm:nest-r-24">
@@ -574,7 +574,7 @@ export function FrameImageGenerateModal({
                       return (
                         <p
                           key={`header-${row.label}-${index}`}
-                          className={cn("px-2 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500", index > 0 ? "pt-3" : "pt-1")}
+                          className={cn("px-2 pb-1 text-[11px] font-medium text-subtle", index > 0 ? "pt-3" : "pt-1")}
                         >
                           {row.label}
                         </p>
@@ -583,13 +583,13 @@ export function FrameImageGenerateModal({
 
                     if (row.kind === "pending") {
                       return (
-                        <div key="pending" className="flex items-center gap-2.5 rounded-nested-12 bg-slate-100 p-2 dark:bg-white/[0.06] nest-r-8 nest-p-2 sm:nest-r-16">
+                        <div key="pending" className="flex items-center gap-2.5 rounded-nested-12 bg-(--vs-fill) p-2 nest-r-8 nest-p-2 sm:nest-r-16">
                           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-nested-8 bg-white dark:bg-white/[0.06]">
                             <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="line-clamp-2 text-[13px] font-medium leading-snug text-slate-900 dark:text-white">{pending?.prompt || "Generating…"}</span>
-                            <span className="block text-xs text-slate-500 dark:text-slate-400">Generating…</span>
+                            <span className="line-clamp-2 text-[13px] font-medium leading-snug text-heading">{pending?.prompt || "Generating…"}</span>
+                            <span className="block text-xs text-subtle">Generating…</span>
                           </span>
                         </div>
                       );
@@ -603,7 +603,7 @@ export function FrameImageGenerateModal({
                         onClick={() => void openHistoryItem(row.item)}
                         className={cn(
                           "flex items-center gap-2.5 rounded-nested-12 p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-400/50 nest-r-8 nest-p-2 sm:nest-r-16",
-                          active ? "bg-slate-100 dark:bg-white/[0.07]" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]"
+                          active ? "bg-(--vs-fill)" : "hover:bg-(--vs-fill-hover)"
                         )}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element -- lazily-resized thumbnail served by /api/library/image, not a static asset */}
@@ -612,11 +612,11 @@ export function FrameImageGenerateModal({
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="h-11 w-11 shrink-0 rounded-nested-8 bg-slate-100 object-cover dark:bg-white/[0.05]"
+                          className="h-11 w-11 shrink-0 rounded-nested-8 bg-(--vs-fill) object-cover"
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-[13px] font-medium leading-snug text-slate-800 dark:text-slate-100">{row.item.prompt}</span>
-                          <span className="block text-xs text-slate-400 dark:text-slate-500">
+                          <span className="line-clamp-2 text-[13px] font-medium leading-snug text-heading">{row.item.prompt}</span>
+                          <span className="block text-xs text-subtle">
                             {formatTime(row.item.created_at)}
                             {row.item.outputs > 1 && ` · ${row.item.outputs} variations`}
                           </span>
@@ -656,7 +656,7 @@ export function FrameImageGenerateModal({
                         src={src}
                         alt={`Image ${index + 1}`}
                         className={cn(
-                          "max-h-full max-w-full rounded-[20px] border border-slate-200 bg-slate-50 shadow-sm transition-[box-shadow,opacity] duration-150 dark:border-white/[0.08] dark:bg-white/[0.03]",
+                          "max-h-full max-w-full rounded-[20px] border border-(--vs-line) bg-(--vs-fill) shadow-sm transition-[box-shadow,opacity] duration-150",
                           pickIsMulti && index === selectedIndex && "ring-2 ring-blue-500 ring-offset-4 ring-offset-white dark:ring-offset-[#131318]",
                           pickIsMulti && index !== selectedIndex && "opacity-70 hover:opacity-100"
                         )}
@@ -665,11 +665,11 @@ export function FrameImageGenerateModal({
                   ))
                 ) : (
                   <div className="flex max-w-sm flex-col items-center text-center">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-(--vs-fill) text-subtle">
                       <ImageIcon className="h-5 w-5" />
                     </span>
-                    <p className="mt-4 text-[17px] font-semibold text-slate-900 dark:text-white">Nothing staged yet</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mt-4 text-[17px] font-semibold text-heading">Nothing staged yet</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-subtle">
                       Describe an image below, or attach one you already have, to use as your {frameLabel}.
                     </p>
                   </div>
@@ -680,7 +680,7 @@ export function FrameImageGenerateModal({
             {(staged.length > 0 || placeholder) && (
               <div className="flex h-14 shrink-0 items-center justify-center gap-2 px-4">
                 {placeholder ? (
-                  <span className="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-2 text-sm font-medium text-subtle">
                     <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
                     {pending ? "Generating…" : "Loading…"}
                   </span>
@@ -706,7 +706,7 @@ export function FrameImageGenerateModal({
                     <button
                       type="button"
                       onClick={() => onSelect(staged[selectedIndex])}
-                      className="flex h-9 items-center gap-1.5 rounded-full bg-btn-primary px-4 text-sm font-semibold text-white outline-none transition-colors hover:bg-btn-primary-hover focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#131318]"
+                      className="vs-btn flex h-9 items-center gap-1.5 rounded-xl px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#131318]"
                     >
                       <Check className="h-4 w-4" strokeWidth={2.5} />
                       {confirmLabel}
@@ -724,7 +724,7 @@ export function FrameImageGenerateModal({
 
             {/* Prompt bar */}
             <div className="shrink-0 px-3 pb-3 sm:px-4 sm:pb-4 nest-r-16 nest-p-3 sm:nest-r-24 sm:nest-p-4">
-              <div className="rounded-nested-22 border border-slate-200 bg-white p-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(51,92,255,0.12)] dark:border-white/[0.08] dark:bg-white/[0.02] dark:focus-within:border-blue-500/70">
+              <div className="rounded-nested-22 border border-(--vs-line) bg-(--vs-panel) p-2.5 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-blue-500 focus-within:shadow-[0_0_0_4px_rgba(26,75,255,0.12)] dark:focus-within:border-blue-500/70">
                 {refImages.length > 0 && (
                   <div className="flex gap-2 px-1.5 pb-1 pt-1 nest-r-10 nest-b-1 nest-p-4 sm:nest-r-13">
                     {refImages.map((image, index) => (
@@ -761,7 +761,7 @@ export function FrameImageGenerateModal({
                   placeholder="Describe the image you want to generate..."
                   rows={3}
                   className={cn(
-                    "block max-h-48 min-h-[76px] w-full resize-none bg-transparent px-2 pt-1.5 text-[15px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-zinc-500",
+                    "block max-h-48 min-h-[76px] w-full resize-none bg-transparent px-2 pt-1.5 text-[15px] leading-relaxed text-heading outline-none placeholder:text-subtle",
                     isEnhancing && "animate-pulse"
                   )}
                 />
@@ -827,7 +827,7 @@ export function FrameImageGenerateModal({
                           setPrompt(promptBeforeEnhance);
                           setPromptBeforeEnhance(null);
                         }}
-                        className={cn(COMPOSER_PILL_SHAPE, "px-3 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/[0.07]")}
+                        className={cn(COMPOSER_PILL_SHAPE, "px-3 text-subtle hover:bg-(--vs-fill-hover)")}
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         Undo
@@ -838,14 +838,14 @@ export function FrameImageGenerateModal({
                       onClick={() => void handleEnhance()}
                       disabled={!prompt.trim() || isEnhancing || isGenerating}
                       title="Rewrite your prompt with more detail"
-                      className={cn(COMPOSER_PILL_SHAPE, COMPOSER_PILL_IDLE, "px-3.5 text-slate-600 dark:text-slate-300")}
+                      className={cn(COMPOSER_PILL_SHAPE, COMPOSER_PILL_IDLE, "px-3.5 text-body")}
                     >
                       {isEnhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                       Enhance
                     </button>
-                    <div className="flex h-10 items-center gap-2 rounded-full bg-slate-100 py-1 pl-3 pr-1 dark:bg-white/[0.07]">
-                      <span className="flex items-center gap-1.5 text-sm font-medium tabular-nums text-slate-800 dark:text-slate-100" title={`${estimatedCost} credits`}>
-                        <SquarePlay className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <div className="flex h-10 items-center gap-2 rounded-full bg-(--vs-fill) py-1 pl-3 pr-1">
+                      <span className="flex items-center gap-1.5 text-sm font-medium tabular-nums text-heading" title={`${estimatedCost} credits`}>
+                        <SquarePlay className="h-4 w-4 text-primary" />
                         {estimatedCost}
                       </span>
                       <button
@@ -853,7 +853,7 @@ export function FrameImageGenerateModal({
                         onClick={() => void handleGenerate()}
                         disabled={!canSubmit}
                         aria-label="Generate"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(160%_160%_at_30%_20%,#6d9bff_0%,#335cff_60%,#1c3fd6_100%)] text-white shadow-[0_4px_12px_-4px_rgba(51,92,255,0.7),inset_0_1px_0_rgba(255,255,255,0.45)] transition-[transform,opacity] duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[radial-gradient(160%_160%_at_30%_20%,#6d9bff_0%,#1a4bff_60%,#0b30d0_100%)] text-white shadow-[0_4px_12px_-4px_rgba(26,75,255,0.7),inset_0_1px_0_rgba(255,255,255,0.45)] transition-[transform,opacity] duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45"
                       >
                         {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.5} />}
                       </button>

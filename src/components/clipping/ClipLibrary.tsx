@@ -405,7 +405,7 @@ function RenderTile({
 
 /** Frosted controls sitting on a video. */
 const ON_VIDEO_BUTTON =
-  "flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
+  "flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/15 transition-colors hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
 
 function ClipTile({
   entry,
@@ -632,7 +632,7 @@ function VideoPage({
             <button
               type="button"
               onClick={onRemoveVideo}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-hairline px-4 text-[14px] font-medium text-heading transition-colors hover:bg-(--app-fill)"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full vs-edge px-4 text-[14px] font-medium text-heading transition-colors"
             >
               <Trash2 className="h-4 w-4" strokeWidth={2} /> Remove video
             </button>
@@ -859,7 +859,7 @@ function ClipPlayer({
         role="dialog"
         aria-modal="true"
         aria-label={item.title}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-0 backdrop-blur-sm sm:p-6"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-6 vs-scrim"
         onClick={onClose}
       >
         {/* prev / next, outside the sheet on wide screens */}
@@ -892,7 +892,7 @@ function ClipPlayer({
 
         <div
           onClick={(event) => event.stopPropagation()}
-          className="relative flex h-full w-full flex-col overflow-y-auto bg-surface sm:h-auto sm:max-h-full sm:w-auto sm:flex-row sm:overflow-hidden sm:rounded-[24px] sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)] dark:bg-[#0E0E10] dark:sm:ring-1 dark:sm:ring-white/10"
+          className="relative flex h-full w-full flex-col overflow-y-auto bg-surface sm:h-auto sm:max-h-full sm:w-auto sm:flex-row sm:overflow-hidden sm:rounded-[24px] sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)] dark:bg-[#0f1113] dark:sm:ring-1 dark:sm:ring-white/10"
         >
           <div className="relative shrink-0 bg-black">
             {/* phones: the panel's own close button scrolls away, so one rides on the video */}
@@ -935,7 +935,7 @@ function ClipPlayer({
                 <div className="flex items-center gap-2">
                   {moment && (
                     <span className="inline-flex h-7 items-center gap-1 rounded-full bg-(--app-fill) px-2.5 text-[13px] font-semibold tabular-nums text-heading">
-                      <Flame className="h-3.5 w-3.5 fill-[#335cff] text-[#335cff]" strokeWidth={2} />
+                      <Flame className="h-3.5 w-3.5 fill-[#1a4bff] text-[#1a4bff]" strokeWidth={2} />
                       {moment.score}
                     </span>
                   )}
@@ -985,7 +985,7 @@ function ClipPlayer({
               )}
             </div>
 
-            <div className="sticky bottom-0 flex items-center gap-2 border-t border-hairline bg-surface p-4 pb-[max(16px,env(safe-area-inset-bottom))] dark:bg-[#0E0E10]">
+            <div className="sticky bottom-0 flex items-center gap-2 border-t border-hairline bg-surface p-4 pb-[max(16px,env(safe-area-inset-bottom))] dark:bg-[#0f1113]">
               <PlasticButton
                 text="Download"
                 trailing={<Download className="h-4 w-4" strokeWidth={2} />}

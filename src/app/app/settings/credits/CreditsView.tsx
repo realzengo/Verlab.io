@@ -40,10 +40,10 @@ export function CreditsView({
   return (
     <div className="flex flex-col gap-10">
       <SettingsSection title="Balance">
-        <div className="flex items-end justify-between gap-6 px-5 py-5">
+        <div className="plan-head plan-head-pro flex items-end justify-between gap-6 px-6 py-7">
           <div>
-            <p className="text-sm leading-5 text-subtle">Available credits</p>
-            <p className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.02em] tabular-nums text-heading">
+            <p className="text-sm leading-5 text-white/75">Available credits</p>
+            <p className="vs-title mt-1 text-[44px] leading-none tabular-nums text-white sm:text-[56px]">
               {credits.toLocaleString()}
             </p>
           </div>

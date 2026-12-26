@@ -40,7 +40,7 @@ function ClientMark({ clientName }: { clientName: string | null }) {
   if (name.includes("claude")) return <ClaudeIcon aria-hidden="true" className={cn("h-16 w-16 shrink-0", ICON_SHADOW)} />;
   if (name.includes("chatgpt") || name.includes("gpt")) {
     return (
-      <span className={cn(APP_TILE, "h-16 w-16 shrink-0 rounded-[15px] text-[#0B0D12]")}>
+      <span className={cn(APP_TILE, "h-16 w-16 shrink-0 rounded-[15px] text-heading")}>
         <ChatGPTMarkIcon aria-hidden="true" className="h-8 w-8" />
       </span>
     );
@@ -56,11 +56,11 @@ function ClientMark({ clientName }: { clientName: string | null }) {
 function Connector() {
   return (
     <span className="flex shrink-0 items-center gap-1">
-      <span className="w-4 border-t border-dashed border-[#CDD0D6]" />
-      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E3E5E9] bg-white text-subtle shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
+      <span className="w-4 border-t border-dashed border-(--vs-line)" />
+      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-(--vs-line) bg-(--vs-panel) text-subtle shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
         <ArrowRight className="h-3 w-3" strokeWidth={2} />
       </span>
-      <span className="w-4 border-t border-dashed border-[#CDD0D6]" />
+      <span className="w-4 border-t border-dashed border-(--vs-line)" />
     </span>
   );
 }
@@ -68,8 +68,8 @@ function Connector() {
 function AccountChip({ email }: { email: string }) {
   return (
     <div className="mt-4 flex justify-center">
-      <div className="inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-[#E6E8EC] bg-[#F7F8FA] pl-1 pr-3">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold uppercase text-heading shadow-[0_0_0_1px_#E3E5E9,0_1px_2px_rgba(15,23,42,0.06)]">
+      <div className="inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-(--vs-line) bg-(--vs-fill) pl-1 pr-3">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-(--vs-fill-hover) text-[11px] font-semibold uppercase text-heading ">
           {email.charAt(0)}
         </span>
         <span className="truncate text-[13px] font-medium text-body">{email}</span>
@@ -81,7 +81,7 @@ function AccountChip({ email }: { email: string }) {
 function Permission({ icon: Icon, title, detail }: { icon: LucideIcon; title: string; detail?: string }) {
   return (
     <li className="flex items-start gap-3.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#E6E8EC] bg-[#F7F8FA] text-body">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-(--vs-line) bg-(--vs-fill) text-body">
         <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
       </span>
       <div className="min-w-0 pt-[7px]">
@@ -121,7 +121,7 @@ export function ConsentScreen({ clientName, requestedHost, accountEmail, request
           {accountEmail && <AccountChip email={accountEmail} />}
         </div>
 
-        <div className="border-t border-[#EEF0F2] px-6 py-6 sm:px-8">
+        <div className="border-t border-(--vs-line) px-6 py-6 sm:px-8">
           <p className="text-[13px] font-medium leading-5 text-subtle">{client} will be able to</p>
           <ul className="mt-4 flex flex-col gap-4">
             <Permission icon={Mail} title="View your email address" />
@@ -129,7 +129,7 @@ export function ConsentScreen({ clientName, requestedHost, accountEmail, request
           </ul>
         </div>
 
-        <form method="POST" action="/api/oauth/authorize" className="grid grid-cols-2 gap-3 border-t border-[#EEF0F2] px-6 pb-6 pt-5 sm:px-8 nest-r-23 nest-b-1 nest-p-6 sm:nest-p-8">
+        <form method="POST" action="/api/oauth/authorize" className="grid grid-cols-2 gap-3 border-t border-(--vs-line) px-6 pb-6 pt-5 sm:px-8 nest-r-23 nest-b-1 nest-p-6 sm:nest-p-8">
           <input type="hidden" name="client_id" value={request.clientId} />
           <input type="hidden" name="redirect_uri" value={request.redirectUri} />
           <input type="hidden" name="code_challenge" value={request.codeChallenge} />
@@ -142,7 +142,7 @@ export function ConsentScreen({ clientName, requestedHost, accountEmail, request
             type="submit"
             name="decision"
             value="deny"
-            className="h-11 rounded-nested-16 border border-[#E3E5E9] bg-white text-sm font-bold text-heading shadow-[0_4px_0_0_#E3E5E9] transition-[transform,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#FAFAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:translate-y-1 active:shadow-[0_0_0_0_#E3E5E9] active:duration-100"
+            className="vs-btn-glass h-11 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             Deny
           </button>

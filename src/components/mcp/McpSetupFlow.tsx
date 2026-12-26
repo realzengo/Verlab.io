@@ -41,7 +41,7 @@ export function McpSetupFlow() {
               How it works
             </span>
           </span>
-          <h2 className="mt-4 text-2xl font-black tracking-[-1px] text-heading sm:text-[32px] lg:text-[36px]">
+          <h2 className="vs-title mt-4 text-2xl leading-none text-heading sm:text-[32px] lg:text-[36px]">
             Connect once. Ask for anything.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-body sm:text-base">
@@ -88,11 +88,11 @@ export function McpSetupFlow() {
             className="absolute inset-x-0 top-12 hidden h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent lg:block"
           />
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
-            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
+          <div className="vs-card flex flex-col items-center p-6 text-center sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
+            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_0_12px_rgba(255,255,255,0.18)]">
               1
             </span>
-            <h3 className="mt-4 text-base font-bold text-heading sm:text-lg">Copy the link</h3>
+            <h3 className="mt-4 text-base font-semibold text-heading sm:text-lg">Copy the link</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               Every Verlab account gets one connector URL. Grab it below.
             </p>
@@ -113,11 +113,11 @@ export function McpSetupFlow() {
             </button>
           </div>
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
-            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
+          <div className="vs-card flex flex-col items-center p-6 text-center sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
+            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_0_12px_rgba(255,255,255,0.18)]">
               2
             </span>
-            <h3 className="mt-4 text-base font-bold text-heading sm:text-lg">Add the connector</h3>
+            <h3 className="mt-4 text-base font-semibold text-heading sm:text-lg">Add the connector</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               In {platformLabel}, go to Settings → Connectors, name it Verlab, and paste the link.
             </p>
@@ -136,11 +136,11 @@ export function McpSetupFlow() {
             </div>
           </div>
 
-          <div className="premium-hover-border flex flex-col items-center rounded-2xl border border-hairline bg-app p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
-            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-app bg-gradient-to-br from-[#5b82ff] to-primary text-base font-bold text-white shadow-blue">
+          <div className="vs-card flex flex-col items-center p-6 text-center sm:items-start sm:text-left nest-r-16 nest-b-1 nest-p-6">
+            <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_0_12px_rgba(255,255,255,0.18)]">
               3
             </span>
-            <h3 className="mt-4 text-base font-bold text-heading sm:text-lg">Connect &amp; approve</h3>
+            <h3 className="mt-4 text-base font-semibold text-heading sm:text-lg">Connect &amp; approve</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-body">
               You&apos;ll be sent to Verlab to log in and approve access. Then it&apos;s ready to use.
             </p>

@@ -33,7 +33,7 @@ export function ManualPasteFallback({
         aria-label="Video titles and views"
         placeholder={"The mistake that ended a career, 1.2M views\nEvery warning sign nobody caught, 890K views"}
         maxLength={FREE_TEXT_MAX}
-        className="w-full rounded-2xl border border-[#E6E8EC] bg-(--app-fill) p-3.5 text-sm leading-6 text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-subtle focus:border-primary/50 focus:ring-4 focus:ring-primary/10 dark:border-white/[0.07]"
+        className="w-full rounded-2xl border border-(--vs-line-soft) bg-(--app-fill) p-3.5 text-sm leading-6 text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-subtle focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
       />
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm tabular-nums text-subtle">

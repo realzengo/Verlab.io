@@ -8,9 +8,9 @@
   object-fit: contain;
 }
 
-/* While it renders: a white frame at the video's own shape on the canvas,
-   holding a spinner and the elapsed time. No glow, nothing rotating but the
-   spinner. */
+/* While it renders: a frame at the video's own shape on the canvas,
+   holding a spinner and the elapsed time. Nothing
+   rotates but the spinner. */
 .vc-placeholder {
   display: flex;
   flex-direction: column;
@@ -18,8 +18,8 @@
   justify-content: center;
   gap: 4px;
   padding: 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
+  border-radius: 12px;
+  background: radial-gradient(90% 60% at 50% 100%, var(--bg-accent), transparent 70%), var(--surface-1);
   box-shadow:
     0 0 0 1px var(--border),
     0 1px 2px rgba(24, 24, 27, 0.04);
@@ -45,8 +45,8 @@
 
 .vc-time {
   font-family: var(--v-mono);
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 32px;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);

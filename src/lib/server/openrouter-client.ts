@@ -32,6 +32,16 @@ export const openrouterInstructModel = openrouter(OPENROUTER_INSTRUCT_MODEL);
 
 export const OPENROUTER_MAX_OUTPUT_TOKENS = 16000;
 
+// Niche Bending's analysis pass: reading a channel's real top videos and
+// transcripts into its format and the 3 niche-bend candidates (and
+// regenerating those). That read decides how good a bend is, so it gets
+// Claude Opus 5.5 ($4/$20 per MTok on OpenRouter, checked 2026-12-14);
+// OPENROUTER_INSTRUCT_MODEL takes over if the call fails, and still writes
+// the SOP. Thinking is always on for this model; effort sets its depth.
+export const NICHE_BEND_ANALYSIS_MODEL = "anthropic/claude-opus-5.5";
+export const nicheBendAnalysisModel = openrouter(NICHE_BEND_ANALYSIS_MODEL);
+export const NICHE_BEND_ANALYSIS_EFFORT = "medium";
+
 // Google Gemini Flash via OpenRouter -- fast, cheap structured-output
 // classification pass for the Niche Finder's per-video niche/faceless
 // verdict (see lib/server/niche-video-enrichment.ts). Kept distinct from

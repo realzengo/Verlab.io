@@ -124,7 +124,7 @@ function WaitlistForm() {
 
   if (submitted) {
     return (
-      <div className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-5 py-3.5 text-sm font-semibold text-heading shadow-card">
+      <div className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-5 py-3.5 text-sm font-semibold text-heading">
         <Check className="h-4 w-4 shrink-0 text-primary" />
         You&rsquo;re on the list. We&rsquo;ll be in touch.
       </div>
@@ -141,7 +141,7 @@ function WaitlistForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
-          className="flex-1 appearance-none rounded-full border border-hairline bg-surface px-5 py-3 text-sm text-heading placeholder-subtle shadow-card focus:outline-none focus:ring-2 focus:ring-primary"
+          className="flex-1 appearance-none h-12 rounded-xl bg-(--vs-fill) px-4 text-sm text-heading placeholder-subtle focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <Button type="submit" icon={ArrowRight} iconPosition="right" size="lg" disabled={submitting} className="shrink-0">
           {submitting ? "Joining…" : "Join Waitlist"}
@@ -157,25 +157,17 @@ export function AffiliatePage() {
     <>
       <section
         id="waitlist"
-        className="relative isolate mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40"
+        className="relative isolate mx-auto flex max-w-7xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-0 top-1/2 -z-10 h-64 w-1/2 -translate-x-1/4 -translate-y-1/2 rounded-full bg-blue-100/40 opacity-30 blur-3xl md:h-80 md:w-80"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 top-1/2 -z-10 h-64 w-1/2 translate-x-1/4 -translate-y-1/2 rounded-full bg-blue-100/40 opacity-30 blur-3xl md:h-80 md:w-80"
-        />
 
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary shadow-card md:mb-8">
+        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full vs-edge px-3 py-1.5 text-xs font-medium text-heading md:mb-8">
           <Sparkles className="h-3.5 w-3.5" />
           Verlab Partners, applications open
         </span>
 
-        <h1 className="max-w-4xl font-display text-[28px] font-bold leading-[1.1] tracking-[-1px] text-heading sm:text-[60px] sm:leading-[1.05] sm:tracking-[-1.5px] lg:text-[76px]">
+        <h1 className="max-w-4xl vs-title text-[32px] leading-none text-heading sm:text-[60px] lg:text-[72px]">
           Earn{" "}
-          <span className="inline-block -rotate-[1.2deg] rounded-lg bg-primary px-3.5 py-0.5 leading-[1.05] text-white sm:rounded-2xl">
+          <span className="text-[#2f62ff]">
             30% Recurring
           </span>
           <br />
@@ -195,7 +187,7 @@ export function AffiliatePage() {
           {STAT_CHIPS.map(({ label, icon: Icon }) => (
             <span
               key={label}
-              className="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-heading shadow-card first:ml-auto last:mr-auto sm:first:ml-0 sm:last:mr-0"
+              className="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-heading first:ml-auto last:mr-auto sm:first:ml-0 sm:last:mr-0"
             >
               <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
               {label}
@@ -204,10 +196,10 @@ export function AffiliatePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-xl text-center">
-          <span className="text-[13px] font-bold uppercase tracking-[1.4px] text-primary">How it works</span>
-          <h2 className="mt-3.5 font-display text-[28px] font-bold leading-[1.1] tracking-[-1px] text-slate sm:text-[45px]">
+          <span className="text-sm font-medium text-subtle">How it works</span>
+          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
             Three steps to your first payout
           </h2>
           <p className="mt-3 text-base text-body sm:mt-3.5 sm:text-[17px]">
@@ -217,8 +209,8 @@ export function AffiliatePage() {
 
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {STEPS.map((step, i) => (
-            <div key={step.title} className="rounded-card border border-hairline bg-surface p-4 shadow-card sm:p-[22px] nest-r-20 nest-b-1 nest-p-4 sm:nest-p-5.5">
-              <div className="relative mb-4 h-[150px] overflow-hidden rounded-nested-16 border border-accent-line bg-accent sm:mb-[18px] sm:h-[160px]">
+            <div key={step.title} className="vs-card p-4 sm:p-[22px] nest-r-20 nest-b-1 nest-p-4 sm:nest-p-5.5">
+              <div className="relative mb-4 h-[150px] overflow-hidden rounded-nested-16 border border-white/10 bg-[linear-gradient(170deg,#2c5bff,#0a2aa8)] sm:mb-[18px] sm:h-[160px]">
                 <step.art />
               </div>
               <div className="inline-flex items-center gap-2 text-[15px] font-bold text-heading">
@@ -233,10 +225,10 @@ export function AffiliatePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-xl text-center">
-          <span className="text-[13px] font-bold uppercase tracking-[1.4px] text-primary">Why partner with us</span>
-          <h2 className="mt-3.5 font-display text-[28px] font-bold leading-[1.1] tracking-[-1px] text-slate sm:text-[45px]">
+          <span className="text-sm font-medium text-subtle">Why partner with us</span>
+          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
             Built to actually pay out
           </h2>
         </div>
@@ -244,8 +236,8 @@ export function AffiliatePage() {
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5">
           {BENEFITS.map((benefit) => (
             <Card key={benefit.title} hoverLift className="flex flex-col gap-0 nest-r-20 nest-b-1 nest-p-6">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 bg-accent">
-                <benefit.icon className="h-[22px] w-[22px] text-primary" strokeWidth={1.8} />
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-nested-12 vs-tile">
+                <benefit.icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
               </div>
               <h3 className="font-ui text-[19px] font-semibold tracking-[-0.2px] text-heading">{benefit.title}</h3>
               <p className="mt-2 text-sm leading-[1.6] text-subtle">{benefit.description}</p>
@@ -254,10 +246,10 @@ export function AffiliatePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-[90px] lg:px-8">
+      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="text-center">
-          <span className="text-[13px] font-bold uppercase tracking-[1.4px] text-primary">FAQs</span>
-          <h2 className="mt-3.5 font-display text-[28px] font-bold leading-[1.1] tracking-[-1px] text-slate sm:text-[45px]">
+          <span className="text-sm font-medium text-subtle">FAQs</span>
+          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
             Affiliate program questions
           </h2>
         </div>
@@ -268,8 +260,8 @@ export function AffiliatePage() {
       </section>
 
       <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-6xl rounded-card-lg bg-primary px-5 py-10 text-white shadow-blue sm:px-6 sm:py-14">
-          <h2 className="font-display text-[26px] font-bold leading-[1.15] tracking-[-0.8px] sm:text-[40px]">
+        <div className="mx-auto max-w-7xl plan-head plan-head-pro rounded-[32px] px-5 py-10 text-white sm:px-6 sm:py-14">
+          <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
             Ready to start earning?
           </h2>
           <p className="mt-3 text-base text-white/80 sm:text-[17px]">

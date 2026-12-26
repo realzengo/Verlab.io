@@ -36,14 +36,14 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
   return (
     <Portal>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 sm:backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
         onClick={onClose}
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="w-full max-w-md rounded-card border border-hairline bg-surface p-6 shadow-[0_24px_48px_-12px_rgba(16,24,40,0.28)]"
+          className="vs-modal w-full max-w-md p-6"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-4 nest-r-20 nest-b-1 nest-p-6">
@@ -105,7 +105,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 flex-1 items-center justify-center rounded-nested-8 border border-hairline text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary"
+              className="vs-btn-glass flex h-10 flex-1 items-center justify-center text-sm"
             >
               Cancel
             </button>
@@ -113,7 +113,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
               type="button"
               onClick={handleExport}
               disabled={count === 0}
-              className="flex h-10 flex-1 items-center justify-center rounded-nested-8 bg-btn-primary text-sm font-medium text-white transition-colors duration-150 hover:bg-btn-primary-hover disabled:opacity-50"
+              className="vs-btn flex h-10 flex-1 items-center justify-center rounded-nested-8 text-sm"
             >
               Export .{selectedFormat.toLowerCase()}
             </button>

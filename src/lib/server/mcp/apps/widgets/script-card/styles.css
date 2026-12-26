@@ -72,7 +72,7 @@
 
 /* The hook is the line that matters most: same size, more weight. */
 .sc-hook .sc-line-text {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .sc-hook .v-index {
