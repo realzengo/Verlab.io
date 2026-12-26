@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Check, Lock, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// The three steps, each a small flat scene on a charcoal card. One story runs
+// The three steps, each a small flat scene on a pale grey card. One story runs
 // through them: find a skeleton short, take its formula, give it a new topic.
 // Every scene is drawn from its own clock, so it loops cleanly.
 
@@ -100,13 +100,13 @@ function Scene({ seconds, rest, draw, children }: { seconds: number; rest: numbe
 
   return (
     <div ref={card} aria-hidden className="vs-step-card">
-      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" strokeOpacity=".035" strokeWidth="1.5">
+      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" fill="none" stroke="#0b1220" strokeOpacity=".045" strokeWidth="1.5">
         <path d="M-20 96C60 40 96 150 178 104S300 4 460 60" />
         <path d="M-20 140C70 92 110 204 206 150S330 58 460 108" />
         <path d="M-20 262C60 206 150 312 240 246S370 176 460 214" />
         <path d="M-20 306C80 254 164 356 262 292S384 232 460 262" />
       </svg>
-      <div ref={stage} className="absolute left-0 top-0 origin-top-left text-white" style={{ width: W, height: H }}>
+      <div ref={stage} className="absolute left-0 top-0 origin-top-left text-[#0c0d10]" style={{ width: W, height: H }}>
         {children}
       </div>
     </div>
@@ -177,20 +177,20 @@ export function FindScene() {
         <Box key={item.clip} name={`tile${i}`} x={item.x} y={112} w={100} h={174} className={cn("rounded-[14px]", i === 1 ? "z-10" : "z-0")}>
           <div className="vs-step-photo">
             <Clip name={item.clip} />
-            <div data-a={`shade${i}`} className="absolute inset-0 bg-[#141517] opacity-0" />
-            <div data-a={`views${i}`} className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 pb-2 pt-8 text-[13px] font-semibold tabular-nums">
+            <div data-a={`shade${i}`} className="absolute inset-0 bg-[#f1f2f5] opacity-0" />
+            <div data-a={`views${i}`} className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 pb-2 pt-8 text-[13px] font-semibold tabular-nums text-white">
               {i === 1 ? <span data-a="count">{item.views}</span> : item.views}
-              <span className="font-normal text-white/60"> views</span>
+              <span className="font-normal text-white/70"> views</span>
             </div>
           </div>
-          {i === 1 && <div data-a="ring" className="absolute -inset-px rounded-[15px] border-2 border-white opacity-0" />}
+          {i === 1 && <div data-a="ring" className="absolute -inset-px rounded-[15px] border-2 border-white opacity-0 shadow-[0_24px_44px_-14px_rgba(15,23,42,.45)]" />}
         </Box>
       ))}
-      <Box name="badge" x={256} y={128} w={104} h={44} className="vs-step-blue z-20 flex items-center justify-center gap-1.5 rounded-[13px] text-[22px] font-semibold tracking-[-0.03em] tabular-nums opacity-0">
+      <Box name="badge" x={256} y={128} w={104} h={44} className="vs-step-blue z-20 flex items-center justify-center gap-1.5 rounded-[13px] text-white text-[22px] font-semibold tracking-[-0.03em] tabular-nums opacity-0">
         <span data-a="times">8.6×</span>
       </Box>
       <Box name="bar" x={50} y={132} w={340} h={66} className="vs-step-panel z-30 flex items-center gap-3.5 rounded-[18px] px-5 text-[24px] font-medium tracking-[-0.02em]">
-        <Search className="h-7 w-7 shrink-0" strokeWidth={2.2} />
+        <Search className="h-7 w-7 shrink-0 text-[#6b7280]" strokeWidth={2.2} />
         <span className="flex items-center">
           <Letters name="query">Faceless shorts</Letters>
           <span data-a="caret" className="ml-0.5 h-8 w-[3px] rounded-full bg-[#2a93ff]" />
@@ -250,17 +250,17 @@ export function ExtractScene() {
       <Box name="short" x={157} y={55} w={126} h={220} className="z-10">
         <div className="vs-step-photo vs-step-photo-lit">
           <Clip name="braces" />
-          <div data-a="wash" className="absolute inset-0 bg-[#1b1c1f] opacity-0" />
-          <div data-a="empty" className="absolute inset-0 flex items-center justify-center text-[15px] font-medium text-white/50 opacity-0">Any topic</div>
+          <div data-a="wash" className="absolute inset-0 bg-[#f7f8fa] opacity-0" />
+          <div data-a="empty" className="absolute inset-0 flex items-center justify-center text-[15px] font-medium text-[#6b7280] opacity-0">Any topic</div>
           <div data-a="scan" className="absolute inset-x-0 top-0 h-[3px] bg-[#2a93ff] opacity-0 shadow-[0_0_18px_5px_rgba(42,147,255,.6)]" />
         </div>
       </Box>
       {FORMULA.map((row, i) => (
         <Box key={row.label} name={`row${i}`} x={156} y={55 + i * 76} w={264} h={68} className="vs-step-panel rounded-[14px] px-3.5 py-2.5 opacity-0">
-          <div className="flex h-5 items-center justify-between text-[13px] font-semibold text-[#6fbcff]">
+          <div className="flex h-5 items-center justify-between text-[13px] font-semibold text-[#0b5ed6]">
             {row.label}
             <span className="relative flex h-5 w-8 items-center justify-end">
-              <span data-a={`time${i}`} className="font-medium tabular-nums text-white/40">{row.time}</span>
+              <span data-a={`time${i}`} className="font-medium tabular-nums text-[#9aa1ac]">{row.time}</span>
               <span data-a={`tick${i}`} className="absolute right-0 flex h-5 w-5 items-center justify-center rounded-[6px] vs-step-blue text-white opacity-0">
                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
               </span>
@@ -270,8 +270,8 @@ export function ExtractScene() {
             {row.before}
             <span className="relative inline-block">
               <span data-a={`word${i}`}>{row.topic}</span>
-              <span data-a={`slot${i}`} className="absolute inset-x-0 inset-y-[2px] rounded-[5px] border border-[#2a93ff] bg-[#0b5ed6]/40 opacity-0" />
-              <span data-a={`strike${i}`} className="absolute inset-x-0 top-[55%] h-[2px] origin-left rounded-full bg-[#8fd0ff]" style={{ transform: "scaleX(0)" }} />
+              <span data-a={`slot${i}`} className="absolute inset-x-0 inset-y-[2px] rounded-[5px] border border-[#2a93ff] bg-[#dcebff] opacity-0" />
+              <span data-a={`strike${i}`} className="absolute inset-x-0 top-[55%] h-[2px] origin-left rounded-full bg-[#2a93ff]" style={{ transform: "scaleX(0)" }} />
             </span>
             {row.after}
           </div>
@@ -335,6 +335,9 @@ const drawBend: Draw = (t, get) => {
     const bar = get(`fill${i}`);
     bar.style.transform = `scaleX(${fill})`;
     bar.style.opacity = String(1 - swap);
+    // The words turn white as the blue passes under them.
+    get(`name${i}`).style.color = fill > 0.3 && swap < 0.4 ? "#fff" : "#0c0d10";
+    get(`lock${i}`).style.color = fill > 0.92 && swap < 0.4 ? "#fff" : "#9aa1ac";
   });
 };
 
@@ -345,13 +348,13 @@ export function BendScene() {
         <Box key={topic.word} name={`card${i}`} x={166} y={26} w={108} h={176}>
           <div className="vs-step-photo vs-step-photo-lit">
             {i === 0 ? <Clip name={topic.art} /> : <Picture name={topic.art} />}
-            <div data-a={`dim${i}`} className="absolute inset-0 bg-[#141517] opacity-0" />
+            <div data-a={`dim${i}`} className="absolute inset-0 bg-[#f1f2f5] opacity-0" />
           </div>
         </Box>
       ))}
       <Box x={0} y={218} w={W} h={38} className="z-10 flex items-center justify-center whitespace-pre text-[21px] font-medium tracking-[-0.025em]">
         {"The "}
-        <span data-a="slot" className="vs-step-blue relative inline-flex h-[34px] items-center justify-center overflow-hidden rounded-[10px]" style={{ width: 108 }}>
+        <span data-a="slot" className="vs-step-blue relative inline-flex text-white h-[34px] items-center justify-center overflow-hidden rounded-[10px]" style={{ width: 108 }}>
           {TOPICS.map((topic, i) => (
             <span key={topic.word} data-a={`topic${i}`} className={cn("absolute", i > 0 && "opacity-0")}>
               {topic.word}
@@ -364,8 +367,10 @@ export function BendScene() {
         {FORMULA.map((row, i) => (
           <div key={row.label} className="vs-step-panel relative flex items-center justify-between overflow-hidden rounded-[10px] px-3 text-[13px] font-medium">
             <span data-a={`fill${i}`} className="absolute inset-0 origin-left vs-step-blue" style={{ transform: "scaleX(0)" }} />
-            <span className="relative">{row.label}</span>
-            <Lock className="relative h-3 w-3 text-white/60" strokeWidth={2.6} />
+            <span data-a={`name${i}`} className="relative transition-colors duration-200">{row.label}</span>
+            <span data-a={`lock${i}`} className="relative transition-colors duration-200">
+              <Lock className="h-3 w-3" strokeWidth={2.6} />
+            </span>
           </div>
         ))}
       </Box>
