@@ -1,6 +1,7 @@
 import "server-only";
 import { humanizeViewCount, type ScrapedChannel } from "@/lib/server/apify-client";
 import { filterByLanguage } from "@/lib/server/language-filter";
+import { LONG_VIDEO_ID_PREFIX } from "@/lib/niche-discovery";
 import type { NicheBendVideoType } from "@/lib/types";
 
 // Maps the country filter's 2-letter YouTube regionCode to that country's
@@ -92,97 +93,37 @@ interface YoutubeSearchItem {
 
 interface YoutubeSearchResponse {
   items?: YoutubeSearchItem[];
-  nextPageToken?: string;
 }
 
-// Niche Finder's default view filters to posts from the last 30 days (see
-// videoTimeWindow in NicheFinder.tsx) — sorting by all-time viewCount with no
-// recency bound would only ever surface years-old evergreen videos that get
-// silently filtered out by that default, making the YouTube tab look empty.
-// Bounding discovery to the last 45 days (a buffer past the 30d default)
-// keeps results both "trending" and actually visible under the default filter.
-const DISCOVERY_WINDOW_DAYS = 45;
+const SEARCH_PAGE_SIZE = 50;
 
-// search.list is 100 quota units per call regardless of maxResults (capped
-// at 50/call by the API), so getting more than 50 results for a keyword
-// requires paging with pageToken. This is the one provider cap that's a real
-// budget decision rather than a safety net: 100 units a page against a
-// 10,000-unit daily quota means the ceiling here is "how many pages a day of
-// browsing is allowed to cost". Raised from 5 to 8 (250 -> 400 results per
-// keyword) so a filtered browse can reach past the first few hundred hits of
-// a niche, which is where a selective filter usually starts finding matches --
-// and no further, because the existing 3-hourly refresh cron already commits
-// roughly 4,000 units/day on its own.
-// The loop still exits the instant it has `maxResults`, so shallow requests
-// (the common case) spend exactly what they did before -- only a caller that
-// explicitly asked for a deep pool pays for the extra pages.
-const MAX_SEARCH_PAGES = 8;
+/** YouTube's own length groups: under 4 minutes, 4 to 20, over 20. */
+type SearchDuration = "short" | "medium" | "long";
 
-async function searchVideoIdsOnce(
+// One search.list call. The API counts these apart from everything else (100
+// a day), so each one is limited to a single page of 50.
+async function searchVideoIds(
   query: string,
-  maxResults: number,
-  publishedAfter: string | null,
+  duration: SearchDuration,
+  sinceDays: number,
   regionCode: string | null
 ): Promise<string[]> {
-  const ids: string[] = [];
-  let pageToken: string | undefined;
-
-  for (let page = 0; page < MAX_SEARCH_PAGES && ids.length < maxResults; page++) {
-    const language = regionCode ? COUNTRY_LANGUAGE[regionCode]?.iso1 : null;
-    const params: Record<string, string> = {
-      part: "snippet",
-      q: query,
-      type: "video",
-      // "any" (the default when omitted) covers both Shorts and full-length
-      // videos — narrowing to "short" was silently dropping every long-form
-      // faceless video from results.
-      //
-      // order=viewCount ignores relevanceLanguage/regionCode entirely — it
-      // was returning the same globally-top-viewed (almost always English)
-      // videos no matter what country was selected, since raw view count
-      // swamps any language/region bias. order=relevance is what actually
-      // lets language/region bias shape which videos come back at all; the
-      // final list still ends up sorted by view count, just re-sorted
-      // locally in fetchNicheYoutubeVideos after fetching instead of by the
-      // API. Only switched when a language bias is actually in play — the
-      // no-country default keeps the original viewCount-ordered discovery.
-      order: language ? "relevance" : "viewCount",
-      safeSearch: "moderate",
-      maxResults: String(Math.min(50, Math.max(1, maxResults - ids.length))),
-    };
-    if (publishedAfter) params.publishedAfter = publishedAfter;
-    if (pageToken) params.pageToken = pageToken;
-    // regionCode biases relevance/ranking toward that country rather than
-    // being a hard "only videos uploaded from there" filter — YouTube has no
-    // way to filter by uploader country, so this is the closest the Data API
-    // gets to "find videos for this country".
-    if (regionCode) params.regionCode = regionCode;
-    if (language) params.relevanceLanguage = language;
-
-    const data = await youtubeGet<YoutubeSearchResponse>("/search", params);
-    for (const item of data.items ?? []) {
-      if (item.id?.videoId) ids.push(item.id.videoId);
-    }
-
-    if (!data.nextPageToken) break;
-    pageToken = data.nextPageToken;
-  }
-
-  return ids;
-}
-
-// Some niches' keywords are narrow enough that the recency-bounded search
-// comes back empty (e.g. nothing published in the last 45 days). Rather than
-// surface an empty niche, fall back to an all-time search so the niche still
-// gets populated — the API route's own time-window filter (default 30d) will
-// naturally hide anything too old once fresher results land on a later
-// refresh.
-async function searchVideoIds(query: string, maxResults: number, regionCode: string | null): Promise<string[]> {
-  const publishedAfter = new Date(Date.now() - DISCOVERY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const recent = await searchVideoIdsOnce(query, maxResults, publishedAfter, regionCode);
-  if (recent.length > 0) return recent;
-
-  return searchVideoIdsOnce(query, maxResults, null, regionCode);
+  const params: Record<string, string> = {
+    part: "snippet",
+    q: query,
+    type: "video",
+    videoDuration: duration,
+    // order=viewCount ignores the country and its language, so a search for
+    // one country has to go by relevance instead.
+    order: regionCode ? "relevance" : "viewCount",
+    relevanceLanguage: (regionCode && COUNTRY_LANGUAGE[regionCode]?.iso1) || "en",
+    publishedAfter: new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000).toISOString(),
+    safeSearch: "moderate",
+    maxResults: String(SEARCH_PAGE_SIZE),
+  };
+  if (regionCode) params.regionCode = regionCode;
+  const data = await youtubeGet<YoutubeSearchResponse>("/search", params);
+  return (data.items ?? []).flatMap((item) => item.id?.videoId ?? []);
 }
 
 interface YoutubeVideoItem {
@@ -192,6 +133,8 @@ interface YoutubeVideoItem {
     publishedAt?: string;
     channelId?: string;
     channelTitle?: string;
+    defaultAudioLanguage?: string;
+    liveBroadcastContent?: string;
     thumbnails?: { high?: { url?: string }; medium?: { url?: string }; default?: { url?: string } };
   };
   statistics?: {
@@ -211,12 +154,9 @@ interface YoutubeVideosResponse {
 // search.list doesn't return statistics — a separate videos.list call (1
 // quota unit for up to 50 ids per call) is required to get view/like counts,
 // matching what the trending grid needs to sort/display by. Chunked into
-// batches of 50 since searchVideoIds can now return more than that per
-// keyword. contentDetails is requested alongside snippet/statistics at no
-// extra quota cost (videos.list is 1 unit regardless of how many `part`s are
-// requested) — it's the only way to get a video's real duration, needed to
-// tell an actual Shorts clip apart from a long-form video that search.list
-// happened to also surface.
+// batches of 50. contentDetails comes at no extra quota cost (videos.list is
+// 1 unit regardless of how many `part`s are requested) and holds the real
+// duration, which is what tells a Short from a long video.
 async function fetchVideoDetails(ids: string[]): Promise<YoutubeVideoItem[]> {
   const items: YoutubeVideoItem[] = [];
   for (let i = 0; i < ids.length; i += 50) {
@@ -241,20 +181,6 @@ function parseIsoDurationSeconds(iso: string): number | null {
   return (Number(hours) || 0) * 3600 + (Number(minutes) || 0) * 60 + (Number(seconds) || 0);
 }
 
-// The Niche Finder is a Shorts-discovery tool — search.list has no way to
-// restrict results to actual Shorts (its own `videoDuration=short` bucket is
-// a coarse <4min search-time filter that was previously tried and reverted,
-// see searchVideoIdsOnce, because it silently dropped desired long-form
-// faceless content from a *different*, unrelated search). This is a
-// per-video post-fetch check instead: unparseable/missing duration is
-// treated as "not a Short" and excluded, since there's no way to verify it.
-function isShortsDuration(item: YoutubeVideoItem): boolean {
-  const iso = item.contentDetails?.duration;
-  if (!iso) return false;
-  const seconds = parseIsoDurationSeconds(iso);
-  return seconds !== null && seconds > 0 && seconds <= SHORTS_MAX_DURATION_SECONDS;
-}
-
 interface YoutubeChannelItem {
   id?: string;
   statistics?: { subscriberCount?: string; hiddenSubscriberCount?: boolean };
@@ -276,8 +202,8 @@ export interface YoutubeChannelDetails {
    * string if the channel never set one. This is the only country signal
    * YouTube's API actually verifies against the creator's own account
    * settings -- search.list's regionCode is a relevance bias, not a filter
-   * (see searchVideoIdsOnce), so this is what strict country filtering in
-   * fetchNicheYoutubeVideos below matches against instead. */
+   * (see searchVideoIds), so this is what strict country filtering in
+   * searchYoutubeVideos below matches against instead. */
   country: string;
 }
 
@@ -334,6 +260,10 @@ function mapVideoItem(
   allowedCountries: string[] | null
 ): TrendingYoutubeVideo | null {
   if (!item.id || !item.snippet?.channelId) return null;
+  // A live stream has no length or final view count yet.
+  if (item.snippet.liveBroadcastContent && item.snippet.liveBroadcastContent !== "none") return null;
+  const seconds = parseIsoDurationSeconds(item.contentDetails?.duration ?? "");
+  if (!seconds) return null;
   const viewCount = Number(item.statistics?.viewCount) || 0;
   const thumb =
     item.snippet?.thumbnails?.high?.url ?? item.snippet?.thumbnails?.medium?.url ?? item.snippet?.thumbnails?.default?.url;
@@ -353,7 +283,7 @@ function mapVideoItem(
     // Namespaced so a YouTube video id can never collide with a TikTok aweme
     // id in the shared trending_videos table (same reasoning as the
     // `platform` column, belt-and-suspenders on the primary key itself).
-    id: `yt_${item.id}`,
+    id: `${seconds > SHORTS_MAX_DURATION_SECONDS ? LONG_VIDEO_ID_PREFIX : "yt_"}${item.id}`,
     channelId: item.snippet.channelId,
     title: item.snippet?.title?.trim() || "Untitled video",
     views: humanizeViewCount(viewCount),
@@ -372,77 +302,49 @@ function mapVideoItem(
   };
 }
 
-// Scopes the search to a single niche's keywords, mirroring
-// fetchNicheTrendingVideos in sociavault-client.ts — same shape, same
-// "search per keyword, dedupe, sort by views" contract, so the cache-aside
-// refresh logic in /api/niches/[niche]/videos can treat either provider
-// interchangeably.
-export async function fetchNicheYoutubeVideos(
-  keywords: string[],
-  limit = 150,
-  regionCodes: string[] | null = null
+export interface YoutubeSearchRequest {
+  query: string;
+  durations: SearchDuration[];
+}
+
+/**
+ * Runs every search, then returns Shorts and long videos together with their
+ * real numbers, each video once. `regionCodes` narrows to channels from those
+ * countries; without any, only English videos come back.
+ */
+export async function searchYoutubeVideos(
+  requests: YoutubeSearchRequest[],
+  sinceDays: number,
+  regionCodes: string[] = []
 ): Promise<TrendingYoutubeVideo[]> {
-  const allowedCountries = regionCodes && regionCodes.length > 0 ? regionCodes.map((c) => c.toUpperCase()) : null;
-  // search.list only accepts a single regionCode -- when multiple countries
-  // are selected, the first one steers which results the API surfaces/ranks
-  // at all (a relevance bias, see searchVideoIdsOnce); the full list is what
-  // actually gates results, applied locally against each channel's declared
-  // country in mapVideoItem.
+  const allowedCountries = regionCodes.length > 0 ? regionCodes.map((c) => c.toUpperCase()) : null;
+  // search.list takes one country; the full list is checked in mapVideoItem.
   const regionHint = allowedCountries ? allowedCountries[0] : null;
 
-  // Country filtering (see mapVideoItem) can still throw out a chunk of a
-  // page's worth of candidates (any channel that declared a different
-  // country than every selected one) -- a country-scoped request needs a
-  // deeper raw candidate pool than an unscoped one to reliably still land
-  // `limit` matches, mirroring why a high view-count floor also needs deeper
-  // scraping (see refreshNicheVideoCache).
-  const effectiveLimit = allowedCountries ? Math.max(limit, 250) : limit;
+  const searches = requests.flatMap(({ query, durations }) => durations.map((duration) => ({ query, duration })));
+  const settled = await Promise.allSettled(searches.map(({ query, duration }) => searchVideoIds(query, duration, sinceDays, regionHint)));
+  const failed = settled.find((outcome) => outcome.status === "rejected");
+  // One failed search out of several still leaves good results to show.
+  if (failed && settled.every((outcome) => outcome.status === "rejected")) throw failed.reason;
+  if (failed) console.warn("[youtube] some searches failed:", failed.reason);
 
-  // Uncapped at 50 (unlike before) — searchVideoIds now pages past the
-  // per-request 50 result max on its own, up to MAX_SEARCH_PAGES.
-  const perKeyword = Math.max(10, Math.ceil(effectiveLimit / keywords.length));
+  const queryById = new Map<string, string>();
+  settled.forEach((outcome, i) => {
+    if (outcome.status !== "fulfilled") return;
+    for (const id of outcome.value) if (!queryById.has(id)) queryById.set(id, searches[i].query);
+  });
 
-  const perKeywordDetails = await Promise.all(
-    keywords.map(async (keyword) => {
-      const ids = await searchVideoIds(keyword, perKeyword, regionHint);
-      const details = await fetchVideoDetails(ids);
-      return { keyword, details };
-    })
-  );
+  const targetLanguage = (regionHint && COUNTRY_LANGUAGE[regionHint]?.iso3) || "eng";
+  const targetAudio = (regionHint && COUNTRY_LANGUAGE[regionHint]?.iso1) || "en";
+  const details = (await fetchVideoDetails([...queryById.keys()])).filter((item) => {
+    // The language the creator set decides; the title is checked below.
+    const audio = item.snippet?.defaultAudioLanguage?.toLowerCase();
+    return !audio || audio === "zxx" || audio === "und" || audio.startsWith(targetAudio);
+  });
+  const channelDetails = await fetchChannelDetails(details.flatMap((item) => item.snippet?.channelId ?? []));
 
-  // Shorts-only is filtered here, before channel lookups, so a long-form
-  // video that search.list happened to surface doesn't also cost a wasted
-  // channel-details fetch for a video that's about to be dropped anyway.
-  const shortsPerKeyword = perKeywordDetails.map(({ keyword, details }) => ({
-    keyword,
-    details: details.filter(isShortsDuration),
-  }));
-
-  const channelIds = shortsPerKeyword
-    .flatMap(({ details }) => details)
-    .map((item) => item.snippet?.channelId)
-    .filter((id): id is string => Boolean(id));
-  const channelDetails = await fetchChannelDetails(channelIds);
-
-  const seen = new Set<string>();
-  const videos: TrendingYoutubeVideo[] = [];
-  for (const { keyword, details } of shortsPerKeyword) {
-    for (const item of details) {
-      const video = mapVideoItem(item, keyword, channelDetails, allowedCountries);
-      if (!video || seen.has(video.id)) continue;
-      seen.add(video.id);
-      videos.push(video);
-    }
-  }
-
-  // No country selected defaults to English (the pre-country-filter
-  // behavior); an unrecognized regionCode (shouldn't happen — COUNTRY_LANGUAGE
-  // covers every option in NicheTopBar.tsx) also falls back to English rather
-  // than skipping the filter entirely.
-  const targetLanguage = regionHint ? (COUNTRY_LANGUAGE[regionHint]?.iso3 ?? "eng") : "eng";
-  return filterByLanguage(videos, targetLanguage)
-    .sort((a, b) => b.viewCount - a.viewCount)
-    .slice(0, limit);
+  const videos = details.flatMap((item) => mapVideoItem(item, queryById.get(item.id ?? "") ?? "", channelDetails, allowedCountries) ?? []);
+  return filterByLanguage(videos, targetLanguage).sort((a, b) => b.viewCount - a.viewCount);
 }
 
 // --- One channel's top videos, for Niche Bending and analyze_creator (see

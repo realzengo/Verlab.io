@@ -92,7 +92,9 @@ async function handleGet(request: NextRequest, niche: string, isAllNiches: boole
     return NextResponse.json({ error: "Search query contains unsupported characters." }, { status: 400 });
   }
   const sortParam = searchParams.get("sort");
-  const sort: "views" | "newest" = sortParam === "newest" ? "newest" : "views";
+  const sort = sortParam === "newest" || sortParam === "views" ? sortParam : "rising";
+  const lengthParam = searchParams.get("length");
+  const length = lengthParam === "short" || lengthParam === "long" ? lengthParam : null;
 
   const result = await getNicheVideosPage(niche, isAllNiches, {
     page,
@@ -113,6 +115,7 @@ async function handleGet(request: NextRequest, niche: string, isAllNiches: boole
     viewsPerHourMax,
     faceless,
     q,
+    length,
     sort,
   });
 

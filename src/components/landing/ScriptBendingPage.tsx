@@ -13,10 +13,10 @@ import {
   Radar,
   Repeat,
   Search,
-  Sparkles,
   Type,
   Wand2,
 } from "lucide-react";
+import { PageShell } from "@/components/landing/site/PageShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { APP_URL } from "@/lib/constants";
@@ -28,7 +28,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 function FormulaCard({ result, operands }: { result: string; operands: string[] }) {
   return (
     <div className="flex flex-col items-center gap-5">
-      <span className="text-xs font-semibold uppercase tracking-[1.2px] text-subtle">The formula</span>
+      <span className="text-xs font-semibold text-subtle">The formula</span>
 
       <span className="rounded-full border border-accent-line bg-accent px-6 py-3 text-xl font-bold text-primary sm:px-7 sm:py-3.5 sm:text-2xl">
         {result}
@@ -74,7 +74,7 @@ function SectionHeading({
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-3.5 vs-title text-[26px] leading-[1.02] text-heading sm:text-[42px]">
+      <h2 className="mt-3.5 st-title st-h2 text-heading">
         {title}
       </h2>
       {description && <p className="mt-3 text-base text-body sm:mt-3.5 sm:text-[17px]">{description}</p>}
@@ -160,10 +160,10 @@ const BEND_STEPS = [
   },
   {
     icon: Wand2,
-    title: "Feed both into the Script Generator",
+    title: "Feed both into the Scriptwriter",
     description:
-      "Drop the SOP and the transcript into the Script Generator's two reference slots. It reverse-engineers the formula, hook structure, pacing, beats, tone. Then it maps your idea onto it for you.",
-    cta: "Open Script Generator",
+      "Drop the SOP and the transcript into the Scriptwriter's two reference slots. It reverse-engineers the formula, hook structure, pacing, beats, tone. Then it maps your idea onto it for you.",
+    cta: "Open Scriptwriter",
     href: `${APP_URL}/scripts`,
   },
   {
@@ -200,50 +200,41 @@ const PIPELINE_STEPS = [
     icon: FileText,
     title: "Write the scripts",
     description: "Bend each idea into a proven storytelling framework.",
-    cta: "Script Generator",
+    cta: "Scriptwriter",
     href: `${APP_URL}/scripts`,
   },
 ];
 
 export function ScriptBendingPage() {
   return (
-    <>
-      {/* Hero */}
-      <section className="relative isolate mx-auto flex max-w-7xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40">
-
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full vs-edge px-3 py-1.5 text-xs font-medium text-heading md:mb-8">
-          <Sparkles className="h-3.5 w-3.5" />
-          The Verlab Method
-        </span>
-
-        <h1 className="max-w-3xl vs-title text-[32px] leading-none text-heading sm:text-[60px] lg:text-[72px]">
-          Two questions decide whether a channel blows up
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
-          <span className="font-semibold text-heading">What is your channel about?</span>{" "}
-          That&rsquo;s Niche Bending.{" "}
-          <span className="font-semibold text-heading">What do you post?</span>{" "}
-          That&rsquo;s Script Bending. Together they&rsquo;re the difference between reinventing the wheel, stealing
-          someone else&rsquo;s, and building a faster one on purpose.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button href={`${APP_URL}/bend`} icon={ArrowRight} iconPosition="right" size="lg">
-            Open Niche Bending
-          </Button>
-          <Button href={`${APP_URL}/scripts`} variant="secondary" size="lg">
-            Open the Script Generator
-          </Button>
+    <PageShell
+      badge="The Verlab method"
+      title="Two questions decide"
+      accent="whether a channel blows up"
+      text={
+        <>
+          <span className="font-semibold text-white">What is your channel about?</span> That&rsquo;s Niche Bending.{" "}
+          <span className="font-semibold text-white">What do you post?</span> That&rsquo;s Script Bending.
+        </>
+      }
+      actions={
+        <div className="flex w-full flex-col justify-center gap-3 sm:flex-row">
+          <Link href={`${APP_URL}/bend`} className="vs-btn h-12 px-7 text-[15px]">
+            Open Niche Bending <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href={`${APP_URL}/scripts`} className="st-ghost flex h-12 items-center justify-center px-7 text-[15px] font-medium">
+            Open the Scriptwriter
+          </Link>
         </div>
-      </section>
-
+      }
+      sheetClassName="pt-6 sm:pt-12"
+    >
       {/* Part 1 — Niche Bending */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <Eyebrow>Part 1</Eyebrow>
-            <h2 className="mt-3.5 vs-title text-[26px] leading-[1.02] text-heading sm:text-[38px]">
+            <h2 className="mt-3.5 st-title st-h2 text-heading">
               What is Niche Bending?
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-body sm:text-base">
@@ -291,7 +282,7 @@ export function ScriptBendingPage() {
         <Card className="mx-auto mt-10 flex flex-col items-center gap-6 p-8 text-center sm:mt-12 sm:p-10">
           <FormulaCard result="Viral Script" operands={["Unique Idea", "Proven Storytelling Framework"]} />
           <Button href={`${APP_URL}/scripts`} variant="text" icon={ArrowRight} iconPosition="right">
-            Open the Script Generator
+            Open the Scriptwriter
           </Button>
         </Card>
 
@@ -332,24 +323,24 @@ export function ScriptBendingPage() {
 
         {/* A hook, bent */}
         <div className="mx-auto mt-12 max-w-5xl sm:mt-16">
-          <p className="text-center text-sm font-bold uppercase tracking-[1.2px] text-subtle">A hook, bent</p>
+          <p className="text-center text-sm font-bold text-subtle">A hook, bent</p>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="vs-card p-5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">Original hook</span>
+              <span className="text-[11px] font-bold text-subtle">Original hook</span>
               <p className="mt-3 text-sm leading-relaxed text-heading">
                 &ldquo;From flying private jets to dying broke, this is every U.S. president&rsquo;s wealth
                 explained.&rdquo;
               </p>
             </div>
             <div className="rounded-card border border-dashed border-hairline bg-app p-5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-subtle">Framework</span>
+              <span className="text-[11px] font-bold text-subtle">Framework</span>
               <p className="mt-3 text-sm leading-relaxed text-subtle">
                 &ldquo;From {"{extreme A}"} to {"{extreme B}"}, this is every {"{group}"}&rsquo;s {"{topic}"}{" "}
                 explained.&rdquo;
               </p>
             </div>
             <div className="rounded-card border border-accent-line bg-accent p-5">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-primary">Bent hook</span>
+              <span className="text-[11px] font-bold text-primary">Bent hook</span>
               <p className="mt-3 text-sm leading-relaxed text-heading">
                 &ldquo;From sleeping in garages to running trillion-dollar companies, this is every tech
                 founder&rsquo;s net worth explained.&rdquo;
@@ -358,7 +349,7 @@ export function ScriptBendingPage() {
           </div>
           <div className="mt-6 text-center">
             <Button href={`${APP_URL}/scripts`} variant="text" icon={ArrowRight} iconPosition="right">
-              Bend your own hook in the Script Generator
+              Bend your own hook in the Scriptwriter
             </Button>
           </div>
         </div>
@@ -515,7 +506,7 @@ export function ScriptBendingPage() {
                 <span className="text-xs leading-relaxed text-subtle">{step.description}</span>
                 <Link
                   href={step.href}
-                  className="mt-0.5 inline-flex min-h-9 items-center text-[12px] font-bold uppercase tracking-wide text-primary hover:underline"
+                  className="mt-0.5 inline-flex min-h-9 items-center text-[12px] font-bold text-primary hover:underline"
                 >
                   {step.cta} →
                 </Link>
@@ -527,24 +518,6 @@ export function ScriptBendingPage() {
           ))}
         </div>
       </section>
-
-      {/* CTA */}
-      <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl rounded-[32px] bg-[#f6f7f8] px-5 py-12 text-heading sm:px-6 sm:py-20">
-          <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
-            Stop reinventing the wheel
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-body">
-            Verlab runs this exact system for you. Find your niche, break down what&rsquo;s working, and generate
-            scripts bent from proven frameworks in minutes.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <Button href="/pricing" icon={ArrowRight} iconPosition="right" size="lg">
-              Get Started
-            </Button>
-          </div>
-        </div>
-      </section>
-    </>
+    </PageShell>
   );
 }

@@ -1,8 +1,9 @@
 import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchNicheTrendingVideos } from "@/lib/server/sociavault-client";
-import { fetchNicheYoutubeVideos } from "@/lib/server/youtube-client";
+import { fetchNicheTrendingVideos, searchTikTokKeyword } from "@/lib/server/sociavault-client";
+import { searchYoutubeVideos } from "@/lib/server/youtube-client";
+import { DISCOVERY_PHRASES, isWorthSaving } from "@/lib/niche-discovery";
 import { NICHE_HASHTAGS, type NicheName } from "@/lib/niches-catalog";
 import { TRENDING_VIDEOS_CACHE_TAG } from "@/lib/server/trending-videos";
 import { batchUpsertTrendingVideos } from "@/lib/server/trending-videos-batch-upsert";
@@ -16,6 +17,7 @@ export type VideoPlatform = "tiktok" | "youtube";
 // demand as the user keeps hitting Next, instead of being capped upfront.
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const BACKFILL_BUFFER = 40;
+const KEYWORD_SEARCH_TARGET = 60;
 // Lock TTL: long enough to cover a full scrape across a niche's keywords,
 // short enough that a crashed request doesn't wedge the niche for a day.
 const LOCK_TTL_MS = 2 * 60 * 1000;
@@ -96,16 +98,50 @@ async function releaseNicheRefresh(
     .eq("country", country);
 }
 
-// A high view-count floor needs a much deeper raw candidate pool than plain
-// pagination does -- targetCount (offset+limit) is sized for "how many rows
-// does this page need", not "how selective is the view filter". A narrow
-// niche keyword combined with e.g. a 750K+ views floor was starving
-// searchVideoIdsOnce down to a single, shallow search.list page (well under
-// its own 250-result/5-page ceiling) that never got far enough into results
-// to surface a qualifying video even when one genuinely existed. When a
-// floor is set (minViews below), request enough to reliably push multi-page
-// pagination.
-const HIGH_VIEW_FLOOR_SCRAPE_TARGET = 250;
+// The niche's phrases take turns at random, so a niche keeps finding new
+// creators instead of the same page of results.
+const PHRASES_PER_REFRESH = 2;
+const DISCOVERY_DAYS = 30;
+
+function pickPhrases(niche: NicheName): string[] {
+  const pool = [...DISCOVERY_PHRASES[niche]];
+  return Array.from({ length: Math.min(PHRASES_PER_REFRESH, pool.length) }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+}
+
+async function discoverTikTok(niche: NicheName, targetCount: number) {
+  const [byHashtag, byPhrase] = await Promise.allSettled([
+    fetchNicheTrendingVideos(NICHE_HASHTAGS[niche], targetCount + BACKFILL_BUFFER),
+    searchTikTokKeyword(pickPhrases(niche)[0], KEYWORD_SEARCH_TARGET),
+  ]);
+  if (byHashtag.status === "rejected" && byPhrase.status === "rejected") throw byHashtag.reason;
+  const found = [byHashtag, byPhrase].flatMap((outcome) => (outcome.status === "fulfilled" ? outcome.value : []));
+  return [...new Map(found.map((video) => [video.id, video])).values()];
+}
+
+// Four searches: each phrase once for Shorts and once for long videos.
+function discoverYoutube(niche: NicheName, region: string) {
+  return searchYoutubeVideos(
+    pickPhrases(niche).map((query, i) => ({ query, durations: ["short", i % 2 === 0 ? "medium" : "long"] })),
+    DISCOVERY_DAYS,
+    region === GLOBAL_REGION ? [] : [region]
+  );
+}
+
+/** The niche a video was judged to be in, for finds already checked. A new
+ * search under another niche must not move them back. */
+export async function judgedNiches(admin: SupabaseAdmin, ids: string[]): Promise<Map<string, string>> {
+  const niches = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await admin
+      .from("trending_videos")
+      .select("id, niche_category")
+      .in("id", ids.slice(i, i + 150))
+      .eq("transcript_analysis->>method", "frames")
+      .eq("transcript_analysis->>status", "analyzed");
+    for (const row of data ?? []) if (row.niche_category) niches.set(row.id, row.niche_category);
+  }
+  return niches;
+}
 
 // Returns whether new rows were actually written, so the caller knows
 // whether re-querying Supabase afterward is worth doing. `country` is a
@@ -116,38 +152,22 @@ export async function refreshNicheVideoCache(
   niche: NicheName,
   platform: VideoPlatform,
   targetCount: number,
-  country: string = GLOBAL_REGION,
-  minViews: number = 0
+  country: string = GLOBAL_REGION
 ): Promise<boolean> {
   const region = platform === "youtube" ? country : GLOBAL_REGION;
   const claimed = await claimNicheRefresh(admin, niche, platform, region);
   if (!claimed) return false;
 
   try {
-    let scraped;
-    if (platform === "tiktok") {
-      // Follower counts are intentionally NOT backfilled here -- this scrape
-      // can pull in a large buffered batch (targetCount + BACKFILL_BUFFER),
-      // most of which is only cached ahead for future pagination and never
-      // actually shown. Backfilling here meant paying 1 SociaVault credit
-      // per author for videos nobody had viewed yet. Follower counts are
-      // resolved lazily instead, bounded to exactly the page a user actually
-      // requests -- see backfillPageFollowerCounts in niche-video-query.ts.
-      scraped = await fetchNicheTrendingVideos(NICHE_HASHTAGS[niche], targetCount + BACKFILL_BUFFER);
-    } else {
-      const scrapeTarget =
-        minViews > 0
-          ? Math.max(targetCount + BACKFILL_BUFFER, HIGH_VIEW_FLOOR_SCRAPE_TARGET)
-          : targetCount + BACKFILL_BUFFER;
-      scraped = await fetchNicheYoutubeVideos(
-        NICHE_HASHTAGS[niche],
-        scrapeTarget,
-        region === GLOBAL_REGION ? null : [region]
-      );
-    }
+    // Follower counts are not looked up here: each costs a SociaVault credit,
+    // so they are only resolved for the page someone is looking at (see
+    // backfillPageFollowerCounts in niche-video-query.ts).
+    const found = platform === "tiktok" ? await discoverTikTok(niche, targetCount) : await discoverYoutube(niche, region);
+    const scraped = found.filter(isWorthSaving);
     if (scraped.length === 0) return false;
 
     const refreshedAt = new Date().toISOString();
+    const judged = await judgedNiches(admin, scraped.map((v) => v.id));
     const summary = await batchUpsertTrendingVideos(
       admin,
       scraped.map((v) => ({
@@ -164,7 +184,7 @@ export async function refreshNicheVideoCache(
         author: v.author,
         avatar_url: v.avatarUrl,
         hashtag: v.hashtag,
-        niche_category: niche,
+        niche_category: judged.get(v.id) ?? niche,
         platform,
         region,
         posted_at: v.postedAt,

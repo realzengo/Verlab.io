@@ -1,4 +1,5 @@
-import { NicheFinder, VIDEOS_PER_PAGE } from "@/components/features/NicheFinder";
+import { NicheFinder } from "@/components/features/NicheFinder";
+import { VIDEOS_PER_PAGE } from "@/lib/niche-discovery";
 import { NicheFinderLocked } from "@/components/features/NicheFinderLocked";
 import { getCachedInitialNicheFeed, getCachedNicheCounts, mapTrendingVideoRow } from "@/lib/server/trending-videos";
 import { NICHE_ORDER } from "@/lib/niches-catalog";
@@ -30,7 +31,11 @@ export default async function NichesPage() {
     getCachedInitialNicheFeed(VIDEOS_PER_PAGE),
     // Lightweight aggregate for the sidebar's per-niche counts — only the
     // category column, not full rows, across the whole cached pool.
-    getCachedNicheCounts(),
+    // The badges are an extra: without them the page still opens.
+    getCachedNicheCounts().catch((err): Record<string, number> => {
+      console.error("[niches] niche counts unavailable:", err);
+      return {};
+    }),
   ]);
 
   const initialVideos = firstPageRows.map(mapTrendingVideoRow);

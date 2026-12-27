@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/landing/Nav";
-import { Footer } from "@/components/landing/Footer";
+import { PageShell } from "@/components/landing/site/PageShell";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { Faq } from "@/components/landing/Faq";
 import { PRICING_FAQ_ITEMS } from "@/lib/mock/faq";
@@ -13,13 +12,9 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Nav />
-      <main className="flex-1">
-        <PricingSection showComparison={false} />
-        <Faq items={PRICING_FAQ_ITEMS} heading="Pricing questions" />
-      </main>
-      <Footer />
-    </div>
+    <PageShell title="Simple, transparent pricing" accent="for creators" text="Every tool on every plan. Change or cancel whenever you want." light>
+      <PricingSection showComparison={false} />
+      <Faq items={PRICING_FAQ_ITEMS} heading="Pricing questions" />
+    </PageShell>
   );
 }

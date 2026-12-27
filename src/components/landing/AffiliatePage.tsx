@@ -7,10 +7,10 @@ import {
   Check,
   Clock,
   Percent,
-  Sparkles,
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { PageShell } from "@/components/landing/site/PageShell";
 import { ApplyArt, EarnArt, ShareArt } from "@/components/landing/AffiliateStepArt";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -18,9 +18,9 @@ import { Accordion } from "@/components/ui/Accordion";
 import { EMAIL_MAX } from "@/lib/validation";
 
 const STAT_CHIPS = [
-  { label: "30% Recurring Commissions", icon: Percent },
-  { label: "90-Day Cookie Window", icon: Clock },
-  { label: "$50 Minimum Payout", icon: Wallet },
+  { label: "30% recurring commission", icon: Percent },
+  { label: "90-day cookie window", icon: Clock },
+  { label: "$50 minimum payout", icon: Wallet },
 ];
 
 const STEPS = [
@@ -124,7 +124,7 @@ function WaitlistForm() {
 
   if (submitted) {
     return (
-      <div className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-5 py-3.5 text-sm font-semibold text-heading">
+      <div className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-[14px] bg-white px-5 py-3.5 text-[15px] font-semibold text-heading">
         <Check className="h-4 w-4 shrink-0 text-primary" />
         You&rsquo;re on the list. We&rsquo;ll be in touch.
       </div>
@@ -141,69 +141,48 @@ function WaitlistForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
-          className="h-12 w-full shrink-0 appearance-none rounded-xl bg-(--vs-fill) px-4 text-base sm:w-auto sm:min-w-0 sm:flex-1 sm:shrink sm:text-sm text-heading placeholder-subtle focus:outline-none focus:ring-2 focus:ring-primary"
+          aria-label="Email address"
+          className="h-12 w-full shrink-0 appearance-none rounded-xl bg-white px-4 text-base sm:w-auto sm:min-w-0 sm:flex-1 sm:shrink sm:text-sm text-heading placeholder:text-[#6b7280] focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <Button type="submit" icon={ArrowRight} iconPosition="right" size="lg" disabled={submitting} className="shrink-0">
           {submitting ? "Joining…" : "Join Waitlist"}
         </Button>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[#ff9aae]">{error}</p>}
     </form>
   );
 }
 
 export function AffiliatePage() {
   return (
-    <>
-      <section
-        id="waitlist"
-        className="relative isolate mx-auto flex max-w-7xl flex-col items-center px-4 pb-10 pt-28 text-center sm:px-6 lg:px-8 md:pt-40"
-      >
-
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full vs-edge px-3 py-1.5 text-xs font-medium text-heading md:mb-8">
-          <Sparkles className="h-3.5 w-3.5" />
-          Verlab Partners, applications open
-        </span>
-
-        <h1 className="max-w-4xl vs-title text-[32px] leading-none text-heading sm:text-[60px] lg:text-[72px]">
-          Earn{" "}
-          <span className="text-[#2f62ff]">
-            30% Recurring
-          </span>
-          <br />
-          for Every Referral
-        </h1>
-
-        <p className="mt-6 max-w-xl text-sm leading-relaxed text-body sm:text-base">
-          Join the Verlab affiliate program and get paid every month your referrals stay subscribed, no cap, no
-          complicated tiers.
-        </p>
-
-        <div className="mt-8 w-full">
+    <PageShell
+      badge="The waitlist is open"
+      title="Earn 30% recurring"
+      accent="for every referral"
+      text="Join the Verlab affiliate program and get paid every month your referrals stay subscribed. No cap, no complicated tiers."
+      actions={
+        <div id="waitlist" className="w-full scroll-mt-28">
           <WaitlistForm />
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+            {STAT_CHIPS.map(({ label, icon: Icon }) => (
+              <li key={label} className="flex items-center gap-2 text-[15px] text-white/80">
+                <Icon aria-hidden className="h-4 w-4 shrink-0 text-[#6db6ff]" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
-          {STAT_CHIPS.map(({ label, icon: Icon }) => (
-            <span
-              key={label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-heading"
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-              {label}
-            </span>
-          ))}
-        </div>
-      </section>
-
+      }
+      sheetClassName="pt-6 sm:pt-10"
+    >
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-xl text-center">
           <span className="text-sm font-medium text-subtle">How it works</span>
-          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
+          <h2 className="mt-3.5 st-title st-h2 text-heading">
             Three steps to your first payout
           </h2>
           <p className="mt-3 text-base text-body sm:mt-3.5 sm:text-[17px]">
-            No minimums to apply, no gatekeeping. Just share and earn.
+            Share a link, and earn while they stay.
           </p>
         </div>
 
@@ -228,7 +207,7 @@ export function AffiliatePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-xl text-center">
           <span className="text-sm font-medium text-subtle">Why partner with us</span>
-          <h2 className="mt-3.5 vs-title text-balance text-[28px] leading-[1.02] text-heading sm:text-[45px]">
+          <h2 className="mt-3.5 st-title st-h2 text-heading">
             Built to actually pay out
           </h2>
         </div>
@@ -249,7 +228,7 @@ export function AffiliatePage() {
       <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="text-center">
           <span className="text-sm font-medium text-subtle">FAQs</span>
-          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
+          <h2 className="mt-3.5 st-title st-h2 text-heading">
             Affiliate program questions
           </h2>
         </div>
@@ -258,20 +237,6 @@ export function AffiliatePage() {
           <Accordion items={FAQ_ITEMS} />
         </div>
       </section>
-
-      <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl rounded-[32px] bg-[#f6f7f8] px-5 py-12 text-heading sm:px-6 sm:py-20">
-          <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
-            Ready to start earning?
-          </h2>
-          <p className="mt-3 text-base text-body sm:text-[17px]">
-            Join the waitlist now and be first in line when the program opens.
-          </p>
-          <Button href="#waitlist" icon={Sparkles} size="lg" className="mt-6 w-full sm:w-auto">
-            Join the waitlist
-          </Button>
-        </div>
-      </section>
-    </>
+    </PageShell>
   );
 }

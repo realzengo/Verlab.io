@@ -148,9 +148,9 @@ export function ToolGridCard({
           )}
         </div>
 
-        <div className="pt-3">
+        <div className="pt-2.5 sm:pt-3">
           <div className="flex items-center gap-2">
-            <h3 className="vs-title text-sm leading-5 tracking-[0.1px]! text-heading">{title}</h3>
+            <h3 className="vs-title text-[13px] leading-[17px] sm:text-sm sm:leading-5 tracking-[0.1px]! text-heading">{title}</h3>
             {(badge || comingSoon) && (
               <span className="vs-tag shrink-0 gap-0.5">
                 {comingSoon && <Lock className="h-2 w-2" />}
@@ -158,7 +158,7 @@ export function ToolGridCard({
               </span>
             )}
           </div>
-          <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-subtle">{description}</p>
+          <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-subtle sm:text-[13px] sm:leading-5">{description}</p>
         </div>
     </Link>
   );

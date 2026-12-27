@@ -5,12 +5,11 @@ import { serverError } from "@/lib/server/api-error";
 import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 // Matches the ceiling niche-videos-backfill/route.ts uses for the same
-// reason: a transcript fetch + Gemini pass per video, run across a batch,
-// can legitimately take a while.
+// reason: looking at a batch of videos can legitimately take a while.
 export const maxDuration = 300;
 
-const DEFAULT_BATCH_SIZE = 25;
-const MAX_BATCH_SIZE = 100;
+const DEFAULT_BATCH_SIZE = 48;
+const MAX_BATCH_SIZE = 300;
 
 function parseBatchSize(request: NextRequest): number {
   const raw = Number(request.nextUrl.searchParams.get("batchSize"));
@@ -19,12 +18,9 @@ function parseBatchSize(request: NextRequest): number {
 }
 
 /**
- * Keeps trending_videos.transcript_analysis filled in behind the scrape
- * crons -- every fresh row lands with transcript_analysis NULL, and this is
- * the only thing that ever clears it (see niche-video-enrichment.ts for the
- * queue query and per-video enrichment logic). Idempotent and
- * self-prioritizing (oldest-unanalyzed-first), so it's safe to run on a
- * tight interval; each tick only ever claims rows still sitting at NULL.
+ * Checks new videos: is there a presenter, does it look good, is it in
+ * English, which niche is it really in (see niche-video-enrichment.ts). The
+ * feed puts checked videos first and hides the ones that fail.
  *
  *   curl -X POST https://<host>/api/cron/niche-videos-enrich \
  *     -H "Authorization: Bearer $CRON_SECRET"

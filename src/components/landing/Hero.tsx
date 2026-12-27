@@ -1,17 +1,12 @@
-"use client";
-
-import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import { NeonEdge } from "@/components/ui/NeonEdge";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { HeroFilm } from "./site/HeroFilm";
 
 function Star() {
   return (
-    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-[15px] w-[16px]">
+    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-[11px] w-3">
       <polygon points="10,0 12.25,6.91 19.51,6.91 13.63,11.18 15.88,18.09 10,13.82 4.12,18.09 6.37,11.18 0.49,6.91 7.75,6.91" fill="#f5b301" />
     </svg>
   );
@@ -26,66 +21,80 @@ function Rise({ delay, className, children }: { delay: number; className?: strin
   );
 }
 
-/** Black words on plain white, the brand blue on one line, the button and the
- * light round the film. The film lies back, and stands up to meet the reader as the page moves. */
-export function Hero() {
-  const film = useRef<HTMLDivElement>(null);
-  const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: film, offset: ["start 0.92", "start 0.18"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [26, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], still ? [1, 1] : [0.9, 1]);
-
+/** Lines of light running from the edges of the page down to the film. */
+function SideLines({ className }: { className?: string }) {
   return (
-    <section className="relative isolate bg-white px-4 pb-10 sm:px-8 sm:pb-16">
-      <div className="mx-auto flex max-w-6xl flex-col items-center pt-[124px] text-center sm:pt-[152px]" style={{ fontFamily: '"Inter", -apple-system, system-ui, sans-serif' }}>
-        <Rise delay={0} className="flex items-center gap-3 text-[14px] font-medium text-heading">
-          <span className="flex gap-1">
+    <svg aria-hidden viewBox="0 0 420 900" fill="none" className={className}>
+      <defs>
+        <linearGradient id="st-line" x1="0" y1="0" x2="420" y2="900" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#1f7df0" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#1f7df0" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#0b5ed6" stopOpacity="0.9" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <path key={i} d={`M${-60 + i * 6} ${40 + i * 66} C ${90 + i * 14} ${150 + i * 62}, ${120 + i * 30} ${430 + i * 40}, ${230 + i * 27} 900`} stroke="url(#st-line)" strokeWidth="2" className="st-flow" style={{ animationDuration: `${2.4 + i * 0.35}s` }} />
+      ))}
+    </svg>
+  );
+}
+
+const FACES = ["02", "05", "07"];
+
+/** White from the first line: one promise, two ways in, and the film
+ * floating on blue light, with lines running down to it from both sides. */
+export function Hero() {
+  return (
+    <section className="relative isolate z-[1] overflow-x-clip bg-white px-4 pb-16 sm:px-6 sm:pb-44">
+      <div aria-hidden className="st-hero-air absolute inset-x-0 top-0 -z-20 h-[min(820px,100%)]" />
+      <SideLines className="absolute left-0 top-0 -z-10 hidden h-[900px] w-[420px] lg:block" />
+      <SideLines className="absolute right-0 top-0 -z-10 hidden h-[900px] w-[420px] -scale-x-100 lg:block" />
+
+      <div className="mx-auto flex max-w-[980px] flex-col items-center pt-[92px] text-center sm:pt-[124px]">
+        <Rise delay={0} className="flex h-8 items-center gap-2 whitespace-nowrap rounded-[10px] bg-white/80 pl-1.5 pr-3 text-[14px] font-medium tracking-[-0.01em] text-body shadow-[0_0_0_1px_rgba(12,18,32,0.08),0_6px_16px_-10px_rgba(12,24,60,0.3)]">
+          <span className="flex -space-x-1.5">
+            {FACES.map((face) => (
+              <Image key={face} src={`/reviewers/reviewer-${face}.jpeg`} alt="" width={48} height={48} className="h-5 w-5 rounded-full object-cover ring-[1.5px] ring-white" />
+            ))}
+          </span>
+          <span className="flex gap-px">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star key={i} />
             ))}
           </span>
-          100k+ users worldwide
+          <span>
+            <b className="font-semibold text-heading">8,000</b> users <span className="max-[359px]:hidden">worldwide</span>
+          </span>
         </Rise>
 
-        <h1 className="mt-6 text-[clamp(27px,8.4vw,44px)] font-semibold leading-[1.02] tracking-[-0.05em] text-heading sm:text-[66px] sm:leading-[0.98] lg:text-[92px]">
-          <Rise delay={0.08} className="whitespace-nowrap">
-            Build a Non-Competitive
+        {/* Three short lines on a phone, so the words can be large; two from `sm`. */}
+        <h1 className="st-title mt-4 whitespace-nowrap text-[clamp(35px,10.8vw,46px)] leading-[1.07]! text-heading sm:mt-5 sm:text-[56px] sm:leading-[1.04]! lg:text-[64px]">
+          <Rise delay={0.08}>
+            Build a <br className="sm:hidden" />
+            non-competitive
           </Rise>
-          <Rise delay={0.16} className="vs-lit-text pb-[0.14em]">
-            Faceless Page
+          <Rise delay={0.16} className="pb-[0.1em] text-[#1668e3]">
+            faceless page
           </Rise>
         </h1>
 
         <Rise delay={0.24}>
-          <p className="mt-3 text-[16px] leading-[1.5] text-body sm:hidden">Everything you need to grow and profit.</p>
-          <p className="mt-4 hidden max-w-[480px] text-balance text-[20px] leading-[1.5] text-body sm:block">Everything you need to make money with social media, all in one place.</p>
+          <p className="mx-auto mt-2 max-w-[340px] text-balance text-[16px] leading-6 tracking-[-0.02em] text-[#565d6b] sm:mt-3.5 sm:max-w-[440px] sm:text-[18px] sm:leading-7">Find the niche, write the script and make the video, all in one place.</p>
         </Rise>
 
-        <Rise delay={0.32} className="mt-8 sm:mt-10">
-          <Link href="/pricing" className="vs-btn h-14 rounded-2xl! px-9 text-[17px] sm:h-[62px] sm:px-11 sm:text-[19px]">
+        <Rise delay={0.32} className="mt-5 flex w-full flex-col gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:gap-3">
+          <Link href="/pricing" className="vs-btn group h-12 gap-2 rounded-[12px]! text-[16px] font-medium! tracking-[-0.02em] sm:w-[200px]">
             Get Started
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+          <Link href="#tools" className="inline-flex h-12 items-center justify-center rounded-[12px] bg-white text-[16px] font-medium tracking-[-0.02em] text-heading shadow-[0_0_0_1px_rgba(12,18,32,0.1),0_10px_24px_-14px_rgba(12,24,60,0.4)] outline-none transition-colors hover:bg-[#f6f8fb] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-[160px]">
+            See the tools
           </Link>
         </Rise>
       </div>
 
-      <div ref={film} className="mx-auto mt-12 max-w-[1240px] [perspective:1600px] sm:mt-16">
-        <div className="vs-rise [--rise:90px] [transform-style:preserve-3d]" style={{ animationDelay: "0.4s" }}>
-          <motion.div style={{ rotateX, scale }} className="relative origin-[50%_0%] rounded-[16px] shadow-[0_60px_100px_-50px_rgba(12,18,32,0.35)] will-change-transform sm:rounded-[24px]">
-            <video
-              src="/videos/hd/hero-verlab.mp4"
-              poster="/videos/hd/hero-verlab.jpg"
-              autoPlay
-              loop
-              muted
-              playsInline
-              controlsList="nodownload noremoteplayback"
-              disablePictureInPicture
-              onContextMenu={(event) => event.preventDefault()}
-              className="block aspect-video w-full rounded-[inherit] bg-white"
-            />
-            <NeonEdge className="[--edge-r:16px] sm:[--edge-r:24px]" />
-          </motion.div>
-        </div>
+      <div className="vs-rise relative mx-auto mt-8 max-w-[1240px] [--rise:80px] sm:mt-[72px]" style={{ animationDelay: "0.42s" }}>
+        <HeroFilm />
       </div>
     </section>
   );

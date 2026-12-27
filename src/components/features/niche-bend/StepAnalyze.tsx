@@ -92,7 +92,7 @@ export function StepAnalyze({
         accent="Niche Bending"
         accent3d="bending"
         text="Paste a channel that's winning. Verlab finds its format and bends it into three new niches for you."
-        titleClass="w-[min(92vw,900px)]"
+        titleClass="w-[min(76vw,520px)]"
       >
         {showForm && (
           <>

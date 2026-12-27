@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { VerifiedBadge } from "@/components/landing/VerifiedBadge";
+import "@/components/landing/site/site.css";
 import { FAQ_ITEMS } from "@/lib/mock/faq";
 import type { FaqItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -23,10 +23,9 @@ export function Faq({
 
   return (
     <section id="faq" className={cn("w-full", backgroundClassName)}>
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+      <div className="mx-auto w-full max-w-[1328px] px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
         <div className="text-center">
-          <VerifiedBadge label="FAQ" className="mb-5 sm:mb-6" />
-          <h2 className="vs-title vs-title-fade text-heading text-[30px] leading-[1.04] sm:text-[44px] lg:text-[56px]">
+          <h2 className="st-title st-h2 text-heading">
             {heading === "Frequently asked questions" ? (
               <>
                 <span className="sm:hidden">
@@ -41,25 +40,25 @@ export function Faq({
             )}
           </h2>
           {subheading ? (
-            <p className="mx-auto mt-3 max-w-sm text-balance text-base text-subtle sm:mt-4 sm:max-w-md">{subheading}</p>
+            <p className="mx-auto mt-3 max-w-sm text-balance text-[15px] leading-[1.55] text-subtle sm:text-base sm:mt-4 sm:max-w-md">{subheading}</p>
           ) : null}
         </div>
 
-        <div className="mx-auto mt-8 grid w-full max-w-[88rem] grid-cols-1 gap-3.5 sm:mt-12 sm:grid-cols-2 sm:gap-3">
+        <div className="mx-auto mt-7 grid w-full max-w-[88rem] grid-cols-1 gap-2 sm:mt-12 sm:grid-cols-2 sm:gap-3">
           {items.map((item) => {
             const isOpen = openId === item.id;
             return (
               <div
                 key={item.id}
-                className="h-fit overflow-hidden rounded-[18px] bg-[#f6f7f8] transition-colors duration-200 hover:bg-[#f1f2f4]"
+                className="h-fit overflow-hidden rounded-[14px] bg-[#f6f7f8] sm:rounded-[18px] transition-colors duration-200 hover:bg-[#f1f2f4]"
               >
                 <button
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-3 py-4 pl-5 pr-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-[18px] sm:py-5 sm:pl-6 sm:pr-5"
+                  className="flex w-full items-center justify-between gap-3 py-3.5 pl-4 pr-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-[14px] sm:rounded-[18px] sm:py-5 sm:pl-6 sm:pr-5"
                 >
-                  <span className="text-[15px] font-semibold text-heading sm:text-base">{item.question}</span>
+                  <span className="text-[14px] font-semibold text-heading sm:text-base">{item.question}</span>
                   <span
                     className={cn(
                       "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-heading shadow-[0_1px_3px_rgba(12,12,12,0.1)] transition-transform duration-300 ease-out",
@@ -76,7 +75,7 @@ export function Faq({
                   )}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-5 pb-4 text-sm leading-[1.65] text-body sm:px-6 sm:pb-5 sm:text-[15px]">
+                    <div className="px-4 pb-4 text-sm leading-[1.65] text-body sm:px-6 sm:pb-5 sm:text-[15px]">
                       {item.answer}
                       {item.link && (
                         <>

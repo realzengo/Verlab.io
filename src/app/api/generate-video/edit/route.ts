@@ -11,6 +11,7 @@ import { isSafeFreeText, FREE_TEXT_MAX } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/server";
 import { isOwnStoragePath } from "@/lib/server/storage-paths";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 30;
@@ -40,6 +41,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`generate-video-edit:${user.id}`, 10, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: GenerateVideoEditRequestBody;
   try {

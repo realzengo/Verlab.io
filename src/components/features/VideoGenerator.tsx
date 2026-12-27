@@ -640,6 +640,7 @@ export function VideoGenerator() {
 
   const {
     data: historyData,
+    error: historyError,
     mutate: mutateHistory,
   } = useSWR<{ generations: GenerationHistoryItem[] }>("/api/generate-video?mode=create", {
     fallbackData: (() => {
@@ -2096,7 +2097,7 @@ export function VideoGenerator() {
                       ),
                     ];
                     if (items.length === 0) {
-                      return <p className="py-16 text-center text-sm text-slate-400">No generations yet.</p>;
+                      return <p className="py-16 text-center text-sm text-slate-400">{history ? "No generations yet." : historyError ? "Your history didn't load. Refresh to try again." : "Loading…"}</p>;
                     }
                     return (
                       <div className="grid grid-cols-2 gap-3">
@@ -2133,7 +2134,7 @@ export function VideoGenerator() {
             {desktopItems.length === 0 ? (
               <div className="flex min-h-[calc(100dvh-var(--app-nav-h)-90px)] flex-col items-center justify-center text-center">
                 <h1 className="flex w-full justify-center">
-                  <Title3D name="video-generator" text="AI Video Generator" className="w-[min(100%,760px)]" />
+                  <Title3D name="video-generator" text="AI Video Generator" className="w-[min(88%,540px)]" />
                 </h1>
                 <p className="mt-5 text-base text-subtle">Generate stunning, watermark-free AI videos.</p>
                 <GeneratorSteps />

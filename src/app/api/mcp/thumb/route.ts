@@ -52,7 +52,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const contentType = upstream.headers.get("content-type") ?? "";
-  if (!contentType.startsWith("image/")) {
+  if (!contentType.startsWith("image/") || contentType.includes("svg")) {
     return new Response("Unsupported content type", { status: 415 });
   }
 
@@ -64,6 +64,7 @@ export async function GET(request: Request): Promise<Response> {
   return new Response(upstream.body, {
     headers: {
       "Content-Type": contentType,
+      "Content-Security-Policy": "default-src 'none'; sandbox",
       "Cache-Control": "public, max-age=86400, immutable",
     },
   });

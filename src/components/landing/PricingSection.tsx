@@ -22,7 +22,7 @@ export async function PricingSection({ showComparison = true }: { showComparison
     : null;
 
   return (
-    <section id="pricing" className="mx-auto relative max-w-[1440px] px-4 pb-10 pt-24 sm:px-6 sm:pb-16 sm:pt-32">
+    <section id="pricing" className="mx-auto relative max-w-[1376px] px-4 pb-10 sm:px-6 sm:pb-16">
       <PricingSectionClient
         plans={plans}
         comparisonRows={COMPARISON_ROWS}

@@ -40,7 +40,7 @@ const ring = (ctx: Ctx, x: number, y: number, r: number, width: number) => {
 };
 
 // Drawn around 0,0 in pin units, about 56 across, with y going down.
-const SHAPES = {
+export const SHAPES = {
   mark: (ctx: Ctx) =>
     path(ctx, [[88, 97], [187, 97], [207, 202], [158, 220], [207, 238], [227, 290], [245, 238], [294, 219], [245, 202], [261, 97], [360, 97], [382, 134], [247, 371], [202, 371], [67, 134]].map(([x, y]) => [(x - 224.5) / 5.62, (y - 234) / 5.62])),
   voice: (ctx: Ctx) => boxes(ctx, [10, 22, 36, 18, 48, 30, 42, 16, 26, 12].map((h, i) => [i * 5.9 - 28.5, -h / 2, 3.6, h, 1.8] as Box)),

@@ -1698,8 +1698,8 @@ export function ImageGenerator() {
           )}
 
           {activeTab === "generate" && (
-            <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-app via-app/95 to-transparent pt-8">
-              <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-(--vs-line-soft) bg-(--app-canvas) pt-3">
+              <div className="px-4 pb-[max(12px,env(safe-area-inset-bottom))]">
                 <PlasticButton
                   text="Generate"
                   disabled={!canSubmit}
@@ -2060,7 +2060,7 @@ export function ImageGenerator() {
             <div className="flex min-h-[calc(100dvh-var(--app-nav-h)-250px)] flex-col items-center justify-center text-center">
               <EmptyCollage />
               <h1 className="mt-10 flex justify-center">
-                <Title3D name="image-generator" text="AI Image Generator" className="w-[min(86vw,820px)]" />
+                <Title3D name="image-generator" text="AI Image Generator" className="w-[min(80vw,540px)]" />
               </h1>
               <p className="mt-5 text-base text-subtle">Generate stunning images by AI.</p>
             </div>

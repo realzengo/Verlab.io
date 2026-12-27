@@ -1,4 +1,4 @@
-import { Caveat, Host_Grotesk, Inter, Space_Grotesk } from "next/font/google";
+import { Caveat, Host_Grotesk, Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 
 export const europaGrotesk = localFont({
@@ -22,6 +22,14 @@ export const inter = Inter({
   subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-inter",
+});
+
+// The titles of the public site (see .st-title).
+export const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["600"],
+  display: "swap",
+  variable: "--font-jakarta",
 });
 
 // The home page's voice.

@@ -47,7 +47,7 @@ export function HomeSkeleton() {
 // three gaps, minus 1px of rounding slack), so extra width -- a collapsed
 // sidebar, a big screen -- widens the cards instead of adding a fifth column.
 export const TOOLS_GRID =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(320px,calc((100%_-_3_*_1.25rem)/4_-_1px))),1fr))] gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10";
+  "grid max-sm:grid-cols-2 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 max-sm:gap-x-3! max-sm:gap-y-6! sm:grid-cols-[repeat(auto-fit,minmax(min(100%,max(320px,calc((100%_-_3_*_1.25rem)/4_-_1px))),1fr))] gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10";
 
 export function ToolsSkeleton() {
   return (

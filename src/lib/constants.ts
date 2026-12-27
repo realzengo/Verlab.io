@@ -33,6 +33,7 @@ export const UNTHEMED_APP_HOST_PREFIXES = [
   "/pricing",
   "/affiliates",
   "/script-bending",
+  "/blog",
   "/dev-preview-script-modal",
   "/.well-known",
 ];

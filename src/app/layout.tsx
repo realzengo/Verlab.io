@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { GeistSans } from "geist/font/sans";
 import "@fontsource/open-sauce-one/400.css";
 import "@fontsource/open-sauce-one/500.css";
@@ -14,7 +13,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 import { IdentifyUser } from "@/components/analytics/IdentifyUser";
-import { inter, spaceGrotesk } from "@/lib/fonts";
+import { inter, jakarta, spaceGrotesk } from "@/lib/fonts";
 import "./globals.css";
 
 // Mirrors isThemedRoute() in ThemeProvider.tsx -- keep the two in sync.
@@ -24,7 +23,7 @@ const THEME_INIT_SCRIPT = `
 (function () {
   try {
     var path = window.location.pathname;
-    var unthemed = ["/login","/signup","/checkout","/oauth","/auth","/api","/legal","/ai-safety","/contact","/pricing","/affiliates","/script-bending","/dev-preview-script-modal","/.well-known"];
+    var unthemed = ["/login","/signup","/checkout","/oauth","/auth","/api","/legal","/ai-safety","/contact","/pricing","/affiliates","/script-bending","/blog","/dev-preview-script-modal","/.well-known"];
     var host = window.location.hostname;
     var isAppRoute = path.indexOf("/app") === 0 || path.indexOf("/admin") === 0 ||
       ((host === "app.verlab.io" || host === "app.localhost") && !unthemed.some(function (p) { return path === p || path.indexOf(p + "/") === 0; }));
@@ -82,13 +81,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${GeistSans.variable} ${inter.variable} ${spaceGrotesk.variable}`}
+      className={`h-full antialiased ${GeistSans.variable} ${inter.variable} ${spaceGrotesk.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
+      {/* In the head: PostHog puts its own script before the page's first one,
+          and doing that inside the body broke React's hydration. */}
+      <head>
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_INIT_SCRIPT}
-        </Script>
         <Script id="whop-pixel" strategy="beforeInteractive">
           {WHOP_PIXEL_SCRIPT}
         </Script>

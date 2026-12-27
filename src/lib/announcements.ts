@@ -26,6 +26,8 @@ export interface Announcement {
 
 export interface AdminAnnouncement extends Announcement {
   isActive: boolean;
+  /** Also shown above the header of the public site. */
+  onSite: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,6 +65,7 @@ export interface AnnouncementInput {
   ctaHref: string | null;
   expiresAt: string | null;
   isActive: boolean;
+  onSite: boolean;
 }
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -127,6 +130,11 @@ export function parseAnnouncementInput(raw: unknown, { partial }: { partial: boo
   if (has("isActive")) {
     if (typeof body.isActive !== "boolean") return fail("isActive must be true or false");
     out.isActive = body.isActive;
+  }
+
+  if (has("onSite")) {
+    if (typeof body.onSite !== "boolean") return fail("onSite must be true or false");
+    out.onSite = body.onSite;
   }
 
   if (partial && Object.keys(out).length === 0) return fail("Nothing to update");

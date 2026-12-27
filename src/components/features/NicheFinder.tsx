@@ -1,5 +1,6 @@
 "use client";
 
+import { VIDEOS_PER_PAGE } from "@/lib/niche-discovery";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart, MessageCircle, RotateCw, SearchX, Share2, VenetianMask, Wand2, type LucideIcon } from "lucide-react";
@@ -25,14 +26,6 @@ import { useVideoCover } from "@/components/features/useVideoCover";
 import { cn } from "@/lib/utils";
 import { isPlainTextSafe, SHORT_TEXT_MAX } from "@/lib/validation";
 import type { FormatTag, TrendingVideo } from "@/lib/types";
-
-// Chosen to divide evenly into every breakpoint of the results grid
-// (2/3/5/6 columns, see VIDEO_GRID) once the first six have gone to the
-// spotlight, so the first page never leaves a ragged last row. Raised from
-// 20 -- with deep paging now actually reaching the whole cached pool, a
-// bigger page is the difference between the feed reading as a sample and
-// reading as a catalog.
-export const VIDEOS_PER_PAGE = 36;
 
 const FORMAT_TAG_LABEL: Partial<Record<FormatTag, string>> = {
   top5_ranking: "Top 5 Ranking",
@@ -90,7 +83,6 @@ export function formatTimeAgo(isoDate: string | null): string | null {
   if (diffMonths < 12) return `${diffMonths}mo ago`;
   return `${Math.floor(diffDays / 365)}y ago`;
 }
-
 
 /** The caption with its hashtags taken out. Falls back to the raw title for a
  * caption that was nothing but hashtags. */
@@ -412,7 +404,7 @@ function NicheFinderInner({
   const [videoPlatform, setVideoPlatform] = useState<VideoPlatformFilter>("all");
   const [videoTimeWindow, setVideoTimeWindow] = useState<VideoTimeWindow>(DEFAULT_VIDEO_TIME_WINDOW);
   const [videoRangeFilters, setVideoRangeFilters] = useState<VideoRangeFilters>(EMPTY_VIDEO_RANGE_FILTERS);
-  const [videoSort, setVideoSort] = useState<VideoSort>("views");
+  const [videoSort, setVideoSort] = useState<VideoSort>("rising");
   // The input box updates this on every keystroke; videoQuery (the value
   // that actually drives the fetch below) only picks it up on submit, so
   // typing doesn't fire a request per character.
@@ -526,6 +518,7 @@ function NicheFinderInner({
         if (videoRangeFilters.viewsPerHourMax) qs.set("viewsPerHourMax", videoRangeFilters.viewsPerHourMax);
         if (videoRangeFilters.countries.length > 0) qs.set("country", videoRangeFilters.countries.join(","));
         if (videoRangeFilters.faceless) qs.set("faceless", "true");
+        if (videoRangeFilters.length) qs.set("length", videoRangeFilters.length);
 
         const res = await fetch(`/api/niches/${encodeURIComponent(activeNiche ?? "all")}/videos?${qs.toString()}`, {
           signal: controller.signal,
@@ -587,17 +580,18 @@ function NicheFinderInner({
     clearNiche();
   }
 
-  // The ranked opening only where the ranking is true: the first page, most
-  // viewed first, and enough videos left to fill a grid under it.
-  const showSpotlight = effectiveVideoPage === 1 && videoSort === "views" && !videosRelaxedFilters && videos.length >= SPOTLIGHT_COUNT * 2;
+  // The ranked opening only where the ranking is true: the first page, not
+  // sorted by date, and enough videos left to fill a grid under it.
+  const showSpotlight = effectiveVideoPage === 1 && videoSort !== "newest" && !videosRelaxedFilters && videos.length >= SPOTLIGHT_COUNT * 2;
   const spotlightWindow = PUBLISHING_DATE_OPTIONS.find((option) => option.id === videoTimeWindow);
-  const spotlightLabel = `Most viewed${activeNiche ? ` in ${activeNiche}` : ""}, ${(spotlightWindow?.label ?? "Any time").toLowerCase()}`;
+  const spotlightNiche = activeNiche ? ` in ${activeNiche}` : "";
+  const spotlightLabel = videoSort === "rising" ? `Rising now${spotlightNiche}` : `Most viewed${spotlightNiche}, ${(spotlightWindow?.label ?? "Any time").toLowerCase()}`;
 
   return (
     // @container: the grid's columns follow this section's width.
     <section className="@container">
       <div className="flex flex-col items-center pb-12 text-center sm:pb-16">
-        <p className="max-w-[520px] text-balance text-base leading-6 text-body sm:text-[17px]">The shorts breaking out on TikTok and YouTube. Find one that fits, see why it works, make it yours.</p>
+        <p className="max-w-[520px] text-balance text-base leading-6 text-body sm:text-[17px]">The faceless videos breaking out on TikTok and YouTube. Find one that fits, see why it works, make it yours.</p>
         <div className="mt-7 flex w-full justify-center text-left">
           <NicheSearch
             query={queryDraft}

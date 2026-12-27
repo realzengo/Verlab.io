@@ -86,9 +86,9 @@ export function AnnouncementBanner({ announcements }: { announcements: Announcem
   );
 }
 
-function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+/** The newest live announcement this browser hasn't closed, and how to close it.
+ * `folded` hides the bar without closing anything. Shared with the site's bar. */
+export function useCurrentAnnouncement(announcements: Announcement[], folded = false) {
   const stored = useSyncExternalStore(subscribeDismissed, readDismissed, readDismissedOnServer);
   // Also kept here, so a close holds even when storage can't be written.
   const [closedIds, setClosedIds] = useState<string[]>([]);
@@ -106,7 +106,7 @@ function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) 
   }, [announcements]);
 
   let current: Announcement | null = null;
-  if (stored !== null && !isFullHeightScreen(pathname, searchParams)) {
+  if (stored !== null && !folded) {
     const hidden = new Set([...parseIds(stored), ...closedIds, ...expiredIds]);
     current = announcements.find((announcement) => !hidden.has(announcement.id)) ?? null;
   }
@@ -115,13 +115,18 @@ function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) 
   const [shown, setShown] = useState<Announcement | null>(null);
   if (current && current !== shown) setShown(current);
 
-  const open = current !== null;
-  const announcement = current ?? shown;
-
   function dismiss(id: string) {
     setClosedIds((ids) => [...ids, id]);
     rememberDismissed(id);
   }
+
+  return { open: current !== null, announcement: current ?? shown, dismiss };
+}
+
+function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { open, announcement, dismiss } = useCurrentAnnouncement(announcements, isFullHeightScreen(pathname, searchParams));
 
   return (
     <div

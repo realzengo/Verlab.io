@@ -5,6 +5,7 @@ import { getAvailableCredits } from "@/lib/server/credits";
 import { createClient } from "@/lib/supabase/server";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 300;
@@ -26,6 +27,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`niche-bend-sop:${user.id}`, 10, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: SopRequestBody;
   try {

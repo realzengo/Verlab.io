@@ -12,10 +12,10 @@ export function TrustBadge() {
         ))}
       </span>
       <span className="text-xs font-bold uppercase tracking-wide text-white sm:hidden">
-        100k+ Users
+        8,000 Users
       </span>
       <span className="hidden text-xs font-bold uppercase tracking-wide text-white sm:inline sm:text-base">
-        100k+ Users Worldwide
+        8,000 Users Worldwide
       </span>
     </div>
   );
