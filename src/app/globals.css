@@ -4124,6 +4124,13 @@ html[data-scrolling="true"] *::after {
   background-clip: text;
   color: transparent;
 }
+/* Big figures in the blue of the buttons. */
+.vs-lit-text {
+  background: linear-gradient(180deg, rgb(11, 94, 214) 12%, rgb(42, 147, 255) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .vs-blue-text {
   color: var(--color-primary);
   -webkit-text-fill-color: currentColor;
