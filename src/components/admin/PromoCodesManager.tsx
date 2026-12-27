@@ -317,7 +317,6 @@ export function PromoCodesManager({ initialCodes }: { initialCodes: PromoCode[] 
         description={`Are you sure you want to delete "${deleteTarget?.code}"? This can't be undone.`}
         confirmLabel="Delete"
         danger
-        icon={Trash2}
       />
     </>
   );

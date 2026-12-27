@@ -130,7 +130,7 @@ export function PixelScene({ className }: { className?: string }) {
       }
 
       const wide = cols > 95;
-      const phones = [phone(cols * (wide ? 0.15 : 0.12), t, "play"), phone(cols * (wide ? 0.85 : 0.88), t + 2, "heart")];
+      const phones = [phone(cols * (wide ? 0.15 : 0.24), t, "play"), phone(cols * (wide ? 0.85 : 0.76), t + 2, "heart")];
       for (let i = 0; i < 12; i++) {
         const from = phones[i % 2];
         const life = (t * 0.11 + i / 12) % 1;

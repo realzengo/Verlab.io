@@ -44,8 +44,10 @@ export function ToolWall() {
     <section>
       <SectionTitle
         action={
-          <Link href="/tools" className="vs-btn-glass h-10 rounded-xl px-5 text-sm">
-            View all tools
+          <Link href="/tools" className="vs-btn-glass h-10 shrink-0 rounded-xl px-4 text-sm sm:px-5">
+            <span>
+              View all<span className="max-sm:sr-only"> tools</span>
+            </span>
           </Link>
         }
       >

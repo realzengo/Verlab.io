@@ -278,7 +278,7 @@ export function MobileCreatePanel({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-label={expanded ? "Collapse prompt" : "Expand prompt"}
-            className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+            className="vs-tap absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
           >
             <Maximize2 className="h-4 w-4" />
           </button>
@@ -479,7 +479,7 @@ export function MobileCreatePanel({
             setShowBuilderNotice(true);
             setTimeout(() => setShowBuilderNotice(false), 1500);
           }}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-(--vs-line-soft) bg-(--vs-fill) px-4 py-3 text-sm font-semibold text-heading transition-colors hover:bg-(--vs-fill-hover)"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-(--vs-line-soft) bg-(--vs-fill) px-4 py-3 text-sm font-semibold text-heading transition-colors max-[350px]:px-2.5 max-[350px]:text-[13px] hover:bg-(--vs-fill-hover)"
         >
           <Wand2 className="h-4 w-4" /> {showBuilderNotice ? "Coming soon" : "Prompt Builder"}
         </button>
@@ -489,7 +489,7 @@ export function MobileCreatePanel({
           disabled={!canSubmit}
           onClick={onGenerate}
           trailing={<CreditCost amount={estimatedCost} className="opacity-80" />}
-          className="!flex-1 !py-3 !text-sm font-semibold"
+          className="!flex-1 !py-3 !text-sm font-semibold max-[350px]:!px-2"
         />
       </div>
     </div>

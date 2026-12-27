@@ -1,7 +1,7 @@
 import { YouTubeIcon } from "@/components/landing/PlatformIcons";
 import { StepGlass, StepLines, StepPhoto, type HowStep } from "@/components/studio/ToolStage";
 
-const STILLS = "/images/scenes";
+const STILLS = "/images/shorts";
 
 /** How Niche Bending works, in three pictures. */
 export const BEND_STEPS: HowStep[] = [
@@ -10,7 +10,7 @@ export const BEND_STEPS: HowStep[] = [
     text: "Paste the channel. Verlab reads its top 10 videos.",
     art: (
       <>
-        {["rider.jpg", "astronaut.jpg", "surfer.jpg"].map((file, i) => (
+        {["skeleton-electrician.jpg", "skeleton-rich.jpg", "skeleton-office.jpg"].map((file, i) => (
           <StepPhoto key={file} src={`${STILLS}/${file}`} className={["h-[64%] w-[23%] -translate-x-[165%] -translate-y-[66%] -rotate-6", "h-[64%] w-[23%] -translate-x-1/2 -translate-y-[72%]", "h-[64%] w-[23%] translate-x-[65%] -translate-y-[66%] rotate-6"][i]} />
         ))}
         <StepGlass className="bottom-6 left-1/2 w-[76%] -translate-x-1/2">
@@ -26,9 +26,9 @@ export const BEND_STEPS: HowStep[] = [
     text: "Three new niches for the same format. Pick the one you want to make.",
     art: (
       <>
-        <StepPhoto src={`${STILLS}/fisherman.jpg`} className="h-[72%] w-[26%] -translate-x-[142%] -translate-y-1/2 -rotate-[8deg] group-hover/step:-rotate-[12deg]" />
-        <StepPhoto src={`${STILLS}/dancer.jpg`} className="h-[72%] w-[26%] translate-x-[42%] -translate-y-1/2 rotate-[8deg] group-hover/step:rotate-[12deg]" />
-        <StepPhoto src={`${STILLS}/barrel.jpg`} lit className="h-[86%] w-[31%] -translate-x-1/2 -translate-y-1/2" />
+        <StepPhoto src={`${STILLS}/pirate.jpg`} className="h-[72%] w-[26%] -translate-x-[142%] -translate-y-1/2 -rotate-[8deg] group-hover/step:-rotate-[12deg]" />
+        <StepPhoto src={`${STILLS}/lobster.jpg`} className="h-[72%] w-[26%] translate-x-[42%] -translate-y-1/2 rotate-[8deg] group-hover/step:rotate-[12deg]" />
+        <StepPhoto src={`${STILLS}/cavemen.jpg`} lit className="h-[86%] w-[31%] -translate-x-1/2 -translate-y-1/2" />
       </>
     ),
   },

@@ -8,7 +8,7 @@ const STEPS: { step: 1 | 2 | 3; label: string }[] = [
 ];
 
 // The MCP page's tab track: a soft gray pill holding white segments, with
-// mono step numbers. Sticky so it stays in reach through the long SOP.
+// step numbers. Sticky so it stays in reach through the long SOP.
 export function Stepper({
   currentStep,
   onStepClick,
@@ -45,7 +45,7 @@ export function Stepper({
               {complete ? (
                 <Check className="h-3.5 w-3.5 text-primary" strokeWidth={2.25} />
               ) : (
-                <span className="font-mono text-[11px] tracking-wider text-subtle">0{step}</span>
+                <span className="text-xs tabular-nums text-subtle">{step}</span>
               )}
               <span className={cn(!current && "hidden sm:inline")}>{label}</span>
             </button>

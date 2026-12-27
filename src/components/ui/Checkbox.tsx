@@ -20,7 +20,7 @@ export function Checkbox({
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+        "vs-tap relative flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
         checked || indeterminate
           ? "border-primary bg-primary text-white"
           : "border-hairline bg-surface hover:border-primary/50"

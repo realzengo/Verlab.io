@@ -7,6 +7,7 @@ import {
   sendChatMessage,
   statusBadge,
   errorBadge,
+  facts,
   DOWNLOAD_ICON,
   EXTERNAL_ICON,
   FILM_ICON,
@@ -40,17 +41,12 @@ function ratioStyle(aspectRatio: string | null | undefined): string {
   return w > 0 && h > 0 ? `aspect-ratio:${w}/${h}` : "aspect-ratio:1/1";
 }
 
-function details(data: ImageData | null, count: number, extra = ""): string {
-  const meta = [data?.model, data?.aspectRatio, `${count} image${count === 1 ? "" : "s"}`]
-    .filter(Boolean)
-    .map((part) => escapeHtml(String(part)))
-    .join(' <span class="v-meta-dot">·</span> ');
-  return `
-    <div class="v-section">
-      ${data?.prompt ? `<p class="ig-prompt">${escapeHtml(data.prompt)}</p>` : ""}
-      <div class="v-meta">${meta}</div>
-      ${extra}
-    </div>`;
+function details(data: ImageData | null, count: number): string {
+  return facts(data?.prompt, [
+    ["Model", data?.model],
+    ["Shape", data?.aspectRatio],
+    ["Images", count],
+  ]);
 }
 
 function renderError(error: ToolError) {
@@ -71,8 +67,8 @@ function render(data: ImageData | null) {
       enter: enterOnce(`${data.id}:ready`),
       flush: true,
       body: `
-        <div class="v-canvas">
-          <div class="ig-list ${grid}">
+        <div class="v-view">
+          <div class="v-view-media"><div class="ig-list ${grid}">
             ${images
               .map(
                 (src, index) => `
@@ -87,9 +83,21 @@ function render(data: ImageData | null) {
               </figure>`
               )
               .join("")}
+          </div></div>
+          <div class="v-view-side">
+            ${details(data, images.length)}
+            ${
+              images.length === 1
+                ? `<div class="v-view-actions">
+                    <button type="button" class="v-btn v-btn-primary" data-action="animate" data-index="0">${FILM_ICON}Turn into a video</button>
+                    <button type="button" class="v-btn" data-action="download" data-index="0">${DOWNLOAD_ICON}Download</button>
+                    <button type="button" class="v-btn" data-action="view" data-index="0">${EXTERNAL_ICON}Open</button>
+                  </div>`
+                : `<div class="v-view-hint">Point at a picture to animate it, download it or open it.</div>`
+            }
+            <div class="v-quick-status" id="quick-status" hidden></div>
           </div>
-        </div>
-        ${details(data, images.length, `<div class="v-quick-status" id="quick-status" hidden></div>`)}`,
+        </div>`,
     });
     return;
   }
@@ -101,14 +109,14 @@ function render(data: ImageData | null) {
     enter: enterOnce(`${data?.id}:working`),
     flush: true,
     body: `
-      <div class="v-canvas">
-        <div class="ig-list ${count > 1 ? "is-grid" : ""}">
+      <div class="v-view">
+        <div class="v-view-media"><div class="ig-list ${count > 1 ? "is-grid" : ""}">
           ${Array.from({ length: count }, () => `<div class="ig-tile ig-skeleton" style="${ratioStyle(data?.aspectRatio)}"></div>`).join("")}
-        </div>
-      </div>
+        </div></div>
+        <div class="v-view-side">${details(data, count)}
       <div class="v-section">
         ${progressBlock({ label: `Generating ${count > 1 ? `${count} images` : "image"}`, sublabel: "Usually 10–40 seconds", startedAt: startedAtFor(data?.id) })}
-      </div>`,
+      </div></div></div>`,
   });
 
   if (data?.id && data.status === "generating") {

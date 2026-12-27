@@ -141,7 +141,7 @@ function WaitlistForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
-          className="flex-1 appearance-none h-12 rounded-xl bg-(--vs-fill) px-4 text-sm text-heading placeholder-subtle focus:outline-none focus:ring-2 focus:ring-primary"
+          className="h-12 w-full shrink-0 appearance-none rounded-xl bg-(--vs-fill) px-4 text-base sm:w-auto sm:min-w-0 sm:flex-1 sm:shrink sm:text-sm text-heading placeholder-subtle focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <Button type="submit" icon={ArrowRight} iconPosition="right" size="lg" disabled={submitting} className="shrink-0">
           {submitting ? "Joining…" : "Join Waitlist"}
@@ -183,11 +183,11 @@ export function AffiliatePage() {
           <WaitlistForm />
         </div>
 
-        <div className="mt-7 flex w-full -mx-4 snap-x snap-mandatory gap-1.5 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:items-center sm:justify-center sm:gap-2 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
           {STAT_CHIPS.map(({ label, icon: Icon }) => (
             <span
               key={label}
-              className="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-heading first:ml-auto last:mr-auto sm:first:ml-0 sm:last:mr-0"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-heading"
             >
               <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
               {label}
@@ -210,7 +210,7 @@ export function AffiliatePage() {
         <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {STEPS.map((step, i) => (
             <div key={step.title} className="vs-card p-4 sm:p-[22px] nest-r-20 nest-b-1 nest-p-4 sm:nest-p-5.5">
-              <div className="relative mb-4 h-[150px] overflow-hidden rounded-nested-16 border border-white/10 bg-[linear-gradient(170deg,#2c5bff,#0a2aa8)] sm:mb-[18px] sm:h-[160px]">
+              <div className="relative mb-4 h-[150px] overflow-hidden rounded-nested-16 bg-[linear-gradient(180deg,#f3f5f8,#e9edf3)] sm:mb-[18px] sm:h-[160px]">
                 <step.art />
               </div>
               <div className="inline-flex items-center gap-2 text-[15px] font-bold text-heading">
@@ -228,7 +228,7 @@ export function AffiliatePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-xl text-center">
           <span className="text-sm font-medium text-subtle">Why partner with us</span>
-          <h2 className="mt-3.5 vs-title text-[28px] leading-[1.02] text-heading sm:text-[45px]">
+          <h2 className="mt-3.5 vs-title text-balance text-[28px] leading-[1.02] text-heading sm:text-[45px]">
             Built to actually pay out
           </h2>
         </div>
@@ -260,14 +260,14 @@ export function AffiliatePage() {
       </section>
 
       <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl plan-head plan-head-pro rounded-[32px] px-5 py-10 text-white sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-7xl rounded-[32px] bg-[#f6f7f8] px-5 py-12 text-heading sm:px-6 sm:py-20">
           <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
             Ready to start earning?
           </h2>
-          <p className="mt-3 text-base text-white/80 sm:text-[17px]">
+          <p className="mt-3 text-base text-body sm:text-[17px]">
             Join the waitlist now and be first in line when the program opens.
           </p>
-          <Button href="#waitlist" icon={Sparkles} size="lg" variant="white" className="mt-6 w-full sm:w-auto">
+          <Button href="#waitlist" icon={Sparkles} size="lg" className="mt-6 w-full sm:w-auto">
             Join the waitlist
           </Button>
         </div>

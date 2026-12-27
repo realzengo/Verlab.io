@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AlertCircle, ChevronDown, RotateCw } from "lucide-react";
 import type { NicheBendCandidate, NicheBendChannelAnalysis } from "@/lib/types";
-import { BezelPanel, INK_TITLE } from "@/components/brand/BrandKit";
+import { INK_TITLE } from "@/components/brand/BrandKit";
 import { CreditCost } from "@/components/ui/CreditCost";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
 import { cn } from "@/lib/utils";
@@ -55,35 +55,33 @@ export function StepChooseBend({
         </p>
       </section>
 
-      <BezelPanel className="mt-10 w-full sm:mt-12">
-        <div className="flex items-center gap-4 px-5 py-4 sm:px-6">
-          <ChannelAvatar name={analysis.channelName} avatarUrl={analysis.avatarUrl} platform={analysis.platform} size={36} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-heading">{analysis.channelName}</p>
-            <p className="truncate text-[13px] text-subtle">{analysis.detectedNiche}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setAnalysisOpen((open) => !open)}
-            aria-expanded={analysisOpen}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 vs-edge rounded-[10px] px-3.5 text-[13px] font-medium text-heading"
-          >
-            {analysisOpen ? "Hide analysis" : "View analysis"}
-            <ChevronDown
-              className={cn("h-3.5 w-3.5 text-subtle transition-transform duration-200", analysisOpen && "rotate-180")}
-              strokeWidth={2}
-            />
-          </button>
+      <div className="vs-group mt-8 flex max-w-full items-center gap-3 rounded-full! p-1.5 pr-2">
+        <ChannelAvatar name={analysis.channelName} avatarUrl={analysis.avatarUrl} platform={analysis.platform} size={36} />
+        <p className="min-w-0 truncate text-sm text-subtle">
+          <span className="font-medium text-heading">{analysis.channelName}</span>
+          <span className="max-sm:hidden"> · {analysis.detectedNiche}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => setAnalysisOpen((open) => !open)}
+          aria-expanded={analysisOpen}
+          className="vs-btn-glass h-8 shrink-0 rounded-full! px-3.5 text-[13px]"
+        >
+          {analysisOpen ? "Hide analysis" : "View analysis"}
+          <ChevronDown
+            className={cn("h-3.5 w-3.5 text-subtle transition-transform duration-200", analysisOpen && "rotate-180")}
+            strokeWidth={2}
+          />
+        </button>
+      </div>
+
+      {analysisOpen && (
+        <div className="mt-4 w-full max-w-4xl">
+          <ChannelAnalysisSummary analysis={analysis} hideChannel />
         </div>
+      )}
 
-        {analysisOpen && (
-          <div className="border-t border-hairline px-5 py-6 sm:px-8">
-            <ChannelAnalysisSummary analysis={analysis} hideChannel />
-          </div>
-        )}
-      </BezelPanel>
-
-        <div className="mt-4 grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid w-full grid-cols-1 gap-3 lg:grid-cols-3">
           {candidatesRegenerating || !candidates
             ? [0, 1, 2].map((i) => <BendCandidateSkeleton key={i} />)
             : candidates.map((candidate) => (

@@ -104,6 +104,7 @@ export function PaywallPricing({ hasNeverPaid }: { hasNeverPaid: boolean }) {
           <PricingCard
             key={plan.id}
             plan={{ ...plan, cta: checkingOutPlanId === plan.id ? "Starting checkout…" : plan.cta }}
+            plans={plans}
             frequency={frequency}
             onSelect={handleSelect}
           />

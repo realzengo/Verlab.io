@@ -526,7 +526,7 @@ export function NicheBendWizard() {
 
       {state.step === 1 && (state.analyzeState === "idle" || state.analyzeState === "error") && (
         <div className="animate-bend-in mt-4 flex w-full flex-col gap-16" style={{ animationDelay: "100ms" }}>
-          <div className="mx-auto w-full max-w-3xl">
+          <div className="w-full">
             <BendHistory onResume={handleResumeFromHistory} />
           </div>
           <HowItWorks title="Same format. New niche." steps={BEND_STEPS} />

@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CreditCard, Plug, ShieldCheck, UserRound, Zap, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { hasActiveSubscription } from "@/lib/subscription-status";
-import { cn } from "@/lib/utils";
 
 interface NavEntry {
   label: string;
@@ -81,15 +80,24 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   const tabs = checked && hasAccess ? ALL_TABS : RESTRICTED_TABS;
 
+  // On a phone the row scrolls: bring the open tab into it.
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const active = el?.querySelector<HTMLElement>("[data-active]");
+    if (el && active) el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+  }, [pathname, tabs]);
+
   return (
     <div className="text-heading">
-      <div className="mx-auto w-full max-w-[1120px] pb-16 pt-2 sm:pt-6">
+      <div className="mx-auto w-full max-w-[960px] pb-16 pt-2 sm:pt-6">
         <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Settings</h1>
 
-        <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+        <div className="mt-5">
         <nav
+          ref={row}
           aria-label="Settings"
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:sticky lg:top-[calc(var(--app-nav-h)+24px)] lg:flex-col lg:self-start lg:rounded-[20px] lg:border lg:border-(--vs-line-soft) lg:bg-(--vs-panel) lg:p-2"
+          className="relative -mx-4 flex gap-6 sm:gap-7 overflow-x-auto border-b border-(--vs-line) px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
         >
           {tabs.map((tab) => {
             const active = pathname === tab.href;
@@ -99,21 +107,17 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 key={tab.href}
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors duration-150",
-                  active
-                    ? "bg-(--vs-fill-hover) text-heading"
-                    : "text-subtle hover:bg-(--vs-fill) hover:text-heading"
-                )}
+                data-active={active || undefined}
+                className="vs-line-tab flex shrink-0 items-center gap-2 whitespace-nowrap"
               >
-                {Icon && <Icon className={cn("h-[18px] w-[18px]", active && "text-primary")} strokeWidth={1.75} />}
+                {Icon && <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />}
                 {tab.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="min-w-0">{children}</div>
+        <div className="mt-8 min-w-0">{children}</div>
         </div>
       </div>
     </div>

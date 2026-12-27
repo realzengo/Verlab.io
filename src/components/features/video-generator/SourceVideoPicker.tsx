@@ -253,13 +253,13 @@ export function SourceVideoPicker({ source, onSelect, onClear, onUploadFile, isU
                   className="w-full max-w-2xl overflow-hidden vs-pop rounded-3xl"
                   onClick={(event) => event.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between border-b border-(--vs-line) px-5 py-4">
-                    <h2 className="text-base font-bold text-heading">Choose a video</h2>
+                  <div className="flex items-center justify-between px-5 pb-1 pt-5">
+                    <h2 className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">Choose a video</h2>
                     <button
                       type="button"
                       onClick={() => setLibraryModalOpen(false)}
                       aria-label="Close"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-(--vs-fill-hover)"
+                      className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
                     >
                       <X className="h-4 w-4" />
                     </button>

@@ -274,8 +274,8 @@ export function TopBar({
               <p className="mt-2 text-sm text-subtle">Everything Verlab can do, in one place.</p>
             </>
           ) : (
-            <h1 className={`vs-title text-[28px] leading-none text-heading sm:text-[40px] ${pathname === "/niches" ? "flex justify-center pb-1 pt-1 sm:pt-3" : ""}`}>
-              {pathname === "/niches" ? <Title3D name="niche-finder" text="Niche Finder" className="w-[min(72vw,440px)]" /> : resolvedHeading}
+            <h1 className={`vs-title text-[28px] leading-none text-heading sm:text-[40px] ${pathname === "/niches" ? "flex justify-center pt-4 sm:pt-8" : ""}`}>
+              {pathname === "/niches" ? <Title3D name="niche-finder" text="Niche Finder" className="w-[min(84vw,620px)]" /> : resolvedHeading}
             </h1>
           )}
         </div>

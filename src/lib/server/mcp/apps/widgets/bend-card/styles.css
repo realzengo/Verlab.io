@@ -368,11 +368,17 @@
   }
 
   .bd-candidate {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px 10px;
+    padding: 14px 12px 12px;
   }
 
   .bd-build {
-    margin-left: 36px;
+    grid-column: 1 / -1;
+    min-height: 40px;
+    justify-content: center;
+    background: var(--inner);
   }
 }
 

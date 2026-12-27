@@ -99,7 +99,7 @@ export function SystemJobsTable({ jobs, nowIso }: { jobs: SystemJob[]; nowIso: s
       title="Job queue"
       description="Every tool run: Niche Bend, transcripts, downloads, clipping, creator analysis, niche reports and generations. Stuck = no result after an hour."
       action={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <AdminSelect size="sm" align="right" label="Filter jobs by tool" prefix="Tool" value={tool} onChange={setTool} options={toolOptions} />
           <SegmentedControl label="Filter jobs by status" items={filters} active={filter} onChange={setFilter} />
         </div>

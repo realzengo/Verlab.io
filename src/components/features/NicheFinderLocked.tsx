@@ -11,19 +11,13 @@ export function NicheFinderLocked() {
   const [showUpgrade, setShowUpgrade] = useState(false);
 
   return (
-    <div className="flex flex-col items-center gap-4 rounded-3xl border border-hairline bg-surface px-6 py-20 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Lock className="h-5 w-5" />
+    <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[26px] bg-(--vs-grey) px-6 py-16 text-center dark:bg-[#17191c]">
+      <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-(--vs-panel) text-heading dark:bg-white/10">
+        <Lock className="h-6 w-6" strokeWidth={1.75} />
       </span>
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-semibold text-heading">Niche Finder is on Pro and Scale</h2>
-        <p className="max-w-sm text-sm text-subtle">Upgrade to Pro to spot trending niches before they saturate.</p>
-      </div>
-      <button
-        type="button"
-        onClick={() => setShowUpgrade(true)}
-        className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-primary-hover"
-      >
+      <h2 className="vs-title mt-5 text-[28px] leading-none text-heading sm:text-[40px]">Niche Finder is on Pro and Scale</h2>
+      <p className="mt-3 max-w-sm text-balance text-[15px] leading-6 text-subtle">Upgrade to Pro to spot trending niches before they saturate.</p>
+      <button type="button" onClick={() => setShowUpgrade(true)} className="vs-btn mt-6 h-12 px-7 text-[15px]">
         Upgrade to Pro
       </button>
       <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} initialTab="plan" />

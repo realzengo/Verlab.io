@@ -400,11 +400,10 @@ export function ApiProvidersTable({ initialProviders }: { initialProviders: ApiP
         isOpen={deleteTarget != null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="Remove provider"
+        title="Remove this provider?"
         description={`Remove "${deleteTarget?.name}" from the API cost tracker? This can't be undone.`}
         confirmLabel="Remove"
         danger
-        icon={Trash2}
       />
     </>
   );

@@ -41,7 +41,7 @@ export function PricingSectionClient({
   return (
     <div ref={sectionRef} className="relative isolate">
 
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto text-center">
         <TimelineContent
           as="span"
           animationNum={0}
@@ -56,11 +56,11 @@ export function PricingSectionClient({
           animationNum={1}
           timelineRef={sectionRef}
           customVariants={revealVariants}
-          className="vs-title mt-3.5 text-[28px] leading-[1.04] text-heading sm:text-[44px] lg:text-[56px]"
+          className="vs-title mt-3.5 whitespace-nowrap text-[clamp(18px,6.3vw,60px)] leading-[1.04] text-heading"
         >
           Simple, transparent pricing
           <br />
-          <span className="text-[#2f62ff]">for creators.</span>
+          <span className="vs-lit-text">for creators.</span>
         </TimelineContent>
         <TimelineContent
           as="p"

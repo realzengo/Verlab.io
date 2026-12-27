@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // same everywhere. Inputs take their 8px radius and focus ring from the
 // `.admin-theme input` rules in globals.css.
 export const ADMIN_FIELD =
-  "h-[38px] w-full border border-hairline bg-surface px-3 text-sm text-heading shadow-[0_1px_2px_rgba(10,10,30,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-subtle";
+  "h-[38px] w-full border border-transparent bg-(--vs-fill) px-3 text-sm text-heading outline-none transition-[border-color,box-shadow,background-color] hover:bg-(--vs-fill-hover) duration-150 placeholder:text-subtle";
 export const ADMIN_LABEL = "mb-1.5 block text-[13px] font-medium text-heading";
 export const ADMIN_HINT = "mt-1.5 text-[12px] leading-[1.45] text-subtle";
 
@@ -26,7 +26,7 @@ export const ADMIN_BUTTON = {
   ),
   danger: cn(
     BUTTON,
-    "bg-[#dc2626] text-white hover:bg-[#c81e1e]"
+    "vs-btn vs-btn-danger"
   ),
 };
 
@@ -130,11 +130,11 @@ export function AdminDialog({
               </span>
             )}
             <div className="min-w-0 flex-1 pt-0.5">
-              <h2 id={titleId} className="text-[16px] font-semibold leading-6 tracking-[-0.01em] text-heading">
+              <h2 id={titleId} className="vs-title text-[22px] leading-[1.05] text-heading">
                 {title}
               </h2>
               {description && (
-                <p id={descId} className="mt-0.5 text-[13px] leading-5 text-subtle">
+                <p id={descId} className="mt-1.5 text-[14px] leading-5 text-subtle">
                   {description}
                 </p>
               )}
@@ -143,7 +143,7 @@ export function AdminDialog({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors hover:bg-(--admin-fill-strong) hover:text-heading"
+              className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
             >
               <X className="h-4 w-4" />
             </button>
@@ -180,7 +180,6 @@ export function AdminConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   danger = false,
-  icon,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -190,28 +189,24 @@ export function AdminConfirmDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
-  icon?: LucideIcon;
 }) {
   return (
-    <AdminDialog open={isOpen} onClose={onClose} title={title} description={description} icon={icon} tone={danger ? "danger" : "default"}>
-      <div className="h-6" />
-      <AdminDialogFooter>
-        {/* Focus lands on the safe choice when the action destroys something. */}
-        <button type="button" onClick={onClose} data-autofocus={danger ? "" : undefined} className={ADMIN_BUTTON.secondary}>
+    <AdminDialog open={isOpen} onClose={onClose} title={title} description={description}>
+      <div className="grid grid-cols-2 gap-2 px-6 pb-6 pt-7">
+        <button type="button" onClick={onClose} className="vs-btn-glass h-11 rounded-[12px]! px-4 text-sm">
           {cancelLabel}
         </button>
         <button
           type="button"
-          data-autofocus={danger ? undefined : ""}
           onClick={() => {
             onConfirm();
             onClose();
           }}
-          className={danger ? ADMIN_BUTTON.danger : ADMIN_BUTTON.primary}
+          className={cn("vs-btn h-11 rounded-[12px]! px-4 text-sm", danger && "vs-btn-danger")}
         >
           {confirmLabel}
         </button>
-      </AdminDialogFooter>
+      </div>
     </AdminDialog>
   );
 }

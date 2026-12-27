@@ -59,15 +59,12 @@ interface GridItem {
 }
 
 const CARD_SHELL =
-  "flex w-full flex-col overflow-hidden rounded-2xl border border-(--vs-line) bg-(--vs-panel) text-left outline-none transition-[border-color,box-shadow] duration-200";
+  "relative flex w-full flex-col overflow-hidden rounded-2xl bg-(--vs-fill) text-left outline-none";
 
 function AvatarCardSkeleton() {
   return (
     <div className={CARD_SHELL}>
       <Skeleton className="aspect-[4/5] w-full" />
-      <div className="border-t border-(--vs-line) px-3.5 py-3 nest-r-16 nest-b-1 nest-p-3.5">
-        <Skeleton className="h-4 w-2/3 rounded-nested-6" />
-      </div>
     </div>
   );
 }
@@ -92,7 +89,7 @@ function AvatarCard({
         onClick={onSelect}
         className={cn(
           CARD_SHELL,
-          "hover:border-(--color-subtle)/40 hover:shadow-[0_16px_32px_-18px_rgba(15,23,42,0.4)] focus-visible:ring-2 focus-visible:ring-blue-400/60"
+          "cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400/60"
         )}
       >
         <span className="relative block aspect-[4/5] w-full overflow-hidden bg-(--vs-fill)">
@@ -120,7 +117,7 @@ function AvatarCard({
             />
           )}
         </span>
-        <span className="block truncate border-t border-(--vs-line) px-3.5 py-3 text-[15px] font-medium text-heading">
+        <span className="absolute inset-x-0 bottom-0 block truncate bg-gradient-to-t from-black/75 to-transparent px-3.5 pb-3 pt-10 text-[15px] font-semibold text-white">
           {item.name}
         </span>
       </button>
@@ -137,7 +134,7 @@ function AvatarCard({
       )}
 
       {onDelete && confirming && (
-        <div className="absolute inset-x-0 top-0 flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-t-2xl bg-slate-950/70 p-4 text-center backdrop-blur-[2px]">
+        <div className="absolute inset-x-0 top-0 flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-2xl bg-black/75 p-4 text-center">
           <p className="text-sm font-semibold text-white">Delete this avatar?</p>
           <div className="flex gap-2">
             <button
@@ -295,15 +292,15 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
         labelledBy="avatar-picker-title"
         className="h-[min(900px,calc(100dvh-1rem))] max-w-[1240px] sm:h-[min(900px,calc(100dvh-2rem))]"
       >
-        <h2 id="avatar-picker-title" className="sr-only">
-          Choose an avatar
-        </h2>
-        <div className="flex items-center gap-3 border-b border-(--vs-line) py-3 pl-4 pr-3 sm:py-4 sm:pl-6 sm:pr-4">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <SegmentedControl label="Filter by gender" value={gender} options={GENDER_FILTERS} onChange={setGender} />
-            <SegmentedControl label="Filter by age" value={age} options={AGE_FILTERS} onChange={setAge} />
-          </div>
+        <div className="flex items-start justify-between gap-3 px-4 pt-5 sm:px-6 sm:pt-6">
+          <h2 id="avatar-picker-title" className="vs-title pt-1 text-[28px] leading-none text-heading sm:text-[34px]">
+            Choose an avatar
+          </h2>
           <DialogCloseButton onClick={onClose} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-1 pt-4 sm:px-6">
+          <SegmentedControl label="Filter by gender" value={gender} options={GENDER_FILTERS} onChange={setGender} />
+          <SegmentedControl label="Filter by age" value={age} options={AGE_FILTERS} onChange={setAge} />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -320,9 +317,9 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
             <button
               type="button"
               onClick={() => setStep("new")}
-              className="group flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-(--vs-line) bg-(--vs-fill) px-4 text-center outline-none transition-colors duration-200 hover:border-(--color-subtle)/40 hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-blue-400/60"
+              className="group flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl bg-(--vs-fill) px-4 text-center outline-none transition-colors duration-200 hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-blue-400/60"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200/70 text-body transition-transform duration-200 group-hover:scale-105 dark:bg-white/[0.08]">
+              <span className="flex h-14 w-14 items-center justify-center vs-btn rounded-full! p-0! text-white">
                 <Plus className="h-6 w-6" strokeWidth={1.75} />
               </span>
               <span className="mt-4 text-[15px] font-semibold text-heading">New avatar</span>
@@ -343,7 +340,7 @@ export function AvatarPickerModal({ onClose, onSelect }: { onClose: () => void; 
                       setGender("all");
                       setAge("all");
                     }}
-                    className="mt-4 h-9 rounded-full bg-(--vs-fill) px-4 text-sm font-medium text-heading transition-colors hover:bg-(--vs-fill-hover)"
+                    className="vs-btn-glass mt-4 h-9 px-4 text-sm"
                   >
                     Clear filters
                   </button>

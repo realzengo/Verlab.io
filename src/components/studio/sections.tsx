@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ToolFilm, type ToolFilmName } from "@/components/dashboard/ToolFilm";
-import { ClaudeMarkIcon } from "@/components/landing/AssistantIcons";
+import { ChatStage } from "@/components/studio/ChatStage";
 import { LoopVideo } from "@/components/studio/LoopVideo";
 import { PixelScene } from "@/components/studio/PixelScene";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-primary focu
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex items-center justify-between gap-3 sm:items-end sm:gap-4">
       <h2 className="vs-title vs-title-fade max-w-[900px] text-balance text-[26px] leading-[1.05] text-heading sm:text-[34px]">{children}</h2>
       {action}
     </div>
@@ -49,9 +49,9 @@ export function CoverRow({ base = "" }: { base?: string }) {
 /** The knitted banner. */
 export function PixelBanner({ href, cta, title, accent, text, className }: { href: string; cta: string; title: string; accent: string; text: string; className?: string }) {
   return (
-    <div className={cn("vs-knit relative isolate flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[24px] px-6 py-12 text-center", className)}>
+    <div className={cn("vs-knit relative isolate flex min-h-[450px] flex-col items-center overflow-hidden rounded-[24px] px-6 pt-11 pb-[200px] sm:min-h-[300px] sm:justify-center sm:py-12 text-center", className)}>
       <PixelScene className="-z-10" />
-      <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(44%_70%_at_50%_46%,var(--app-canvas)_30%,transparent)] opacity-90" />
+      <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_38%_at_50%_30%,var(--app-canvas)_62%,transparent)] sm:bg-[radial-gradient(44%_70%_at_50%_46%,var(--app-canvas)_30%,transparent)] opacity-90" />
       <p className="vs-title text-[34px] leading-[0.98] text-heading sm:text-[52px]">
         {title}
         <br />
@@ -92,30 +92,20 @@ export function MadeWithWall({ title, cta, href }: { title: string; cta: string;
   );
 }
 
-/** Verlab inside Claude and ChatGPT: the words, and the chat that made a video. */
+/** Verlab inside Claude and ChatGPT: the words, and a chat doing the whole job. */
 export function McpBanner({ href }: { href: string }) {
   return (
-    <section className="grid items-center gap-10 overflow-hidden rounded-[32px] bg-(--vs-grey) px-7 pt-12 sm:px-14 lg:grid-cols-[1fr_1.1fr] lg:pt-0">
-      <div className="lg:py-16">
-        <h2 className="vs-title text-[clamp(34px,4.4vw,62px)] leading-[0.95] text-heading">Create from inside your AI chat</h2>
-        <p className="mt-5 max-w-[420px] text-lg leading-7 text-body">Connect Verlab to Claude or ChatGPT, then just ask for the video.</p>
-        <Link href={href} className={cn("vs-btn-invert mt-8 h-12 px-7 text-[15px]", FOCUS)}>
-          See how it works
-        </Link>
+    <section className="rounded-[28px] bg-(--vs-grey) p-3 sm:rounded-[36px] sm:p-6 lg:p-10 dark:bg-[#17191c]">
+      <div className="flex flex-col gap-6 px-3 pb-8 pt-7 sm:px-4 lg:flex-row lg:items-end lg:justify-between lg:pb-10 lg:pt-4">
+        <h2 className="vs-title max-w-[760px] text-balance text-[34px] leading-[0.96] text-heading sm:text-[clamp(40px,4.6vw,68px)]">Create from inside your AI chat</h2>
+        <div className="lg:max-w-[360px] lg:pb-1.5">
+          <p className="text-[16px] leading-7 text-body sm:text-lg">Connect Verlab to Claude or ChatGPT, then just ask for the video.</p>
+          <Link href={href} className={cn("vs-btn mt-5 h-12 w-full px-7 text-[15px] sm:w-auto", FOCUS)}>
+            See how it works
+          </Link>
+        </div>
       </div>
-      <div className="mx-auto w-full max-w-[600px] self-end rounded-t-[28px] bg-(--vs-panel) p-5 pb-0 shadow-[0_0_0_1px_var(--vs-line-soft),0_-10px_60px_-20px_rgba(12,12,12,0.2)] sm:p-7 sm:pb-0 lg:mt-14">
-        <p className="flex items-center gap-2 text-sm font-semibold text-heading">
-          <ClaudeMarkIcon className="h-5 w-5" /> Claude
-        </p>
-        <p className="ml-auto mt-5 w-fit max-w-[84%] rounded-[20px] rounded-br-[6px] bg-(--vs-grey) px-4 py-3 text-[15px] leading-6 text-heading">Use Verlab to make a video: an argument at night, tense close-ups, cinematic light.</p>
-        <p className="mt-5 flex items-center gap-2 text-[15px] font-medium text-heading">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static brand icon */}
-          <img src="/logos/verlab-app-icon.png" alt="" className="h-6 w-6 object-contain" /> Your video is ready
-        </p>
-        <span className="relative mt-4 block h-[250px] overflow-hidden rounded-t-[20px] bg-black sm:h-[300px]">
-          <LoopVideo src="/videos/video-generator-showcase.mp4" poster="/images/scenes/rider.jpg" className="absolute inset-0 object-[50%_30%]" />
-        </span>
-      </div>
+      <ChatStage />
     </section>
   );
 }

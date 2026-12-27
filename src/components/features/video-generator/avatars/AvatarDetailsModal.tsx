@@ -92,14 +92,14 @@ export function AvatarDetailsModal({
   return (
     <AvatarDialog onClose={onClose} dismissible={!saving} labelledBy="avatar-details-title" layer="top" className="max-h-[calc(100dvh-1rem)] max-w-[720px]">
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-(--vs-line) px-6 py-5">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6">
           <div>
-            <h2 id="avatar-details-title" className="text-lg font-semibold text-heading">
+            <h2 id="avatar-details-title" className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
               Save avatar
             </h2>
-            <p className="mt-0.5 text-sm text-subtle">Name it, and tag it so the filters can find it later.</p>
+            <p className="mt-2 text-[15px] text-subtle">Name it, and tag it so the filters can find it later.</p>
           </div>
-          <DialogCloseButton onClick={onClose} className="-mr-2" />
+          <DialogCloseButton onClick={onClose} />
         </div>
 
         <div className="grid min-h-0 gap-6 overflow-y-auto p-6 sm:grid-cols-[208px_1fr]">
@@ -107,7 +107,7 @@ export function AvatarDetailsModal({
           <img
             src={image}
             alt="New avatar preview"
-            className="mx-auto aspect-[4/5] w-44 rounded-2xl border border-(--vs-line) bg-(--vs-fill) object-cover sm:w-full"
+            className="mx-auto aspect-[4/5] w-44 rounded-2xl bg-(--vs-fill) object-cover sm:w-full"
           />
 
           <div className="flex min-w-0 flex-col gap-5">
@@ -126,7 +126,7 @@ export function AvatarDetailsModal({
                 placeholder="e.g. Coach Maya"
                 autoFocus
                 autoComplete="off"
-                className="h-11 w-full rounded-xl border border-(--vs-line) bg-(--vs-panel) px-3.5 text-[15px] text-heading outline-none transition-[border-color,box-shadow] placeholder:text-subtle focus:border-blue-500 focus:shadow-[0_0_0_4px_rgba(26,75,255,0.12)]"
+                className="vs-input h-11 w-full px-3.5 text-[15px]"
               />
             </div>
             <div>
@@ -156,12 +156,12 @@ export function AvatarDetailsModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-(--vs-line) px-6 py-4">
+        <div className="flex items-center justify-between gap-3 px-6 pb-6">
           <button
             type="button"
             onClick={onBack}
             disabled={saving}
-            className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-body outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50 disabled:opacity-50"
+            className="vs-btn-glass flex h-11 items-center gap-1.5 px-4 text-sm disabled:opacity-50"
           >
             <ArrowLeft className="h-4 w-4" />
             Back

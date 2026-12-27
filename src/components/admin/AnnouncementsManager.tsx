@@ -437,11 +437,10 @@ export function AnnouncementsManager({
         isOpen={deleteTarget != null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="Delete announcement"
+        title="Delete this announcement?"
         description="It disappears from the app right away. This can't be undone; turn it off instead to keep it."
         confirmLabel="Delete"
         danger
-        icon={Trash2}
       />
     </>
   );

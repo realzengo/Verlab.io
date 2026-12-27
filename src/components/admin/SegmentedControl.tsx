@@ -25,7 +25,7 @@ export function SegmentedControl({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-(--vs-track) p-[3px]">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-(--vs-track) p-[3px] [scrollbar-width:none]">
       {items.map((item) => {
         const isActive = item.id === active;
         return (
@@ -36,7 +36,7 @@ export function SegmentedControl({
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3.5 text-[13.5px] font-medium transition-colors",
+              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-[13.5px] sm:px-3.5 font-medium transition-colors",
               isActive
                 ? "bg-surface text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
                 : "text-subtle hover:text-heading"

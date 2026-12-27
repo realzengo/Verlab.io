@@ -11,7 +11,7 @@ export function TopUpButton() {
 
   return (
     <>
-      <button type="button" onClick={() => setIsOpen(true)} className={"vs-btn-white h-10 px-4 text-sm"}>
+      <button type="button" onClick={() => setIsOpen(true)} className="vs-btn h-10 px-4 text-sm">
         <Plus className="h-4 w-4" strokeWidth={1.75} />
         Top up
       </button>

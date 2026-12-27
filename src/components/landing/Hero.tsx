@@ -1,175 +1,92 @@
 "use client";
 
-import { NeonEdge } from "@/components/ui/NeonEdge";
+import { useRef } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
-import Link from "next/link";
-
-// Dotted world-map fragments flanking the heading. One character per grid cell,
-// "o" = dot; each cluster renders at a fixed CSS pitch (see DotCluster).
-const LEFT_MAP = [
-  ".....oo......oooo.",
-  ".....ooo.....oooo.",
-  ".....oooooo....oo.",
-  "....oooo.o..oo....",
-  "....ooo..o..o.....",
-  ".....oo.oooo..oo..",
-  "...oooo..o....oo..",
-  ".....o...ooooooo..",
-  "....oo....oooooo..",
-  ".....oo...oooooo..",
-  "..........oooooo..",
-  ".........ooooooo..",
-  ".oo.....ooo...oooo",
-  ".o..oo..oooo..ooo.",
-  ".ooooo...oo...oo..",
-  "oooooo...oo...oo..",
-  ".ooo..........oo..",
-  "...o..............",
-  "...oooo...........",
-  "....ooooo.........",
-  ".....oo...........",
-  "......oo..........",
-  "......oo..........",
-];
-
-const RIGHT_MAP = [
-  "...............o......",
-  "............ooooo.....",
-  "............o.ooo.....",
-  "......o.......ooooo...",
-  "...oo.o.o....ooo..oo..",
-  "oooooooooo...ooo..ooo.",
-  "ooooooo..o........oooo",
-  ".ooo...............o.o",
-  "..o..o......oo.....o..",
-  "..oooooo...ooooo......",
-  "..o..o.ooooooooo......",
-  ".....o.ooooo.o........",
-  "...oo..ooooo..........",
-  "oo.o...ooooo..........",
-  "oo...oooooooooooo.....",
-  "ooo..oooooooooooo.....",
-  "o.o.........oo........",
-  "............o.........",
-];
-
-function DotCluster({ rows, pitch, className }: { rows: string[]; pitch: number; className?: string }) {
-  const cols = rows[0].length;
-  return (
-    <svg
-      aria-hidden
-      viewBox={`0 0 ${cols} ${rows.length}`}
-      width={cols * pitch}
-      height={rows.length * pitch}
-      className={className}
-    >
-      {rows.flatMap((row, r) =>
-        [...row].map((cell, c) =>
-          cell === "o" ? <circle key={`${r}-${c}`} cx={c + 0.5} cy={r + 0.5} r={0.25} fill="#dfe1ea" /> : null,
-        ),
-      )}
-    </svg>
-  );
-}
+import { NeonEdge } from "@/components/ui/NeonEdge";
+import { cn } from "@/lib/utils";
 
 function Star() {
   return (
-    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-[13.8px] w-[14.5px]">
-      <polygon
-        points="10,0 12.25,6.91 19.51,6.91 13.63,11.18 15.88,18.09 10,13.82 4.12,18.09 6.37,11.18 0.49,6.91 7.75,6.91"
-        fill="#eab308"
-      />
+    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-[15px] w-[16px]">
+      <polygon points="10,0 12.25,6.91 19.51,6.91 13.63,11.18 15.88,18.09 10,13.82 4.12,18.09 6.37,11.18 0.49,6.91 7.75,6.91" fill="#f5b301" />
     </svg>
   );
 }
 
-export function Hero() {
+/** One line of the hero coming up into place. Plain CSS, so the words never wait for the script. */
+function Rise({ delay, className, children }: { delay: number; className?: string; children: React.ReactNode }) {
   return (
-    <>
-    {/* The White Frame: outermost layer matches the page background and gives the
-        hero a uniform margin on every side. */}
-    <div className="bg-white px-0 py-3 sm:p-3">
-      <section
-        className="relative isolate flex flex-col overflow-hidden rounded-none sm:rounded-2xl"
-      >
-        {/* Map fragments: desktop only, top edge 3px above the rating pill (the
-            content starts at md:pt-40). Scaled down at xl so the right cluster
-            keeps clear of the heading's first line on 1280px screens. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[157px] hidden xl:block">
-          <DotCluster
-            rows={LEFT_MAP}
-            pitch={10.3}
-            className="absolute left-16 top-0 origin-top-left scale-[0.8] min-[1440px]:scale-100"
-          />
-          <DotCluster
-            rows={RIGHT_MAP}
-            pitch={10}
-            className="absolute right-[51px] top-0 origin-top-right scale-[0.8] min-[1440px]:scale-100"
-          />
-        </div>
+    <div className={cn("vs-rise", className)} style={{ animationDelay: `${delay}s` }}>
+      {children}
+    </div>
+  );
+}
 
-        {/* Content layer: sits above the map fragments. Sized by its content,
-            not the viewport: a 100vh hero with a capped pull-up left anything
-            from 28px to 900px of white between the CTA and the preview
-            depending on screen height. */}
-        <div
-          className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-32 lg:px-8 md:pt-40"
-          style={{ fontFamily: '"Inter", -apple-system, system-ui, sans-serif' }}
-        >
-          <div className="inline-flex h-8 items-center gap-3 rounded-full bg-[#f5f6fa] px-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] text-[12px] font-medium text-[#0f172a]">
-            <span className="inline-flex gap-1">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} />
-              ))}
-            </span>
-            100k+ users worldwide
-          </div>
+/** Black words on plain white, the brand blue on one line, the button and the
+ * light round the film. The film lies back, and stands up to meet the reader as the page moves. */
+export function Hero() {
+  const film = useRef<HTMLDivElement>(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: film, offset: ["start 0.92", "start 0.18"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [26, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], still ? [1, 1] : [0.9, 1]);
 
-          <h1 className="mt-[22px] text-[clamp(26px,8.2vw,40px)] font-semibold leading-[1.04] tracking-[-0.05em] text-[#0c0c0c] sm:text-[60px] sm:leading-[0.98] lg:text-[80px]">
-            <span className="whitespace-nowrap">
-              Build a Non-Competitive
-            </span>
-            <br />
+  return (
+    <section className="relative isolate bg-white px-4 pb-10 sm:px-8 sm:pb-16">
+      <div className="mx-auto flex max-w-6xl flex-col items-center pt-[124px] text-center sm:pt-[152px]" style={{ fontFamily: '"Inter", -apple-system, system-ui, sans-serif' }}>
+        <Rise delay={0} className="flex items-center gap-3 text-[14px] font-medium text-heading">
+          <span className="flex gap-1">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} />
+            ))}
+          </span>
+          100k+ users worldwide
+        </Rise>
+
+        <h1 className="mt-6 text-[clamp(27px,8.4vw,44px)] font-semibold leading-[1.02] tracking-[-0.05em] text-heading sm:text-[66px] sm:leading-[0.98] lg:text-[92px]">
+          <Rise delay={0.08} className="whitespace-nowrap">
+            Build a Non-Competitive
+          </Rise>
+          <Rise delay={0.16} className="vs-lit-text pb-[0.14em]">
             Faceless Page
-          </h1>
+          </Rise>
+        </h1>
 
-          <p className="mt-[22px] max-w-xs text-[15px] leading-[1.6] text-[#686c76] sm:hidden">
-            Everything you need to grow and profit.
-          </p>
-          <p className="mt-[22px] hidden max-w-[460px] text-lg leading-[1.5] text-balance text-[#686c76] sm:block">
-            Everything you need to make money with social media, all in one place.
-          </p>
+        <Rise delay={0.24}>
+          <p className="mt-3 text-[16px] leading-[1.5] text-body sm:hidden">Everything you need to grow and profit.</p>
+          <p className="mt-4 hidden max-w-[480px] text-balance text-[20px] leading-[1.5] text-body sm:block">Everything you need to make money with social media, all in one place.</p>
+        </Rise>
 
-          <div className="relative z-20 mt-8 flex justify-center gap-3 sm:mt-9">
-            <Link href="/pricing" className="vs-btn h-14 px-9 text-lg sm:h-16 sm:px-11 sm:text-xl">
-              Get Started
-            </Link>
-          </div>
-
-        </div>
-      </section>
-    </div>
-
-    {/* Product preview: the Verlab film, light running round its edge. */}
-    <div className="relative z-20 mx-auto mt-10 w-full max-w-[1240px] px-3 sm:mt-14 sm:px-6">
-      <div className="relative">
-        <video
-          src="/videos/hd/hero.mp4"
-          poster="/videos/hd/hero.jpg"
-          autoPlay
-          loop
-          muted
-          playsInline
-          controlsList="nodownload noremoteplayback"
-          disablePictureInPicture
-          onContextMenu={(event) => event.preventDefault()}
-          className="block aspect-video w-full rounded-[18px] bg-white sm:rounded-[26px]"
-        />
-        <NeonEdge className="[--edge-r:18px] sm:[--edge-r:26px]" />
+        <Rise delay={0.32} className="mt-8 sm:mt-10">
+          <Link href="/pricing" className="vs-btn h-14 rounded-2xl! px-9 text-[17px] sm:h-[62px] sm:px-11 sm:text-[19px]">
+            Get Started
+          </Link>
+        </Rise>
       </div>
-    </div>
-    </>
+
+      <div ref={film} className="mx-auto mt-12 max-w-[1240px] [perspective:1600px] sm:mt-16">
+        <div className="vs-rise [--rise:90px] [transform-style:preserve-3d]" style={{ animationDelay: "0.4s" }}>
+          <motion.div style={{ rotateX, scale }} className="relative origin-[50%_0%] rounded-[16px] shadow-[0_60px_100px_-50px_rgba(12,18,32,0.35)] will-change-transform sm:rounded-[24px]">
+            <video
+              src="/videos/hd/hero-verlab.mp4"
+              poster="/videos/hd/hero-verlab.jpg"
+              autoPlay
+              loop
+              muted
+              playsInline
+              controlsList="nodownload noremoteplayback"
+              disablePictureInPicture
+              onContextMenu={(event) => event.preventDefault()}
+              className="block aspect-video w-full rounded-[inherit] bg-white"
+            />
+            <NeonEdge className="[--edge-r:16px] sm:[--edge-r:24px]" />
+          </motion.div>
+        </div>
+      </div>
+    </section>
   );
 }

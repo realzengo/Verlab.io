@@ -470,7 +470,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
               {duration}
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <button
                 type="button"
                 onClick={handleCopy}
@@ -483,7 +483,7 @@ export function ScriptEditorModal({ script, onClose, onSaved }: ScriptEditorModa
                 type="button"
                 onClick={handleGenerateVoiceover}
                 disabled={!currentScript.trim()}
-                className="vs-btn h-11 gap-2 px-5 text-[13px]"
+                className="vs-btn h-11 flex-1 gap-2 px-5 text-[13px] sm:flex-none"
               >
                 <Mic2 className="relative h-3.5 w-3.5" />
                 <span className="relative">Generate Voiceover</span>

@@ -35,7 +35,7 @@ export const PROMPT_BOX =
   "rounded-2xl border border-(--vs-line-soft) bg-(--vs-fill) transition-colors duration-150 focus-within:border-primary/60";
 
 /** The foot of a control panel: a hint when something is missing, then the wide Generate button. */
-export function GenerateFoot({ hint, loading, disabled, onClick, cost }: { hint: string | null; loading: boolean; disabled?: boolean; onClick: () => void; cost: ReactNode }) {
+export function GenerateFoot({ text = "Generate", loadingText, hint, loading, disabled, onClick, cost }: { text?: string; loadingText?: string; hint: string | null; loading: boolean; disabled?: boolean; onClick: () => void; /** `null` hides the price. */ cost: ReactNode }) {
   return (
     <div className="mt-auto pt-2">
       {hint && (
@@ -44,15 +44,18 @@ export function GenerateFoot({ hint, loading, disabled, onClick, cost }: { hint:
         </p>
       )}
       <PlasticButton
-        text="Generate"
+        text={text}
+        loadingText={loadingText}
         loading={loading}
         disabled={disabled}
         onClick={onClick}
         trailing={
-          <span className="ml-1 inline-flex items-center gap-1 text-white/85">
-            <Sparkles className="h-4 w-4" />
-            {cost}
-          </span>
+          cost === null ? undefined : (
+            <span className="ml-1 inline-flex items-center gap-1 text-white/85">
+              <Sparkles className="h-4 w-4" />
+              {cost}
+            </span>
+          )
         }
         className="h-12 w-full text-base"
       />

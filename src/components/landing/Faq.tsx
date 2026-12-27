@@ -26,7 +26,7 @@ export function Faq({
       <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
         <div className="text-center">
           <VerifiedBadge label="FAQ" className="mb-5 sm:mb-6" />
-          <h2 className="vs-title vs-title-fade text-[30px] leading-[1.04] sm:text-[44px] lg:text-[56px]">
+          <h2 className="vs-title vs-title-fade text-heading text-[30px] leading-[1.04] sm:text-[44px] lg:text-[56px]">
             {heading === "Frequently asked questions" ? (
               <>
                 <span className="sm:hidden">
@@ -51,19 +51,19 @@ export function Faq({
             return (
               <div
                 key={item.id}
-                className="vs-card vs-card-hover h-fit overflow-hidden"
+                className="h-fit overflow-hidden rounded-[18px] bg-[#f6f7f8] transition-colors duration-200 hover:bg-[#f1f2f4]"
               >
                 <button
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-3 py-4 pl-5 pr-4 text-left focus:outline-none sm:py-5 sm:pl-6 sm:pr-5"
+                  className="flex w-full items-center justify-between gap-3 py-4 pl-5 pr-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-[18px] sm:py-5 sm:pl-6 sm:pr-5"
                 >
-                  <span className="text-[15px] font-semibold text-white sm:text-base">{item.question}</span>
+                  <span className="text-[15px] font-semibold text-heading sm:text-base">{item.question}</span>
                   <span
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-300 ease-out",
-                      isOpen && "rotate-45 bg-[#1a4bff]"
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-heading shadow-[0_1px_3px_rgba(12,12,12,0.1)] transition-transform duration-300 ease-out",
+                      isOpen && "rotate-45"
                     )}
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -76,7 +76,7 @@ export function Faq({
                   )}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-5 pb-4 text-sm leading-[1.65] text-white/60 sm:px-6 sm:pb-5 sm:text-[15px]">
+                    <div className="px-5 pb-4 text-sm leading-[1.65] text-body sm:px-6 sm:pb-5 sm:text-[15px]">
                       {item.answer}
                       {item.link && (
                         <>

@@ -19,29 +19,35 @@
   /* Figures, timecodes, indices and ids read as data, not prose. */
   --v-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
-  --surface-2: #131416; /* the panel */
+  --surface-2: #1c1e21; /* the panel */
+  --group: rgba(255, 255, 255, 0.05); /* a block on the panel */
+  --inner: rgba(255, 255, 255, 0.05); /* a block inside a block */
   --surface-1: rgba(255, 255, 255, 0.055); /* insets, fields, hover */
   --surface-3: rgba(255, 255, 255, 0.11); /* hover on an inset, tracks */
-  --surface-tray: #131416; /* the action row */
+  --surface-tray: transparent; /* the action row */
   --surface-canvas: #0c0d0e; /* behind media */
   --surface-raised: rgba(255, 255, 255, 0.13); /* the selected segment */
-  --surface-pop: #1c1e21; /* menus */
+  --surface-pop: #26292d; /* menus */
   --shimmer: rgba(255, 255, 255, 0.17);
   --sheen: rgba(255, 255, 255, 0.07);
 
   --text-primary: #f7f7f8;
   --text-secondary: #b4b6bc;
-  --text-muted: #8d9098;
+  --text-muted: #8c8f96;
   --text-faint: #55585f; /* separators and empty glyphs only, never text people read */
+
+  --btn: rgba(255, 255, 255, 0.09);
+  --btn-hover: rgba(255, 255, 255, 0.15);
 
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.12);
 
   /* Verlab blue: the main action, a live state, the one figure that matters. */
-  --accent: #1a4bff;
-  --accent-hover: #2f5dff;
-  --text-accent: #7c9cff;
-  --bg-accent: rgba(26, 75, 255, 0.2);
+  --accent: #1f7df0;
+  --accent-hover: #2a93ff;
+  --text-accent: #6cb2ff;
+  --bg-accent: rgba(42, 147, 255, 0.18);
+  --accent-fill: linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%);
   --text-on-accent: #ffffff;
 
   /* Status colors carry meaning only. */
@@ -55,9 +61,9 @@
   --overlay-scrim: rgba(0, 0, 0, 0.55);
   --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.8);
 
-  --pad: 20px;
+  --pad: 12px;
   --radius: 10px; /* controls */
-  --radius-lg: 16px; /* insets and media */
+  --radius-lg: 12px; /* insets and media */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --v-ease: 200ms var(--ease);
 }
@@ -65,9 +71,11 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --surface-2: #ffffff;
+  --group: #f1f2f4;
+  --inner: #ffffff;
   --surface-1: rgba(19, 20, 22, 0.045);
   --surface-3: rgba(19, 20, 22, 0.09);
-  --surface-tray: #ffffff;
+  --surface-tray: transparent;
   --surface-canvas: #f3f3f5;
   --surface-raised: #ffffff;
   --surface-pop: #ffffff;
@@ -77,10 +85,12 @@
   --text-secondary: #4c4f56;
   --text-muted: #6d7078;
   --text-faint: #b3b5bb;
+  --btn: #e9eaed;
+  --btn-hover: #dfe1e5;
   --border: rgba(19, 20, 22, 0.08);
   --border-strong: rgba(19, 20, 22, 0.13);
-  --text-accent: #1a4bff;
-  --bg-accent: rgba(26, 75, 255, 0.1);
+  --text-accent: #0b5ed6;
+  --bg-accent: rgba(42, 147, 255, 0.12);
   --dot-success: #16a34a;
   --text-success: #15803d;
   --text-danger: #dc2626;
@@ -91,7 +101,16 @@
 
 @media (max-width: 480px) {
   :root {
-    --pad: 16px;
+    --pad: 12px;
+  }
+}
+
+/* Phones zoom into any field whose words are under 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 
@@ -166,7 +185,7 @@ h3 {
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 12px var(--pad) 4px;
+  padding: 10px 12px;
 }
 
 .v-brand {
@@ -181,13 +200,12 @@ h3 {
 
 .v-brand svg {
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   flex: none;
-  padding: 6px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #4a72ff 0%, var(--accent) 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--accent-fill);
   color: #fff;
 }
 
@@ -204,9 +222,8 @@ h3 {
   overflow: hidden;
   color: var(--text-primary);
   font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -281,36 +298,39 @@ h3 {
 }
 
 .v-body {
-  padding: var(--pad);
+  margin: 0 8px 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--group);
 }
 
-/* Flush bodies are built from full-bleed sections divided by hairlines. */
+/* Flush bodies are a stack of grey blocks on the panel. */
 .v-body.is-flush {
+  display: grid;
+  gap: 8px;
   padding: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .v-section {
-  padding: var(--pad);
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--group);
 }
 
-/* The first block under the brand bar sits close to it. */
-.v-body.is-flush > .v-section:first-child {
-  padding-top: 12px;
-}
-
-.v-section + .v-section,
 .v-rule {
   border-top: 1px solid var(--border);
 }
 
-/* The grey action tray along the panel's foot. */
+/* Actions along the panel's foot: the main one takes a row of its own. */
 .v-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 12px var(--pad) var(--pad);
-  background: var(--surface-tray);
+  padding: 0 8px 8px;
 }
 
 .v-footer-note {
@@ -326,13 +346,24 @@ h3 {
   margin: 0;
 }
 
-/* On a phone the main action takes the tray's first row, full width. */
-@media (max-width: 480px) {
-  .v-footer .v-btn-primary {
-    flex: 1 1 100%;
-    order: -1;
-    height: 44px;
-  }
+.v-footer .v-btn {
+  flex: 1 1 auto;
+  height: 40px;
+}
+
+.v-footer .v-btn-primary {
+  flex: 1 1 100%;
+  order: -1;
+  height: 44px;
+  font-size: 14px;
+}
+
+.v-footer .v-spacer {
+  display: none;
+}
+
+.v-footer .v-trail {
+  margin-right: 0 !important;
 }
 
 /* Long lists scroll inside the panel. While there's more below, the foot
@@ -352,21 +383,18 @@ h3 {
 .v-canvas {
   display: flex;
   justify-content: center;
-  margin: 8px var(--pad) 0;
-  padding: 12px;
-  border-radius: var(--radius-lg);
+  padding: 8px;
+  border-radius: 12px;
   background: var(--surface-canvas);
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* ------------------------------------------------------------------- type */
 
 .v-title-lg {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
   line-height: 26px;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--text-primary);
 }
@@ -383,6 +411,7 @@ h3 {
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -429,10 +458,9 @@ h3 {
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface-1);
-  box-shadow: inset 0 1px 0 var(--sheen);
+  background: var(--btn);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
@@ -448,7 +476,7 @@ h3 {
 }
 
 .v-btn:hover {
-  background: var(--surface-3);
+  background: var(--btn-hover);
 }
 
 .v-btn:active {
@@ -464,18 +492,16 @@ h3 {
 
 /* One per panel: the result's main action. */
 .v-btn-primary {
-  border-color: transparent;
-  background: linear-gradient(180deg, #2f5dff 0%, var(--accent) 55%, #1443f5 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -2px 0 rgba(8, 32, 150, 0.45),
-    0 10px 20px -12px rgba(26, 75, 255, 0.7);
+  position: relative;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 22%), radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%), linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 30%), linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%);
+  box-shadow: inset 0 -1.5px 2px rgba(143, 208, 255, 0.85), inset 0 0 10px rgba(42, 147, 255, 0.85), inset 0 0 8px rgba(42, 147, 255, 0.85), 0 2px 6px rgba(117, 165, 255, 0.2);
   color: var(--text-on-accent);
   font-weight: 600;
+  text-shadow: 0 1px 1.5px rgba(255, 255, 255, 0.22);
 }
 
 .v-btn-primary:hover {
-  background: linear-gradient(180deg, #4470ff 0%, #2a58ff 55%, #1f4dfb 100%);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 24%), linear-gradient(rgb(20, 112, 235) 9%, rgb(74, 169, 255) 100%);
 }
 
 .v-btn-primary svg {
@@ -483,14 +509,10 @@ h3 {
 }
 
 .v-btn-ghost {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .v-btn-ghost:hover {
-  background: var(--surface-1);
   color: var(--text-primary);
 }
 
@@ -792,7 +814,7 @@ h3 {
 .v-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent) 0%, #5c86ff 100%);
+  background: linear-gradient(90deg, rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%);
   transition: width 600ms var(--ease);
 }
 
@@ -879,6 +901,108 @@ h3 {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* The viewer: the work itself on the left, its facts and actions beside it. */
+.v-view {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .v-view {
+    grid-template-columns: minmax(0, 1fr) 272px;
+  }
+}
+
+.v-view-media {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--surface-canvas);
+}
+
+.v-view-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v-facts {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--group);
+}
+
+.v-facts-label {
+  padding: 4px 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.v-inner {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--inner);
+}
+
+.v-prompt {
+  max-height: 124px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.v-rows {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.v-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v-rows dt {
+  color: var(--text-muted);
+}
+
+.v-rows dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.v-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.v-view-actions .v-btn {
+  flex: 1 1 calc(50% - 4px);
+  height: 40px;
+}
+
+.v-view-actions .v-btn-primary,
+.v-view-actions .v-wide {
+  flex-basis: 100%;
 }
 
 /* Media frame for video and images. */

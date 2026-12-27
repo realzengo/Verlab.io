@@ -23,79 +23,45 @@ function renderInline(text: string) {
   );
 }
 
-function SopDocument({ markdown }: { markdown: string }) {
-  // The title, subtitle, and one-line promise are already shown in the
-  // modal header/banner above — start the body at the first real section.
-  const lines = markdown.split("\n");
-  const firstSectionIndex = lines.findIndex((line) => line.startsWith("## "));
-  const bodyLines = firstSectionIndex === -1 ? lines : lines.slice(firstSectionIndex);
+type SopPart = { heading: string; lines: string[] };
 
-  const elements: React.ReactNode[] = [];
-  let listBuffer: string[] = [];
-
-  const flushList = (key: string) => {
-    if (listBuffer.length === 0) return;
-    elements.push(
-      <ul key={key} className="my-2 flex flex-col gap-1.5">
-        {listBuffer.map((item, i) => (
-          <li key={i} className="flex gap-2 text-sm leading-relaxed text-body">
-            <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-subtle/60" />
-            <span>{renderInline(item)}</span>
-          </li>
-        ))}
-      </ul>
-    );
-    listBuffer = [];
-  };
-
-  bodyLines.forEach((raw, i) => {
+// The title, subtitle, and one-line promise already show in the dialog's
+// header, so the document starts at its first real section.
+function splitParts(markdown: string): SopPart[] {
+  const parts: SopPart[] = [];
+  for (const raw of markdown.split("\n")) {
     const line = raw.trim();
-    const key = `l-${i}`;
+    if (line.startsWith("## ")) parts.push({ heading: line.slice(3).replace(/^\d+\.\s*/, ""), lines: [] });
+    else if (line && parts.length > 0) parts[parts.length - 1].lines.push(line);
+  }
+  return parts;
+}
 
-    if (line.startsWith("### ")) {
-      flushList(`ul-${key}`);
-      elements.push(
-        <h3 key={key} className="mt-4 text-sm font-semibold text-heading">
-          {line.slice(4)}
-        </h3>
-      );
-    } else if (line.startsWith("## ")) {
-      flushList(`ul-${key}`);
-      elements.push(
-        <h2 key={key} className="mt-6 border-t border-hairline pt-5 text-base font-semibold text-heading first:mt-0 first:border-0 first:pt-0">
-          {line.slice(3)}
-        </h2>
-      );
-    } else if (line.startsWith("# ")) {
-      flushList(`ul-${key}`);
-      elements.push(
-        <h1 key={key} className="text-xl font-semibold tracking-[-0.01em] text-heading">
-          {line.slice(2)}
-        </h1>
-      );
-    } else if (line.startsWith("- ")) {
-      listBuffer.push(line.slice(2));
-    } else if (line.startsWith("_") && line.endsWith("_") && line.length > 1) {
-      flushList(`ul-${key}`);
-      elements.push(
-        <p key={key} className="text-sm text-subtle">
-          {line.slice(1, -1)}
-        </p>
-      );
-    } else if (line === "") {
-      flushList(`ul-${key}`);
-    } else {
-      flushList(`ul-${key}`);
-      elements.push(
-        <p key={key} className="text-sm leading-relaxed text-body">
-          {renderInline(line)}
-        </p>
-      );
-    }
-  });
-  flushList("ul-end");
+function SopLine({ line }: { line: string }) {
+  if (line.startsWith("### ")) {
+    return <h4 className="mt-3 text-base leading-6 font-semibold text-heading first:mt-0">{line.slice(4)}</h4>;
+  }
+  if (line.startsWith("_") && line.endsWith("_") && line.length > 1) {
+    return <p className="text-[13px] leading-5 text-subtle">{line.slice(1, -1)}</p>;
+  }
+  return <p className="text-[15px] leading-6 text-body">{renderInline(line.startsWith("- ") ? line.slice(2) : line)}</p>;
+}
 
-  return <div className="flex flex-col gap-1.5">{elements}</div>;
+function SopDocument({ markdown }: { markdown: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {splitParts(markdown).map((part, i) => (
+        <section key={i} className="vs-group p-4 sm:p-5">
+          <h3 className="vs-title text-[20px] leading-none text-heading">{part.heading}</h3>
+          <div className="mt-3 flex flex-col gap-1.5">
+            {part.lines.map((line, j) => (
+              <SopLine key={j} line={line} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }
 
 export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onClose: () => void }) {
@@ -163,65 +129,51 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
       onClick={onClose}
     >
       <div
-        className="vs-modal flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label={sop?.content.title ?? "SOP"}
+        className="vs-modal flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-hairline p-5 nest-r-24 nest-b-1 nest-p-5.25">
+        <div className="flex items-start justify-between gap-3 px-5 pt-6 pb-5 sm:px-7 sm:pt-7">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-heading">{sop?.content.title ?? "SOP"}</h2>
-            {sop?.content.subtitle && <p className="mt-0.5 truncate text-sm text-body">{sop.content.subtitle}</p>}
+            <h2 className="vs-title text-balance text-[28px] leading-none text-heading sm:text-[34px]">
+              {sop?.content.title ?? "SOP"}
+            </h2>
+            {sop && <p className="mt-2 text-[15px] leading-6 text-subtle">{sop.content.onelinePromise}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+            className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
-          {error && <p className="text-sm text-danger">Couldn&rsquo;t load this SOP. It may have been deleted.</p>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-2 sm:px-7">
+          {error && <p className="pb-6 text-sm text-danger">Couldn&rsquo;t load this SOP. It may have been deleted.</p>}
           {loading && (
-            <div className="flex items-center justify-center gap-2 py-12 text-sm text-subtle">
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-subtle">
               <Loader2 className="h-4 w-4 animate-spin" />
               Loading SOP…
             </div>
           )}
-          {sop && (
-            <>
-              <p className="mb-5 rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-3 text-sm leading-relaxed text-heading dark:bg-primary/10">
-                {sop.content.onelinePromise}
-              </p>
-              <SopDocument markdown={formatSopAsMarkdown(sop)} />
-            </>
-          )}
+          {sop && <SopDocument markdown={formatSopAsMarkdown(sop)} />}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-hairline p-4 nest-r-24 nest-b-1 nest-p-4">
-          <div className="relative nest-r-24 nest-b-1 nest-p-4.25">
-            <button
-              type="button"
-              onClick={handleDownload}
-              disabled={!sop || downloading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-nested-8 vs-edge px-3 text-sm font-medium text-heading transition-colors duration-150 hover:bg-btn-secondary disabled:opacity-50"
-            >
-              {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <FileDown className="h-4 w-4 shrink-0" />}
-              Download DOCX
-            </button>
-            {downloadError && (
-              <span className="absolute bottom-full left-1/2 mb-2 w-max -translate-x-1/2 rounded-lg bg-danger px-2.5 py-1 text-xs font-medium text-white">
-                Download failed
-              </span>
-            )}
-          </div>
+        <div className="flex items-center gap-2 px-5 py-5 sm:justify-end sm:px-7">
           <button
             type="button"
-            onClick={handleCopy}
-            disabled={!sop}
-            className="vs-btn inline-flex h-9 items-center gap-1.5 rounded-nested-8 px-3 text-sm"
+            onClick={handleDownload}
+            disabled={!sop || downloading}
+            className="vs-btn-glass h-11 px-4 text-sm max-sm:flex-1"
           >
+            {downloading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <FileDown className="h-4 w-4 shrink-0" />}
+            {downloadError ? "Download failed" : "Download DOCX"}
+          </button>
+          <button type="button" onClick={handleCopy} disabled={!sop} className="vs-btn h-11 px-6 text-sm max-sm:flex-1">
             {copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
             {copied ? "Copied" : "Copy"}
           </button>

@@ -83,7 +83,7 @@ function UpdatePasswordForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-5 top-1/2 -translate-y-1/2 text-subtle transition-colors hover:text-heading"
+            className="vs-tap absolute right-5 top-1/2 -translate-y-1/2 text-subtle transition-colors hover:text-heading"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>

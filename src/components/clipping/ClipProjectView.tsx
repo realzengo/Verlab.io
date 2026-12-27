@@ -72,7 +72,7 @@ export function ClipProjectView({
 /* Quiet premium surfaces: a solid fill, a hairline edge and one soft
    shadow; controls inside them sit on the app's neutral fill. */
 const SURFACE =
-  "border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-18px_rgba(16,24,40,0.14)] dark:bg-white/[0.03] dark:shadow-none";
+  "border border-(--vs-line-soft) bg-white dark:border-transparent dark:bg-[#1c1e21]";
 const CHIP = "bg-(--app-fill)";
 const LINE = "border-hairline";
 const SPLIT = "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_420px]";
@@ -145,7 +145,7 @@ function ProjectWorkspace({
     >
       <div className="relative">
         {/* The video, and a segmented control for the steps */}
-        <header className="border-b border-hairline pb-4 sm:pb-5">
+        <header className="pb-1">
           <div className="flex items-center gap-3 sm:gap-3.5">
             <BackButton onClick={step === "choose" ? onBack : () => goTo(step === "post" ? "edit" : "choose")} />
             {project.thumbnailUrl && (
@@ -283,7 +283,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="Back"
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-heading outline-none transition-[transform,background-color] hover:bg-(--app-fill) active:scale-95 focus-visible:ring-2 focus-visible:ring-primary/40 dark:bg-transparent"
+        "vs-edge flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       )}
     >
       <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -508,10 +508,9 @@ function ChooseStep({
                 }}
                 aria-pressed={isSelected}
                 className={cn(
-                  "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 self-stretch rounded-full px-5 text-[14px] font-medium outline-none sm:h-10 sm:self-start transition-[transform,background-color] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-primary/40",
+                  "h-11 shrink-0 self-stretch px-5 text-[14px] sm:self-start",
                   isSelected
-                    ? "bg-primary text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-primary/90"
-                    : "border border-hairline bg-surface text-heading hover:bg-(--app-fill) dark:bg-transparent"
+                    ? "vs-btn" : "vs-btn-glass"
                 )}
               >
                 {isSelected && <Check className="h-4 w-4" strokeWidth={2.5} />}
@@ -653,11 +652,11 @@ const SCORE_PARTS: { key: keyof ClipScoreBreakdown; label: string }[] = [
 /** OpusClip-style virality breakdown: one ruled strip, four columns. */
 function ScoreBreakdown({ scores }: { scores: ClipScoreBreakdown }) {
   return (
-    <dl className="relative mt-5 grid grid-cols-4 border-t border-hairline pt-4 sm:mt-6 sm:pt-5">
-      {SCORE_PARTS.map(({ key, label }, index) => (
+    <dl className="relative mt-5 grid grid-cols-4 gap-1.5 sm:gap-2">
+      {SCORE_PARTS.map(({ key, label }) => (
         <div
           key={key}
-          className={cn("min-w-0 px-3 sm:px-5", index === 0 ? "pl-0 sm:pl-0" : "border-l border-hairline")}
+          className="vs-group min-w-0 p-3 sm:p-4"
         >
           <dt className="text-[12px] text-subtle">{label}</dt>
           <dd className="mt-1 text-[20px] font-semibold leading-none tabular-nums tracking-[-0.02em] text-heading sm:text-[24px]">

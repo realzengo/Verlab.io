@@ -1,20 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import useSWR, { mutate as globalMutate } from "swr";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpDown,
+  AlignLeft,
   Check,
+  Copy,
   Download,
   ExternalLink,
   FileText,
   Film,
-  Filter,
-  FolderOpen,
   ImageIcon,
+  Info,
   type LucideIcon,
   Mic2,
   MoreHorizontal,
@@ -27,6 +27,7 @@ import { setBendSaved } from "@/lib/api/niche-bend";
 import type { LibraryAsset, LibraryAssetType } from "@/lib/types";
 import { cn, downloadBlob, formatBytes, formatRelativeTime } from "@/lib/utils";
 import { exportSegmentsAsWav } from "@/lib/client/audio-export";
+import { Masonry, PillTabs, QuietSelect } from "@/components/studio/Gallery";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 function voiceoverSegmentUrl(generationId: string, index: number): string {
@@ -104,7 +105,9 @@ const TYPE_META: Record<LibraryAssetType, { label: string; icon: LucideIcon }> =
   voiceover: { label: "Voiceover", icon: Mic2 },
 };
 
-const SORT_OPTIONS: { value: "newest" | "oldest"; label: string }[] = [
+type Sort = "newest" | "oldest";
+
+const SORT_OPTIONS: { value: Sort; label: string }[] = [
   { value: "newest", label: "Last updated" },
   { value: "oldest", label: "Oldest first" },
 ];
@@ -115,7 +118,7 @@ const SORT_OPTIONS: { value: "newest" | "oldest"; label: string }[] = [
 // the optimizer's internal fetch doesn't forward cookies, which 401s and
 // renders as a broken image. Sized generously for high-DPI screens.
 const GRID_THUMB_WIDTH = 480;
-const PREVIEW_THUMB_WIDTH = 960;
+const PREVIEW_THUMB_WIDTH = 1600;
 
 function downloadDataUrl(dataUrl: string, filename: string) {
   const link = document.createElement("a");
@@ -139,14 +142,15 @@ function AssetPlaceholder({ type }: { type: LibraryAssetType }) {
 // looks the same in the grid as in the preview. Drawn in quiet ink on the
 // tile's neutral ground so it sits with the image tiles around it.
 function VoiceoverThumbnail({ asset }: { asset: LibraryAsset }) {
-  const bars = useMemo(() => generateWaveform(asset.id, 22), [asset.id]);
+  const bars = useMemo(() => generateWaveform(asset.id, 30), [asset.id]);
   return (
-    <div className="absolute inset-0 flex items-center justify-center px-[14%]">
-      <div className="flex h-[36%] w-full items-center justify-center gap-[3px]">
+    <div className="flex aspect-[4/3] w-full flex-col justify-between p-3 pb-12 sm:p-4 sm:pb-14">
+      <p className="line-clamp-2 pr-8 text-left text-[13px] leading-[18px] font-medium text-heading sm:text-sm sm:leading-5">{asset.title}</p>
+      <div className="flex h-[46%] w-full items-center gap-[2px] overflow-hidden sm:gap-[3px]">
         {bars.map((value, i) => (
           <span
             key={i}
-            className="w-full max-w-[5px] rounded-full bg-heading/25 transition-colors duration-200 group-hover:bg-primary/70"
+            className="min-w-px flex-1 rounded-full bg-[linear-gradient(rgb(11,94,214),rgb(42,147,255))]"
             style={{ height: `${16 + value * 84}%` }}
           />
         ))}
@@ -154,6 +158,10 @@ function VoiceoverThumbnail({ asset }: { asset: LibraryAsset }) {
     </div>
   );
 }
+
+// Proportions learned once stay known, so a tile keeps its height when it
+// comes back and the columns don't jump.
+const RATIOS = new Map<string, number>();
 
 function VideoThumbnail({ src }: { src: string }) {
   // Every card in the grid used to mount its <video> (and start fetching)
@@ -165,6 +173,7 @@ function VideoThumbnail({ src }: { src: string }) {
   // requests out instead of firing them all on mount.
   const containerRef = useRef<HTMLDivElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [ratio, setRatio] = useState(() => RATIOS.get(src) ?? 9 / 16);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -183,7 +192,7 @@ function VideoThumbnail({ src }: { src: string }) {
   }, []);
 
   return (
-    <div ref={containerRef} className="absolute inset-0">
+    <div ref={containerRef} className="relative w-full" style={{ aspectRatio: ratio }}>
       {shouldLoad ? (
         <video
           src={src}
@@ -191,6 +200,12 @@ function VideoThumbnail({ src }: { src: string }) {
           loop
           playsInline
           preload="metadata"
+          onLoadedMetadata={(event) => {
+            const { videoWidth, videoHeight } = event.currentTarget;
+            if (!videoWidth || !videoHeight) return;
+            RATIOS.set(src, videoWidth / videoHeight);
+            setRatio(videoWidth / videoHeight);
+          }}
           onMouseEnter={(event) => void event.currentTarget.play().catch(() => {})}
           onMouseLeave={(event) => event.currentTarget.pause()}
           className="absolute inset-0 h-full w-full object-cover"
@@ -202,62 +217,57 @@ function VideoThumbnail({ src }: { src: string }) {
   );
 }
 
-function AssetThumbnail({ asset, width }: { asset: LibraryAsset; width: number }) {
-  if (asset.type === "video" && asset.fileUrl) {
-    return <VideoThumbnail src={asset.fileUrl} />;
-  }
-
-  if (asset.type === "voiceover") {
-    return <VoiceoverThumbnail asset={asset} />;
-  }
-
-  if (asset.thumbnailUrl) {
-    // Our own /api/library/image/... route resizes server-side when a `w`
-    // param is given, so the grid never pulls the full-resolution original.
-    // Third-party avatar URLs (SOPs) aren't ours to resize, so those load
-    // as-is -- they're already small.
-    const isOwnOrigin = asset.thumbnailUrl.startsWith("/api/");
-    const src = isOwnOrigin
-      ? `${asset.thumbnailUrl}${asset.thumbnailUrl.includes("?") ? "&" : "?"}w=${width}`
-      : asset.thumbnailUrl;
-
-    return (
-      // Generated media is shown whole (contain) on the tile's neutral ground
-      // rather than cropped or padded out with a blurred copy of itself.
-      // eslint-disable-next-line @next/next/no-img-element -- pre-resized by our own route (own-origin) or a small third-party avatar (SOP)
+function ImageThumbnail({ src, alt }: { src: string; alt: string }) {
+  const [ratio, setRatio] = useState(() => RATIOS.get(src) ?? 4 / 5);
+  return (
+    <div className="relative w-full" style={{ aspectRatio: ratio }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-resized by our own route (own-origin) or a small third-party avatar (SOP) */}
       <img
         src={src}
-        alt={asset.title}
+        alt={alt}
         loading="lazy"
         decoding="async"
-        className={cn(
-          "absolute inset-0 h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]",
-          isOwnOrigin ? "object-contain" : "object-cover"
-        )}
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          if (!naturalWidth || !naturalHeight) return;
+          RATIOS.set(src, naturalWidth / naturalHeight);
+          setRatio(naturalWidth / naturalHeight);
+        }}
+        className="absolute inset-0 h-full w-full object-cover"
       />
-    );
-  }
-
-  return <AssetPlaceholder type={asset.type} />;
-}
-
-function PlayIndicator() {
-  return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-        <Play className="h-4 w-4 translate-x-px" fill="currentColor" aria-hidden="true" />
-      </span>
     </div>
   );
 }
 
-function TypeTag({ type }: { type: LibraryAssetType }) {
-  const { label, icon: Icon } = TYPE_META[type];
+function assetImageUrl(asset: LibraryAsset, width: number): string | null {
+  if (!asset.thumbnailUrl) return null;
+  // Our own /api/library/image/... route resizes server-side when a `w`
+  // param is given, so the grid never pulls the full-resolution original.
+  // Third-party avatar URLs (SOPs) aren't ours to resize, so those load
+  // as-is -- they're already small.
+  return asset.thumbnailUrl.startsWith("/api/")
+    ? `${asset.thumbnailUrl}${asset.thumbnailUrl.includes("?") ? "&" : "?"}w=${width}`
+    : asset.thumbnailUrl;
+}
+
+/** What the delete dialog shows on top: the picture or the running video. */
+function deletePreviewFor(asset: LibraryAsset | null | undefined): ReactNode {
+  if (!asset) return null;
+  if (asset.type === "video") return asset.fileUrl ? <video src={asset.fileUrl} autoPlay muted loop playsInline /> : null;
+  const src = asset.type === "image" ? assetImageUrl(asset, GRID_THUMB_WIDTH) : null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return src ? <img src={src} alt="" /> : null;
+}
+
+function AssetThumbnail({ asset }: { asset: LibraryAsset }) {
+  if (asset.type === "video" && asset.fileUrl) return <VideoThumbnail src={asset.fileUrl} />;
+  if (asset.type === "voiceover") return <VoiceoverThumbnail asset={asset} />;
+  const src = assetImageUrl(asset, GRID_THUMB_WIDTH);
+  if (src) return <ImageThumbnail src={src} alt={asset.title} />;
   return (
-    <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
-      <Icon className="h-3 w-3" aria-hidden="true" />
-      {label}
-    </span>
+    <div className="relative aspect-square w-full">
+      <AssetPlaceholder type={asset.type} />
+    </div>
   );
 }
 
@@ -454,20 +464,98 @@ function VoiceoverPreviewPlayer({ asset }: { asset: LibraryAsset }) {
   );
 }
 
-const GRID = "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6";
-
-// The media sits straight on a neutral square -- no card around it. The
-// inset ring is drawn on ::after so it stays crisp over the image itself.
-const TILE =
-  "relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-(--vs-panel) after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:after:ring-white/[0.06]";
-
-const TOOLBAR_BUTTON =
-  "flex h-9 cursor-pointer items-center gap-1.5 rounded-xl vs-edge px-3 text-[13px] font-medium text-heading transition-colors hover:bg-(--vs-fill-hover)";
-
 const MENU_PANEL = "vs-pop vs-pop-in rounded-2xl absolute top-full right-0 z-20 mt-1.5 p-1.5";
 
 const MENU_ROW =
   "flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] transition-colors";
+
+// One tile of the wall: the media's own shape, nothing around it.
+const TILE =
+  "relative block w-full cursor-pointer overflow-hidden rounded-[10px] bg-(--vs-track) after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/[0.06] after:transition-colors after:duration-200 after:ring-inset group-hover:after:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 dark:after:ring-white/[0.08]";
+
+function EmptyFan() {
+  return (
+    <div aria-hidden="true" className="relative h-28 w-40">
+      {[-14, 0, 14].map((angle, i) => (
+        <span
+          key={angle}
+          className="vs-viewer absolute top-1 left-1/2 flex h-24 w-20 items-center justify-center rounded-2xl! bg-(--vs-grey)!"
+          style={{ transform: `translateX(calc(-50% + ${(i - 1) * 38}px)) translateY(${i === 1 ? -6 : 4}px) rotate(${angle}deg)`, zIndex: i === 1 ? 1 : 0 }}
+        >
+          {i === 0 ? <ImageIcon className="h-5 w-5 text-subtle" /> : i === 1 ? <Film className="h-6 w-6 text-heading" /> : <Mic2 className="h-5 w-5 text-subtle" />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PreviewDetails({ asset, onClose }: { asset: LibraryAsset; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const { label, icon: TypeIcon } = TYPE_META[asset.type];
+  const rows: [string, string][] = [
+    ["Type", label],
+    ...(asset.category ? ([["Category", asset.category]] as [string, string][]) : []),
+    ...(asset.sizeBytes != null ? ([["Size", formatBytes(asset.sizeBytes)]] as [string, string][]) : []),
+    ["Created", new Date(asset.createdAt).toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })],
+  ];
+
+  return (
+    <>
+      <header className="flex items-center gap-2.5 p-1">
+        <span className="vs-tile h-10 w-10 rounded-full!">
+          <TypeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm leading-5 font-medium text-heading">{label}</p>
+          <p className="text-xs leading-4 text-subtle">{formatRelativeTime(asset.createdAt)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          autoFocus
+          className="vs-tile h-9 w-9 cursor-pointer rounded-full! transition-colors outline-none hover:bg-(--vs-grey-hover)! focus-visible:ring-2 focus-visible:ring-primary/60"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="vs-group flex flex-col gap-2 p-2">
+        <div className="flex h-8 items-center gap-2 px-1.5">
+          <AlignLeft className="h-4 w-4 text-subtle" aria-hidden="true" />
+          <span className="vs-label flex-1">{asset.type === "voiceover" ? "Title" : "Prompt"}</span>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(asset.title).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              });
+            }}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-(--vs-line) px-2 text-xs font-medium text-heading transition-colors hover:bg-(--vs-fill-hover)"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <p className="vs-inner max-h-52 overflow-y-auto p-3 text-sm leading-5 whitespace-pre-line text-heading">{asset.title}</p>
+
+        <div className="flex h-8 items-center gap-2 px-1.5">
+          <Info className="h-4 w-4 text-subtle" aria-hidden="true" />
+          <span className="vs-label">Details</span>
+        </div>
+        <dl className="vs-inner flex flex-col gap-1.5 p-3 text-sm leading-5">
+          {rows.map(([name, value]) => (
+            <div key={name} className="flex justify-between gap-4">
+              <dt className="shrink-0 text-subtle">{name}</dt>
+              <dd className="min-w-0 truncate text-right text-heading">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </>
+  );
+}
 
 const EMPTY_TITLE: Record<TabValue, string> = {
   all: "Nothing here yet",
@@ -479,16 +567,12 @@ const EMPTY_TITLE: Record<TabValue, string> = {
 
 export default function LibraryPage() {
   const [activeTab, setActiveTab] = useState<TabValue>("all");
-  const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [sort, setSort] = useState<Sort>("newest");
   const [category, setCategory] = useState("all");
   const [previewAsset, setPreviewAsset] = useState<LibraryAsset | null>(null);
 
-  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
-  const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
-  const categoryMenuRef = useRef<HTMLDivElement>(null);
-  const sortMenuRef = useRef<HTMLDivElement>(null);
   const actionMenuRef = useRef<HTMLDivElement>(null);
 
   // document.body isn't available during SSR -- only portal the preview
@@ -505,19 +589,26 @@ export default function LibraryPage() {
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
-      if (categoryMenuOpen && categoryMenuRef.current && !categoryMenuRef.current.contains(event.target as Node)) {
-        setCategoryMenuOpen(false);
-      }
-      if (sortMenuOpen && sortMenuRef.current && !sortMenuRef.current.contains(event.target as Node)) {
-        setSortMenuOpen(false);
-      }
       if (openMenuId && actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
         setOpenMenuId(null);
       }
     }
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [categoryMenuOpen, sortMenuOpen, openMenuId]);
+  }, [openMenuId]);
+
+  useEffect(() => {
+    if (!previewAsset) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && pendingDeleteId === null) setPreviewAsset(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [previewAsset, pendingDeleteId]);
 
   const categories = useMemo(() => {
     if (!assets) return [];
@@ -601,191 +692,106 @@ export default function LibraryPage() {
     setOpenMenuId(null);
   }
 
+  const pendingAsset = pendingDeleteId === null ? null : (assets?.find((asset) => asset.id === pendingDeleteId) ?? previewAsset);
+
   return (
-    <div className="flex flex-col gap-6 pt-1">
+    <div className="flex flex-col gap-5 pt-1">
       <header>
         <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Library</h1>
         <p className="mt-1.5 text-sm text-subtle">Every image, video and voiceover you&rsquo;ve generated, in one place.</p>
       </header>
 
-      <div className="flex flex-col-reverse gap-3 border-b border-hairline md:flex-row md:items-end md:justify-between">
-        <div className="-mb-px flex gap-5 overflow-x-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab.value);
-                // Categories come from the tab's own assets, so a pick from
-                // the previous tab may not exist in this one.
-                setCategory("all");
-              }}
-              aria-pressed={activeTab === tab.value}
-              className={cn(
-                "cursor-pointer border-b-2 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors",
-                activeTab === tab.value
-                  ? "border-heading text-heading"
-                  : "border-transparent text-subtle hover:text-heading"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 md:pb-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <PillTabs
+          label="Type"
+          tabs={TABS}
+          value={activeTab}
+          onChange={(value) => {
+            setActiveTab(value);
+            // Categories come from the tab's own assets, so a pick from
+            // the previous tab may not exist in this one.
+            setCategory("all");
+          }}
+        />
+        <div className="-mr-2 flex items-center gap-1 max-sm:-ml-2">
+          <QuietSelect
+            label="Category"
+            value={category}
+            onChange={setCategory}
+            options={[{ value: "all", label: "All categories" }, ...categories.map((value) => ({ value, label: value }))]}
+          />
+          <QuietSelect label="Sort" value={sort} onChange={setSort} options={SORT_OPTIONS} />
           {visibleAssets && visibleAssets.length > 0 && (
-            <span className="mr-auto text-[13px] tabular-nums text-subtle md:mr-1">
+            <span className="mr-2 ml-auto whitespace-nowrap text-sm tabular-nums max-[350px]:hidden text-subtle sm:order-first sm:mr-2">
               {visibleAssets.length} {visibleAssets.length === 1 ? "item" : "items"}
             </span>
           )}
-
-          <div ref={categoryMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setCategoryMenuOpen((prev) => !prev)}
-              aria-haspopup="menu"
-              aria-expanded={categoryMenuOpen}
-              className={TOOLBAR_BUTTON}
-            >
-              <Filter className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-              <span className="max-w-[140px] truncate">{category === "all" ? "All categories" : category}</span>
-            </button>
-            {categoryMenuOpen && (
-              <div className={cn(MENU_PANEL, "max-h-64 w-52 overflow-y-auto nest-r-12 nest-b-1 nest-p-1")}>
-                {[{ value: "all", label: "All categories" }, ...categories.map((value) => ({ value, label: value }))].map(
-                  (option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setCategory(option.value);
-                        setCategoryMenuOpen(false);
-                      }}
-                      className={cn(
-                        MENU_ROW,
-                        "justify-between hover:bg-(--app-fill)",
-                        category === option.value ? "font-medium text-heading" : "text-body hover:text-heading"
-                      )}
-                    >
-                      <span className="truncate">{option.label}</span>
-                      {category === option.value && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    </button>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-
-          <div ref={sortMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setSortMenuOpen((prev) => !prev)}
-              aria-haspopup="menu"
-              aria-expanded={sortMenuOpen}
-              className={TOOLBAR_BUTTON}
-            >
-              <ArrowUpDown className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
-              {SORT_OPTIONS.find((option) => option.value === sort)?.label}
-            </button>
-            {sortMenuOpen && (
-              <div className={cn(MENU_PANEL, "w-44 nest-r-12 nest-b-1 nest-p-1")}>
-                {SORT_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      setSort(option.value);
-                      setSortMenuOpen(false);
-                    }}
-                    className={cn(
-                      MENU_ROW,
-                      "justify-between hover:bg-(--app-fill)",
-                      sort === option.value ? "font-medium text-heading" : "text-body hover:text-heading"
-                    )}
-                  >
-                    {option.label}
-                    {sort === option.value && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       </div>
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
       {visibleAssets === null ? (
-        <div className={GRID} aria-hidden="true">
-          {Array.from({ length: 10 }, (_, i) => (
-            <div key={i} className="flex flex-col gap-2.5">
-              <div className="aspect-square animate-pulse rounded-xl bg-(--app-fill-strong)" />
-              <div className="flex flex-col gap-1.5">
-                <div className="h-3 w-3/4 animate-pulse rounded-full bg-(--app-fill-strong)" />
-                <div className="h-2.5 w-1/3 animate-pulse rounded-full bg-(--app-fill)" />
-              </div>
-            </div>
+        <Masonry>
+          {Array.from({ length: 15 }, (_, i) => (
+            <div
+              key={i}
+              aria-hidden="true"
+              className="w-full animate-pulse rounded-[10px] bg-(--vs-track)"
+              style={{ aspectRatio: [3 / 4, 16 / 9, 9 / 16, 1, 4 / 5][(i * 3 + Math.floor(i / 5)) % 5] }}
+            />
           ))}
-        </div>
+        </Masonry>
       ) : visibleAssets.length === 0 ? (
         <div className="flex flex-col items-center py-20 text-center">
-          <FolderOpen className="h-6 w-6 text-subtle" aria-hidden="true" />
-          <p className="mt-3 text-sm font-medium text-heading">{EMPTY_TITLE[activeTab]}</p>
-          <p className="mt-1 text-[13px] text-subtle">What you generate with the tools shows up here.</p>
-          <Link href="/tools" className={cn(TOOLBAR_BUTTON, "mt-5 px-3")}>
+          <EmptyFan />
+          <p className="vs-title mt-7 text-xl text-heading">{EMPTY_TITLE[activeTab]}</p>
+          <p className="mt-1.5 text-sm text-subtle">What you generate with the tools shows up here.</p>
+          <Link href="/tools" className="vs-btn mt-6 h-10 px-5 text-sm">
             Browse tools
           </Link>
         </div>
       ) : (
-        <div className={GRID}>
+        <Masonry>
           {visibleAssets.map((asset) => {
-            const media = (
-              <>
-                <AssetThumbnail asset={asset} width={GRID_THUMB_WIDTH} />
-                {asset.type === "voiceover" && <PlayIndicator />}
-                {asset.type !== "image" && <TypeTag type={asset.type} />}
-              </>
-            );
+            const { label, icon: TypeIcon } = TYPE_META[asset.type];
             return (
-              <div
-                key={asset.id}
-                className={cn("group relative flex min-w-0 flex-col gap-2.5", openMenuId === asset.id && "z-30")}
-              >
+              <div key={asset.id} className={cn("group relative min-w-0", openMenuId === asset.id && "z-30")}>
                 {asset.type === "sop" ? (
                   <Link href={asset.fileUrl ?? "#"} aria-label={`Open ${asset.title}`} className={TILE}>
-                    {media}
+                    <AssetThumbnail asset={asset} />
                   </Link>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPreviewAsset(asset)}
-                    aria-label={`Preview ${asset.title}`}
-                    className={TILE}
-                  >
-                    {media}
+                  <button type="button" onClick={() => setPreviewAsset(asset)} aria-label={`Preview ${asset.title}`} className={TILE}>
+                    <AssetThumbnail asset={asset} />
                   </button>
                 )}
 
-                <div className="flex items-start gap-1">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-heading" title={asset.title}>
-                      {asset.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-subtle">
-                      {formatRelativeTime(asset.createdAt)}
-                      {asset.sizeBytes != null && ` · ${formatBytes(asset.sizeBytes)}`}
-                    </p>
-                  </div>
+                {/* The mark stays; its name slides out of it on hover. */}
+                <span className="vs-plate pointer-events-none absolute bottom-2 left-2 flex h-7 max-w-[calc(100%-1rem)] items-center rounded-full text-xs font-medium">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                    <TypeIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="grid min-w-0 grid-cols-[0fr] transition-[grid-template-columns] duration-300 ease-out group-focus-within:grid-cols-[1fr] group-hover:grid-cols-[1fr]">
+                    <span className="overflow-hidden">
+                      <span className="block truncate pr-3">
+                        {asset.type === "voiceover" ? label : asset.title} · {formatRelativeTime(asset.createdAt)}
+                      </span>
+                    </span>
+                  </span>
+                </span>
 
-                  <div className="relative -mt-0.5 -mr-1 shrink-0">
+                <div className="absolute top-2 right-2">
                     <button
                       type="button"
                       onClick={() => setOpenMenuId((prev) => (prev === asset.id ? null : asset.id))}
                       aria-label="Asset actions"
                       aria-haspopup="menu"
                       aria-expanded={openMenuId === asset.id}
-                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
+                      className={cn(
+                        "vs-plate flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-opacity duration-200 hover:bg-black focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100",
+                        openMenuId === asset.id && "opacity-100!"
+                      )}
                     >
                       <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -839,12 +845,11 @@ export default function LibraryPage() {
                         </button>
                       </div>
                     )}
-                  </div>
                 </div>
               </div>
             );
           })}
-        </div>
+        </Masonry>
       )}
 
       {/* Portaled to <body> so the fixed overlay always covers the full
@@ -856,80 +861,65 @@ export default function LibraryPage() {
       <AnimatePresence>
         {previewAsset && (
           <motion.div
-            key="preview-backdrop"
+            key="preview"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim"
-            onClick={() => {
-              setPreviewAsset(null);
-            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={previewAsset.title}
+            onClick={() => setPreviewAsset(null)}
+            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#e9eaed] p-2 lg:flex-row lg:overflow-hidden dark:bg-[#0a0a0b]"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: 4 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(event) => event.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={previewAsset.title}
-              className="vs-modal relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden"
+              initial={{ scale: 0.98 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="flex min-h-[46vh] min-w-0 flex-1 items-center justify-center p-2 lg:min-h-0"
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setPreviewAsset(null);
-                }}
-                aria-label="Close"
-                className="absolute top-3 right-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-black/50 text-white transition-colors hover:bg-black/70"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <div className="flex min-h-[30vh] items-center justify-center bg-zinc-100 dark:bg-black">
-                {previewAsset.type === "voiceover" ? (
-                  <div className="flex w-full justify-center px-6 py-10">
-                    <VoiceoverPreviewPlayer key={previewAsset.id} asset={previewAsset} />
-                  </div>
-                ) : (
-                  <div className="relative aspect-[4/3] max-h-[62vh] w-full">
-                    {previewAsset.type === "video" && previewAsset.fileUrl ? (
-                      <video
-                        key={previewAsset.id}
-                        src={previewAsset.fileUrl}
-                        controls
-                        autoPlay
-                        className="absolute inset-0 h-full w-full object-contain"
-                      />
-                    ) : (
-                      <AssetThumbnail asset={previewAsset} width={PREVIEW_THUMB_WIDTH} />
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-4 border-t border-hairline p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                <div className="min-w-0">
-                  <p className="line-clamp-2 text-sm font-medium text-heading">{previewAsset.title}</p>
-                  <p className="mt-1 text-xs text-subtle">
-                    {[TYPE_META[previewAsset.type].label, previewAsset.category, formatRelativeTime(previewAsset.createdAt)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+              {previewAsset.type === "voiceover" ? (
+                <div onClick={(event) => event.stopPropagation()} className="vs-viewer flex w-full max-w-lg justify-center p-8">
+                  <VoiceoverPreviewPlayer key={previewAsset.id} asset={previewAsset} />
                 </div>
+              ) : previewAsset.type === "video" && previewAsset.fileUrl ? (
+                <video
+                  key={previewAsset.id}
+                  src={previewAsset.fileUrl}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  onClick={(event) => event.stopPropagation()}
+                  className="max-h-[60vh] max-w-full rounded-[10px] lg:max-h-full"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- own session-guarded route, see GRID_THUMB_WIDTH
+                <img
+                  key={previewAsset.id}
+                  src={assetImageUrl(previewAsset, PREVIEW_THUMB_WIDTH) ?? previewAsset.fileUrl ?? ""}
+                  alt={previewAsset.title}
+                  onClick={(event) => event.stopPropagation()}
+                  className="max-h-[60vh] max-w-full rounded-[10px] object-contain lg:max-h-full"
+                />
+              )}
+            </motion.div>
 
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPendingDeleteId(previewAsset.id)}
-                    aria-label="Delete"
-                    title="Delete"
-                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline text-subtle transition-colors hover:bg-danger-tint hover:text-danger"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
+            <aside
+              onClick={(event) => event.stopPropagation()}
+              className="vs-viewer flex w-full shrink-0 flex-col gap-2 p-2 lg:w-[352px]"
+            >
+              <PreviewDetails key={previewAsset.id} asset={previewAsset} onClose={() => setPreviewAsset(null)} />
+              <div className="mt-auto flex flex-col gap-2 p-2">
+                <button
+                  type="button"
+                  onClick={() => handleDownload(previewAsset)}
+                  className="vs-btn h-11 w-full text-sm"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download
+                </button>
+                <div className="flex gap-2">
                   {(previewAsset.fileUrl ?? previewAsset.thumbnailUrl) && (
                     <button
                       type="button"
@@ -937,23 +927,23 @@ export default function LibraryPage() {
                         const url = previewAsset.fileUrl ?? previewAsset.thumbnailUrl;
                         if (url) window.open(url, "_blank");
                       }}
-                      className={cn(TOOLBAR_BUTTON, "h-9 flex-1 justify-center px-3.5 sm:flex-none")}
+                      className="vs-btn-glass h-10 flex-1 text-sm"
                     >
-                      <ExternalLink className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       View
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => handleDownload(previewAsset)}
-                    className="vs-btn flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 text-[13px] sm:flex-none"
+                    onClick={() => setPendingDeleteId(previewAsset.id)}
+                    className="vs-btn-glass h-10 flex-1 text-sm hover:text-danger!"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    Download
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    Delete
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </aside>
           </motion.div>
         )}
       </AnimatePresence>,
@@ -964,11 +954,11 @@ export default function LibraryPage() {
         isOpen={pendingDeleteId !== null}
         onClose={() => setPendingDeleteId(null)}
         onConfirm={() => {
-          const target = assets?.find((asset) => asset.id === pendingDeleteId) ?? previewAsset;
-          if (target) void handleDeleteAsset(target);
+          if (pendingAsset) void handleDeleteAsset(pendingAsset);
         }}
-        title={`Delete "${(assets?.find((asset) => asset.id === pendingDeleteId) ?? previewAsset)?.title ?? "this asset"}"?`}
-        description="This permanently deletes the asset and can't be undone."
+        title={`Delete this ${pendingAsset?.type === "sop" ? "playbook" : (pendingAsset?.type ?? "file")}?`}
+        description="It goes for good. This can't be undone."
+        media={deletePreviewFor(pendingAsset)}
         confirmLabel="Delete"
         danger
       />

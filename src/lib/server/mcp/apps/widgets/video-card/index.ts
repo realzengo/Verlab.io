@@ -10,6 +10,7 @@ import {
   sendChatMessage,
   statusBadge,
   errorBadge,
+  facts,
   CHECK_ICON,
   DOWNLOAD_ICON,
   COPY_ICON,
@@ -49,22 +50,13 @@ function frameStyle(aspectRatio: string | null | undefined): string {
   return w >= h ? `aspect-ratio:${w}/${h};width:100%;height:auto` : `aspect-ratio:${w}/${h}`;
 }
 
-function metaLine(data: VideoData | null): string {
-  return [data?.model, data?.durationSeconds ? `${data.durationSeconds}s` : null, data?.aspectRatio, data?.resolution]
-    .filter(Boolean)
-    .map((part) => escapeHtml(String(part)))
-    .join(' <span class="v-meta-dot">·</span> ');
-}
-
-function details(data: VideoData | null, extra = ""): string {
-  const meta = metaLine(data);
-  if (!data?.prompt && !meta && !extra) return "";
-  return `
-    <div class="v-section">
-      ${data?.prompt ? `<p class="vc-prompt">${escapeHtml(data.prompt)}</p>` : ""}
-      ${meta ? `<div class="v-meta">${meta}</div>` : ""}
-      ${extra}
-    </div>`;
+function details(data: VideoData | null): string {
+  return facts(data?.prompt, [
+    ["Model", data?.model],
+    ["Length", data?.durationSeconds ? `${data.durationSeconds}s` : null],
+    ["Shape", data?.aspectRatio],
+    ["Quality", data?.resolution],
+  ]);
 }
 
 function renderError(error: ToolError) {
@@ -83,24 +75,24 @@ function render(data: VideoData | null) {
       enter: enterOnce(`${data.id}:ready`),
       flush: true,
       body: `
-        <div class="v-canvas">
-          <div class="v-media vc-frame" style="${frameStyle(data.aspectRatio)}">
-            <video src="${escapeHtml(data.url)}" controls playsinline loop preload="metadata"></video>
+        <div class="v-view">
+          <div class="v-view-media">
+            <div class="v-media vc-frame" style="${frameStyle(data.aspectRatio)}">
+              <video src="${escapeHtml(data.url)}" controls playsinline loop preload="metadata"></video>
+            </div>
           </div>
-        </div>
-        ${details(
-          data,
-          `<div class="v-next">
-            <button type="button" class="v-chip" id="vc-variation">${REFRESH_ICON}Make a variation</button>
-            <button type="button" class="v-chip" id="vc-voice">${MIC_ICON}Write a voiceover for it</button>
+          <div class="v-view-side">
+            ${details(data)}
+            <div class="v-view-actions">
+              <button type="button" class="v-btn v-btn-primary" id="vc-download">${DOWNLOAD_ICON}Download MP4</button>
+              <button type="button" class="v-btn v-wide" id="vc-voice">${MIC_ICON}Write a voiceover for it</button>
+              <button type="button" class="v-btn v-wide" id="vc-variation">${REFRESH_ICON}Make a variation</button>
+              <button type="button" class="v-btn" id="vc-copy">${COPY_ICON}Copy link</button>
+              <button type="button" class="v-btn" id="vc-open">${EXTERNAL_ICON}Open</button>
+            </div>
+            <div class="v-quick-status" id="quick-status" hidden></div>
           </div>
-          <div class="v-quick-status" id="quick-status" hidden></div>`
-        )}`,
-      footer: `
-        <button type="button" class="v-btn v-btn-primary" id="vc-download">${DOWNLOAD_ICON}Download MP4</button>
-        <button type="button" class="v-btn" id="vc-copy">${COPY_ICON}Copy link</button>
-        <span class="v-spacer"></span>
-        <button type="button" class="v-btn v-btn-ghost v-trail" id="vc-open">Open${EXTERNAL_ICON}</button>`,
+        </div>`,
     });
     const video = root.querySelector("video");
     video?.addEventListener("error", () => {
@@ -118,15 +110,17 @@ function render(data: VideoData | null) {
     enter: enterOnce(`${data?.id}:working`),
     flush: true,
     body: `
-      <div class="v-canvas">
+      <div class="v-view">
+        <div class="v-view-media">
         <div class="vc-frame vc-placeholder" style="${frameStyle(data?.aspectRatio)}" role="status" aria-live="polite">
           <span class="vc-spinner"></span>
           <div class="vc-label">${label}</div>
           <div class="vc-time" data-elapsed-since="${startedAt}">${formatDuration((Date.now() - startedAt) / 1000)}</div>
           <div class="vc-hint">Usually 1–4 minutes</div>
         </div>
-      </div>
-      ${details(data)}`,
+        </div>
+        <div class="v-view-side">${details(data)}</div>
+      </div>`,
   });
 
   if (data?.id && (data.status === "queued" || data.status === "processing")) {

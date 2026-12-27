@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SettingsRow, SettingsSection, settingsButton } from "@/components/settings/SettingsSection";
 import { RefreshHistoryButton } from "./RefreshHistoryButton";
@@ -40,10 +41,11 @@ export function CreditsView({
   return (
     <div className="flex flex-col gap-10">
       <SettingsSection title="Balance">
-        <div className="plan-head plan-head-pro flex items-end justify-between gap-6 px-6 py-7">
+        <div className="flex items-center justify-between gap-6 px-5 py-6">
           <div>
-            <p className="text-sm leading-5 text-white/75">Available credits</p>
-            <p className="vs-title mt-1 text-[44px] leading-none tabular-nums text-white sm:text-[56px]">
+            <p className="text-sm leading-5 text-subtle">Available credits</p>
+            <p className="mt-2 flex items-center gap-2.5 text-[40px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-heading sm:text-[52px]">
+              <Zap aria-hidden className="h-7 w-7 fill-[#1f7df0] text-[#1f7df0] sm:h-8 sm:w-8" strokeWidth={1.5} />
               {credits.toLocaleString()}
             </p>
           </div>

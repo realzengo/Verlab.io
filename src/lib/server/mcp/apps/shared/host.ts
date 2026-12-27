@@ -68,6 +68,22 @@ export function panel({ tool, aside = "", body, footer = "", flush = false, ente
     </div>`;
 }
 
+/** The facts beside a finished piece of work: its prompt and its settings. */
+export function facts(prompt: string | null | undefined, rows: [string, string | number | null | undefined][]): string {
+  const filled = rows.filter(([, value]) => value !== null && value !== undefined && value !== "");
+  if (!prompt && !filled.length) return "";
+  return `
+    <div class="v-facts">
+      ${prompt ? `<div class="v-facts-label">Prompt</div><p class="v-inner v-prompt">${escapeHtml(prompt)}</p>` : ""}
+      ${
+        filled.length
+          ? `<div class="v-facts-label">Details</div>
+             <dl class="v-inner v-rows">${filled.map(([name, value]) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join("")}</dl>`
+          : ""
+      }
+    </div>`;
+}
+
 /** Brand-bar status: a 6px dot and a word. `live` breathes while a job runs. */
 export function statusBadge(kind: "ready" | "live" | "idle" | "error", label: string): string {
   return `<span class="v-status is-${kind}">${escapeHtml(label)}</span>`;
