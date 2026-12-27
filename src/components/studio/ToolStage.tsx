@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 import { Play } from "lucide-react";
 import { Title3D, type Title3DName } from "@/components/studio/Title3D";
-import { SceneRow, type SceneCard } from "@/components/studio/SceneRow";
 import { cn } from "@/lib/utils";
 
-// The opening of a tool page: its own wordmark, one field, and a straight row
-// of upright pictures showing what comes out of it.
+// The opening of a tool page: its own wordmark and one field.
 
-export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", text, cards, children }: { pill: ReactNode; /** The quiet line above the wordmark. */ title?: string; accent: string; accent3d: Title3DName; titleClass?: string; text?: string; cards?: SceneCard[]; children: ReactNode }) {
+export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", text, children }: { pill: ReactNode; /** The quiet line above the wordmark. */ title?: string; accent: string; accent3d: Title3DName; titleClass?: string; text?: string; children: ReactNode }) {
   return (
     <section className="relative flex flex-col items-center pb-6 pt-10 text-center sm:pt-14">
       <span className="flex h-8 items-center gap-2 text-[13px] font-medium text-subtle">{pill}</span>
@@ -17,7 +15,6 @@ export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(
       </h1>
       {text && <p className="mt-6 max-w-[480px] text-balance text-base leading-6 text-body sm:text-[17px]">{text}</p>}
       <div className="relative mt-8 w-full max-w-[760px]">{children}</div>
-      {cards && <SceneRow cards={cards} className="mt-10 max-w-[1240px] sm:mt-12" />}
     </section>
   );
 }

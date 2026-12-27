@@ -1,65 +1,75 @@
-import { Skeleton } from "@/components/ui/Skeleton";
+import type { ReactNode } from "react";
+import { Skeleton, SkeletonLine } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 
 // Route-level loading screens for the tool pages. Each one mirrors its
 // page's real wrappers and panel shapes so the content swaps in without the
 // layout jumping -- if a tool's layout changes, update its skeleton too.
 
-/** The gradient h1 + one-line subtitle most tool pages open with. */
-function PageTitleSkeleton() {
+/** The white card a tool's one field sits in. */
+const COMPOSER = "relative w-full rounded-[24px] bg-(--vs-panel) shadow-[inset_0_0_0_1px_var(--vs-line-soft)]";
+
+/** studio/ToolStage while it loads: the quiet line, the wordmark, the text. */
+function StageSkeleton({ lead = true, title, text, children }: { /** A line above the wordmark. */ lead?: boolean; /** The wordmark's size. */ title: string; /** One width per line of text. */ text?: string[]; children: ReactNode }) {
   return (
-    <div>
-      <Skeleton className="h-8 w-60 max-w-full rounded-full sm:h-10 sm:w-72" />
-      <Skeleton className="mt-3 h-3.5 w-48 max-w-full rounded-full sm:h-4 sm:w-60" />
+    <section className="flex flex-col items-center pb-6 pt-10 sm:pt-14">
+      <SkeletonLine line="h-8" className="w-48" />
+      <div className="mt-4 flex w-full flex-col items-center">
+        {lead && <Skeleton className="mb-4 h-[22px] w-40 rounded-[8px] sm:mb-5 sm:h-[30px] sm:w-56" />}
+        <Skeleton className={cn("max-w-full rounded-[14px] sm:rounded-[22px]", title)} />
+      </div>
+      {text && (
+        <div className="mt-6 flex w-full flex-col items-center">
+          {text.map((width) => (
+            <SkeletonLine key={width} line="h-6" className={width} />
+          ))}
+        </div>
+      )}
+      <div className="mt-8 w-full max-w-[760px]">{children}</div>
+    </section>
+  );
+}
+
+/** One field and its button on a single row. */
+function LinkFieldSkeleton({ className, button }: { className?: string; button: string }) {
+  return (
+    <div className={cn(COMPOSER, "p-2.5", className)}>
+      <div className="flex h-full items-center gap-3 pl-2.5">
+        <Skeleton className="h-5 w-5 rounded-[6px]" />
+        <SkeletonLine className="w-32" />
+        <Skeleton className={cn("ml-auto h-12 shrink-0 rounded-[14px]", button)} />
+      </div>
     </div>
   );
 }
 
-/** Two short lines standing in for an empty prompt textarea. */
-function PromptLinesSkeleton() {
-  return (
-    <div className="flex flex-col gap-2.5 pt-1">
-      <Skeleton className="h-3.5 w-2/3 rounded-full" />
-      <Skeleton className="h-3.5 w-1/2 rounded-full" />
-    </div>
-  );
+/** "Recent bends", "History", "Your videos": a section's big title. */
+function SectionTitleSkeleton({ className }: { className?: string }) {
+  return <Skeleton className={cn("h-[26px] rounded-[8px] sm:h-8 sm:rounded-[10px]", className)} />;
 }
 
 export function BendSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="pt-2">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-16 pt-2">
-        {/* Stepper pill */}
-        <div className="flex justify-center">
-          <Skeleton className="h-10 w-80 max-w-full rounded-full" />
-        </div>
+    <div role="status" aria-label="Loading">
+      <StageSkeleton lead={false} title="h-[60px] w-[336px] sm:h-[152px] sm:w-[900px]" text={["w-80", "w-72"]}>
+        <LinkFieldSkeleton className="h-[68px] sm:h-[76px]" button="w-[104px] sm:w-32" />
+        <div className="mt-4 h-8" />
+      </StageSkeleton>
 
-        {/* Hero: the tile trio, title, subtitle, then the link composer */}
-        <div className="flex flex-col items-center pt-8 sm:pt-12">
-          <div className="flex items-center">
-            <Skeleton className="h-[88px] w-[88px] -rotate-6 rounded-[22px]" />
-            <Skeleton className="relative z-10 -mx-5 h-28 w-28 rounded-[30px]" />
-            <Skeleton className="h-[88px] w-[88px] rotate-6 rounded-[22px]" />
-          </div>
-          <Skeleton className="mt-10 h-12 w-72 max-w-full rounded-2xl sm:h-16 sm:w-96" />
-          <Skeleton className="mt-5 h-4 w-96 max-w-full rounded-full" />
-          <Skeleton className="mt-2.5 h-4 w-72 max-w-full rounded-full" />
-          <Skeleton className="mt-12 h-[80px] w-full max-w-2xl rounded-[22px]" />
+      <div className="mt-12">
+        <div className="flex items-end justify-between">
+          <SectionTitleSkeleton className="w-44 sm:w-[214px]" />
+          <SkeletonLine className="w-12" />
         </div>
-
-        {/* Recent bends */}
-        <div className="mx-auto mt-8 w-full max-w-4xl rounded-[30px] border border-hairline p-1.5">
-          <div className="flex items-center justify-between border-b border-hairline px-5 py-4 sm:px-6">
-            <Skeleton className="h-4 w-28 rounded-full" />
-            <Skeleton className="h-3 w-14 rounded-full" />
-          </div>
+        <div className="mt-5 grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex items-center gap-4 border-b border-hairline px-5 py-3.5 last:border-0 sm:px-6">
-              <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-40 rounded-full" />
-                <Skeleton className="h-3 w-56 max-w-full rounded-full" />
+            <div key={i} className="flex h-[90px] items-center gap-3.5 rounded-[14px] bg-(--vs-fill) px-3.5">
+              <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1">
+                <SkeletonLine className="w-36" />
+                <SkeletonLine className="h-2.5 w-28" />
+                <SkeletonLine className="h-2.5 w-24" />
               </div>
-              <Skeleton className="hidden h-3 w-20 rounded-full sm:block" />
             </div>
           ))}
         </div>
@@ -70,215 +80,163 @@ export function BendSkeleton() {
 
 export function ImageGeneratorSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="pt-2">
-      <div className="w-full px-0 pt-8 pb-20 sm:px-6 sm:pt-12">
-        <div className="mx-auto w-full max-w-4xl md:max-w-[960px]">
-          <PageTitleSkeleton />
-
-          {/* Mobile: Generate/History toggle + stacked setting sections */}
-          <div className="mt-6 md:hidden">
-            <Skeleton className="h-10 w-full rounded-full" />
-            <div className="mt-6 flex flex-col gap-4">
-              {["h-[140px]", "h-16", "h-16"].map((height, i) => (
-                <div key={i} className="rounded-3xl border border-hairline bg-surface p-5 nest-r-24 nest-b-1 nest-p-5">
-                  <Skeleton className="h-3 w-20 rounded-full" />
-                  <Skeleton className={`mt-3 w-full rounded-nested-16 ${height}`} />
-                </div>
-              ))}
-            </div>
+    <div role="status" aria-label="Loading">
+      <div className="relative w-full pt-4 pb-20 md:pt-0 md:pb-56">
+        {/* Phones: the switch, then the settings one under the other */}
+        <div className="md:hidden">
+          <h1 className="vs-title text-3xl text-heading">AI Image Generator</h1>
+          <p className="mt-1 text-sm text-subtle">Generate stunning images by AI.</p>
+          <div className="mt-6 flex h-11 rounded-xl bg-(--vs-fill) p-1">
+            <div className="h-full w-1/2 rounded-[9px] bg-white dark:bg-white/12" />
           </div>
-
-          {/* Desktop: the bezel composer -- the prompt sheet, then the settings tray */}
-          <div className="mt-8 hidden rounded-[28px] border border-hairline p-1.5 md:block nest-r-28 nest-b-1 nest-p-1.5">
-            <div className="rounded-nested-22 border border-hairline bg-surface px-5 pt-4 pb-3">
-              <div className="min-h-[112px]">
-                <PromptLinesSkeleton />
+          <div className="mt-6 flex flex-col gap-4">
+            {["h-[140px]", "h-[106px]", "h-[62px]"].map((height) => (
+              <div key={height} className="rounded-[20px] p-5 shadow-[inset_0_0_0_1px_var(--vs-line-soft)]">
+                <SkeletonLine line="h-4" className="w-24" />
+                <Skeleton className={cn("mt-3 w-full rounded-[13px]", height)} />
               </div>
-              <div className="mt-2 flex items-center nest-r-21 nest-b-1 nest-p-5">
-                <Skeleton className="h-3.5 w-32 rounded-full" />
-                <Skeleton className="ml-auto h-10 w-36 rounded-nested-16" />
-              </div>
-            </div>
-            <div className="mt-1.5 flex h-8 items-center gap-6 px-[21px]">
-              {["w-28", "w-12", "w-24", "w-16", "w-28"].map((width, i) => (
-                <Skeleton key={i} className={`h-3.5 rounded-full ${width}`} />
-              ))}
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* Desktop: Recent Generations */}
-        <div className="mt-22 hidden md:block">
-          <div className="mb-4 flex items-center justify-between">
-            <Skeleton className="h-4 w-36 rounded-full" />
-            <Skeleton className="h-10 w-10 rounded-xl" />
+        {/* Desktop: the wall of pictures, the composer floating over it */}
+        <div className="hidden pt-3 md:block">
+          <div className="flex h-9 items-center justify-between">
+            <h1 className="vs-title text-3xl text-heading">AI Image Generator</h1>
+            <Skeleton className="h-9 w-9 rounded-[10px]" />
           </div>
-          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {Array.from({ length: 10 }, (_, i) => (
-              <Skeleton key={i} className="aspect-square rounded-2xl" />
+          <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-4">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} className={cn("aspect-[9/16] w-full rounded-[16px]", i % 4 === 3 && "hidden lg:block")} />
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden px-5 pb-6 md:block">
+        <div className="mx-auto flex h-28 w-full max-w-[920px] gap-3 rounded-[24px] bg-(--vs-panel) p-3 shadow-(--vs-pop)">
+          <div className="flex min-w-0 flex-1 flex-col justify-between">
+            <SkeletonLine line="h-9" className="ml-2 w-64" />
+            <div className="flex gap-1.5 overflow-hidden">
+              {["w-[134px]", "w-[158px]", "w-[88px]", "w-[116px]", "w-[86px]", "w-[122px]"].map((width) => (
+                <Skeleton key={width} className={cn("h-8 shrink-0 rounded-[10px]", width)} />
+              ))}
+            </div>
+          </div>
+          <Skeleton className="h-full w-[124px] shrink-0 rounded-[16px]" />
         </div>
       </div>
     </div>
   );
 }
-
-// Recent Generations mixes portrait and landscape clips, so the masonry
-// placeholder alternates both instead of a uniform grid.
-const VIDEO_TILE_ASPECTS = ["aspect-[9/16]", "aspect-video", "aspect-video", "aspect-[9/16]", "aspect-video", "aspect-[9/16]"];
 
 export function VideoGeneratorSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="pt-2">
-      <div className="w-full px-0 pt-8 pb-20 sm:px-6 sm:pt-12">
-        <div className="mx-auto w-full max-w-6xl">
-          <PageTitleSkeleton />
-
-          {/* Generate/History toggle -- mobile only */}
-          <Skeleton className="mt-6 h-11 w-full rounded-2xl lg:hidden" />
-
-          <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:flex-row lg:items-start">
-            {/* Mode rail -- desktop */}
-            <div className="hidden shrink-0 flex-col gap-1 rounded-[22px] border border-hairline p-1.5 lg:flex">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="flex w-[72px] flex-col items-center gap-1.5 py-2.5">
-                  <Skeleton className="h-4 w-4 rounded-md" />
-                  <Skeleton className="h-2.5 w-9 rounded-full" />
-                </div>
-              ))}
-            </div>
-
-            {/* Mode tabs -- mobile */}
-            <Skeleton className="h-11 w-full rounded-2xl lg:hidden" />
-
-            {/* Composer -- desktop: the bezel, prompt sheet with the frame tiles, then the settings tray */}
-            <div className="hidden min-w-0 flex-1 rounded-[28px] border border-hairline p-1.5 lg:block nest-r-28 nest-b-1 nest-p-1.5">
-              <div className="rounded-nested-22 border border-hairline bg-surface px-5 pt-4 pb-3">
-                <div className="flex gap-4">
-                  <div className="h-28 min-w-0 flex-1">
-                    <PromptLinesSkeleton />
-                  </div>
-                  <div className="flex gap-2 nest-r-21 nest-b-1 nest-p-5">
-                    <Skeleton className="h-28 w-20 rounded-nested-12" />
-                    <Skeleton className="h-28 w-20 rounded-nested-12" />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center nest-r-21 nest-b-1 nest-p-5">
-                  <Skeleton className="h-3.5 w-28 rounded-full" />
-                  <Skeleton className="ml-auto h-10 w-36 rounded-nested-16" />
-                </div>
-              </div>
-              <div className="mt-1.5 flex h-8 items-center gap-6 px-[21px]">
-                {["w-24", "w-10", "w-12", "w-12", "w-20", "w-16"].map((width, i) => (
-                  <Skeleton key={i} className={`h-3.5 rounded-full ${width}`} />
-                ))}
-              </div>
-            </div>
-
-            {/* Composer -- mobile */}
-            <div className="flex min-h-[180px] min-w-0 flex-1 flex-col gap-4 rounded-[2rem] border border-hairline bg-surface p-5 shadow-sm lg:hidden">
-              <div className="flex flex-1 items-start gap-3 nest-r-32 nest-b-1 nest-p-5">
-                <Skeleton className="h-16 w-16 shrink-0 rounded-nested-12" />
-                <div className="flex-1">
-                  <PromptLinesSkeleton />
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 nest-r-32 nest-b-1 nest-p-5">
-                {["w-28", "w-20", "w-24"].map((width) => (
-                  <Skeleton key={width} className={`h-8 rounded-full ${width}`} />
-                ))}
-                <Skeleton className="ml-auto h-10 w-36 rounded-nested-12" />
-              </div>
-            </div>
-          </div>
+    <div role="status" aria-label="Loading" className="relative w-full pt-4 pb-20 lg:-mx-2 lg:-mt-5 lg:-mb-12 lg:flex lg:w-auto lg:items-start lg:gap-3 lg:pt-1 lg:pb-2">
+      {/* Phones: the title, the switch, then the settings one under the other */}
+      <div className="lg:hidden">
+        <h1 className="vs-title text-3xl text-heading">AI Video Generator</h1>
+        <p className="mt-1 text-sm text-subtle">Generate stunning, trending videos by AI.</p>
+        <div className="mt-5 flex h-8 gap-6">
+          <SkeletonLine className="w-16" />
+          <SkeletonLine className="w-12" />
         </div>
-
-        {/* Recent Generations -- desktop */}
-        <div className="mt-10 hidden w-full px-4 sm:px-8 lg:block">
-          <Skeleton className="mb-4 h-4 w-36 rounded-full" />
-          <div className="columns-4 gap-4 xl:columns-5 2xl:columns-6">
-            {Array.from({ length: 12 }, (_, i) => (
-              <Skeleton
-                key={i}
-                className={`mb-4 w-full break-inside-avoid rounded-2xl ${VIDEO_TILE_ASPECTS[i % VIDEO_TILE_ASPECTS.length]}`}
-              />
-            ))}
-          </div>
+        <Skeleton className="mt-4 h-11 w-full rounded-[12px]" />
+        <div className="mt-4 flex flex-col gap-3">
+          {["h-40", "h-[126px]", "h-[176px]"].map((height) => (
+            <div key={height} className="rounded-[20px] px-[17px] py-[17px] shadow-[inset_0_0_0_1px_var(--vs-line-soft)]">
+              <SkeletonLine className="w-14" />
+              <Skeleton className={cn("mt-3 w-full rounded-[16px]", height)} />
+            </div>
+          ))}
         </div>
+      </div>
+
+      {/* The control panel: tabs, model, frames, prompt, settings, Generate */}
+      <div className="vs-side-lg hidden h-[calc(100dvh-var(--app-nav-h)-24px)] w-[360px] shrink-0 flex-col gap-2 p-3 pt-1 lg:flex">
+        <div className="mb-1 flex h-11 shrink-0 items-center gap-5 border-b border-(--vs-line-soft) px-2">
+          <SkeletonLine className="w-12" />
+          <SkeletonLine className="w-20" />
+          <SkeletonLine className="w-12" />
+        </div>
+        <Skeleton className="h-[104px] w-full shrink-0 rounded-[16px]" />
+        <div className="grid shrink-0 grid-cols-2 gap-2">
+          <Skeleton className="h-24 rounded-[16px]" />
+          <Skeleton className="h-24 rounded-[16px]" />
+        </div>
+        <Skeleton className="h-[174px] w-full shrink-0 rounded-[16px]" />
+        <Skeleton className="h-14 w-full shrink-0 rounded-[14px]" />
+        <div className="grid shrink-0 grid-cols-2 gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-14 rounded-[14px]" />
+          ))}
+        </div>
+        <Skeleton className="mt-auto h-12 w-full shrink-0 rounded-[12px]" />
+      </div>
+
+      {/* The canvas: wordmark, a line, three steps */}
+      <div className="hidden min-w-0 flex-1 flex-col items-center justify-center rounded-[24px] border border-(--vs-line-soft) p-6 lg:flex lg:min-h-[calc(100dvh-var(--app-nav-h)-24px)] xl:p-8">
+        <Skeleton className="h-40 w-[min(100%,620px)] rounded-[22px]" />
+        <div className="mt-5">
+          <SkeletonLine line="h-6" className="w-80" />
+        </div>
+        <StepsSkeleton className="mt-10" />
       </div>
     </div>
   );
 }
 
-const VOICEOVER_PANEL = "rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none";
-
-export function VoiceoverSkeleton() {
+/** studio/HowItWorks: three pictures, each with its number and two lines. */
+function StepsSkeleton({ className }: { className?: string }) {
   return (
-    <div role="status" aria-label="Loading" className="pt-2">
-      <div className="w-full px-0 pt-8 pb-16 sm:px-6 sm:pt-10">
-        <div className="mx-auto w-full max-w-7xl">
-          <header className="mb-8">
-            <Skeleton className="h-9 w-64 rounded-xl sm:h-11 sm:w-80" />
-            <Skeleton className="mt-3 h-4 w-72 max-w-full rounded-full" />
-          </header>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_372px]">
-            {/* Script workspace: the composer bezel */}
-            <div className="flex rounded-[28px] border border-hairline p-1.5 nest-r-28 nest-b-1 nest-p-1.5">
-              <div className={`${VOICEOVER_PANEL} flex min-h-[600px] flex-1 flex-col overflow-hidden rounded-nested-22`}>
-                <div className="flex flex-1 flex-col px-6 pt-6">
-                  <Skeleton className="h-6 w-48 rounded-full" />
-                  <div className="mt-6 flex flex-col gap-3">
-                    <Skeleton className="h-3.5 w-full rounded-full" />
-                    <Skeleton className="h-3.5 w-11/12 rounded-full" />
-                    <Skeleton className="h-3.5 w-4/5 rounded-full" />
-                    <Skeleton className="h-3.5 w-2/3 rounded-full" />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-3 border-t border-hairline py-3 pl-6 pr-3 nest-r-21 nest-b-1 nest-p-3">
-                  <Skeleton className="h-3 w-24 rounded-full" />
-                  <Skeleton className="h-10 w-32 rounded-nested-16" />
-                </div>
-              </div>
-            </div>
-
-            {/* Settings sidebar: tabs on the rim, sections in the sheet */}
-            <div className="flex flex-col rounded-[28px] border border-hairline p-1.5 nest-r-28 nest-b-1 nest-p-1.5">
-              <div className="flex h-8 items-center gap-5 px-[21px]">
-                <Skeleton className="h-3.5 w-14 rounded-full" />
-                <Skeleton className="h-3.5 w-12 rounded-full" />
-              </div>
-              <div className={`${VOICEOVER_PANEL} mt-1.5 flex flex-col overflow-hidden rounded-nested-22`}>
-                <div className="p-5 nest-r-21 nest-b-1 nest-p-5">
-                  <Skeleton className="h-3 w-12 rounded-full" />
-                  <div className="mt-2.5 flex items-center gap-3 rounded-nested-12 border border-hairline p-2.5">
-                    <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
-                    <div className="flex flex-1 flex-col gap-2">
-                      <Skeleton className="h-3.5 w-28 rounded-full" />
-                      <Skeleton className="h-3 w-20 rounded-full" />
-                    </div>
-                  </div>
-                </div>
-                <div className="border-t border-hairline p-5">
-                  <Skeleton className="h-3 w-12 rounded-full" />
-                  <Skeleton className="mt-2.5 h-10 w-full rounded-lg" />
-                  <Skeleton className="mt-3 h-3 w-4/5 rounded-full" />
-                </div>
-                <div className="flex flex-col gap-5 border-t border-hairline p-5">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i}>
-                      <div className="flex items-center justify-between">
-                        <Skeleton className="h-3 w-20 rounded-full" />
-                        <Skeleton className="h-3 w-8 rounded-full" />
-                      </div>
-                      <Skeleton className="mt-3 h-1 w-full rounded-full" />
-                    </div>
-                  ))}
-                </div>
+    <div className={cn("grid w-full gap-3 md:grid-cols-3", className)}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="overflow-hidden rounded-[24px] [background-image:var(--vs-step)]">
+          <div className="flex h-[200px] items-center justify-center">
+            <Skeleton className="h-32 w-24 rounded-[16px]" />
+          </div>
+          <div className="flex gap-3.5 p-4">
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1">
+              <SkeletonLine line="h-6" className="w-28" />
+              <div className="mt-1">
+                <SkeletonLine className="h-2.5 w-full" />
+                <SkeletonLine className="h-2.5 w-2/3" />
               </div>
             </div>
           </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function VoiceoverSkeleton() {
+  return (
+    <div role="status" aria-label="Loading" className="w-full pt-4 pb-16 lg:-mx-2 lg:-mt-5 lg:w-auto lg:pt-1 lg:pb-0">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-3">
+        {/* The canvas: wordmark, then the script field */}
+        <div className="flex min-w-0 flex-col items-center justify-center lg:min-h-[calc(100dvh-var(--app-nav-h)-24px)] lg:rounded-[24px] lg:border lg:border-(--vs-line-soft) lg:p-6 xl:p-8">
+          <Skeleton className="h-12 w-[min(100%,620px)] rounded-2xl lg:h-20" />
+          <Skeleton className="mt-5 h-4 w-72 max-w-full rounded-[6px]" />
+          <Skeleton className="mt-7 h-[340px] w-full max-w-[980px] rounded-[24px] lg:mt-9" />
+          <Skeleton className="mt-3 h-12 w-full rounded-xl lg:hidden" />
+        </div>
+
+        {/* The control panel: tabs, voice, model, mode, sliders, Generate */}
+        <div className="vs-side flex flex-col gap-2 p-3 pt-1 lg:order-first lg:h-[calc(100dvh-var(--app-nav-h)-24px)]">
+          <div className="mb-1 flex h-11 items-center gap-5 border-b border-(--vs-line-soft) px-2">
+            <Skeleton className="h-3.5 w-14 rounded-[6px]" />
+            <Skeleton className="h-3.5 w-12 rounded-[6px]" />
+          </div>
+          <Skeleton className="h-[116px] w-full rounded-2xl" />
+          <Skeleton className="h-14 w-full rounded-[14px]" />
+          <div className="grid grid-cols-2 gap-2">
+            <Skeleton className="h-[84px] rounded-[14px]" />
+            <Skeleton className="h-[84px] rounded-[14px]" />
+          </div>
+          <Skeleton className="mt-8 h-[250px] w-full rounded-[14px]" />
+          <Skeleton className="mt-auto hidden h-12 w-full rounded-xl lg:block" />
         </div>
       </div>
     </div>
@@ -288,40 +246,47 @@ export function VoiceoverSkeleton() {
 export function ScriptsSkeleton() {
   return (
     <div role="status" aria-label="Loading">
-      <div className="mx-auto w-full max-w-3xl pt-8 sm:pt-12">
-        <PageTitleSkeleton />
-
-        {/* Prompter: textarea + transcript/file drop zones */}
-        <div className="mt-8 flex flex-col gap-6 rounded-2xl border border-hairline bg-surface p-5 shadow-sm md:flex-row">
-          <div className="min-h-[150px] flex-1">
-            <PromptLinesSkeleton />
+      <StageSkeleton title="h-10 w-[336px] sm:h-[79px] sm:w-[660px]" text={["w-72", "w-60"]}>
+        {/* The brief, with the transcript and SOP tiles beside it */}
+        <div className={cn(COMPOSER, "flex flex-col gap-4 p-3 sm:h-[202px] sm:flex-row")}>
+          <div className="h-[150px] flex-1 px-2 pt-1 sm:h-auto">
+            <SkeletonLine line="h-6" className="w-11/12" />
+            <SkeletonLine line="h-6" className="w-3/5" />
           </div>
-          <div className="hidden w-px self-stretch bg-hairline md:block" />
-          <div className="flex w-full flex-col gap-3 md:w-[280px] nest-r-16 nest-b-1 nest-p-5">
-            <div className="flex gap-3 nest-r-16 nest-b-1 nest-p-5">
-              <Skeleton className="aspect-square min-w-0 flex-1 rounded-nested-16" />
-              <Skeleton className="aspect-square min-w-0 flex-1 rounded-nested-16" />
+          <div className="flex shrink-0 flex-col gap-3 sm:w-[248px]">
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="aspect-square rounded-[12px]" />
+              <Skeleton className="aspect-square rounded-[12px]" />
             </div>
-            <Skeleton className="h-11 w-full rounded-nested-12" />
+            <Skeleton className="h-12 rounded-[12px]" />
           </div>
         </div>
-      </div>
+      </StageSkeleton>
 
-      {/* History */}
-      <div className="mt-12 w-full px-4 md:px-8">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-5 w-5 rounded-md" />
-          <Skeleton className="h-5 w-32 rounded-full" />
+      <div className="mt-12 sm:mt-16">
+        <div className="flex flex-col gap-3 sm:h-10 sm:flex-row sm:items-center sm:justify-between">
+          <SectionTitleSkeleton className="w-56 sm:w-[278px]" />
+          <Skeleton className="h-10 w-full rounded-[12px] sm:w-72" />
         </div>
-        <Skeleton className="mt-4 h-11 w-full rounded-xl" />
-        <div className="mt-4 rounded-2xl border border-hairline bg-(--app-fill) p-4 sm:p-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 nest-r-16 nest-b-1 nest-p-4 sm:nest-p-5">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-nested-20" />
+        <ScriptGridSkeleton />
+      </div>
+    </div>
+  );
+}
+
+/** Recently created scripts: a sheet of text on a grey card. */
+export function ScriptGridSkeleton() {
+  return (
+    <div className="mt-4 grid grid-cols-1 gap-x-3.5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="h-60 overflow-hidden rounded-[16px] bg-(--vs-fill) px-5 pt-5">
+          <div className="h-full rounded-t-[12px] bg-(--vs-panel) p-4">
+            {["w-1/2", "w-4/5", "w-11/12", "w-3/4", "w-5/6"].map((width) => (
+              <SkeletonLine key={width} className={width} />
             ))}
           </div>
         </div>
-      </div>
+      ))}
     </div>
   );
 }
@@ -329,46 +294,48 @@ export function ScriptsSkeleton() {
 export function TranscriptsSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex w-full flex-col pb-16">
-      {/* Hero: ink title, one-line subtitle */}
-      <div className="flex flex-col items-center pt-10 sm:pt-16">
-        <Skeleton className="h-11 w-64 rounded-xl sm:h-16 sm:w-96" />
-        <Skeleton className="mt-5 h-4 w-80 max-w-full rounded-full" />
-        <Skeleton className="mt-2 h-4 w-56 max-w-full rounded-full" />
-      </div>
+      <StageSkeleton title="h-[46px] w-[336px] sm:h-[82px] sm:w-[600px]" text={["w-80", "w-72"]}>
+        <LinkFieldSkeleton className="h-[68px]" button="w-[100px] sm:w-[118px]" />
+        <div className="mt-4 flex h-6 items-center justify-center">
+          <SkeletonLine className="w-72" />
+        </div>
+      </StageSkeleton>
 
-      {/* Bezel link field and the status line under it */}
-      <div className="mx-auto mt-10 w-full max-w-2xl sm:mt-12">
-        <div className="rounded-[22px] border border-hairline p-1.5 nest-r-22 nest-b-1 nest-p-1.5">
-          <Skeleton className="h-[66px] w-full rounded-nested-16" />
-        </div>
-        <div className="mt-4 flex h-6 justify-center">
-          <Skeleton className="h-4 w-72 max-w-full rounded-full" />
-        </div>
-      </div>
-
-      {/* History */}
-      <div className="mt-14 flex flex-col gap-4 sm:mt-20">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-8 w-24 rounded-lg" />
-        </div>
-        <div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
-          <div className="h-10 border-b border-hairline" />
-          <div className="divide-y divide-hairline">
-            {["w-3/5", "w-2/5", "w-1/2", "w-1/3"].map((width) => (
-              <div key={width} className="flex items-center gap-4 px-4 py-3 nest-r-16 nest-b-1 nest-p-4">
-                <Skeleton className="h-4 w-4 shrink-0 rounded-nested-5" />
-                <Skeleton className="h-14 w-8 shrink-0 rounded-md" />
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <Skeleton className={`h-3.5 ${width} rounded-full`} />
-                  <Skeleton className="h-3 w-20 rounded-full" />
-                </div>
-                <Skeleton className="hidden h-3 w-24 rounded-full sm:block" />
-              </div>
-            ))}
+      <div className="mt-12 flex flex-col gap-4 sm:mt-16">
+        <div className="flex flex-col gap-4 sm:h-9 sm:flex-row sm:items-center sm:justify-between">
+          <SectionTitleSkeleton className="w-[104px] sm:w-[122px]" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 flex-1 rounded-[10px] sm:w-64 sm:flex-none" />
+            <Skeleton className="h-9 w-[104px] rounded-[10px]" />
           </div>
         </div>
+        <div className="flex h-11 items-center gap-1 overflow-hidden">
+          {["w-[42px]", "w-[88px]", "w-[92px]", "w-[78px]", "w-16"].map((width) => (
+            <Skeleton key={width} className={cn("h-[34px] shrink-0 rounded-[9px]", width)} />
+          ))}
+        </div>
+        <TranscriptGridSkeleton />
       </div>
+    </div>
+  );
+}
+
+/** The transcript history's cards: a cover, a title, a line, its source. */
+export function TranscriptGridSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div className="grid gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="flex h-[116px] gap-3.5 rounded-[14px] bg-(--vs-fill) p-2.5">
+          <Skeleton className="h-24 w-[68px] shrink-0 rounded-[10px]" />
+          <div className="flex min-w-0 flex-1 flex-col pt-1">
+            <SkeletonLine className="w-4/5" />
+            <SkeletonLine className="h-2.5 w-3/5" />
+            <div className="mt-auto">
+              <SkeletonLine className="h-2.5 w-36" />
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -376,43 +343,37 @@ export function TranscriptsSkeleton() {
 export function ClippingSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex w-full flex-col pb-20">
-      {/* Hero: two-line ink title */}
-      <div className="flex flex-col items-center pt-10 sm:pt-28">
-        <Skeleton className="h-10 w-72 max-w-full rounded-xl sm:h-14 sm:w-[520px]" />
-        <Skeleton className="mt-3 h-10 w-56 max-w-full rounded-xl sm:h-14 sm:w-80" />
-      </div>
+      <StageSkeleton title="h-10 w-[343px] sm:h-[84px] sm:w-[720px]">
+        {/* The link, then the clip length and Generate */}
+        <div className={cn(COMPOSER, "p-2.5")}>
+          <div className="flex h-14 items-center gap-3 pl-2.5">
+            <Skeleton className="h-5 w-5 rounded-[6px]" />
+            <SkeletonLine className="w-40" />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex h-[42px] rounded-[12px] bg-(--vs-track) p-[3px] sm:w-[306px]">
+              <div className="h-full w-1/4 rounded-[9px] bg-white dark:bg-white/14" />
+            </div>
+            <Skeleton className="h-11 rounded-[14px] sm:w-[136px]" />
+          </div>
+        </div>
+        <div className="mt-4 flex justify-center">
+          <SkeletonLine className="w-72" />
+        </div>
+      </StageSkeleton>
 
-      {/* Bezel link field and the status line under it */}
-      <div className="mx-auto mt-8 w-full max-w-2xl sm:mt-12">
-        <div className="rounded-[22px] border border-hairline p-1.5 nest-r-22 nest-b-1 nest-p-1.5">
-          <Skeleton className="h-[66px] w-full rounded-nested-16" />
+      <div className="mt-14">
+        <div className="flex h-9 items-center justify-between sm:h-8">
+          <SectionTitleSkeleton className="w-[154px] sm:w-[188px]" />
+          <SkeletonLine className="w-20" />
         </div>
-        <div className="mt-4 flex h-6 justify-center">
-          <Skeleton className="h-4 w-64 max-w-full rounded-full" />
-        </div>
-      </div>
-
-      {/* "Or choose": heading, search, category pills, video grid */}
-      <div className="mx-auto mt-16 flex w-full max-w-5xl flex-col items-center sm:mt-24">
-        <Skeleton className="h-8 w-40 rounded-full" />
-        <Skeleton className="mt-3 h-3.5 w-44 rounded-full" />
-        <Skeleton className="mt-5 h-12 w-full max-w-md rounded-full sm:mt-6 sm:h-11" />
-        {/* one row on phones (it scrolls), wrapped from sm up */}
-        <div className="-mx-4 mt-4 flex gap-2 self-stretch overflow-hidden px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:self-auto sm:px-0">
-          {["w-28", "w-20", "w-28", "w-16", "w-16", "w-14"].map((width, index) => (
-            <Skeleton key={index} className={`h-9 shrink-0 sm:h-8 ${width} rounded-full`} />
-          ))}
-        </div>
-        <div className="mt-6 grid w-full grid-cols-1 gap-x-5 gap-y-7 sm:mt-8 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="flex flex-col">
+        <div className="-mx-4 mt-3 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:gap-4 sm:px-0">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="w-[62vw] max-w-56 shrink-0 sm:w-56">
               <Skeleton className="aspect-video w-full rounded-[14px]" />
-              <div className="mt-3 flex gap-2.5">
-                <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
-                <div className="flex flex-1 flex-col gap-2 pt-0.5">
-                  <Skeleton className="h-3.5 w-11/12 rounded-full" />
-                  <Skeleton className="h-3 w-2/3 rounded-full" />
-                </div>
+              <div className="mt-2">
+                <SkeletonLine className="w-11/12" />
+                <SkeletonLine className="h-2.5 w-20" />
               </div>
             </div>
           ))}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { pollStatus, setBendSaved } from "@/lib/api/niche-bend";
 import type { NicheBendSopResult } from "@/lib/types";
+import { SopSkeleton } from "@/components/skeletons/DashboardSkeletons";
 import { StepSop } from "@/components/features/niche-bend/StepSop";
 
 export default function LibraryItemPage() {
@@ -50,20 +51,18 @@ export default function LibraryItemPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 pt-2">
+    <div className="flex flex-col gap-6 pt-1">
       <Link
         href="/library"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-body hover:text-heading"
+        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full bg-(--vs-grey) pr-3.5 pl-2.5 text-[13px] font-medium text-heading transition-colors hover:bg-(--vs-grey-hover)"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Library
+        Library
       </Link>
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      {!error && !sop && (
-        <div className="h-[400px] animate-pulse rounded-card border border-hairline bg-surface" />
-      )}
+      {!error && !sop && <SopSkeleton />}
 
       {sop && (
         <StepSop

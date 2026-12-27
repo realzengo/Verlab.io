@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, FileDown, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, Check, Copy, FileDown, Loader2, X } from "lucide-react";
 import type { NicheBendSopResult } from "@/lib/types";
-import { BezelPanel, INK_BUTTON, INK_TITLE } from "@/components/brand/BrandKit";
-import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
 import { buildSopDocxBlob } from "@/lib/niche-bend/export-docx";
 import { buildSopPdfBlob } from "@/lib/niche-bend/export-pdf";
 import { formatSopAsMarkdown } from "@/lib/niche-bend/markdown";
@@ -25,53 +22,52 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "original-channel-analysis", label: "Original channel analysis" },
 ];
 
-const LABEL = "text-xs font-medium text-subtle";
+const GLASS = "vs-btn-glass h-10 text-sm";
+const TEXT = "text-[15px] leading-6";
 
-function SectionHeading({ id }: { id: string }) {
-  const index = SECTIONS.findIndex((section) => section.id === id);
-  const { label } = SECTIONS[index];
+function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  const label = SECTIONS.find((section) => section.id === id)?.label;
   return (
-    <div className="flex items-center gap-3 border-b border-hairline pb-4">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold tabular-nums text-primary dark:bg-primary/20 dark:text-[#8aa4ff]">
-        {index + 1}
-      </span>
-      <h2 className="text-lg font-semibold tracking-[-0.01em] text-heading">{label}</h2>
+    <section id={id} className="scroll-mt-[calc(var(--app-nav-h)+64px)]">
+      <h2 className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">{label}</h2>
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function Block({ label, wide, children }: { label?: string; wide?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={cn("vs-group min-w-0 p-4 sm:p-5", wide && "sm:col-span-2")}>
+      {label && <p className="vs-label mb-2">{label}</p>}
+      {children}
     </div>
   );
 }
 
-const secondaryButton =
-  "inline-flex h-9 items-center gap-1.5 rounded-full vs-edge px-3.5 text-[13px] font-medium text-heading transition-colors duration-150 hover:bg-[#F7F8FA] disabled:pointer-events-none disabled:opacity-50 dark:bg-[#1c1e21] dark:hover:bg-[#232326]";
-const primaryButton = `${INK_BUTTON} h-9 px-4 text-[13px]`;
-
-function DefRow({ label, children }: { label: string; children: React.ReactNode }) {
+function Sub({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-1 border-t border-hairline py-3 first:border-t-0 first:pt-0 sm:grid-cols-[168px_1fr] sm:gap-6">
-      <dt className={LABEL}>{label}</dt>
-      <dd className="text-sm leading-relaxed text-heading">{children}</dd>
+    <div className="mt-4">
+      <p className="mb-1 text-[13px] leading-5 text-subtle">{label}</p>
+      {children}
     </div>
   );
 }
 
-function MoatNote({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-4 border-l-2 border-primary py-0.5 pl-4">
-      <p className="text-xs font-medium text-primary">Your channel&apos;s moat</p>
-      <p className="mt-1 text-sm leading-relaxed text-body">{children}</p>
-    </div>
-  );
+function Text({ children }: { children: React.ReactNode }) {
+  return <p className={cn(TEXT, "text-heading")}>{children}</p>;
 }
 
-function BulletList({ items }: { items: string[] }) {
+function List({ items, numbered }: { items: string[]; numbered?: boolean }) {
+  const Tag = numbered ? "ol" : "ul";
   return (
-    <ul className="mt-2 flex flex-col gap-1.5">
+    <Tag className="flex flex-col gap-2">
       {items.map((item, i) => (
-        <li key={i} className="flex gap-2 text-sm leading-snug text-body">
-          <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-subtle/60" />
-          {item}
+        <li key={i} className={cn(TEXT, "flex gap-3 text-heading")}>
+          {numbered && <span className="w-4 shrink-0 tabular-nums text-subtle">{i + 1}</span>}
+          <span className="min-w-0">{item}</span>
         </li>
       ))}
-    </ul>
+    </Tag>
   );
 }
 
@@ -93,6 +89,15 @@ export function StepSop({
   const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
   const [downloadError, setDownloadError] = useState<"docx" | "pdf" | null>(null);
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
+  const tabsRef = useRef<HTMLElement>(null);
+
+  // Keeps the current section's tab in view as the page scrolls.
+  useEffect(() => {
+    const bar = tabsRef.current;
+    const tab = bar?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!bar || !tab) return;
+    bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
+  }, [activeSection]);
 
   useEffect(() => {
     const elements = SECTIONS.map((s) => document.getElementById(s.id)).filter(
@@ -134,332 +139,259 @@ export function StepSop({
     }
   };
 
+  const { channelOverview, retentionMechanics, openingClosingPatterns, quickReferenceCard } = content;
+
   return (
-    <div className="animate-bend-in flex flex-col gap-8 pb-16">
-      <BezelPanel innerClassName="p-6 sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <ChannelAvatar
-              name={sop.originalChannel.channelName}
-              avatarUrl={sop.originalChannel.avatarUrl}
-              platform={sop.originalChannel.platform}
-              size={36}
-            />
-            <p className="min-w-0 truncate text-sm text-subtle">
-              Scripting SOP bent from <span className="font-medium text-heading">{sop.originalChannel.channelName}</span>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {(["docx", "pdf"] as const).map((format) => (
-              <div key={format} className="relative">
-                <button
-                  type="button"
-                  disabled={downloading !== null}
-                  onClick={() => handleDownload(format)}
-                  className={secondaryButton}
-                >
-                  {downloading === format ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <FileDown className="h-4 w-4 text-subtle" strokeWidth={1.75} />
-                  )}
-                  {format.toUpperCase()}
-                </button>
-                {downloadError === format && (
-                  <span className="absolute left-1/2 top-full z-10 mt-2 w-max -translate-x-1/2 rounded-lg bg-danger px-2.5 py-1 text-xs font-medium text-white">
-                    Download failed
-                  </span>
-                )}
-              </div>
-            ))}
-            <button type="button" onClick={handleCopyMarkdown} className={primaryButton}>
-              {copied ? <Check className="h-4 w-4" strokeWidth={2} /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
-              {copied ? "Copied" : "Copy Markdown"}
-            </button>
-          </div>
+    <div className="animate-bend-in flex flex-col gap-8 pb-16 lg:flex-row lg:items-start lg:gap-10">
+      <div className="min-w-0 flex-1 max-lg:contents">
+        <div className="max-lg:order-1">
+        <h1 className="vs-title text-balance text-[40px] leading-[0.94] text-heading sm:text-[64px]">{content.title}</h1>
+        <p className="mt-4 max-w-2xl text-base leading-6 text-subtle">{content.subtitle}</p>
         </div>
 
-        <h1 className={cn(INK_TITLE, "mt-10 text-balance text-[36px] leading-[1.05] tracking-[-0.04em] sm:text-[52px]")}>
-          {content.title}
-        </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-subtle sm:text-[17px]">{content.subtitle}</p>
-
-        <blockquote className="mt-8 border-l-2 border-primary pl-5 text-[15px] leading-relaxed text-heading">
-          {content.onelinePromise}
-        </blockquote>
-      </BezelPanel>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
-        <nav aria-label="SOP sections" className="lg:sticky lg:top-20 lg:self-start">
-          <p className="px-3 pb-2 text-xs font-medium text-subtle">On this page</p>
-          <ul className="flex flex-col gap-0.5 text-sm">
-            {SECTIONS.map((section, index) => {
-              const active = activeSection === section.id;
-              return (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    aria-current={active ? "location" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-1.5 leading-5 transition-colors duration-150",
-                      active ? "bg-btn-secondary font-medium text-heading" : "text-subtle hover:text-heading"
-                    )}
-                  >
-                    <span className={cn("w-4 shrink-0 text-xs tabular-nums", active ? "text-primary" : "text-subtle/70")}>
-                      {index + 1}
-                    </span>
-                    <span>{section.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="min-w-0 max-lg:order-3">
+        <nav
+          ref={tabsRef}
+          aria-label="SOP sections"
+          className="sticky top-(--app-nav-h) z-10 -mx-1 mt-6 flex gap-1 overflow-x-auto bg-(--app-canvas) px-1 py-2.5 [scrollbar-width:none] max-lg:mt-0"
+        >
+          {SECTIONS.map((section) => {
+            const active = activeSection === section.id;
+            return (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                aria-current={active ? "location" : undefined}
+                className="vs-pill-tab inline-flex shrink-0 items-center"
+              >
+                {section.label}
+              </a>
+            );
+          })}
         </nav>
 
-        <div className="flex flex-col gap-6">
-          <Card id="channel-overview" shadow={false} className="scroll-mt-24">
-            <SectionHeading id="channel-overview" />
-            <dl className="mt-1">
-              <DefRow label="Channel">{content.channelOverview.channel}</DefRow>
-              <DefRow label="Niche">{content.channelOverview.niche}</DefRow>
-              <DefRow label="Narration POV">{content.channelOverview.narrationPov}</DefRow>
-              <DefRow label="Avg length">{content.channelOverview.avgLength}</DefRow>
-              <DefRow label="Format">{content.channelOverview.format}</DefRow>
-              <DefRow label="Recurring themes">
-                <BulletList items={content.channelOverview.recurringThemes} />
-              </DefRow>
-            </dl>
-            <MoatNote>{content.channelOverview.yourChannelNote}</MoatNote>
-          </Card>
+        <div className="mt-6 flex flex-col gap-12">
+          <Section id="channel-overview">
+            <Block label="Channel">
+              <Text>{channelOverview.channel}</Text>
+            </Block>
+            <Block label="Niche">
+              <Text>{channelOverview.niche}</Text>
+            </Block>
+            <Block label="Narration POV">
+              <Text>{channelOverview.narrationPov}</Text>
+            </Block>
+            <Block label="Avg length">
+              <Text>{channelOverview.avgLength}</Text>
+            </Block>
+            <Block label="Format" wide>
+              <Text>{channelOverview.format}</Text>
+            </Block>
+            <Block label="Recurring themes">
+              <List items={channelOverview.recurringThemes} />
+            </Block>
+            <Block label="Your channel's moat">
+              <Text>{channelOverview.yourChannelNote}</Text>
+            </Block>
+          </Section>
 
-          <Card id="hook-playbook" shadow={false} className="scroll-mt-24">
-            <SectionHeading id="hook-playbook" />
-            <div className="flex flex-col divide-y divide-hairline">
-              {content.hookPlaybook.map((hook, i) => (
-                <div key={i} className="py-5 first:pt-4 last:pb-0">
-                  <p className="text-sm font-semibold text-heading">&ldquo;{hook.template}&rdquo;</p>
-                  <p className="mt-1.5 text-xs text-subtle">
-                    <span className="font-medium">Used in </span>
-                    {hook.usedInVideos.join(", ")}
-                  </p>
-                  <p className="mt-2 text-sm text-body">
-                    <span className="font-semibold text-heading">Psychology, </span>
-                    {hook.psychology}
-                  </p>
-                  <p className="mt-1 text-sm text-body">
-                    <span className="font-semibold text-heading">When to use, </span>
-                    {hook.whenToUse}
-                  </p>
-                  <div className="mt-2">
-                    <span className={LABEL}>
-                      For your channel
-                    </span>
-                    <BulletList items={hook.forYourChannelExamples} />
+          <Section id="hook-playbook">
+            {content.hookPlaybook.map((hook, i) => (
+              <Block key={i} wide>
+                <p className="text-balance text-lg leading-[26px] font-semibold tracking-[-0.01em] text-heading">
+                  &ldquo;{hook.template}&rdquo;
+                </p>
+                <p className="mt-1.5 text-[13px] leading-5 text-subtle">Used in {hook.usedInVideos.join(", ")}</p>
+                <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                  <Sub label="Psychology">
+                    <Text>{hook.psychology}</Text>
+                  </Sub>
+                  <Sub label="When to use">
+                    <Text>{hook.whenToUse}</Text>
+                  </Sub>
+                </div>
+                <Sub label="For your channel">
+                  <List items={hook.forYourChannelExamples} />
+                </Sub>
+              </Block>
+            ))}
+          </Section>
+
+          <Section id="script-structure">
+            {content.scriptStructureBeats.map((beat, i) => (
+              <Block key={i}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-lg leading-6 font-semibold tracking-[-0.01em] text-heading">{beat.beat}</h3>
+                  <span className="shrink-0 text-[13px] tabular-nums text-subtle">{beat.timing}</span>
+                </div>
+                <p className={cn(TEXT, "mt-1.5 text-body")}>{beat.function}</p>
+              </Block>
+            ))}
+          </Section>
+
+          <Section id="storytelling-frameworks">
+            {content.storytellingFrameworks.map((framework, i) => (
+              <Block key={i} wide>
+                <h3 className="text-lg leading-6 font-semibold tracking-[-0.01em] text-heading">{framework.name}</h3>
+                <p className={cn(TEXT, "mt-1.5 text-body")}>{framework.howItWorks}</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-subtle">Used in {framework.usedInVideos.join(", ")}</p>
+                <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                  <Sub label="Steps">
+                    <List items={framework.steps} numbered />
+                  </Sub>
+                  <div>
+                    {framework.signaturePhrases.length > 0 && (
+                      <Sub label="Signature phrases">
+                        <List items={framework.signaturePhrases} />
+                      </Sub>
+                    )}
+                    {framework.yourChannelMoat && (
+                      <Sub label="Your channel's moat">
+                        <Text>{framework.yourChannelMoat}</Text>
+                      </Sub>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </Card>
+              </Block>
+            ))}
+          </Section>
 
-          <Card id="script-structure" shadow={false} className="scroll-mt-24 nest-r-20 nest-b-1 nest-p-6">
-            <SectionHeading id="script-structure" />
-            <div className="mt-4 overflow-x-auto rounded-nested-12 border border-hairline">
-              <table className="w-full min-w-[480px] border-collapse text-sm">
-                <thead>
-                  <tr className="bg-app text-left text-xs font-medium text-subtle">
-                    <th className="px-4 py-2.5">Beat</th>
-                    <th className="px-4 py-2.5">Timing</th>
-                    <th className="px-4 py-2.5">Function</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {content.scriptStructureBeats.map((beat, i) => (
-                    <tr key={i}>
-                      <td className="px-4 py-2.5 font-semibold text-heading">{beat.beat}</td>
-                      <td className="px-4 py-2.5 text-body">{beat.timing}</td>
-                      <td className="px-4 py-2.5 text-body">{beat.function}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-
-          <Card id="storytelling-frameworks" shadow={false} className="scroll-mt-24">
-            <SectionHeading id="storytelling-frameworks" />
-            <div className="flex flex-col divide-y divide-hairline">
-              {content.storytellingFrameworks.map((framework, i) => (
-                <div key={i} className="py-5 first:pt-4 last:pb-0">
-                  <h3 className="text-sm font-bold text-heading">{framework.name}</h3>
-                  <p className="mt-1 text-sm text-body">{framework.howItWorks}</p>
-                  <p className="mt-2 text-xs text-subtle">
-                    <span className="font-medium">Used in </span>
-                    {framework.usedInVideos.join(", ")}
-                  </p>
-                  <ol className="mt-2 flex flex-col gap-1.5">
-                    {framework.steps.map((step, j) => (
-                      <li key={j} className="flex gap-2 text-sm leading-snug text-heading">
-                        <span className="shrink-0 text-body">{j + 1}.</span>
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
-                  {framework.signaturePhrases.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {framework.signaturePhrases.map((phrase, j) => (
-                        <Badge key={j}>{phrase}</Badge>
-                      ))}
-                    </div>
-                  )}
-                  {framework.yourChannelMoat && (
-                    <div className="mt-3 border-l-2 border-primary py-0.5 pl-4">
-                      <p className="text-xs font-medium text-primary">Your channel&apos;s moat</p>
-                      <p className="mt-1 text-sm leading-relaxed text-body">{framework.yourChannelMoat}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card id="retention-mechanics" shadow={false} className="scroll-mt-24 flex flex-col gap-5">
-            <SectionHeading id="retention-mechanics" />
-            <div>
-              <span className={LABEL}>
-                Rehook catalog
-              </span>
-              <ul className="mt-2 flex flex-col gap-2">
-                {content.retentionMechanics.rehookCatalog.map((rehook, i) => (
-                  <li key={i} className="text-sm text-body">
-                    <span className="font-semibold text-heading">&ldquo;{rehook.phrase}&rdquo;</span>,{" "}
-                    {rehook.whenToUse}
+          <Section id="retention-mechanics">
+            <Block label="Rehook catalog" wide>
+              <ul className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+                {retentionMechanics.rehookCatalog.map((rehook, i) => (
+                  <li key={i}>
+                    <Text>&ldquo;{rehook.phrase}&rdquo;</Text>
+                    <p className="text-[13px] leading-5 text-subtle">{rehook.whenToUse}</p>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <span className={LABEL}>
-                Pattern interrupts
-              </span>
-              <BulletList items={content.retentionMechanics.patternInterrupts} />
-            </div>
-            <div>
-              <span className={LABEL}>Open loops</span>
-              <p className="mt-1 text-sm text-body">{content.retentionMechanics.openLoopsRule}</p>
-            </div>
-            <div>
-              <span className={LABEL}>
-                Specificity spikes
-              </span>
-              <p className="mt-1 text-sm text-body">{content.retentionMechanics.specificitySpikesRule}</p>
-              <BulletList items={content.retentionMechanics.specificityExamples} />
-            </div>
-          </Card>
+            </Block>
+            <Block label="Pattern interrupts">
+              <List items={retentionMechanics.patternInterrupts} />
+            </Block>
+            <Block label="Open loops">
+              <Text>{retentionMechanics.openLoopsRule}</Text>
+            </Block>
+            <Block label="Specificity spikes" wide>
+              <Text>{retentionMechanics.specificitySpikesRule}</Text>
+              <Sub label="Examples">
+                <List items={retentionMechanics.specificityExamples} />
+              </Sub>
+            </Block>
+          </Section>
 
-          <Card id="opening-closing" shadow={false} className="scroll-mt-24 flex flex-col gap-5">
-            <SectionHeading id="opening-closing" />
-            <div>
-              <span className={LABEL}>
-                First 30 seconds
-              </span>
-              <ol className="mt-2 flex flex-col gap-1.5">
-                {content.openingClosingPatterns.first30SecondsTemplate.map((line, i) => (
-                  <li key={i} className="flex gap-2 text-sm leading-snug text-heading">
-                    <span className="shrink-0 text-body">S{i + 1}.</span>
-                    {line}
+          <Section id="opening-closing">
+            <Block label="First 30 seconds">
+              <List items={openingClosingPatterns.first30SecondsTemplate} numbered />
+            </Block>
+            <Block label="Hard rules">
+              <List items={openingClosingPatterns.hardRules} />
+            </Block>
+            <Block label="How videos end">
+              <Text>{openingClosingPatterns.howVideosEnd}</Text>
+            </Block>
+            <Block label="Signature closing phrases">
+              <List items={openingClosingPatterns.signatureClosingPhrases} />
+            </Block>
+          </Section>
+
+          <Section id="quick-reference">
+            <Block label="Hook formulas, pick one" wide>
+              <List items={quickReferenceCard.hookFormulaPicks} />
+            </Block>
+            <Block label="Structure">
+              <Text>{quickReferenceCard.beatStructureOneLine}</Text>
+            </Block>
+            <Block label="Top rehooks">
+              <List items={quickReferenceCard.topRehooks} />
+            </Block>
+            <Block label="Do">
+              <ul className="flex flex-col gap-2">
+                {quickReferenceCard.dos.map((item, i) => (
+                  <li key={i} className={cn(TEXT, "flex gap-2.5 text-heading")}>
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    {item}
                   </li>
                 ))}
-              </ol>
-            </div>
-            <div>
-              <span className={LABEL}>Hard rules</span>
-              <BulletList items={content.openingClosingPatterns.hardRules} />
-            </div>
-            <div>
-              <span className={LABEL}>
-                How videos end
-              </span>
-              <p className="mt-1 text-sm text-body">{content.openingClosingPatterns.howVideosEnd}</p>
-            </div>
-            <div>
-              <span className={LABEL}>
-                Signature closing phrases
-              </span>
-              <BulletList items={content.openingClosingPatterns.signatureClosingPhrases} />
-            </div>
-          </Card>
+              </ul>
+            </Block>
+            <Block label="Don't">
+              <ul className="flex flex-col gap-2">
+                {quickReferenceCard.donts.map((item, i) => (
+                  <li key={i} className={cn(TEXT, "flex gap-2.5 text-heading")}>
+                    <X className="mt-1 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          </Section>
 
-          <Card id="quick-reference" shadow={false} className="scroll-mt-24 flex flex-col gap-5">
-            <SectionHeading id="quick-reference" />
-            <div>
-              <span className={LABEL}>
-                Hook formulas, pick one
-              </span>
-              <BulletList items={content.quickReferenceCard.hookFormulaPicks} />
-            </div>
-            <div>
-              <span className={LABEL}>Structure</span>
-              <p className="mt-1 text-sm font-medium text-heading">
-                {content.quickReferenceCard.beatStructureOneLine}
-              </p>
-            </div>
-            <div>
-              <span className={LABEL}>Top rehooks</span>
-              <BulletList items={content.quickReferenceCard.topRehooks} />
-            </div>
-            <div className="grid grid-cols-1 gap-6 border-t border-hairline pt-4 sm:grid-cols-2 sm:divide-x sm:divide-hairline">
-              <div>
-                <span className="text-xs font-medium text-success">Do</span>
-                <ul className="mt-1.5 flex flex-col gap-1.5">
-                  {content.quickReferenceCard.dos.map((item, i) => (
-                    <li key={i} className="flex gap-2 text-sm leading-snug text-heading">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="sm:pl-6">
-                <span className="text-xs font-medium text-danger">Don&rsquo;t</span>
-                <ul className="mt-1.5 flex flex-col gap-1.5">
-                  {content.quickReferenceCard.donts.map((item, i) => (
-                    <li key={i} className="flex gap-2 text-sm leading-snug text-heading">
-                      <span className="mt-0.5 shrink-0 text-danger">✕</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Card>
-
-          <Card id="original-channel-analysis" shadow={false} className="scroll-mt-24">
-            <SectionHeading id="original-channel-analysis" />
+          <section id="original-channel-analysis" className="scroll-mt-[calc(var(--app-nav-h)+64px)]">
+            <h2 className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">Original channel analysis</h2>
             <div className="mt-4">
               <ChannelAnalysisSummary analysis={sop.originalChannel} />
             </div>
-          </Card>
+          </section>
+        </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-hairline pt-8">
-        <button type="button" onClick={onReset} className={secondaryButton}>
-          Bend another channel
-        </button>
-        <button
-          type="button"
-          onClick={onToggleSaved}
-          disabled={savingToggle}
-          className={saved ? secondaryButton : primaryButton}
-        >
-          {savingToggle ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : saved ? (
-            <Check className="h-4 w-4" strokeWidth={2} />
-          ) : null}
-          {saved ? "Saved to library" : "Save to my library"}
-        </button>
-      </div>
+      <aside className="vs-viewer flex w-full shrink-0 flex-col gap-3 p-3 max-lg:order-2 lg:sticky lg:top-[calc(var(--app-nav-h)+12px)] lg:w-[340px]">
+        <header className="flex items-center gap-3 p-1">
+          <ChannelAvatar
+            name={sop.originalChannel.channelName}
+            avatarUrl={sop.originalChannel.avatarUrl}
+            platform={sop.originalChannel.platform}
+            size={40}
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm leading-5 font-medium text-heading">{sop.originalChannel.channelName}</p>
+            <p className="text-xs leading-4 text-subtle">Scripting SOP bent from this channel</p>
+          </div>
+        </header>
+
+        <p className="vs-group p-4 text-[15px] leading-6 text-heading">{content.onelinePromise}</p>
+
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={handleCopyMarkdown} className="vs-btn h-11 w-full text-sm">
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? "Copied" : "Copy Markdown"}
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            {(["docx", "pdf"] as const).map((format) => (
+              <button
+                key={format}
+                type="button"
+                disabled={downloading !== null}
+                onClick={() => handleDownload(format)}
+                className={cn(GLASS, "w-full", downloadError === format && "text-danger!")}
+              >
+                {downloading === format ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                {downloadError === format ? "Failed" : format.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={onToggleSaved} disabled={savingToggle} className={cn(GLASS, "w-full")}>
+            {savingToggle ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : saved ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Bookmark className="h-4 w-4" />
+            )}
+            {saved ? "Saved to library" : "Save to my library"}
+          </button>
+          <button
+            type="button"
+            onClick={onReset}
+            className="h-9 cursor-pointer text-[13px] font-medium text-subtle transition-colors hover:text-heading"
+          >
+            Bend another channel
+          </button>
+        </div>
+      </aside>
     </div>
   );
 }

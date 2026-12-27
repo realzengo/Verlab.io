@@ -365,7 +365,7 @@ export function HistoryPanel({
   }
 
   return (
-    <div className="flex h-full max-h-[max(720px,calc(100dvh-190px))] flex-col">
+    <div className="flex min-h-0 flex-1 flex-col max-lg:max-h-[70dvh]">
       <audio
         ref={audioRef}
         className="hidden"

@@ -81,11 +81,11 @@ export function DialogCloseButton({ onClick, className }: { onClick: () => void;
       onClick={onClick}
       aria-label="Close"
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50",
+        "vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50",
         className
       )}
     >
-      <X className="h-5 w-5" />
+      <X className="h-4 w-4" />
     </button>
   );
 }

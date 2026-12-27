@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { Skeleton, SkeletonLine } from "@/components/ui/Skeleton";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { cn } from "@/lib/utils";
 
@@ -20,13 +20,18 @@ function Shell({ children }: { children: ReactNode }) {
 
 function SkKpis({ count = 4 }: { count?: number }) {
   return (
-    <div className={cn("grid grid-cols-1 gap-4", count === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
+    <div className={cn("grid grid-cols-2 gap-2.5 sm:gap-4", count === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="admin-kpi flex h-[72px] min-w-0 items-center gap-[18px] pr-5">
-          <span className="admin-kpi-disc -my-1.5 -ml-3 h-[84px] w-[84px] shrink-0 rounded-full" />
-          <div className="min-w-0 flex-1">
-            <Skeleton className="h-5 w-20 rounded-md" />
-            <Skeleton className="mt-2 h-3.5 w-28 max-w-full rounded-full" />
+        <div key={i} className="admin-figure flex min-h-[132px] min-w-0 flex-col p-4 sm:min-h-[148px] sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 pt-1.5">
+              <SkeletonLine className="w-24" />
+            </div>
+            <Skeleton className="h-8 w-8 shrink-0 rounded-[10px] sm:h-9 sm:w-9 sm:rounded-[11px]" />
+          </div>
+          <Skeleton className="mt-auto h-7 w-20 rounded-[8px] sm:h-8 sm:w-24" />
+          <div className="mt-2.5">
+            <SkeletonLine className="h-2.5 w-28" />
           </div>
         </div>
       ))}
@@ -41,15 +46,15 @@ function SkPanel({ className, children, hero = false }: { className?: string; ch
       {/* A hero card's figure is its header, so it has no title line. */}
       {!hero && (
         <header className="px-5 pt-5 sm:px-6">
-          <Skeleton className="h-4 w-32 rounded-full" />
-          <Skeleton className="mt-2 h-3.5 w-56 max-w-full rounded-full" />
+          <Skeleton className="h-4 w-32 rounded-[6px]" />
+          <Skeleton className="mt-2 h-3.5 w-56 max-w-full rounded-[6px]" />
         </header>
       )}
       <div className={cn("flex-1 px-5 pb-5 sm:px-6 sm:pb-6", hero ? "pt-5 sm:pt-6" : "pt-4")}>
         {hero && (
           <div className="mb-6">
             <Skeleton className="h-10 w-56 max-w-full rounded-lg sm:h-12" />
-            <Skeleton className="mt-3 h-3.5 w-64 max-w-full rounded-full" />
+            <Skeleton className="mt-3 h-3.5 w-64 max-w-full rounded-[6px]" />
           </div>
         )}
         {children}
@@ -67,9 +72,9 @@ function SkBars({ rows = 5 }: { rows?: number }) {
     <div className="flex flex-col gap-3.5">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3">
-          <Skeleton className="h-3.5 w-24 shrink-0 rounded-full" />
+          <Skeleton className="h-3.5 w-24 shrink-0 rounded-[6px]" />
           <Skeleton className="h-2 flex-1 rounded-full" style={{ maxWidth: `${92 - i * 14}%` }} />
-          <Skeleton className="h-3.5 w-8 shrink-0 rounded-full" />
+          <Skeleton className="h-3.5 w-8 shrink-0 rounded-[6px]" />
         </div>
       ))}
     </div>
@@ -82,8 +87,8 @@ function SkShare() {
       <Skeleton className="h-3 w-full rounded-full" />
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex items-center justify-between gap-3">
-          <Skeleton className="h-3.5 w-20 rounded-full" />
-          <Skeleton className="h-3.5 w-10 rounded-full" />
+          <Skeleton className="h-3.5 w-20 rounded-[6px]" />
+          <Skeleton className="h-3.5 w-10 rounded-[6px]" />
         </div>
       ))}
     </div>
@@ -95,7 +100,7 @@ function SkMiniStats({ count = 2 }: { count?: number }) {
     <div className={cn("grid gap-3", count === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2")}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="rounded-[10px] bg-(--admin-fill) px-3.5 py-3">
-          <Skeleton className="h-3 w-16 rounded-full" />
+          <Skeleton className="h-3 w-16 rounded-[6px]" />
           <Skeleton className="mt-2 h-5 w-12 rounded-md" />
         </div>
       ))}
@@ -108,13 +113,13 @@ function SkTable({ rows = 8, toolbar = false }: { rows?: number; toolbar?: boole
     <section className="flex min-w-0 flex-col admin-card rounded-card border border-hairline shadow-card">
       <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
         <div>
-          <Skeleton className="h-4 w-32 rounded-full" />
-          <Skeleton className="mt-2 h-3.5 w-48 rounded-full" />
+          <Skeleton className="h-4 w-32 rounded-[6px]" />
+          <Skeleton className="mt-2 h-3.5 w-48 rounded-[6px]" />
         </div>
         {toolbar && (
           <div className="flex gap-2">
-            <Skeleton className="h-8 w-52 rounded-lg" />
-            <Skeleton className="h-8 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-52 rounded-[10px]" />
+            <Skeleton className="h-9 w-24 rounded-[10px]" />
           </div>
         )}
       </header>
@@ -123,12 +128,12 @@ function SkTable({ rows = 8, toolbar = false }: { rows?: number; toolbar?: boole
           <div key={i} className="flex items-center gap-3 border-b border-hairline px-5 py-3 last:border-b-0">
             <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
             <div className="min-w-0 flex-1">
-              <Skeleton className="h-3.5 w-36 max-w-full rounded-full" />
-              <Skeleton className="mt-1.5 h-3 w-48 max-w-full rounded-full" />
+              <Skeleton className="h-3.5 w-36 max-w-full rounded-[6px]" />
+              <Skeleton className="mt-1.5 h-3 w-48 max-w-full rounded-[6px]" />
             </div>
-            <Skeleton className="hidden h-3.5 w-16 rounded-full sm:block" />
-            <Skeleton className="hidden h-3.5 w-20 rounded-full md:block" />
-            <Skeleton className="h-3.5 w-14 rounded-full" />
+            <Skeleton className="hidden h-3.5 w-16 rounded-[6px] sm:block" />
+            <Skeleton className="hidden h-3.5 w-20 rounded-[6px] md:block" />
+            <Skeleton className="h-3.5 w-14 rounded-[6px]" />
           </div>
         ))}
       </div>
@@ -139,7 +144,7 @@ function SkTable({ rows = 8, toolbar = false }: { rows?: number; toolbar?: boole
 function SkHeader({ title, description, chip = false }: { title: string; description: string; chip?: boolean }) {
   return (
     <PageHeader title={title} description={description}>
-      {chip ? <Skeleton className="h-6 w-16 rounded-full" /> : null}
+      {chip ? <Skeleton className="h-9 w-[76px] rounded-full" /> : null}
     </PageHeader>
   );
 }
@@ -259,14 +264,14 @@ export function AdminUsageSkeleton() {
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="flex flex-col bg-surface px-4 pb-4 pt-3.5 sm:px-5 sm:pt-4">
               <div className="flex justify-between gap-3">
-                <Skeleton className="h-3.5 w-28 rounded-full" />
-                <Skeleton className="h-3.5 w-8 rounded-full" />
+                <Skeleton className="h-3.5 w-28 rounded-[6px]" />
+                <Skeleton className="h-3.5 w-8 rounded-[6px]" />
               </div>
               <Skeleton className="mt-3 h-6 w-16 rounded-md" />
               <Skeleton className="mt-4 h-[45px] w-full rounded-md" />
               <div className="mt-3.5 flex justify-between gap-3">
-                <Skeleton className="h-3 w-20 rounded-full" />
-                <Skeleton className="h-3 w-24 rounded-full" />
+                <Skeleton className="h-3 w-20 rounded-[6px]" />
+                <Skeleton className="h-3 w-24 rounded-[6px]" />
               </div>
             </div>
           ))}
@@ -316,8 +321,8 @@ export function AdminSettingsSkeleton() {
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                  <Skeleton className="h-3.5 w-36 rounded-full" />
-                  <Skeleton className="mt-1.5 h-3 w-64 max-w-full rounded-full" />
+                  <Skeleton className="h-3.5 w-36 rounded-[6px]" />
+                  <Skeleton className="mt-1.5 h-3 w-64 max-w-full rounded-[6px]" />
                 </div>
                 <Skeleton className="h-5 w-9 shrink-0 rounded-full" />
               </div>
@@ -345,8 +350,8 @@ export function AdminPlansSkeleton() {
           <SkPanel key={i}>
             <div className="flex flex-col gap-3 nest-r-14 nest-b-1 nest-p-5 sm:nest-p-0">
               <Skeleton className="h-9 w-full rounded-nested-8" />
-              <Skeleton className="h-9 w-full rounded-lg" />
-              <Skeleton className="h-20 w-full rounded-lg" />
+              <Skeleton className="h-9 w-full rounded-[10px]" />
+              <Skeleton className="h-20 w-full rounded-[10px]" />
               <SkBars rows={4} />
             </div>
           </SkPanel>
@@ -361,7 +366,7 @@ function TablePageSkeleton({ title, description, kpis }: { title: string; descri
   return (
     <Shell>
       <PageHeader title={title} description={description}>
-        <Skeleton className="h-8 w-28 rounded-lg" />
+        <Skeleton className="h-9 w-28 rounded-[10px]" />
       </PageHeader>
       {kpis ? <SkKpis count={kpis} /> : null}
       <SkTable rows={8} />

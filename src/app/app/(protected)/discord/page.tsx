@@ -43,7 +43,7 @@ export default function DiscordPage() {
         Connect with fellow creators, get help fast, and see what everyone is shipping.
       </p>
 
-      <div className="mt-8 w-full rounded-2xl border border-hairline bg-surface p-4">
+      <div className="mt-8 w-full vs-group rounded-2xl p-4">
         <div className="flex items-center gap-3 nest-r-16 nest-b-1 nest-p-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-nested-12 border border-hairline bg-accent">
             <Image src="/discord/verlab-icon.jpg" alt={GUILD_NAME} width={48} height={48} className="h-full w-full object-cover" />

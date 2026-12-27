@@ -6,7 +6,6 @@ import useSWR from "swr";
 import {
   Check,
   ChevronRight,
-  Clock,
   Copy,
   Eye,
   FileBadge,
@@ -639,13 +638,6 @@ function ScriptWriterPageInner() {
         accent="viral script"
         accent3d="viral-script"
         text="Create engaging scripts for your videos with AI-powered writing assistance."
-        cards={[
-          { scene: "rider", tag: "Hook", line: "He took a horse to Mars. Here is why." },
-          { scene: "dancer", tag: "Hook", line: "She only danced when it rained." },
-          { scene: "surfer", tag: "Hook", line: "This wave has a two second exit." },
-          { scene: "fisherman", tag: "Hook", line: "He never told anyone what he saw." },
-          { scene: "barrel", tag: "Hook", line: "Ten metres of water, one way out." },
-        ]}
         titleClass="w-[min(86vw,660px)]"
       >
       <div className="group relative">
@@ -837,40 +829,48 @@ function ScriptWriterPageInner() {
 
       <div className="mt-4">
         {isLoadingHistory ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-3.5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-nested-20" />
+              <Skeleton key={i} className="h-48 w-full rounded-2xl" />
             ))}
           </div>
         ) : filteredHistory.length === 0 ? (
-          <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-[20px] border border-(--vs-line-soft) text-subtle">
+          <div className="vs-group flex h-48 flex-col items-center justify-center gap-2 rounded-[20px]! text-subtle">
             <FileX className="h-8 w-8" />
             <p className="text-sm font-medium">Nothing Here!</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-3.5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {(showAllHistory ? filteredHistory : filteredHistory.slice(0, RECENT_LIMIT)).map((item) => {
               const parsed = parseScriptOutput(item.content);
               return (
               <div
                 key={item.id}
-                className="vs-card vs-card-hover group relative"
+                className="group relative min-w-0"
               >
+                {/* The script itself is the picture: a page that runs off the card. */}
                 <button
                   type="button"
                   onClick={() => setViewingScript(item)}
-                  className="block w-full p-4 pr-10 text-left"
+                  className="block w-full cursor-pointer rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
-                  <p className="truncate text-sm font-semibold text-heading">{parsed.title ?? item.prompt}</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-body">{parsed.script || item.content}</p>
+                  <span className="vs-group relative block h-48 overflow-hidden rounded-2xl! px-5 pt-5 transition-colors duration-200 group-hover:bg-(--vs-grey-hover)">
+                    <span className="vs-inner block h-full rounded-b-none! px-4 pt-4 transition-transform duration-300 ease-out group-hover:-translate-y-1.5">
+                      <span className="block h-full overflow-hidden text-[13px] [mask-image:linear-gradient(#000_45%,transparent_92%)] leading-[22px] whitespace-pre-line text-body">{(parsed.script || item.content).trim()}</span>
+                    </span>
+                  </span>
+                  <span className="mt-3 flex items-center gap-2.5">
+                    <span className="vs-tile h-8 w-8 rounded-full!">
+                      <FileText className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm leading-5 font-medium text-heading">{parsed.title ?? item.prompt}</span>
+                      <span className="block text-xs leading-4 text-subtle">Updated {formatRelativeTime(item.updated_at ?? item.created_at)}</span>
+                    </span>
+                  </span>
                 </button>
 
-                <div className="flex items-center gap-1.5 border-t border-(--vs-line-soft) px-4 py-2.5 text-xs text-subtle">
-                  <Clock className="h-3.5 w-3.5" />
-                  Updated {formatRelativeTime(item.updated_at ?? item.created_at)}
-                </div>
-
-                <div className="absolute right-2 top-2.5">
+                <div className="absolute right-2.5 top-2.5 z-10">
                   <button
                     type="button"
                     onClick={(event) => {
@@ -878,7 +878,7 @@ function ScriptWriterPageInner() {
                       setOpenMenuId((current) => (current === item.id ? null : item.id));
                     }}
                     aria-label="Script options"
-                    className="rounded-full p-1.5 text-body opacity-0 transition-opacity hover:bg-surface hover:text-heading group-hover:opacity-100"
+                    className="vs-plate flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-opacity hover:bg-black focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
@@ -929,7 +929,7 @@ function ScriptWriterPageInner() {
           <button
             type="button"
             onClick={() => setShowAllHistory((value) => !value)}
-            className="inline-flex items-center gap-1 rounded-full border border-(--vs-line) px-4 py-2 text-sm font-medium text-heading transition-colors hover:bg-app"
+            className="vs-btn-glass h-10 px-4 text-sm"
           >
             {showAllHistory ? "Show less" : "History"}
             <ChevronRight className={cn("h-4 w-4 transition-transform", showAllHistory && "rotate-90")} />
@@ -1055,7 +1055,7 @@ function ScriptWriterPageInner() {
         onClose={() => setDeletingScript(null)}
         onConfirm={() => deletingScript && handleDeleteScript(deletingScript)}
         title="Delete this script?"
-        description="This can't be undone -- the script and any edits will be permanently removed."
+        description="The script and every edit go for good. This can't be undone."
         confirmLabel="Delete"
         danger
       />

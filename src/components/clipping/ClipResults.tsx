@@ -390,7 +390,7 @@ function ResultCard({
                 type="button"
                 onClick={() => render?.url && downloadBlob(render.downloadUrl ?? render.url, fileName)}
                 aria-label="Download"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline text-heading transition-colors hover:bg-(--app-fill)"
+                className="vs-edge flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
               >
                 <Download className="h-4 w-4" />
               </button>
@@ -440,7 +440,7 @@ export function SavedClips({ project, className }: { project: ClipProject; class
   };
 
   return (
-    <section className={cn("mt-14 border-t border-hairline pt-8 sm:mt-20 sm:pt-10", className)}>
+    <section className={cn("mt-14 sm:mt-20", className)}>
       <h2 className="flex items-baseline gap-2 text-[17px] font-semibold tracking-[-0.01em] text-heading">
         Saved clips <span className="text-[14px] font-normal tabular-nums text-subtle">{saved.length}</span>
       </h2>

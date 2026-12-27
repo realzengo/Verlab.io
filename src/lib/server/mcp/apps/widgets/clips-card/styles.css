@@ -104,7 +104,7 @@
 }
 
 .cl-score.is-top {
-  background: linear-gradient(180deg, #4a72ff 0%, var(--accent) 60%);
+  background: var(--accent-fill);
   color: #fff;
 }
 

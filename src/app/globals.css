@@ -1649,9 +1649,10 @@ html[data-scrolling="true"] *::after {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: var(--color-surface);
-  border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2), 0 0 0 4px rgba(26,75,255, 0.14);
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  background: linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%) padding-box;
+  box-shadow: 0 0 0 0.5px rgba(16, 24, 40, 0.16), 0 1px 4px rgba(16, 24, 40, 0.35);
   cursor: pointer;
   /* Dual-handle sliders (see RangeSlider) stack two of these inputs with the
      input itself set pointer-events-none so track clicks don't jump the
@@ -1665,14 +1666,21 @@ html[data-scrolling="true"] *::after {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: var(--color-surface);
-  border: 2px solid var(--color-primary);
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2), 0 0 0 4px rgba(26,75,255, 0.14);
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  background: linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%) padding-box;
+  box-shadow: 0 0 0 0.5px rgba(16, 24, 40, 0.16), 0 1px 4px rgba(16, 24, 40, 0.35);
   cursor: pointer;
   pointer-events: all;
 }
 .premium-slider:focus-visible {
   outline: none;
+}
+.premium-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(26, 75, 255, 0.3);
+}
+.premium-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgba(26, 75, 255, 0.3);
 }
 
 /* Tactile pill buttons — raised physical bevel with a mouse-lit hover lift
@@ -2851,44 +2859,53 @@ html[data-scrolling="true"] *::after {
   width: 100%;
   height: 22px;
   background: transparent;
-  cursor: ew-resize;
-  --range-fill: #1a4bff;
+  cursor: pointer;
+  --range-rest: #dcdee2;
 }
 .dark .voiceover-range {
-  --range-fill: #5c7cff;
+  --range-rest: rgba(255, 255, 255, 0.14);
 }
-/* A ruler: ticks across the whole width, blue up to the value. */
+/* The button's blue, up to the value, and a small blue handle with a thick white edge. */
 .voiceover-range::-webkit-slider-runnable-track {
-  height: 10px;
-  background-image: repeating-linear-gradient(90deg, transparent 0 1.5px, var(--vs-side-bg, #fff) 1.5px 7px), linear-gradient(to right, var(--range-fill) var(--fill, 0%), rgba(128, 132, 142, 0.38) var(--fill, 0%));
-}
-.dark .voiceover-range {
-  --vs-side-bg: #27292c;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--range-rest);
+  background-image: linear-gradient(90deg, rgb(8, 72, 184) 0%, rgb(20, 112, 235) 45%, rgb(92, 184, 255) 100%);
+  background-repeat: no-repeat;
+  background-size: var(--fill, 0%) 100%;
 }
 .voiceover-range::-moz-range-track {
-  height: 10px;
-  background-image: repeating-linear-gradient(90deg, transparent 0 1.5px, var(--vs-side-bg, #fff) 1.5px 7px), linear-gradient(to right, var(--range-fill) var(--fill, 0%), rgba(128, 132, 142, 0.38) var(--fill, 0%));
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--range-rest);
+  background-image: linear-gradient(90deg, rgb(8, 72, 184) 0%, rgb(20, 112, 235) 45%, rgb(92, 184, 255) 100%);
+  background-repeat: no-repeat;
+  background-size: var(--fill, 0%) 100%;
 }
 .voiceover-range::-webkit-slider-thumb {
   appearance: none;
-  width: 4px;
-  height: 22px;
-  margin-top: -6px;
-  border-radius: 3px;
-  background: var(--color-heading);
-  box-shadow: 0 0 0 3px var(--vs-side-bg, #fff);
+  margin-top: -5px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%) padding-box;
+  box-shadow: 0 0 0 0.5px rgba(16, 24, 40, 0.16), 0 1px 4px rgba(16, 24, 40, 0.35);
   transition: transform 150ms;
 }
 .voiceover-range:hover::-webkit-slider-thumb {
-  transform: scaleX(1.4);
+  transform: scale(1.12);
 }
 .voiceover-range::-moz-range-thumb {
-  width: 4px;
-  height: 22px;
-  border: 0;
-  border-radius: 3px;
-  background: var(--color-heading);
-  box-shadow: 0 0 0 3px var(--vs-side-bg, #fff);
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%) padding-box;
+  box-shadow: 0 0 0 0.5px rgba(16, 24, 40, 0.16), 0 1px 4px rgba(16, 24, 40, 0.35);
+  transition: transform 150ms;
 }
 .voiceover-range:focus-visible {
   outline: none;
@@ -4090,6 +4107,7 @@ html[data-scrolling="true"] *::after {
   --vs-grey: #f1f2f4;
   --vs-grey-hover: #e6e7ea;
   --vs-track: #ebecee;
+  --vs-skel: rgba(76, 84, 100, 0.12);
   --vs-cover: #f1f2f4;
   --app-nav-h: 52px;
   --vs-pop: 0 0 0 1px rgba(19, 20, 22, 0.07), 0 24px 60px -16px rgba(19, 20, 22, 0.24), 0 4px 12px rgba(19, 20, 22, 0.06);
@@ -4105,6 +4123,7 @@ html[data-scrolling="true"] *::after {
   --vs-grey: #232529;
   --vs-grey-hover: #2e3136;
   --vs-track: #1c1e21;
+  --vs-skel: rgba(255, 255, 255, 0.115);
   --vs-cover: #17191c;
   --vs-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 32px 64px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --vs-step: linear-gradient(#17191c, #17191c);
@@ -4188,6 +4207,16 @@ html[data-scrolling="true"] *::after {
 .vs-btn:active,
 .vs-generate:active:not(:disabled) {
   transform: scale(0.98);
+}
+/* The same lit face in red, for the button that deletes. */
+.vs-btn-danger {
+  text-shadow: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 22%), linear-gradient(rgb(190, 18, 48) 0%, rgb(236, 48, 78) 100%);
+  box-shadow: inset 0 -1.5px 2px rgba(255, 170, 184, 0.75), inset 0 0 10px rgba(255, 84, 112, 0.7), 0 2px 6px rgba(229, 38, 75, 0.18);
+}
+.vs-btn-danger::before {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 24%), linear-gradient(rgb(205, 26, 58) 0%, rgb(246, 66, 96) 100%);
+  box-shadow: inset 0 -1.5px 4px rgba(255, 200, 210, 0.85), inset 0 0 12px rgba(255, 120, 144, 0.8);
 }
 .vs-btn-white {
   color: #131416;
@@ -4284,6 +4313,69 @@ button.vs-card:active {
 .dark .vs-pop {
   background: #1c1e21;
 }
+/* Nested greys: a panel holds groups, a group holds inner blocks. */
+.vs-viewer {
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--vs-line-soft);
+}
+.dark .vs-viewer {
+  background: #1c1e21;
+}
+.vs-group {
+  border-radius: 14px;
+  background: #f1f2f4;
+}
+.dark .vs-group {
+  background: #17191c;
+}
+.dark .vs-viewer .vs-group {
+  background: rgba(255, 255, 255, 0.05);
+}
+.vs-inner {
+  border-radius: 10px;
+  background: #ffffff;
+}
+.dark .vs-inner {
+  background: rgba(255, 255, 255, 0.05);
+}
+.vs-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-subtle);
+}
+/* Filter tabs: plain words, the chosen one on a soft tile. */
+.vs-pill-tab {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-subtle);
+  cursor: pointer;
+  outline: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.vs-pill-tab:hover {
+  color: var(--color-heading);
+}
+.vs-pill-tab[aria-pressed="true"],
+.vs-pill-tab[aria-selected="true"],
+.vs-pill-tab[aria-current] {
+  color: var(--color-heading);
+  background: var(--vs-grey);
+}
+.vs-pill-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+/* A small dark plate for words that sit on a picture. */
+.vs-plate {
+  background: rgba(22, 23, 25, 0.78);
+  color: #fff;
+}
 /* A tool's control panel, and the setting cards inside it. */
 .vs-side {
   border-radius: 24px;
@@ -4329,9 +4421,11 @@ button.vs-set:hover {
 }
 .vs-line-tab:hover,
 .vs-line-tab:focus-visible,
+.vs-line-tab[data-active],
 .vs-line-tab[aria-selected="true"] {
   color: var(--color-heading);
 }
+.vs-line-tab[data-active]::after,
 .vs-line-tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
@@ -4339,6 +4433,10 @@ button.vs-set:hover {
   height: 2px;
   border-radius: 2px;
   background: currentColor;
+}
+/* Links in a row that scrolls sideways: the line stays inside it. */
+.vs-line-tab[data-active]::after {
+  bottom: 0;
 }
 /* A dialog: rounder and lighter than a menu, over a blurred page. */
 .vs-modal {
@@ -4359,6 +4457,7 @@ button.vs-set:hover {
 }
 /* Black on white, white on black: the one loud neutral button. */
 .vs-btn-invert {
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4403,6 +4502,42 @@ button.vs-set:hover {
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.965);
+  }
+}
+/* Pages inside one window: the next slides in from the right, going back from the left. */
+.vs-view-next {
+  animation: vs-view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --from: 28px;
+}
+.vs-view-back {
+  animation: vs-view-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --from: -28px;
+}
+/* Loading blocks: one quiet breath, never fading out of sight. */
+.vs-skel {
+  background-color: var(--vs-skel);
+  animation: vs-skel 1.8s ease-in-out infinite;
+}
+@keyframes vs-skel {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-skel {
+    animation: none;
+  }
+}
+@keyframes vs-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-view-next,
+  .vs-view-back {
+    animation: none;
   }
 }
 @keyframes vs-scrim-in {
@@ -4489,23 +4624,48 @@ button.vs-set:hover {
   }
 }
 
-/* Plan cards: a painted head per tier, diagonal light and a soft lit rim. */
+/* Plan cards: a glossy plate per tier. The picture's soft lit rim reaches 8px
+ * past the head on every side, so the edge melts into the page. */
 .plan-head {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   color: #fff;
-  background-position: center;
-  background-size: 100% 100%;
+}
+.plan-head::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  background: var(--plate) center / 100% 100% no-repeat;
 }
 .plan-head-core {
-  background-image: url("/images/plans/core.webp");
+  --plate: url("/images/plans/core-v2.webp");
 }
 .plan-head-pro {
-  background-image: url("/images/plans/pro.webp");
+  --plate: url("/images/plans/pro-v2.webp");
 }
 .plan-head-scale {
-  background-image: url("/images/plans/scale.webp");
+  --plate: url("/images/plans/scale-gold.webp");
+  text-shadow: 0 1px 2px rgba(74, 41, 2, 0.45);
+}
+.plan-head-scale :is(a, button) {
+  text-shadow: none;
+}
+.plan-head-scale .plan-save {
+  background: linear-gradient(100deg, #6b3f04 0%, #a86a0b 55%, #c48a17 100%);
+  box-shadow: inset 0 -1.5px 2px rgba(255, 226, 150, 0.6), inset 0 1px 1px rgba(255, 226, 150, 0.4);
+}
+/* The gold of the Scale plan, on its marks. */
+.plan-gold {
+  background: linear-gradient(160deg, #f3c653 0%, #c98f1b 55%, #9a6207 100%);
+  box-shadow: inset 0 0.5px 0.5px rgba(255, 244, 205, 0.9);
+}
+.plan-save {
+  background:
+    radial-gradient(60% 140% at 12% 76%, rgba(176, 29, 239, 0.6), transparent),
+    radial-gradient(40% 90% at 73% 50%, rgba(239, 29, 186, 0.6), transparent),
+    #ff0040;
+  box-shadow: inset 0 -2px 2px rgba(255, 255, 255, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.4);
 }
 
 /* A line of light running round a frame (NeonEdge). */
@@ -4538,6 +4698,68 @@ button.vs-set:hover {
     stroke-dashoffset: calc(var(--half) * 1px - 100px);
   }
 }
+/* A job under way: a quiet ring with one blue quarter turning. */
+.vs-spin-ring {
+  border: 2px solid var(--vs-line);
+  border-top-color: #1f7df0;
+  animation: spin 0.9s linear infinite;
+}
+.vs-shimmer {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 280% 100%;
+  animation: vs-shimmer 1.3s linear infinite;
+}
+.dark .vs-shimmer {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+}
+@keyframes vs-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-spin-ring,
+  .vs-shimmer {
+    animation: none;
+  }
+}
+
+/* The hero's lines come up one after the other. */
+.vs-rise {
+  animation: vs-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes vs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 22px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-rise {
+    animation: none;
+  }
+}
+
+/* The site's top bar. The width, the face and the corner move together. */
+.vs-bar {
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: 0 0 0 1px rgba(12, 18, 32, 0), 0 12px 32px -12px rgba(12, 18, 32, 0);
+  transition: width 0.55s cubic-bezier(0.32, 0.72, 0, 1), max-width 0.55s cubic-bezier(0.32, 0.72, 0, 1), padding 0.55s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.35s ease, box-shadow 0.45s ease;
+}
+.vs-bar.is-card {
+  background-color: #fff;
+  box-shadow: 0 0 0 1px rgba(12, 18, 32, 0.07), 0 12px 32px -12px rgba(12, 18, 32, 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-bar {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vs-edge-light {
     animation: none;
@@ -4635,7 +4857,7 @@ button.vs-set:hover {
 
 /* The knitted banner: its edges glow like the wool is lit from behind. */
 .vs-knit {
-  box-shadow: inset 0 0 0 1px rgba(26, 75, 255, 0.22), 0 24px 60px -30px rgba(26, 75, 255, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(26, 75, 255, 0.22), 0 18px 40px -34px rgba(26, 75, 255, 0.45);
 }
 .vs-knit::after {
   content: "";
@@ -4833,4 +5055,19 @@ a.vs-edge {
 .vs-step-blue {
   background-image: linear-gradient(rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 22%), linear-gradient(rgb(11, 94, 214) 0%, rgb(42, 147, 255) 100%);
   box-shadow: inset 0 -1.5px 2px rgba(143, 208, 255, 0.85), inset 0 0 10px rgba(42, 147, 255, 0.85), 0 2px 6px rgba(117, 165, 255, 0.2);
+}
+
+/* A small mark that is still easy to hit with a finger. */
+.vs-tap::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+/* Phones zoom the whole page into a field whose words are under 16px, and
+   stay zoomed. Larger fields keep their own size. */
+@media (max-width: 767px) and (pointer: coarse) {
+  :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):not([class*="text-[17"], [class*="text-[2"], [class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"]) {
+    font-size: 16px;
+  }
 }

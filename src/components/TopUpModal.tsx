@@ -152,10 +152,10 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
           <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-hairline sm:hidden" />
           <div className="flex items-start justify-between gap-4 nest-r-24 nest-b-1 nest-p-5 sm:nest-p-6">
             <div>
-              <h2 id={titleId} className="text-xl font-semibold leading-7 tracking-[-0.01em] text-heading">
+              <h2 id={titleId} className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
                 Top up credits
               </h2>
-              <p className="mt-1 text-sm leading-5 text-subtle">
+              <p className="mt-2 text-[15px] leading-5 text-subtle">
                 Credits never expire while your plan is active.
               </p>
             </div>
@@ -163,7 +163,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors duration-150 hover:bg-(--vs-line)"
+              className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -240,10 +240,10 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
                     }}
                     placeholder="Promo code"
                     className={cn(
-                      "h-10 min-w-0 flex-1 rounded-lg border bg-surface px-3 text-sm uppercase text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:normal-case placeholder:text-subtle focus:ring-2",
+                      "h-10 min-w-0 flex-1 rounded-[10px] border bg-(--vs-fill) px-3 text-sm uppercase text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:normal-case placeholder:text-subtle focus:ring-2",
                       redeemError
                         ? "border-danger/50 focus:ring-danger/15"
-                        : "border-hairline focus:border-primary focus:ring-primary/15"
+                        : "border-transparent focus:border-primary focus:ring-primary/15"
                     )}
                   />
                   <button

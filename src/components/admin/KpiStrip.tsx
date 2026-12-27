@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function KpiStrip({ children }: { children: ReactNode }) {
   const count = Children.count(children);
   return (
-    <div className={cn("grid grid-cols-1 gap-4", count === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
+    <div className={cn("grid grid-cols-2 gap-2.5 sm:gap-4", count === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
       {children}
     </div>
   );
@@ -61,7 +61,7 @@ export function Kpi({
   indicator?: ReactNode;
   /** A Phosphor icon (from "@phosphor-icons/react/dist/ssr"); drawn filled. */
   icon?: PhosphorIcon;
-  /** The page's lead figure: a blue card. */
+  /** The page's lead figure: its icon is blue. */
   accent?: boolean;
   /**
    * Whether the figure is good news: green, amber or red ink. Left out, it
@@ -77,14 +77,14 @@ export function Kpi({
   const change: KpiTone = delta?.sentiment ?? "neutral";
   return (
     // Label and icon on top, the figure under them, then what it moved by.
-    <div className={cn("admin-figure flex min-h-[148px] min-w-0 flex-col p-5", accent && "admin-figure-lead")}>
+    <div className="admin-figure flex min-h-[132px] min-w-0 flex-col p-4 sm:min-h-[148px] sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <p className={cn("flex min-w-0 items-center gap-1.5 pt-1.5 text-[14px] font-medium leading-5", accent ? "text-white/80" : "text-subtle")}>
+        <p className="flex min-w-0 items-center gap-1.5 pt-1.5 text-[13px] font-medium leading-5 text-subtle sm:text-[14px]">
           <span className="truncate">{label}</span>
           {indicator}
         </p>
         {Icon && (
-          <span aria-hidden="true" className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]", accent ? "bg-white/18 text-white" : "admin-tile text-heading")}>
+          <span aria-hidden="true" className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] sm:h-9 sm:w-9 sm:rounded-[11px]", accent ? "vs-btn p-0!" : "admin-tile text-heading")}>
             <Icon className="h-[18px] w-[18px]" weight="fill" />
           </span>
         )}
@@ -92,16 +92,16 @@ export function Kpi({
       <p
         className={cn(
           "mt-auto truncate pt-4 font-semibold leading-none tracking-[-0.04em]",
-          isWord ? "text-[24px]" : "text-[34px]",
-          accent ? "text-white" : TONE_TEXT[status]
+          isWord ? "text-[19px] sm:text-[24px]" : "text-[27px] sm:text-[34px]",
+          TONE_TEXT[status]
         )}
       >
         {typeof value === "string" ? <AnimatedNumber value={value} /> : value}
       </p>
-      <p title={context || undefined} className={cn("mt-2.5 min-h-5 truncate text-[13px] leading-5", accent ? "text-white/75" : "text-subtle")}>
+      <p title={context || undefined} className="mt-2.5 min-h-5 truncate text-[12px] leading-5 text-subtle sm:text-[13px]">
         {delta && (
           <>
-            <span className={cn("font-medium", !accent && (change === "neutral" ? "text-body" : TONE_TEXT[change]))}>{delta.value}</span>
+            <span className={cn("font-medium", change === "neutral" ? "text-body" : TONE_TEXT[change])}>{delta.value}</span>
             {delta.label && ` ${delta.label}`}
           </>
         )}

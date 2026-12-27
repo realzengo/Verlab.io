@@ -303,8 +303,9 @@ export default function AccountSettingsPage() {
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDeleteAccount}
         title="Delete your account?"
-        description="This permanently deletes your account and all associated data. This cannot be undone."
-        confirmLabel="Delete"
+        description="Your account and everything in it goes for good. This can't be undone."
+        confirmLabel="Delete account"
+        cancelLabel="Keep it"
         danger
       />
       {isLoggingOut && <SignOutScreen />}

@@ -42,21 +42,21 @@ function OptionCard({
       onDragLeave={disabled ? undefined : onDragLeave}
       onDrop={disabled ? undefined : onDrop}
       className={cn(
-        "group flex flex-col items-center rounded-2xl border px-6 py-9 text-center outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:ring-[3px] focus-visible:ring-slate-300 disabled:pointer-events-none sm:py-12 dark:focus-visible:ring-white/20",
+        "group flex flex-col items-center rounded-[18px] border px-6 py-9 text-center outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:ring-[3px] focus-visible:ring-slate-300 disabled:pointer-events-none sm:py-12 dark:focus-visible:ring-white/20",
         disabled && "opacity-50",
         dragging
           ? "border-blue-400 bg-blue-50/60 dark:border-blue-400/60 dark:bg-blue-500/[0.08]"
-          : "border-(--vs-line) bg-(--vs-fill) hover:border-(--color-subtle)/40 hover:bg-white hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.4)] dark:hover:bg-white/[0.04]"
+          : "border-transparent bg-(--vs-fill) hover:bg-(--vs-fill-hover)"
       )}
     >
       <span
         className={cn(
-          "relative flex h-[88px] w-[88px] items-center justify-center rounded-[22px] border bg-(--vs-panel) text-body transition-transform duration-200 group-hover:-translate-y-0.5",
-          dashed ? "border-dashed border-(--vs-line)" : "border-(--vs-line)"
+          "relative flex h-[88px] w-[88px] items-center justify-center rounded-[22px] bg-(--vs-panel) text-heading transition-transform duration-200 group-hover:-translate-y-0.5 dark:bg-white/[0.08]",
+          dashed && "border border-dashed border-(--vs-line)"
         )}
       >
         {busy ? <Loader2 className="h-8 w-8 animate-spin text-blue-500" /> : <Icon className="h-9 w-9" strokeWidth={1.5} />}
-        <span className="absolute -right-3.5 -top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-(--vs-line) bg-(--vs-panel) text-primary shadow-[0_4px_10px_-4px_rgba(15,23,42,0.25)]">
+        <span className="absolute -right-3.5 -top-3.5 flex h-9 w-9 items-center justify-center vs-btn rounded-full! p-0! text-white">
           <Badge className="h-4 w-4" />
         </span>
       </span>
@@ -88,12 +88,12 @@ export function NewAvatarModal({
     <AvatarDialog onClose={onClose} labelledBy="new-avatar-title" layer="top" className="max-w-[760px]">
       <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-7">
         <div>
-          <h2 id="new-avatar-title" className="text-xl font-semibold tracking-[-0.01em] text-heading">
+          <h2 id="new-avatar-title" className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
             New avatar
           </h2>
-          <p className="mt-1 text-[15px] text-subtle">Add an avatar you can drop into any video.</p>
+          <p className="mt-2 text-[15px] text-subtle">Add an avatar you can drop into any video.</p>
         </div>
-        <DialogCloseButton onClick={onClose} className="-mr-2 -mt-1" />
+        <DialogCloseButton onClick={onClose} />
       </div>
 
       {!canSave && (

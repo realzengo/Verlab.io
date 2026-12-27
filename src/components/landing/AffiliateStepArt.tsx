@@ -40,7 +40,7 @@ function ArtStage({ children }: { children: ReactNode }) {
         <div
           className="absolute inset-0"
           style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.35) 0.8px, transparent 1.2px)",
+            backgroundImage: "radial-gradient(rgba(15,23,42,0.12) 0.8px, transparent 1.2px)",
             backgroundSize: "8px 8px",
             WebkitMaskImage: "radial-gradient(ellipse at center, black 20%, transparent 72%)",
             maskImage: "radial-gradient(ellipse at center, black 20%, transparent 72%)",

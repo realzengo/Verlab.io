@@ -20,7 +20,7 @@ export const ASSISTANTS = {
   chatgpt: { label: "ChatGPT", connectorsHref: "https://chatgpt.com/#settings/Connectors", tryHref: "https://chatgpt.com/?q=", icon: ChatGPTMarkIcon },
 } as const;
 
-const PILL = "relative flex h-9 items-center gap-2 rounded-[9px] px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50";
+const PILL = "relative flex h-9 items-center gap-2 rounded-[9px] px-3 text-sm sm:px-4 font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50";
 const TRACK = "flex w-fit max-w-full items-center overflow-x-auto rounded-[12px] bg-(--vs-track) p-[3px] [scrollbar-width:none]";
 const WHITE_PILL = "absolute inset-0 rounded-[9px] bg-white shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/14 dark:shadow-none";
 
@@ -56,11 +56,11 @@ function PromptButtons({ prompt, assistant }: { prompt: string; assistant: Assis
     }
   };
   return (
-    <div className="flex flex-wrap gap-2">
-      <a href={`${tryHref}${encodeURIComponent(full)}`} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-2 rounded-[10px] bg-white px-4 text-sm font-medium text-heading shadow-[0_0_0_1px_var(--vs-line-soft),0_1px_2px_rgba(12,12,12,0.05)] outline-none transition-shadow hover:shadow-[0_0_0_1px_var(--vs-line),0_3px_10px_rgba(12,12,12,0.1)] focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-white/8">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <a href={`${tryHref}${encodeURIComponent(full)}`} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-[10px] bg-white px-3 sm:h-9 sm:px-4 text-sm font-medium text-heading shadow-[0_0_0_1px_var(--vs-line-soft),0_1px_2px_rgba(12,12,12,0.05)] outline-none transition-shadow hover:shadow-[0_0_0_1px_var(--vs-line),0_3px_10px_rgba(12,12,12,0.1)] focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-white/8">
         <Icon className="h-4 w-4" /> Try in {label}
       </a>
-      <button type="button" onClick={copy} className="flex h-9 items-center gap-2 rounded-[10px] bg-(--vs-fill) px-4 text-sm font-medium text-heading outline-none transition-colors hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-primary/50">
+      <button type="button" onClick={copy} className="flex h-11 items-center justify-center gap-2 rounded-[10px] bg-(--vs-fill) px-3 sm:h-9 sm:px-4 text-sm font-medium text-heading outline-none transition-colors hover:bg-(--vs-fill-hover) focus-visible:ring-2 focus-visible:ring-primary/50">
         {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
         <span aria-live="polite">{copied ? "Copied" : "Copy prompt"}</span>
       </button>
@@ -73,9 +73,9 @@ function PromptButtons({ prompt, assistant }: { prompt: string; assistant: Assis
 // ---------------------------------------------------------------------------
 
 const SCENES = [
-  { ask: "to make a vertical video: two people argue in a dark street", tool: "Generating video", video: "/videos/video-generator-showcase.mp4", image: "/videos/video-generator-showcase-poster.jpg" },
-  { ask: "to bend this channel's format into a surfing niche", tool: "Bending the niche", video: "", image: "/images/scenes/barrel.jpg" },
-  { ask: "to turn this podcast into viral clips", tool: "Finding the best moments", video: "", image: "/images/scenes/dancer.jpg" },
+  { ask: "to make a short about two skeletons who got rich", tool: "Generating video", video: "/videos/made/skeleton.mp4", image: "/videos/made/skeleton.jpg" },
+  { ask: "to bend this channel's format into a pirate niche", tool: "Bending the niche", video: "/videos/made/pirate.mp4", image: "/videos/made/pirate.jpg" },
+  { ask: "to turn this YouTube video into viral clips", tool: "Finding the best moments", video: "", image: "/tools/art/clipping/cops-wide-2.webp" },
 ];
 
 function ChatDemo({ assistant }: { assistant: AssistantId }) {
@@ -136,7 +136,7 @@ function ChatDemo({ assistant }: { assistant: AssistantId }) {
 const SHOWCASE: { tab: string; icon: LucideIcon; title: string; prompt: string; image: string; video?: string }[] = [
   { tab: "Make a video", icon: Clapperboard, title: "Shoot a scene", prompt: "to make a vertical 3D animated scene with sound: a woman argues with a man in a dark street at night, tense close-ups, cinematic light, slow push-in.", image: "/videos/hd/story-face.jpg", video: "/videos/video-generator-showcase.mp4" },
   { tab: "Make an image", icon: ImageIcon, title: "Cast a character", prompt: "to generate a photorealistic portrait of a woman in a beige trench coat standing in a bright studio, soft daylight, 9:16, high detail.", image: "/clone-presets/hana.jpg" },
-  { tab: "Write a script", icon: FileText, title: "Script a short", prompt: "to write a 45-second TikTok script about one old fisherman and his secret. Start with the strangest one, keep every line short, and end on a loop.", image: "/images/scenes/fisherman.jpg", video: "" },
+  { tab: "Write a script", icon: FileText, title: "Script a short", prompt: "to write a 45-second TikTok script about the farmer who won a five day race in overalls. Start with the strangest fact, keep every line short, and end on a loop.", image: "/videos/made/farmer.jpg", video: "/videos/made/farmer.mp4" },
 ];
 
 type Category = "Popular" | "Niches" | "Video" | "Images" | "Scripts & voice" | "Clipping";
@@ -150,11 +150,11 @@ const CATEGORIES: { name: Category; icon: LucideIcon }[] = [
 ];
 
 const IDEAS: { title: string; text: string; prompt: string; tags: { icon: LucideIcon; label: string }[]; art: string[]; in: Category[] }[] = [
-  { title: "Find a niche before it gets crowded", text: "Tell it what you know. It comes back with niches that are growing right now, with real example videos.", prompt: "to find me 3 faceless niches that are blowing up right now. I like history and sport. Show example videos for each.", tags: [{ icon: Compass, label: "Niche Finder" }], art: ["/images/scenes/fisherman.jpg", "/images/scenes/surfer.jpg", "/images/scenes/dancer.jpg"], in: ["Popular", "Niches"] },
-  { title: "Bend a winning channel", text: "Paste a competitor. Get its format as a full script playbook for a niche of your own.", prompt: "to analyze this channel and bend its format into 3 new niches, then write the SOP for the best one: [paste the channel link]", tags: [{ icon: GitBranch, label: "Niche Bending" }, { icon: FileText, label: "SOP" }], art: ["/images/scenes/fisherman.jpg", "/images/scenes/barrel.jpg"], in: ["Popular", "Niches", "Scripts & voice"] },
+  { title: "Find a niche before it gets crowded", text: "Tell it what you know. It comes back with niches that are growing right now, with real example videos.", prompt: "to find me 3 faceless niches that are blowing up right now. I like history and sport. Show example videos for each.", tags: [{ icon: Compass, label: "Niche Finder" }], art: ["/images/shorts/cavemen.jpg", "/images/shorts/farmer-snow.jpg", "/images/shorts/last-day.jpg"], in: ["Popular", "Niches"] },
+  { title: "Bend a winning channel", text: "Paste a competitor. Get its format as a full script playbook for a niche of your own.", prompt: "to analyze this channel and bend its format into 3 new niches, then write the SOP for the best one: [paste the channel link]", tags: [{ icon: GitBranch, label: "Niche Bending" }, { icon: FileText, label: "SOP" }], art: ["/images/shorts/skeleton-office.jpg", "/images/shorts/lobster.jpg"], in: ["Popular", "Niches", "Scripts & voice"] },
   { title: "A 3D story in one message", text: "Describe the scene and get a moving shot with sound, ready for the feed.", prompt: "to make an 8-second vertical 3D animated scene: a woman walks away from an argument at night, the camera follows her face.", tags: [{ icon: Clapperboard, label: "Video Generator" }], art: ["/videos/hd/story-woman.jpg", "/videos/hd/story-face.jpg", "/videos/hd/story-door.jpg"], in: ["Popular", "Video"] },
   { title: "People who do not exist", text: "Photoreal characters you can keep using, then hand straight to the video generator.", prompt: "to generate 3 photorealistic portraits of creators in different rooms, natural light, 9:16. Then animate the best one so they talk to the camera.", tags: [{ icon: ImageIcon, label: "Image Generator" }, { icon: Clapperboard, label: "Video Generator" }], art: ["/clone-presets/kai.jpg", "/clone-presets/sofia.jpg", "/clone-presets/mateo.jpg"], in: ["Popular", "Images", "Video"] },
-  { title: "Script it, then say it", text: "A hook, a story and a payoff, read out by a natural voice.", prompt: "to write a 40-second script about why dancers train in the rain, then turn it into a voiceover with a calm male voice.", tags: [{ icon: FileText, label: "Scriptwriter" }, { icon: Mic, label: "Voiceover" }], art: ["/images/scenes/dancer.jpg", "/images/scenes/astronaut.jpg"], in: ["Scripts & voice"] },
+  { title: "Script it, then say it", text: "A hook, a story and a payoff, read out by a natural voice.", prompt: "to write a 40-second script about the pirate who set his own beard on fire, then turn it into a voiceover with a calm male voice.", tags: [{ icon: FileText, label: "Scriptwriter" }, { icon: Mic, label: "Voiceover" }], art: ["/images/shorts/pirate-devil.jpg", "/images/shorts/diver.jpg"], in: ["Scripts & voice"] },
   { title: "A podcast into a week of clips", text: "The strongest moments of a long video, cut vertical, with hooks and captions.", prompt: "to turn this video into viral clips under 60 seconds and rank them. I own this video: [paste the YouTube link]", tags: [{ icon: Scissors, label: "Clipping" }], art: ["/tools/art/clipping/cops-short-1.webp", "/tools/art/clipping/cops-short-2.webp", "/tools/art/clipping/cops-short-3.webp"], in: ["Popular", "Clipping"] },
 ];
 
@@ -208,14 +208,14 @@ export function McpExperience({ assistant, onAssistantChange, connect }: { assis
             <VerlabMark className="mr-1 inline-block h-[0.95em] w-[0.95em] align-[-0.13em]" /> Verlab
           </span>
         </h1>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center">
           <a href={connectorsHref} target="_blank" rel="noopener noreferrer" className="vs-btn h-12 pl-1.5 pr-6 text-base">
             <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-white text-black">
               <Icon className="h-5 w-5" />
             </span>
             Add Verlab to {label}
           </a>
-          <a href="#connect" className="flex h-12 items-center rounded-[12px] px-6 text-base font-medium text-heading shadow-[inset_0_0_0_1px_var(--vs-line)] outline-none transition-colors hover:bg-(--vs-fill) focus-visible:ring-2 focus-visible:ring-primary/50">
+          <a href="#connect" className="flex h-12 items-center justify-center rounded-[12px] px-6 text-base font-medium text-heading shadow-[inset_0_0_0_1px_var(--vs-line)] outline-none transition-colors hover:bg-(--vs-fill) focus-visible:ring-2 focus-visible:ring-primary/50">
             How to connect
           </a>
         </div>
@@ -256,7 +256,7 @@ export function McpExperience({ assistant, onAssistantChange, connect }: { assis
       </section>
 
       <section className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[230px_1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-[calc(var(--app-nav-h,64px)+28px)] lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--app-nav-h,64px)+28px)] lg:self-start">
           <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.04em] text-heading">Discover what you can create</h2>
           <ul className="-mx-4 mt-5 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:px-0">
             {CATEGORIES.map((item) => {
@@ -274,10 +274,10 @@ export function McpExperience({ assistant, onAssistantChange, connect }: { assis
             })}
           </ul>
         </div>
-        <div className="flex min-h-[560px] flex-col gap-10">
+        <div className="flex min-h-[560px] min-w-0 flex-col gap-12 sm:gap-10">
           {ideas.map((idea) => (
             <article key={idea.title} className="grid gap-5 md:grid-cols-[1.25fr_1fr] md:gap-8">
-              <div className="flex h-[270px] gap-0.5 overflow-hidden rounded-[20px] bg-(--vs-fill)">
+              <div className="flex h-[240px] min-w-0 gap-0.5 sm:h-[270px] overflow-hidden rounded-[20px] bg-(--vs-fill)">
                 {idea.art.map((src) => (
                   <span key={src} className="group/art relative min-w-0 flex-1 overflow-hidden">
                     <Image src={src} alt="" fill sizes="260px" className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/art:scale-105" />
@@ -307,7 +307,7 @@ export function McpExperience({ assistant, onAssistantChange, connect }: { assis
         <h2 className="text-[30px] font-semibold tracking-[-0.045em] text-heading sm:text-[42px]">Every model, one connector</h2>
         <ul className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           {MODELS.map((model) => (
-            <li key={model.name} className="flex h-14 items-center gap-3 rounded-2xl bg-(--vs-panel) pl-2.5 pr-5 text-[15px] font-medium text-heading shadow-[0_0_0_1px_var(--vs-line-soft),0_6px_16px_-10px_rgba(12,12,12,0.2)]">
+            <li key={model.name} className="flex h-12 items-center gap-2.5 rounded-2xl bg-(--vs-panel) pl-2 pr-4 text-[14px] sm:h-14 sm:gap-3 sm:pl-2.5 sm:pr-5 sm:text-[15px] font-medium text-heading shadow-[0_0_0_1px_var(--vs-line-soft),0_6px_16px_-10px_rgba(12,12,12,0.2)]">
               <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-(--vs-fill)">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static logo */}
                 <img src={`/logos/ai/${model.logo}`} alt="" className={cn("h-5 w-5 object-contain", model.invert && "dark:invert")} />

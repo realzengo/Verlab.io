@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 // Shared building blocks for every settings tab: a titled section holding
-// one bordered group of rows, each row a label + description on the left
+// one grey group of inner blocks, each row a label + description on the left
 // and its control on the right. Keeps spacing, type and controls identical
 // across tabs -- the skeletons in components/skeletons/SettingsSkeletons.tsx
 // mirror these shapes.
@@ -25,12 +25,12 @@ export function SettingsSection({
     <section className={className}>
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="vs-title text-lg leading-6 text-heading">{title}</h2>
+          <h2 className="vs-title text-xl leading-6 text-heading">{title}</h2>
           {description && <p className="mt-0.5 text-sm leading-5 text-subtle">{description}</p>}
         </div>
         {action}
       </div>
-      <div className="mt-4 divide-y divide-(--vs-line-soft) overflow-hidden rounded-[20px] border border-(--vs-line-soft) bg-(--vs-panel)">
+      <div className="vs-group mt-4 flex flex-col gap-1 rounded-[20px]! p-1.5 *:overflow-hidden *:rounded-[14px] *:bg-(--vs-panel) dark:*:bg-white/[0.04]">
         {children}
       </div>
     </section>
@@ -68,7 +68,7 @@ type ButtonVariant = "primary" | "secondary" | "danger";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: "vs-btn",
-  secondary: "vs-btn-glass",
+  secondary: "vs-btn-glass dark:bg-white/10! dark:hover:bg-white/15!",
   danger: "bg-danger/10 text-danger hover:bg-danger/[0.16]",
 };
 

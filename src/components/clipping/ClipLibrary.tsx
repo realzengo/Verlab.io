@@ -201,7 +201,7 @@ export function ClipLibrary({
             <>
               {processing.length > 0 && <ProcessingPanel projects={processing} onOpen={onOpenProject} />}
 
-              <div role="tablist" aria-label="Your clips view" className="mt-10 flex gap-6 border-b border-hairline">
+              <div role="tablist" aria-label="Your clips view" className="mt-10 flex gap-1">
                 {(
                   [
                     { id: "clips", label: "Clips", count: clips.length + rendering.length },
@@ -214,12 +214,7 @@ export function ClipLibrary({
                     role="tab"
                     aria-selected={tab === item.id}
                     onClick={() => setTab(item.id)}
-                    className={cn(
-                      "-mb-px flex items-center gap-1.5 border-b-2 pb-2.5 text-[14px] font-medium outline-none transition-colors focus-visible:text-heading",
-                      tab === item.id
-                        ? "border-heading text-heading"
-                        : "border-transparent text-subtle hover:text-heading"
-                    )}
+                    className="vs-pill-tab flex items-center gap-1.5"
                   >
                     {item.label}
                     <span className="text-[13px] tabular-nums text-subtle">{item.count}</span>
@@ -641,7 +636,7 @@ function VideoPage({
       ) : (
         <>
           <section className="mt-10">
-            <h2 className="flex items-baseline gap-2 border-b border-hairline pb-2.5 text-[14px] font-medium text-heading">
+            <h2 className="flex items-baseline gap-2 text-[16px] font-semibold text-heading">
               Clips <span className="text-[13px] tabular-nums text-subtle">{clipCount}</span>
             </h2>
             {clipCount ? (
@@ -681,7 +676,7 @@ function VideoPage({
                 </h2>
                 <p className="hidden text-[13px] text-subtle sm:block">Pick one to make it into a clip</p>
               </div>
-              <ul className="mt-3 divide-y divide-hairline overflow-hidden rounded-[20px] border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-18px_rgba(16,24,40,0.14)] dark:bg-white/[0.03] dark:shadow-none">
+              <ul className="mt-3 divide-y divide-(--vs-line-soft) overflow-hidden rounded-[20px] border border-(--vs-line-soft) bg-white dark:border-transparent dark:bg-[#1c1e21]">
                 {moments.map((clip) => (
                   <li key={clip.id}>
                     <button
@@ -740,13 +735,13 @@ function VideoPageSkeleton() {
 /** Videos still being worked on: one quiet panel of live rows. */
 function ProcessingPanel({ projects, onOpen }: { projects: ClipProject[]; onOpen: (id: string) => void }) {
   return (
-    <section className="mt-8 overflow-hidden rounded-[20px] border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-18px_rgba(16,24,40,0.14)] dark:bg-white/[0.03] dark:shadow-none">
+    <section className="mt-8 overflow-hidden rounded-[20px] border border-(--vs-line-soft) bg-white dark:border-transparent dark:bg-[#1c1e21]">
       <div className="flex items-center gap-2 border-b border-hairline px-4 py-3 sm:px-5">
         <Loader2 className="h-4 w-4 animate-spin text-primary" strokeWidth={2} />
         <h2 className="text-[14px] font-medium text-heading">Processing</h2>
         <span className="text-[13px] tabular-nums text-subtle">{projects.length}</span>
       </div>
-      <ul className="divide-y divide-hairline">
+      <ul className="divide-y divide-(--vs-line-soft)">
         {projects.map((project) => (
           <li key={project.id}>
             <ProcessingRow project={project} onOpen={() => onOpen(project.id)} />
@@ -892,7 +887,7 @@ function ClipPlayer({
 
         <div
           onClick={(event) => event.stopPropagation()}
-          className="relative flex h-full w-full flex-col overflow-y-auto bg-surface sm:h-auto sm:max-h-full sm:w-auto sm:flex-row sm:overflow-hidden sm:rounded-[24px] sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)] dark:bg-[#0f1113] dark:sm:ring-1 dark:sm:ring-white/10"
+          className="relative flex h-full w-full flex-col overflow-y-auto bg-surface sm:h-auto sm:max-h-full sm:w-auto sm:flex-row sm:overflow-hidden sm:rounded-[24px] sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,0.6)] dark:bg-[#1c1e21] dark:sm:ring-1 dark:sm:ring-white/10"
         >
           <div className="relative shrink-0 bg-black">
             {/* phones: the panel's own close button scrolls away, so one rides on the video */}
@@ -918,13 +913,13 @@ function ClipPlayer({
           </div>
 
           <div className="flex w-full flex-col sm:w-[340px]">
-            <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-3">
+            <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
               <span className="font-mono text-[12px] tabular-nums text-subtle">{position}</span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="-mr-2 hidden h-9 w-9 items-center justify-center rounded-full text-subtle sm:flex transition-colors hover:bg-(--app-fill) hover:text-heading"
+                className="vs-edge hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full text-heading sm:flex"
               >
                 <X className="h-4 w-4" strokeWidth={2} />
               </button>
@@ -985,7 +980,7 @@ function ClipPlayer({
               )}
             </div>
 
-            <div className="sticky bottom-0 flex items-center gap-2 border-t border-hairline bg-surface p-4 pb-[max(16px,env(safe-area-inset-bottom))] dark:bg-[#0f1113]">
+            <div className="sticky bottom-0 flex items-center gap-2 bg-surface p-4 pb-[max(16px,env(safe-area-inset-bottom))] dark:bg-[#1c1e21]">
               <PlasticButton
                 text="Download"
                 trailing={<Download className="h-4 w-4" strokeWidth={2} />}
@@ -996,7 +991,7 @@ function ClipPlayer({
                 type="button"
                 onClick={onRemove}
                 aria-label="Delete clip"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hairline text-subtle transition-colors hover:bg-(--app-fill) hover:text-danger"
+                className="vs-edge flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading hover:text-danger"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={2} />
               </button>

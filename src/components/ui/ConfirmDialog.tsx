@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, Trash2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
@@ -15,9 +14,11 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
-  icon?: LucideIcon;
+  /** The very thing the question is about: a picture or a video, filling the top of the dialog. */
+  media?: ReactNode;
 }
 
+/** A yes/no question. Shows what is about to go, when there is something to show. */
 export function ConfirmDialog({
   isOpen,
   onClose,
@@ -27,69 +28,88 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   danger = false,
-  icon: Icon = AlertTriangle,
+  media,
 }: ConfirmDialogProps) {
+  const id = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   useEffect(() => {
     if (!isOpen) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+    // The window itself, so no button opens with a ring round it and Enter never deletes.
+    panelRef.current?.focus({ preventScroll: true });
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
+      if (event.key !== "Tab") return;
+      const buttons = [...(panelRef.current?.querySelectorAll<HTMLElement>("button") ?? [])];
+      const edge = event.shiftKey ? buttons[0] : buttons[buttons.length - 1];
+      if (document.activeElement !== edge && document.activeElement !== panelRef.current) return;
+      event.preventDefault();
+      (event.shiftKey ? buttons[buttons.length - 1] : buttons[0])?.focus();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      returnTo?.focus?.({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim" onClick={onClose}>
+    <div className="vs-scrim fixed inset-0 z-[70] flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="vs-pop vs-pop-in relative w-full max-w-sm rounded-3xl p-6 text-center"
+        ref={panelRef}
+        tabIndex={-1}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-text`}
+        className="vs-modal relative w-full max-w-[420px] p-2 outline-none"
         onClick={(event) => event.stopPropagation()}
       >
+        {media && <div className="relative h-[220px] overflow-hidden rounded-[18px] bg-[#0e0f12] [&>*]:absolute [&>*]:inset-0 [&>*]:h-full [&>*]:w-full [&>*]:object-cover [&>*]:object-[50%_22%]">{media}</div>}
+
+        <div className={cn("px-4 pb-4", media ? "pt-5" : "pt-5 sm:pt-6")}>
+          <h2 id={`${id}-title`} className={cn("vs-title text-balance text-[28px] leading-none text-heading sm:text-[32px]", !media && "pr-12")}>
+            {title}
+          </h2>
+          <p id={`${id}-text`} className="mt-3 break-words text-[15px] leading-[22px] text-subtle">
+            {description}
+          </p>
+
+          <div className="mt-7 grid grid-cols-2 gap-2">
+            <button type="button" onClick={onClose} className="vs-btn-glass h-12 rounded-[14px]! px-4 text-[15px]">
+              {cancelLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onConfirm();
+                onClose();
+              }}
+              className={cn("vs-btn h-12 rounded-[14px]! px-4 text-[15px]", danger && "vs-btn-danger")}
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </div>
+
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors hover:bg-(--vs-line)"
+          className={cn(
+            "absolute! right-5 top-5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            media ? "vs-plate text-white transition-colors hover:bg-black" : "vs-edge text-heading"
+          )}
         >
           <X className="h-4 w-4" />
         </button>
-
-        <div
-          className={cn(
-            "mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-2xl",
-            danger ? "bg-danger" : "vs-btn rounded-2xl!"
-          )}
-        >
-          <Icon className="h-6 w-6 text-white" />
-        </div>
-
-        <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-heading">{title}</h2>
-        <p className="mt-2 text-sm leading-5 text-subtle">{description}</p>
-
-        <div className="mt-6 flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="vs-btn-glass h-11 flex-1 rounded-xl px-4 text-sm"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-            className={cn(
-              "h-11 flex-1 rounded-[12px] px-4 text-sm font-semibold text-white",
-              danger ? "flex items-center justify-center gap-1.5 bg-[#e5264b] transition-colors hover:bg-[#cf1f41]" : "vs-btn"
-            )}
-          >
-            {danger && <Trash2 className="h-4 w-4" />}
-            {confirmLabel}
-          </button>
-        </div>
       </div>
     </div>,
     document.body

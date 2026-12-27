@@ -472,17 +472,16 @@ export function PlansEditor({ initialPlans }: { initialPlans: PricingPlan[] }) {
         }
         bodyClassName="flex flex-col gap-3"
       >
-        {/* The marketing site always renders light, so the preview does too. */}
-        <div className="overflow-hidden rounded-nested-12 border border-hairline bg-[#eef0f4]">
-          <div className="flex items-center gap-1.5 border-b border-black/5 px-3 py-2">
-            <span className="h-2 w-2 rounded-full bg-black/15" />
-            <span className="h-2 w-2 rounded-full bg-black/15" />
-            <span className="h-2 w-2 rounded-full bg-black/15" />
-            <span className="ml-2 flex-1 truncate rounded-md bg-white px-2.5 py-1 text-center text-[11px] font-medium text-slate-500">
+        <div className="overflow-hidden rounded-nested-12 bg-(--vs-fill)">
+          <div className="flex items-center gap-1.5 px-3 py-2">
+            <span className="h-2 w-2 rounded-full bg-(--vs-line)" />
+            <span className="h-2 w-2 rounded-full bg-(--vs-line)" />
+            <span className="h-2 w-2 rounded-full bg-(--vs-line)" />
+            <span className="ml-2 flex-1 truncate rounded-md bg-surface px-2.5 py-1 text-center text-[11px] font-medium text-subtle">
               verlab.io/pricing
             </span>
           </div>
-          <div className="bg-white p-5">
+          <div className="m-1 mt-0 rounded-[10px] bg-surface p-4">
             <PricingCard plan={active} frequency={frequency} compact />
           </div>
         </div>

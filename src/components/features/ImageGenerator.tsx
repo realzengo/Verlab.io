@@ -302,9 +302,9 @@ function PendingGenerationTile({
 // What the empty page shows: five finished pictures, fanned out like a hand of cards.
 const FAN = [
   { src: "/clone-presets/kai.jpg", className: "-rotate-[14deg] translate-y-7 -mr-9" },
-  { src: "/images/models/kling-3.jpg", className: "-rotate-[7deg] translate-y-2 -mr-8 z-10" },
+  { src: "/images/shorts/skeleton-office.jpg", className: "-rotate-[7deg] translate-y-2 -mr-8 z-10" },
   { src: "/clone-presets/hana.jpg", className: "z-20 scale-[1.12]" },
-  { src: "/images/models/sora-2.jpg", className: "rotate-[7deg] translate-y-2 -ml-8 z-10" },
+  { src: "/images/shorts/rain-hero.jpg", className: "rotate-[7deg] translate-y-2 -ml-8 z-10" },
   { src: "/clone-presets/sofia.jpg", className: "rotate-[14deg] translate-y-7 -ml-9" },
 ];
 

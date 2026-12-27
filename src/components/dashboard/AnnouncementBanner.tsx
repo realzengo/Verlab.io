@@ -177,14 +177,14 @@ export function AnnouncementBar({ announcement, onDismiss }: { announcement: Ann
 
   return (
     <aside aria-label={isPromo ? "Offer" : "Product update"} className="relative w-full bg-(--vs-canvas,transparent) px-3 pt-2 text-white sm:px-4">
-      <div className="announce-in relative isolate flex min-h-12 items-center gap-3 overflow-hidden rounded-[14px] bg-[#1a4bff] bg-[url(/images/plans/pro.webp)] bg-[length:160%_auto] bg-center py-2 pl-3 pr-12 text-sm leading-5 sm:justify-center sm:pl-12">
+      <div className="announce-in relative isolate flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden rounded-[14px] bg-[#1a4bff] bg-[url(/images/plans/pro.webp)] bg-[length:160%_auto] bg-center py-2.5 pl-3.5 pr-12 text-sm leading-5 sm:flex-nowrap sm:justify-center sm:py-2 sm:pl-12">
         {/* The tag is extra context; on phones the message alone keeps the bar to two lines. */}
         <span className="hidden h-6 -skew-x-12 items-center rounded-[5px] bg-white px-2 text-xs font-bold uppercase text-[#1a4bff] sm:inline-flex">
           <span className="skew-x-12">{isPromo ? "Offer" : "New"}</span>
         </span>
-        <span className="min-w-0 font-semibold tracking-[-0.01em]">{announcement.message}</span>
+        <span className="min-w-0 basis-full font-semibold tracking-[-0.01em] sm:basis-auto">{announcement.message}</span>
         {countdown && (
-          <span className="rounded-[7px] bg-black/25 px-2 py-0.5 text-[13px] font-semibold tabular-nums" aria-label={`Ends in ${countdown}`}>
+          <span className="flex h-8 items-center whitespace-nowrap rounded-[9px] bg-black/25 px-2.5 sm:h-auto sm:rounded-[7px] sm:px-2 sm:py-0.5 text-[13px] font-semibold tabular-nums" aria-label={`Ends in ${countdown}`}>
             {countdown}
           </span>
         )}
@@ -195,7 +195,7 @@ export function AnnouncementBar({ announcement, onDismiss }: { announcement: Ann
           </CtaLink>
         )}
         {onDismiss && (
-          <button type="button" onClick={onDismiss} aria-label="Dismiss announcement" className={cn("absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[9px] text-white/80 transition-colors duration-150 hover:bg-black/20 hover:text-white", FOCUS_RING)}>
+          <button type="button" onClick={onDismiss} aria-label="Dismiss announcement" className={cn("absolute right-2 top-2 flex h-8 w-8 sm:right-2.5 sm:top-1/2 sm:-translate-y-1/2 items-center justify-center rounded-[9px] text-white/80 transition-colors duration-150 hover:bg-black/20 hover:text-white", FOCUS_RING)}>
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}

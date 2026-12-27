@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 // Verlab's premium in-app language, first built for the MCP page and shared
 // from here so every tool page that uses it stays identical: app-icon tiles
-// around the blue Verlab tile, an ink-gradient display title, the
-// double-bezel panel with mono step chips, and the ink pill CTA.
+// around the blue Verlab tile, an uppercase display title, one plain panel
+// with round step marks, and the brand-blue CTA.
 
 /**
  * A neutral app-icon tile: a flat face inside a crisp 1px hairline, a faint
@@ -64,12 +64,12 @@ export const BEZEL_FIELD =
 export const BEZEL_FIELD_ROW =
   "flex items-center gap-2 rounded-nested-16 border border-(--vs-line) bg-(--vs-panel) py-2 pl-3 pr-2 transition-[border-color,box-shadow] duration-150 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 sm:gap-3 sm:pl-4 nest-r-15 nest-b-1 nest-p-2";
 
-/** A mono step chip: "01", "02". */
+/** A small round step mark: "1", "2". */
 export function MonoChip({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-7 w-fit items-center rounded-md border border-hairline px-2 font-mono text-[11px] font-medium tracking-wider text-subtle",
+        "inline-flex h-6 min-w-6 w-fit items-center justify-center rounded-full bg-(--vs-grey) px-1.5 text-xs font-medium tabular-nums text-heading",
         className
       )}
     >
@@ -78,10 +78,7 @@ export function MonoChip({ children, className }: { children: ReactNode; classNa
   );
 }
 
-/**
- * The double-bezel panel: a soft gray rim holding a white sheet. `foot` sits
- * on the rim under the sheet (quiet fine print), padded by the caller.
- */
+/** One plain panel. `foot` is quiet fine print under it, padded by the caller. */
 export function BezelPanel({
   children,
   className,
@@ -94,20 +91,8 @@ export function BezelPanel({
   foot?: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-[30px] border border-(--vs-line-soft) bg-(--vs-fill) p-1.5 nest-r-30 nest-b-1 nest-p-1.5",
-        className
-      )}
-    >
-      <div
-        className={cn(
-          "overflow-hidden rounded-nested-24 border border-(--vs-line) bg-(--vs-panel) shadow-[0_24px_48px_-32px_rgba(0,0,0,0.28)]",
-          innerClassName
-        )}
-      >
-        {children}
-      </div>
+    <div className={className}>
+      <div className={cn("vs-viewer overflow-hidden", innerClassName)}>{children}</div>
       {foot}
     </div>
   );

@@ -110,7 +110,7 @@ const PREVIEW_SIZES: Record<ClipAspect, { width: number; height: number }> = {
 };
 
 const SURFACE =
-  "border border-hairline bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-18px_rgba(16,24,40,0.14)] dark:bg-white/[0.03] dark:shadow-none";
+  "border border-(--vs-line-soft) bg-white dark:border-transparent dark:bg-[#1c1e21]";
 /** An editor canvas: a quiet fill with a fine dot grid. */
 const STAGE_BACKDROP =
   "bg-[#F6F6F7] bg-[radial-gradient(rgba(16,24,40,0.09)_1px,transparent_1px)] [background-size:18px_18px] dark:bg-black/20 dark:bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)]";
@@ -311,7 +311,7 @@ export function ClipEditor({
         workspace.applyStyleToAll(active, clips);
         setApplied(true);
       }}
-      className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-hairline text-[13px] font-medium text-heading transition-colors hover:bg-(--app-fill) md:h-9"
+      className="vs-btn-glass inline-flex h-10 w-full items-center justify-center gap-1.5 text-[13px]"
     >
       {applied ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : <Copy className="h-3.5 w-3.5" />}
       {applied ? "Style applied to all clips" : `Apply this style to all ${clips.length} clips`}
@@ -577,7 +577,7 @@ function ToggleRow({
 }
 
 const INPUT =
-  "h-11 w-full rounded-[10px] border border-hairline bg-surface px-3.5 text-[16px] text-heading md:h-10 md:text-[14px] outline-none transition-[border-color,box-shadow] placeholder:text-subtle/60 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 dark:bg-transparent";
+  "h-11 w-full rounded-[10px] border border-transparent bg-(--vs-fill) px-3.5 text-[16px] text-heading md:h-10 md:text-[14px] outline-none transition-[border-color,box-shadow] placeholder:text-subtle/60 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 dark:bg-transparent";
 
 // Swatches for the template picker: CSS stand-ins for what the painter draws.
 // The animated ones play their motion while hovered or selected (clip-swatch-* in globals.css).

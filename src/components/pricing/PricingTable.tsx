@@ -70,19 +70,20 @@ export function PricingTable({
   return (
     <div className="flex flex-col items-center">
       <PricingFrequencyToggle frequency={frequency} onChange={setFrequency} savePercent={savePercent || undefined} />
-      <div className="mx-auto grid w-full max-w-md grid-cols-1 items-stretch gap-5 lg:max-w-[1120px] lg:gap-6 lg:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-md grid-cols-1 items-stretch gap-6 lg:max-w-[1200px] lg:grid-cols-3 lg:gap-5">
         {plans.map((plan) =>
           authenticated ? (
             <PricingCard
               key={plan.id}
               plan={{ ...plan, cta: checkingOutPlanId === plan.id ? "Starting checkout…" : plan.cta }}
+              plans={plans}
               frequency={frequency}
               onSelect={handleSelect}
               isCurrentPlan={plan.id === currentPlanId && frequency === (subscriptionPeriod ?? "monthly")}
               subscriptionStatus={subscriptionStatus}
             />
           ) : (
-            <PricingCard key={plan.id} plan={plan} frequency={frequency} ctaHref={ctaHref} />
+            <PricingCard key={plan.id} plan={plan} plans={plans} frequency={frequency} ctaHref={ctaHref} />
           )
         )}
       </div>

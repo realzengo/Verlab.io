@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const TITLES = {
   "viral-clips": [2400, 281],
-  bending: [2400, 444],
+  bending: [2400, 405],
   "any-video": [2400, 327],
   "viral-script": [2400, 288],
   "image-generator": [2400, 187],

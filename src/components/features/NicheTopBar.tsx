@@ -1,22 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpDown,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  Loader2,
-  Search,
-  SlidersHorizontal,
-  VenetianMask,
-  X,
-  type LucideIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpDown, Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { TikTokIcon, YouTubeIcon } from "@/components/landing/PlatformIcons";
 import { RangeSlider } from "@/components/ui/RangeSlider";
 import { Switch } from "@/components/ui/Switch";
 import { useNicheSidebar } from "@/components/dashboard/NicheSidebarContext";
@@ -75,10 +63,10 @@ export function countActiveRangeFilters(filters: VideoRangeFilters): number {
   return Object.values(ranges).filter(Boolean).length + (countries.length > 0 ? 1 : 0) + (faceless ? 1 : 0);
 }
 
-const PLATFORM_PILLS: { id: VideoPlatformFilter; label: string }[] = [
+const PLATFORM_PILLS: { id: VideoPlatformFilter; label: string; Icon?: typeof TikTokIcon }[] = [
   { id: "all", label: "All" },
-  { id: "tiktok", label: "TikTok" },
-  { id: "youtube", label: "YouTube" },
+  { id: "tiktok", label: "TikTok", Icon: TikTokIcon },
+  { id: "youtube", label: "YouTube", Icon: YouTubeIcon },
 ];
 
 const SORT_OPTIONS: { id: VideoSort; label: string }[] = [
@@ -86,17 +74,9 @@ const SORT_OPTIONS: { id: VideoSort; label: string }[] = [
   { id: "newest", label: "Newest" },
 ];
 
-// Quiet chrome shared by every toolbar trigger (Filters, Niches, Sort) --
-// hairline + fill only, no shadow and no brand-blue at rest, so the
-// thumbnails below stay the loudest thing on the page. `data-open` keeps a
-// trigger pressed while its menu or panel is open.
-const TOOLBAR_BUTTON =
-  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] vs-edge px-3 text-[13px] font-medium text-heading data-[open=true]:brightness-90 dark:data-[open=true]:brightness-150";
-const TOOLBAR_BUTTON_ICON = "h-4 w-4 shrink-0 text-subtle";
-
-const MENU_PANEL = "vs-pop vs-pop-in rounded-2xl absolute top-[calc(100%+6px)] z-30 p-1.5";
-const MENU_ROW =
-  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-nested-6 px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-(--app-fill)";
+/** The flat grey button behind Filters, Sort and the pager. */
+const TOOL_BUTTON =
+  "vs-edge inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[12px]! px-3.5 text-sm font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40";
 
 function useClickOutside(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -111,110 +91,109 @@ function useClickOutside(open: boolean, onClose: () => void) {
   return ref;
 }
 
-export function SegmentedControl<T extends string>({
-  ariaLabel,
-  items,
-  value,
-  onChange,
-  stretchBelowXl = false,
-}: {
-  ariaLabel: string;
-  items: { id: T; label: string; icon?: LucideIcon }[];
-  value: T;
-  onChange: (value: T) => void;
-  /** On a phone-width toolbar (below its container's @xl), take a full row
-   * of its own as the last line, segments sharing the width evenly. */
-  stretchBelowXl?: boolean;
-}) {
+/** All, TikTok or YouTube. On a phone the two platforms show their mark only. */
+export function PlatformSwitch({ value, onChange }: { value: VideoPlatformFilter; onChange: (value: VideoPlatformFilter) => void }) {
   const layoutId = useId();
-
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px]",
-        stretchBelowXl && "order-last w-full @xl:order-none @xl:w-auto"
-      )}
-    >
-      {items.map((item) => {
-        const isActive = item.id === value;
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(item.id)}
-            className={cn(
-              "relative flex h-full cursor-pointer items-center whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium",
-              stretchBelowXl && "flex-1 justify-center @xl:flex-none"
-            )}
-          >
-            {isActive && (
-              <motion.span
-                layoutId={`${layoutId}-active`}
-                transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                className="absolute inset-0 rounded-[9px] bg-surface shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
-              />
-            )}
-            <span
-              className={cn(
-                "relative z-10 flex items-center gap-1.5 transition-colors",
-                isActive ? "text-heading" : "text-subtle hover:text-heading"
-              )}
-            >
-              {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
-              {item.label}
-            </span>
-          </button>
-        );
-      })}
+    <div role="group" aria-label="Platform" className="flex h-10 shrink-0 items-center rounded-[12px] bg-(--vs-track) p-[3px]">
+      {PLATFORM_PILLS.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={id === value}
+          onClick={() => onChange(id)}
+          className={cn(
+            "relative flex h-full cursor-pointer items-center rounded-[9px] px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 @lg:px-4",
+            id === value ? "text-heading" : "text-subtle hover:text-heading"
+          )}
+        >
+          {id === value && (
+            <motion.span
+              layoutId={`${layoutId}-active`}
+              transition={{ type: "spring", stiffness: 500, damping: 38 }}
+              className="absolute inset-0 rounded-[9px] bg-white shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/14 dark:shadow-none"
+            />
+          )}
+          <span className="relative flex items-center gap-2">
+            {Icon && <Icon className="h-4 w-4" />}
+            <span className={cn(Icon && "sr-only @lg:not-sr-only")}>{label}</span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
-/** Card shell shared by every field in the filters panel -- label + a
- * per-field Reset (disabled when that field has no active value) up top,
- * an optional "Range (x-y)" subtitle, then the control itself. */
+/** One filter: its name, what it is set to, then the control. Reset only
+ * shows once there is something to reset. */
 function FilterCard({
   label,
-  subtitle,
+  hint,
+  value,
   active,
   onReset,
   children,
+  className,
 }: {
   label: string;
-  subtitle?: string;
+  hint?: string;
+  value?: string;
   active: boolean;
   onReset: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="rounded-xl border border-hairline p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-heading">{label}</p>
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={!active}
-          className="cursor-pointer text-xs font-medium text-body transition-colors hover:text-heading disabled:pointer-events-none disabled:opacity-40"
-        >
-          Reset
-        </button>
+    <div className={cn("rounded-[18px] bg-(--vs-grey) p-4 sm:p-5", className)}>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="text-[15px] font-semibold tracking-[-0.01em] text-heading">{label}</p>
+        <span className="flex items-center gap-2 text-sm tabular-nums">
+          {value && <span className={cn("font-medium", active ? "text-primary dark:text-[#7d9bff]" : "text-subtle")}>{value}</span>}
+          {active && (
+            <button
+              type="button"
+              onClick={onReset}
+              aria-label={`Reset ${label.toLowerCase()}`}
+              title="Reset"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-heading/10 hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </span>
       </div>
-      {subtitle && <p className="mt-0.5 text-xs text-subtle">{subtitle}</p>}
+      {hint && <p className="mt-0.5 text-[13px] leading-5 text-subtle">{hint}</p>}
       <div className="mt-4">{children}</div>
     </div>
   );
 }
 
-/** A FilterCard wrapping a dual-handle RangeSlider -- shared by Outlier
- * Score, Views, and Subscribers. The handle at either bound (boundMin/
+/** Choices that sit side by side; the picked ones turn black on white. */
+function Choices<T extends string>({ items, isOn, onPick }: { items: { id: T; label: string }[]; isOn: (id: T) => boolean; onPick: (id: T) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-pressed={isOn(item.id)}
+          onClick={() => onPick(item.id)}
+          className={cn(
+            "h-9 cursor-pointer rounded-[10px] px-3.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/50",
+            isOn(item.id) ? "bg-heading text-(--vs-panel)" : "bg-(--vs-panel) text-body hover:text-heading dark:bg-white/8"
+          )}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A FilterCard wrapping a dual-handle RangeSlider -- shared by Views,
+ * Subscribers, Outlier score and Views per hour. The handle at either bound (boundMin/
  * boundMax) is treated as "unbounded" and clears to "" rather than sending
- * the literal edge number, matching the "10M+" style open-ended labels
- * shown under the track. */
+ *the literal edge number. */
 // Views/Subscribers deliberately aren't built from a formula -- the low end
 // covers 0 up to just under 1M with increasingly large "nice" steps (most of
 // a real video's view count lives here, so it gets the fine control), then a
@@ -290,10 +269,8 @@ function positionToBreakpointIndex(position: number, count: number): number {
 
 function RangeFilterCard({
   label,
-  rangeLabel,
+  hint,
   formatValue,
-  minBoundLabel,
-  maxBoundLabel,
   boundMin,
   boundMax,
   step,
@@ -304,13 +281,8 @@ function RangeFilterCard({
   onReset,
 }: {
   label: string;
-  rangeLabel: string;
-  /** Renders a handle's live value once it's been dragged off its bound. */
+  hint: string;
   formatValue: (value: number) => string;
-  /** Shown in place of a live value while that handle still sits at its
-   * unbounded extreme (i.e. no filter on that side yet). */
-  minBoundLabel: string;
-  maxBoundLabel: string;
   boundMin: number;
   boundMax: number;
   step: number;
@@ -325,10 +297,6 @@ function RangeFilterCard({
 }) {
   const sliderMin = minValue ? Number(minValue) : boundMin;
   const sliderMax = maxValue ? Number(maxValue) : boundMax;
-  // Clamped so the label text never spills past the card edge when a handle
-  // sits right at 0% or 100% of the track.
-  const clampPct = (pct: number) => Math.min(Math.max(pct, 4), 96);
-
   function positionFor(value: number): number {
     return breakpoints ? breakpointIndexToPosition(closestBreakpointIndex(value, breakpoints), breakpoints.length) : value;
   }
@@ -359,13 +327,15 @@ function RangeFilterCard({
   const trackMax = breakpoints ? BREAKPOINT_POSITION_MAX : boundMax;
   const trackValueMin = breakpoints ? dragPosMin : sliderMin;
   const trackValueMax = breakpoints ? dragPosMax : sliderMax;
-  const pctMin = clampPct(((trackValueMin - trackMin) / (trackMax - trackMin || 1)) * 100);
-  const pctMax = clampPct(((trackValueMax - trackMin) / (trackMax - trackMin || 1)) * 100);
-  // Once the handles are close enough that their labels would smear into
-  // each other, the min label pops up into a floating pill above the track
-  // instead -- vertical separation instead of a horizontal collision, so it
-  // stays legible no matter how close the two values get.
-  const isColliding = pctMax - pctMin < 16;
+  // What the two handles say, in words: "Any", "100K+", "Up to 2M", "100K to 2M".
+  const summary =
+    minValue && maxValue
+      ? `${formatValue(sliderMin)} to ${formatValue(sliderMax)}`
+      : minValue
+        ? `${formatValue(sliderMin)}+`
+        : maxValue
+          ? `Up to ${formatValue(sliderMax)}`
+          : "Any";
 
   function handleTrackChange(nextTrackMin: number, nextTrackMax: number) {
     if (breakpoints) {
@@ -378,69 +348,17 @@ function RangeFilterCard({
   }
 
   return (
-    <FilterCard label={label} subtitle={rangeLabel} active={Boolean(minValue || maxValue)} onReset={onReset}>
-      <div className="relative">
-        <AnimatePresence>
-          {isColliding && (
-            <motion.span
-              key="min-tooltip"
-              initial={{ opacity: 0, y: 6, scale: 0.85 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.85 }}
-              transition={{ type: "spring", stiffness: 520, damping: 28 }}
-              className="absolute -top-6 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-heading px-2 py-0.5 text-[10px] font-bold text-app shadow-card"
-              style={{ left: `${pctMin}%` }}
-            >
-              {minValue ? formatValue(sliderMin) : minBoundLabel}
-            </motion.span>
-          )}
-        </AnimatePresence>
-
-        <RangeSlider
-          min={trackMin}
-          max={trackMax}
-          step={breakpoints ? 1 : step}
-          valueMin={trackValueMin}
-          valueMax={trackValueMax}
-          onChange={handleTrackChange}
-        />
-
-        {/* Live labels tracking each handle's position -- once a handle
-            moves off its bound they swap from the static "0"/"10M+" bound
-            text to the actual dragged-to value, following that handle
-            horizontally. The min label fades out here while its floating
-            twin above is showing, so there's only ever one of it visible. */}
-        <div className="relative mt-2 h-4 text-[11px] font-semibold text-body/70">
-          <span
-            className="absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-200"
-            style={{ left: `${pctMin}%`, opacity: isColliding ? 0 : 1 }}
-          >
-            {minValue ? formatValue(sliderMin) : minBoundLabel}
-          </span>
-          <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${pctMax}%` }}>
-            {maxValue ? formatValue(sliderMax) : maxBoundLabel}
-          </span>
-        </div>
-      </div>
+    <FilterCard label={label} hint={hint} value={summary} active={Boolean(minValue || maxValue)} onReset={onReset}>
+      <RangeSlider
+        label={label}
+        min={trackMin}
+        max={trackMax}
+        step={breakpoints ? 1 : step}
+        valueMin={trackValueMin}
+        valueMax={trackValueMax}
+        onChange={handleTrackChange}
+      />
     </FilterCard>
-  );
-}
-
-/** Shared dropdown-trigger pill used by the Country and Publishing Date
- * cards -- a rounded field with a chevron, opening a floating list. */
-function DropdownTrigger({ open, onClick, children }: { open: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-full border bg-surface px-3.5 py-2 text-left text-sm font-semibold text-heading transition-colors",
-        open ? "border-primary" : "border-hairline"
-      )}
-    >
-      {children}
-      <ChevronDown className={cn("h-4 w-4 shrink-0 text-body/50 transition-transform", open && "rotate-180")} />
-    </button>
   );
 }
 
@@ -463,85 +381,7 @@ const COUNTRY_OPTIONS: { code: string; label: string }[] = [
   { code: "IT", label: "Italy" },
 ];
 
-function CountryFilterCard({
-  selected,
-  onChange,
-  onReset,
-}: {
-  selected: string[];
-  onChange: (codes: string[]) => void;
-  onReset: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useClickOutside(open, () => setOpen(false));
-  const label =
-    selected.length === 0
-      ? "Any country"
-      : selected.length === 1
-        ? (COUNTRY_OPTIONS.find((c) => c.code === selected[0])?.label ?? selected[0])
-        : `${selected.length} selected`;
-
-  function toggle(code: string) {
-    onChange(selected.includes(code) ? selected.filter((c) => c !== code) : [...selected, code]);
-  }
-
-  return (
-    <FilterCard label="Country" active={selected.length > 0} onReset={onReset}>
-      <div ref={containerRef} className="relative">
-        <DropdownTrigger open={open} onClick={() => setOpen((prev) => !prev)}>
-          <span className="truncate">{label}</span>
-        </DropdownTrigger>
-
-        {open && (
-          <div className="vs-pop vs-pop-in rounded-2xl absolute left-0 top-[calc(100%+6px)] z-30 max-h-56 w-full overflow-y-auto p-1.5 nest-r-12 nest-b-1 nest-p-1">
-            {COUNTRY_OPTIONS.map((c) => {
-              const isActive = selected.includes(c.code);
-              return (
-                <button
-                  key={c.code}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => toggle(c.code)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-nested-8 px-2.5 py-1.5 text-left text-sm font-medium transition-colors",
-                    isActive ? "bg-app text-heading" : "text-body hover:bg-app hover:text-heading"
-                  )}
-                >
-                  <span className="truncate">{c.label}</span>
-                  {isActive && <span className="text-xs font-bold text-primary">✓</span>}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </FilterCard>
-  );
-}
-
-function FacelessFilterCard({
-  checked,
-  onChange,
-  onReset,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  onReset: () => void;
-}) {
-  return (
-    <FilterCard label="Faceless only" active={checked} onReset={onReset}>
-      <div className="flex w-full items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-sm font-medium text-body">
-          <VenetianMask className="h-4 w-4 shrink-0 text-body/60" />
-          No real face on camera
-        </span>
-        <Switch checked={checked} onCheckedChange={onChange} label="Faceless only" size="sm" />
-      </div>
-    </FilterCard>
-  );
-}
-
-const PUBLISHING_DATE_OPTIONS: { id: VideoTimeWindow; label: string }[] = [
+export const PUBLISHING_DATE_OPTIONS: { id: VideoTimeWindow; label: string }[] = [
   { id: "all", label: "Any time" },
   { id: "24h", label: "Last 24 hours" },
   { id: "7d", label: "Last 7 days" },
@@ -550,328 +390,226 @@ const PUBLISHING_DATE_OPTIONS: { id: VideoTimeWindow; label: string }[] = [
   { id: "365d", label: "Last year" },
 ];
 
-function PublishingDateCard({
-  value,
-  onChange,
-  onReset,
-}: {
-  value: VideoTimeWindow;
-  onChange: (window: VideoTimeWindow) => void;
-  onReset: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useClickOutside(open, () => setOpen(false));
-  const activeLabel = PUBLISHING_DATE_OPTIONS.find((o) => o.id === value)?.label ?? "Any time";
-
-  return (
-    <FilterCard label="Publishing date" active={value !== "all"} onReset={onReset}>
-      <div ref={containerRef} className="relative">
-        <DropdownTrigger open={open} onClick={() => setOpen((prev) => !prev)}>
-          <span className="truncate">{activeLabel}</span>
-        </DropdownTrigger>
-
-        {open && (
-          <div className="vs-pop vs-pop-in rounded-2xl absolute left-0 top-[calc(100%+6px)] z-30 w-full overflow-hidden p-1.5 nest-r-12 nest-b-1 nest-p-1">
-            {PUBLISHING_DATE_OPTIONS.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                onClick={() => {
-                  onChange(o.id);
-                  setOpen(false);
-                }}
-                className={cn(
-                  "w-full rounded-nested-8 px-3 py-2 text-left text-sm font-semibold transition-colors",
-                  o.id === value ? "bg-app text-heading" : "text-body hover:bg-app hover:text-heading"
-                )}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </FilterCard>
-  );
-}
-
-/** Toggle for the inline filters panel below -- a plain button (not a
- * popover trigger) since the panel it controls renders full-width as a
- * sibling block, not anchored under this button. */
-function FiltersToggleButton({
-  open,
-  activeCount,
-  onClick,
-}: {
-  open: boolean;
-  activeCount: number;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" onClick={onClick} aria-expanded={open} data-open={open} className={TOOLBAR_BUTTON}>
-      <SlidersHorizontal className={TOOLBAR_BUTTON_ICON} />
-      Filters
-      {activeCount > 0 && (
-        <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-white">
-          {activeCount}
-        </span>
-      )}
-    </button>
-  );
-}
-
-/** Full-width panel that expands directly below the toolbar (pushing the
- * video grid down) instead of floating over it as a popover -- an inline
- * "space", animated open/shut with a height+opacity transition. */
-function FiltersPanel({
-  open,
+/** Every filter in one dialog; on a phone it comes up from the bottom. The
+ * parent mounts it on open, so the draft always starts from what is applied
+ * and closing without Apply drops it. */
+function FiltersDialog({
   platform,
   timeWindow,
   onTimeWindowChange,
   filters,
   onApply,
   onClear,
+  onClose,
 }: {
-  open: boolean;
   platform: VideoPlatformFilter;
   timeWindow: VideoTimeWindow;
   onTimeWindowChange: (window: VideoTimeWindow) => void;
   filters: VideoRangeFilters;
   onApply: (filters: VideoRangeFilters) => void;
   onClear: () => void;
+  onClose: () => void;
 }) {
   const [pending, setPending] = useState<VideoRangeFilters>(filters);
   const [pendingWindow, setPendingWindow] = useState<VideoTimeWindow>(timeWindow);
+  const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // TikTok has no region concept -- a selected country only ever narrows
-  // the YouTube slice of results (see the /api/niches/[niche]/videos OR
-  // clause). Once the platform pill switches away from YouTube, any
-  // in-progress country selection is dropped rather than left silently
-  // inert and hidden.
-  const [lastPlatform, setLastPlatform] = useState(platform);
-  if (platform !== lastPlatform) {
-    setLastPlatform(platform);
-    if (platform !== "youtube" && pending.countries.length > 0) {
-      setPending((prev) => ({ ...prev, countries: [] }));
-    }
-  }
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    titleRef.current?.focus({ preventScroll: true });
+    return () => opener?.focus?.({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
-  // Re-sync the working draft to the last-applied filters every time the
-  // panel opens, so closing it without hitting Apply never leaks a
-  // half-edited draft into the next time it's opened. Adjusted during
-  // render (React's sanctioned way to derive state from a prop transition)
-  // rather than in an effect, so it happens in the same commit instead of
-  // flashing the stale draft for one frame.
-  const [wasOpen, setWasOpen] = useState(open);
-  // While the height animation is running, the panel needs overflow-hidden
-  // so the grid doesn't visibly poke out of its still-growing/shrinking
-  // box. But that same overflow-hidden clips the Country/Publishing Date
-  // dropdowns once they're open -- so it's dropped the instant the panel
-  // finishes expanding (and reinstated the instant a close is requested,
-  // ahead of the collapse animation) rather than staying on permanently.
-  const [settled, setSettled] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) {
-      setPending(filters);
-      setPendingWindow(timeWindow);
-    } else {
-      setSettled(false);
-    }
-  }
+  const set = (change: Partial<VideoRangeFilters>) => setPending((prev) => ({ ...prev, ...change }));
 
-  function handleApply() {
-    onApply(pending);
-    onTimeWindowChange(pendingWindow);
-  }
-
-  function handleResetAll() {
-    setPending(EMPTY_VIDEO_RANGE_FILTERS);
-    setPendingWindow(DEFAULT_VIDEO_TIME_WINDOW);
-    onClear();
-    onTimeWindowChange(DEFAULT_VIDEO_TIME_WINDOW);
-  }
-
-  return (
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          key="filters-panel"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-          onAnimationComplete={() => open && setSettled(true)}
-          className={settled ? "overflow-visible" : "overflow-hidden"}
-        >
-          <div className="border-t border-hairline pb-5 pt-5">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <RangeFilterCard
-                label="Views"
-                rangeLabel="Range (0-100M+)"
-                formatValue={formatNumber}
-                minBoundLabel="0"
-                maxBoundLabel="100M+"
-                boundMin={0}
-                boundMax={100_000_000}
-                step={10_000}
-                breakpoints={VIEWS_BREAKPOINTS}
-                minValue={pending.viewsMin}
-                maxValue={pending.viewsMax}
-                onChange={(min, max) => setPending((prev) => ({ ...prev, viewsMin: min, viewsMax: max }))}
-                onReset={() => setPending((prev) => ({ ...prev, viewsMin: "", viewsMax: "" }))}
-              />
-              <RangeFilterCard
-                label="Subscribers"
-                rangeLabel="Range (0-100M+)"
-                formatValue={formatNumber}
-                minBoundLabel="0"
-                maxBoundLabel="100M+"
-                boundMin={0}
-                boundMax={100_000_000}
-                step={10_000}
-                breakpoints={VIEWS_BREAKPOINTS}
-                minValue={pending.followersMin}
-                maxValue={pending.followersMax}
-                onChange={(min, max) => setPending((prev) => ({ ...prev, followersMin: min, followersMax: max }))}
-                onReset={() => setPending((prev) => ({ ...prev, followersMin: "", followersMax: "" }))}
-              />
-              {/* Both of these were already fully implemented server-side
-                  (outlierMin/Max and viewsPerHourMin/Max in
-                  niche-video-query.ts) and simply had no control wired to
-                  them, so nothing ever sent them -- the two dials that
-                  actually isolate breakout content were dead code. */}
-              <RangeFilterCard
-                label="Outlier score"
-                rangeLabel="How far above average (1x-100x+)"
-                formatValue={formatOutlier}
-                minBoundLabel="Any"
-                maxBoundLabel="100x+"
-                boundMin={0}
-                boundMax={100}
-                step={1}
-                breakpoints={OUTLIER_BREAKPOINTS}
-                minValue={pending.outlierMin}
-                maxValue={pending.outlierMax}
-                onChange={(min, max) => setPending((prev) => ({ ...prev, outlierMin: min, outlierMax: max }))}
-                onReset={() => setPending((prev) => ({ ...prev, outlierMin: "", outlierMax: "" }))}
-              />
-              <RangeFilterCard
-                label="Views per hour"
-                rangeLabel="Momentum since posting (0-1M/hr+)"
-                formatValue={formatViewsPerHour}
-                minBoundLabel="Any"
-                maxBoundLabel="1M/hr+"
-                boundMin={0}
-                boundMax={1_000_000}
-                step={100}
-                breakpoints={VIEWS_PER_HOUR_BREAKPOINTS}
-                minValue={pending.viewsPerHourMin}
-                maxValue={pending.viewsPerHourMax}
-                onChange={(min, max) =>
-                  setPending((prev) => ({ ...prev, viewsPerHourMin: min, viewsPerHourMax: max }))
-                }
-                onReset={() => setPending((prev) => ({ ...prev, viewsPerHourMin: "", viewsPerHourMax: "" }))}
-              />
-              {/* YouTube-only -- see the lastPlatform effect above. */}
-              {platform === "youtube" && (
-                <CountryFilterCard
-                  selected={pending.countries}
-                  onChange={(countries) => setPending((prev) => ({ ...prev, countries }))}
-                  onReset={() => setPending((prev) => ({ ...prev, countries: [] }))}
-                />
-              )}
-              <PublishingDateCard value={pendingWindow} onChange={setPendingWindow} onReset={() => setPendingWindow("all")} />
-              <FacelessFilterCard
-                checked={pending.faceless}
-                onChange={(faceless) => setPending((prev) => ({ ...prev, faceless }))}
-                onReset={() => setPending((prev) => ({ ...prev, faceless: false }))}
-              />
-            </div>
-
-            <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4">
-              <button type="button" onClick={handleResetAll} className="text-xs font-semibold text-body hover:text-heading">
-                Reset all
-              </button>
-              <Button type="button" size="sm" onClick={handleApply}>
-                Apply
-              </Button>
-            </div>
+  return createPortal(
+    <div className="vs-scrim fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-5" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(event) => event.stopPropagation()}
+        className="vs-modal flex max-h-[90dvh] w-full max-w-[860px] flex-col overflow-hidden max-sm:rounded-b-none"
+      >
+        <div className="flex items-start justify-between gap-4 px-5 pb-5 pt-6 sm:px-7 sm:pt-7">
+          <div>
+            <h2 ref={titleRef} tabIndex={-1} id={titleId} className="vs-title text-[28px] leading-none text-heading outline-none sm:text-[34px]">
+              Filters
+            </h2>
+            <p className="mt-2 text-[15px] text-subtle">Keep only the videos that really broke out.</p>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <button type="button" onClick={onClose} aria-label="Close" className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full! text-heading">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto px-5 pb-5 [scrollbar-width:thin] sm:grid-cols-2 sm:px-7">
+          <RangeFilterCard
+            label="Views"
+            hint="Total views on the video"
+            formatValue={formatNumber}
+            boundMin={0}
+            boundMax={100_000_000}
+            step={10_000}
+            breakpoints={VIEWS_BREAKPOINTS}
+            minValue={pending.viewsMin}
+            maxValue={pending.viewsMax}
+            onChange={(min, max) => set({ viewsMin: min, viewsMax: max })}
+            onReset={() => set({ viewsMin: "", viewsMax: "" })}
+          />
+          <RangeFilterCard
+            label="Subscribers"
+            hint="How big the creator already is"
+            formatValue={formatNumber}
+            boundMin={0}
+            boundMax={100_000_000}
+            step={10_000}
+            breakpoints={VIEWS_BREAKPOINTS}
+            minValue={pending.followersMin}
+            maxValue={pending.followersMax}
+            onChange={(min, max) => set({ followersMin: min, followersMax: max })}
+            onReset={() => set({ followersMin: "", followersMax: "" })}
+          />
+          <RangeFilterCard
+            label="Outlier score"
+            hint="How far above the average it went"
+            formatValue={formatOutlier}
+            boundMin={0}
+            boundMax={100}
+            step={1}
+            breakpoints={OUTLIER_BREAKPOINTS}
+            minValue={pending.outlierMin}
+            maxValue={pending.outlierMax}
+            onChange={(min, max) => set({ outlierMin: min, outlierMax: max })}
+            onReset={() => set({ outlierMin: "", outlierMax: "" })}
+          />
+          <RangeFilterCard
+            label="Views per hour"
+            hint="How fast it has climbed since posting"
+            formatValue={formatViewsPerHour}
+            boundMin={0}
+            boundMax={1_000_000}
+            step={100}
+            breakpoints={VIEWS_PER_HOUR_BREAKPOINTS}
+            minValue={pending.viewsPerHourMin}
+            maxValue={pending.viewsPerHourMax}
+            onChange={(min, max) => set({ viewsPerHourMin: min, viewsPerHourMax: max })}
+            onReset={() => set({ viewsPerHourMin: "", viewsPerHourMax: "" })}
+          />
+          <FilterCard
+            label="Posted"
+            active={pendingWindow !== DEFAULT_VIDEO_TIME_WINDOW}
+            onReset={() => setPendingWindow(DEFAULT_VIDEO_TIME_WINDOW)}
+            className="sm:col-span-2"
+          >
+            <Choices items={PUBLISHING_DATE_OPTIONS} isOn={(id) => id === pendingWindow} onPick={setPendingWindow} />
+          </FilterCard>
+          {/* YouTube only: TikTok has no region to filter by. */}
+          {platform === "youtube" && (
+            <FilterCard label="Country" active={pending.countries.length > 0} onReset={() => set({ countries: [] })} className="sm:col-span-2">
+              <Choices
+                items={COUNTRY_OPTIONS.map(({ code, label }) => ({ id: code, label }))}
+                isOn={(code) => pending.countries.includes(code)}
+                onPick={(code) => set({ countries: pending.countries.includes(code) ? pending.countries.filter((c) => c !== code) : [...pending.countries, code] })}
+              />
+            </FilterCard>
+          )}
+          <div className="flex items-center justify-between gap-4 rounded-[18px] bg-(--vs-grey) p-4 sm:col-span-2 sm:p-5">
+            <div>
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-heading">Faceless only</p>
+              <p className="mt-0.5 text-[13px] leading-5 text-subtle">No real face on camera</p>
+            </div>
+            <Switch checked={pending.faceless} onCheckedChange={(faceless) => set({ faceless })} label="Faceless only" size="sm" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 border-t border-(--vs-line-soft) px-5 py-4 sm:px-7">
+          <button
+            type="button"
+            onClick={() => {
+              setPending(EMPTY_VIDEO_RANGE_FILTERS);
+              setPendingWindow(DEFAULT_VIDEO_TIME_WINDOW);
+              onClear();
+              onTimeWindowChange(DEFAULT_VIDEO_TIME_WINDOW);
+            }}
+            className={cn(TOOL_BUTTON, "h-11 px-5")}
+          >
+            Reset all
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onApply(pending);
+              onTimeWindowChange(pendingWindow);
+            }}
+            className="vs-btn h-11 px-7 text-sm"
+          >
+            Show videos
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }
 
-/** Quick-jump into a single niche, backed by the same selection state the
- * sidebar's niche list drives (see NicheSidebarContext) -- picking one here
- * and picking one in the sidebar are the same action. */
-function PresetsDropdown() {
+/** Every niche on one line that slides, with an arrow at each end while there
+ * is more to see. Same selection state as NicheSidebarContext. */
+function NicheRow() {
   const { data, selected, toggle, clear } = useNicheSidebar();
-  const [open, setOpen] = useState(false);
-  const containerRef = useClickOutside(open, () => setOpen(false));
-  const activeNiche = selected.size > 0 ? [...selected][0] : null;
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
 
-  if (data.availableNiches.length === 0) return null;
+  const measure = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setMore((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure, data.availableNiches.length]);
+
+  const slide = (direction: 1 | -1) => row.current?.scrollBy({ left: direction * row.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
-    <div ref={containerRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        data-open={open}
-        className={TOOLBAR_BUTTON}
-      >
-        <Layers className={TOOLBAR_BUTTON_ICON} />
-        <span className="max-w-[140px] truncate">{activeNiche ?? "All niches"}</span>
-        <ChevronDown className={cn(TOOLBAR_BUTTON_ICON, "transition-transform", open && "rotate-180")} />
-      </button>
-
-      {open && (
-        <div className={cn(MENU_PANEL, "left-0 max-h-80 w-60 overflow-y-auto nest-r-12 nest-b-1 nest-p-1")}>
-          <div className="flex items-center justify-between px-2.5 pb-1 pt-1.5">
-            <p className="text-xs font-medium text-subtle">Niches</p>
-            {activeNiche && (
-              <button
-                type="button"
-                onClick={() => {
-                  clear();
-                  setOpen(false);
-                }}
-                className="cursor-pointer text-xs font-medium text-body hover:text-heading"
-              >
-                Clear
+    <div className="relative min-w-0 flex-1">
+      <div ref={row} onScroll={measure} role="group" aria-label="Niches" className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+        <button type="button" aria-pressed={selected.size === 0} onClick={clear} className="vs-pill-tab h-10! shrink-0 rounded-[12px]! px-4!">
+          All niches
+        </button>
+        {data.availableNiches.map((niche) => (
+          <button key={niche} type="button" aria-pressed={selected.has(niche)} onClick={() => toggle(niche)} className="vs-pill-tab h-10! shrink-0 rounded-[12px]! px-3.5! first-letter:uppercase">
+            {niche}
+          </button>
+        ))}
+      </div>
+      {([-1, 1] as const).map(
+        (direction) =>
+          (direction < 0 ? more.left : more.right) && (
+            <span
+              key={direction}
+              className={cn(
+                "pointer-events-none absolute inset-y-0 flex w-20 items-center from-(--app-canvas) from-45% to-transparent",
+                direction < 0 ? "left-0 bg-linear-to-r" : "right-0 justify-end bg-linear-to-l"
+              )}
+            >
+              <button type="button" tabIndex={-1} aria-hidden onClick={() => slide(direction)} className="vs-edge pointer-events-auto hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full! text-heading pointer-fine:flex">
+                {direction < 0 ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </button>
-            )}
-          </div>
-          {data.availableNiches.map((niche) => {
-            const isActive = selected.has(niche);
-            const count = data.counts[niche];
-            return (
-              <button
-                key={niche}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => {
-                  toggle(niche);
-                  setOpen(false);
-                }}
-                className={cn(MENU_ROW, isActive ? "font-medium text-heading" : "text-body hover:text-heading")}
-              >
-                <span className="truncate">{niche}</span>
-                {isActive ? (
-                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  typeof count === "number" &&
-                  count > 0 && <span className="shrink-0 text-xs tabular-nums text-subtle">{formatNumber(count)}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+            </span>
+          )
       )}
     </div>
   );
@@ -882,39 +620,35 @@ function SortDropdown({ sort, onSortChange }: { sort: VideoSort; onSortChange: (
   const containerRef = useClickOutside(open, () => setOpen(false));
   const activeLabel = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? "Sort";
 
-  // ml-auto: when the toolbar wraps, Sort sits at the right end of its row,
-  // so its right-anchored menu always opens on screen. On a phone-width bar
-  // it drops to its icon (the menu still names the order).
   return (
-    <div ref={containerRef} className="relative ml-auto">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Sort by ${activeLabel}`}
-        data-open={open}
-        className={TOOLBAR_BUTTON}
-      >
-        <ArrowUpDown className={TOOLBAR_BUTTON_ICON} />
-        <span className="hidden @lg:inline">{activeLabel}</span>
-        <ChevronDown className={cn(TOOLBAR_BUTTON_ICON, "transition-transform", open && "rotate-180")} />
+    <div
+      ref={containerRef}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} aria-label={`Sort by ${activeLabel}`} className={cn(TOOL_BUTTON, "max-lg:w-10 max-lg:px-0")}>
+        <ArrowUpDown className="h-4 w-4 lg:hidden" />
+        <span className="hidden lg:inline">{activeLabel}</span>
+        <ChevronDown className={cn("hidden h-4 w-4 text-subtle transition-transform lg:block", open && "rotate-180")} />
       </button>
 
       {open && (
-        <div className={cn(MENU_PANEL, "right-0 w-44 nest-r-12 nest-b-1 nest-p-1")}>
+        <div className="vs-pop vs-pop-in absolute right-0 top-[calc(100%+6px)] z-30 w-48 rounded-[16px] p-1.5">
           {SORT_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"
+              aria-pressed={option.id === sort}
               onClick={() => {
                 onSortChange(option.id);
                 setOpen(false);
               }}
-              className={cn(MENU_ROW, option.id === sort ? "font-medium text-heading" : "text-body hover:text-heading")}
+              className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm font-medium text-heading outline-none transition-colors hover:bg-(--vs-fill) focus-visible:bg-(--vs-fill)"
             >
               {option.label}
-              {option.id === sort && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+              {option.id === sort && <Check className="h-4 w-4 shrink-0 text-primary dark:text-[#7d9bff]" aria-hidden="true" />}
             </button>
           ))}
         </div>
@@ -923,8 +657,7 @@ function SortDropdown({ sort, onSortChange }: { sort: VideoSort; onSortChange: (
   );
 }
 
-/** Shared by the sticky top bar and the bottom-of-grid rail so paging works
- * the same way (and looks the same) whichever one the user reaches for. */
+/** Previous and next, at the foot of the grid. */
 export function PaginationControls({
   page,
   hasMore,
@@ -935,25 +668,13 @@ export function PaginationControls({
   onPageChange: (page: number) => void;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <button
-        type="button"
-        onClick={() => onPageChange(page - 1)}
-        disabled={page === 1}
-        aria-label="Previous page"
-        className={cn(TOOLBAR_BUTTON, "h-8 pl-2 pr-2.5 text-body hover:text-heading disabled:pointer-events-none disabled:opacity-40")}
-      >
+    <div className="flex items-center gap-2">
+      <button type="button" onClick={() => onPageChange(page - 1)} disabled={page === 1} className={cn(TOOL_BUTTON, "h-11 pl-3 pr-4")}>
         <ChevronLeft className="h-4 w-4" />
         Previous
       </button>
-      <span className="min-w-14 text-center text-[13px] tabular-nums text-subtle">Page {page}</span>
-      <button
-        type="button"
-        onClick={() => onPageChange(page + 1)}
-        disabled={!hasMore}
-        aria-label="Next page"
-        className={cn(TOOLBAR_BUTTON, "h-8 pl-2.5 pr-2 text-body hover:text-heading disabled:pointer-events-none disabled:opacity-40")}
-      >
+      <span className="min-w-20 text-center text-sm font-medium tabular-nums text-subtle">Page {page}</span>
+      <button type="button" onClick={() => onPageChange(page + 1)} disabled={!hasMore} className={cn(TOOL_BUTTON, "h-11 pl-4 pr-3")}>
         Next
         <ChevronRight className="h-4 w-4" />
       </button>
@@ -961,14 +682,71 @@ export function PaginationControls({
   );
 }
 
-export function NicheTopBar({
+/** The page's one big field: videos, creators, hashtags. */
+export function NicheSearch({
   query,
   onQueryChange,
-  onSearchSubmit,
-  queryError,
+  onSubmit,
+  error,
   loading,
+}: {
+  query: string;
+  onQueryChange: (value: string) => void;
+  onSubmit: (value: string) => void;
+  /** A quiet note under the field when the last search was refused. */
+  error?: string | null;
+  loading?: boolean;
+}) {
+  return (
+    <form
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(query);
+      }}
+      className="w-full max-w-[760px]"
+    >
+      <div className="vs-composer relative rounded-[24px] p-2 sm:p-2.5">
+        <div className="flex items-center gap-2.5 pl-2.5 sm:gap-3">
+          {loading ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-subtle" /> : <Search className="h-5 w-5 shrink-0 text-subtle" strokeWidth={1.75} />}
+          <input
+            type="text"
+            enterKeyHint="search"
+            aria-label="Search videos"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Topic, creator or hashtag"
+            maxLength={SHORT_TEXT_MAX}
+            className="h-12 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-subtle sm:h-14 sm:text-[17px]"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                onQueryChange("");
+                onSubmit("");
+              }}
+              aria-label="Clear search"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-subtle transition-colors hover:bg-(--vs-fill) hover:text-heading"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+          <button type="submit" aria-label="Search" className="vs-btn h-12 shrink-0 rounded-[14px]! text-[15px] max-sm:w-12 max-sm:px-0! sm:px-7!">
+            <ArrowRight className="h-5 w-5 sm:hidden" />
+            <span className="hidden sm:inline">Search</span>
+          </button>
+        </div>
+      </div>
+      {error && <p className="mt-3 text-center text-sm text-danger">{error}</p>}
+    </form>
+  );
+}
+
+/** Niches on the left, Filters and Sort on the right. Stays on screen while
+ * the grid scrolls. */
+export function NicheToolbar({
   platform,
-  onPlatformChange,
   timeWindow,
   onTimeWindowChange,
   rangeFilters,
@@ -977,19 +755,7 @@ export function NicheTopBar({
   sort,
   onSortChange,
 }: {
-  query: string;
-  onQueryChange: (value: string) => void;
-  onSearchSubmit: () => void;
-  /** Subtle inline note shown under the search box when the last submit was
-   * rejected client-side (see isPlainTextSafe's gate in NicheFinder.tsx) --
-   * intentionally quiet, not a hard error banner, since this is just a
-   * search box. */
-  queryError?: string | null;
-  /** Swaps the search icon for a spinner while a fetch triggered by this
-   * bar (submit, filter/sort change, page change) is in flight. */
-  loading?: boolean;
   platform: VideoPlatformFilter;
-  onPlatformChange: (platform: VideoPlatformFilter) => void;
   timeWindow: VideoTimeWindow;
   onTimeWindowChange: (window: VideoTimeWindow) => void;
   rangeFilters: VideoRangeFilters;
@@ -999,101 +765,43 @@ export function NicheTopBar({
   onSortChange: (sort: VideoSort) => void;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilterCount =
-    countActiveRangeFilters(rangeFilters) + (timeWindow !== "all" && timeWindow !== DEFAULT_VIDEO_TIME_WINDOW ? 1 : 0);
-
-  // Country only ever narrows YouTube results (TikTok has no region
-  // concept) -- once the pill switches away from YouTube, drop any applied
-  // country filter too, so "Filters (1)" can never point at a field that's
-  // no longer shown anywhere in the panel.
-  function handlePlatformChange(next: VideoPlatformFilter) {
-    onPlatformChange(next);
-    if (next !== "youtube" && rangeFilters.countries.length > 0) {
-      onApplyRangeFilters({ ...rangeFilters, countries: [] });
-    }
-  }
+  const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  const activeCount = countActiveRangeFilters(rangeFilters) + (timeWindow !== DEFAULT_VIDEO_TIME_WINDOW ? 1 : 0);
 
   return (
-    <div className="sticky top-(--app-nav-h) z-20 -mx-4 bg-(--app-canvas) px-4 md:-mx-5 md:px-5">
-      {/* Search, then every control that narrows or orders the feed: one
-          row once the page is wide enough, the field over the controls
-          below that. Breakpoints are container queries on NicheFinder's
-          section, since the sidebar decides how wide this bar really is.
-          Submitting is Enter (the phone keyboard's Search key, via
-          enterKeyHint) rather than a separate button beside the field. */}
-      <div className="flex flex-wrap items-center gap-2 py-3">
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSearchSubmit();
+    <div className="sticky top-(--app-nav-h) z-20 -mx-4 flex items-center gap-2 bg-(--app-canvas) px-4 py-3 md:-mx-5 md:px-5">
+      <NicheRow />
+      <button
+        type="button"
+        onClick={() => setFiltersOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={activeCount > 0 ? `Filters, ${activeCount} on` : "Filters"}
+        className={cn(TOOL_BUTTON, "relative max-lg:w-10 max-lg:px-0")}
+      >
+        <SlidersHorizontal className="h-4 w-4" />
+        <span className="hidden lg:inline">Filters</span>
+        {activeCount > 0 && (
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-white max-lg:absolute max-lg:-right-1.5 max-lg:-top-1.5">
+            {activeCount}
+          </span>
+        )}
+      </button>
+      <SortDropdown sort={sort} onSortChange={onSortChange} />
+
+      {filtersOpen && (
+        <FiltersDialog
+          platform={platform}
+          timeWindow={timeWindow}
+          onTimeWindowChange={onTimeWindowChange}
+          filters={rangeFilters}
+          onApply={(filters) => {
+            onApplyRangeFilters(filters);
+            setFiltersOpen(false);
           }}
-          className="relative w-full @4xl:w-auto @4xl:min-w-[240px] @4xl:flex-1"
-        >
-          {loading ? (
-            <Loader2 className={cn(TOOLBAR_BUTTON_ICON, "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 animate-spin")} />
-          ) : (
-            <Search className={cn(TOOLBAR_BUTTON_ICON, "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2")} />
-          )}
-          <input
-            type="text"
-            enterKeyHint="search"
-            aria-label="Search videos"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search videos, creators, hashtags…"
-            maxLength={SHORT_TEXT_MAX}
-            className="h-9 w-full rounded-lg border border-hairline bg-surface pl-9 pr-8 text-[13px] text-heading transition-[border-color,box-shadow] placeholder:text-subtle focus:border-heading/25 focus:outline-none focus:ring-3 focus:ring-heading/[0.06] dark:bg-white/[0.03] dark:focus:border-white/25 dark:focus:ring-white/[0.06]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                onQueryChange("");
-                onSearchSubmit();
-              }}
-              aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-subtle hover:bg-(--app-fill) hover:text-heading"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-          {queryError && (
-            <p className="absolute left-1 top-full mt-1 text-[11px] font-medium text-subtle">{queryError}</p>
-          )}
-        </form>
-
-        <FiltersToggleButton
-          open={filtersOpen}
-          activeCount={activeFilterCount}
-          onClick={() => setFiltersOpen((prev) => !prev)}
+          onClear={onClearRangeFilters}
+          onClose={closeFilters}
         />
-
-        <PresetsDropdown />
-
-        <SegmentedControl
-          ariaLabel="Platform"
-          items={PLATFORM_PILLS}
-          value={platform}
-          onChange={handlePlatformChange}
-          stretchBelowXl
-        />
-
-        <SortDropdown sort={sort} onSortChange={onSortChange} />
-      </div>
-
-      <FiltersPanel
-        open={filtersOpen}
-        platform={platform}
-        timeWindow={timeWindow}
-        onTimeWindowChange={onTimeWindowChange}
-        filters={rangeFilters}
-        onApply={(filters) => {
-          onApplyRangeFilters(filters);
-          setFiltersOpen(false);
-        }}
-        onClear={onClearRangeFilters}
-      />
+      )}
     </div>
   );
 }

@@ -159,24 +159,14 @@ export function CreatorsSection() {
       <div className="grid gap-5 md:grid-cols-3">
         {QUOTES.map((item, i) => (
           <Reveal key={item.name} delay={i * 0.08} className="flex">
-            <figure className="vs-step-card flex aspect-auto! w-full flex-col p-3 lg:p-4">
-              {/* One set of contour lines runs on through the three cards. */}
-              <svg aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[240px] w-full" viewBox={`${i * 440} 0 440 240`} preserveAspectRatio="none" fill="none" stroke="#0b1220" strokeOpacity=".04" strokeWidth="1.5">
-                <path vectorEffect="non-scaling-stroke" d="M-20 70C140 10 260 130 440 72S760 10 900 74S1180 120 1340 40" />
-                <path vectorEffect="non-scaling-stroke" d="M-20 118C140 58 280 178 460 118S780 60 920 124S1200 168 1340 88" />
-                <path vectorEffect="non-scaling-stroke" d="M-20 196C120 246 300 130 480 186S800 246 940 182S1200 130 1340 190" />
-              </svg>
-              <div className="px-5 pb-8 pt-7 lg:px-6 lg:pb-10 lg:pt-9">
-                <p className="vs-lit-text w-fit whitespace-nowrap pb-1 text-[46px] font-semibold leading-none tracking-[-0.05em] lg:text-[60px]">{item.stat}</p>
-                <p className="mt-2.5 text-[15px] font-medium leading-5 text-subtle">{item.label}</p>
-              </div>
-              <div className="vs-step-panel relative flex flex-1 flex-col rounded-[18px] p-5 lg:p-6">
-                <blockquote className="text-pretty text-[16px] leading-[26px] tracking-[-0.01em] text-heading lg:text-[17px]">{item.quote}</blockquote>
-                <figcaption className="mt-auto flex items-center gap-3 pt-7 text-[14px] font-semibold text-heading">
-                  <Image src={`/reviewers/reviewer-${item.image}.jpeg`} alt="" width={80} height={80} className="h-10 w-10 rounded-full object-cover" />
-                  {item.name}
-                </figcaption>
-              </div>
+            <figure className="flex w-full flex-col rounded-[20px] bg-[#f6f7f8] p-7 lg:p-9">
+              <p className="whitespace-nowrap text-[44px] font-semibold leading-none tracking-[-0.05em] text-[#1b7aeb] lg:text-[54px]">{item.stat}</p>
+              <p className="mt-3 text-[15px] font-medium leading-5 text-subtle">{item.label}</p>
+              <blockquote className="mt-8 text-pretty text-[17px] leading-[28px] tracking-[-0.01em] text-heading lg:text-[18px]">{item.quote}</blockquote>
+              <figcaption className="mt-auto flex items-center gap-3 pt-8 text-[15px] font-semibold text-heading">
+                <Image src={`/reviewers/reviewer-${item.image}.jpeg`} alt="" width={80} height={80} className="h-10 w-10 rounded-full object-cover" />
+                {item.name}
+              </figcaption>
             </figure>
           </Reveal>
         ))}

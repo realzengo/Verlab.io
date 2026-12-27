@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Check, Link2, Loader2 } from "lucide-react";
 import type { NicheBendJobStatus, NicheBendPlatform, NicheBendVideo, NicheBendVideoType } from "@/lib/types";
-import { BezelPanel, INK_BUTTON, MonoChip } from "@/components/brand/BrandKit";
+import { INK_BUTTON, MonoChip } from "@/components/brand/BrandKit";
 import { ToolStage } from "@/components/studio/ToolStage";
 import { TikTokIcon, YouTubeIcon } from "@/components/landing/PlatformIcons";
 import { PlasticButton } from "@/components/ui/plastic-button";
@@ -92,13 +92,7 @@ export function StepAnalyze({
         accent="Niche Bending"
         accent3d="bending"
         text="Paste a channel that's winning. Verlab finds its format and bends it into three new niches for you."
-        cards={[
-          { scene: "fisherman", tag: "Original", line: "Untold sea stories" },
-          { scene: "astronaut", tag: "Bend 1", line: "Untold space stories" },
-          { scene: "surfer", tag: "Bend 2", line: "Untold surf stories" },
-          { scene: "dancer", tag: "Bend 3", line: "Untold stage stories" },
-        ]}
-        titleClass="w-[min(86vw,640px)]"
+        titleClass="w-[min(92vw,900px)]"
       >
         {showForm && (
           <>
@@ -114,7 +108,7 @@ export function StepAnalyze({
               }}
               className="vs-composer relative rounded-[24px] p-2.5 text-left"
             >
-              <div className="flex items-center gap-3 pl-2.5">
+              <div className="flex items-center gap-2.5 pl-2 sm:gap-3 sm:pl-2.5">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                   {detected ? (
                     <PlatformMark platform={detected} className="h-[18px] w-[18px]" />
@@ -133,11 +127,11 @@ export function StepAnalyze({
                   placeholder="Paste a channel link"
                   aria-label="Channel link"
                   aria-invalid={missingLink || showValidation || showUrlFormatError}
-                  className="h-14 min-w-0 flex-1 bg-transparent text-[17px] text-heading outline-none placeholder:text-subtle"
+                  className="h-12 min-w-0 flex-1 bg-transparent text-[16px] sm:h-14 sm:text-[17px] text-heading outline-none placeholder:text-subtle"
                 />
                 <PlasticButton
                   type="submit"
-                  className="h-12 shrink-0 rounded-[14px]! px-6! text-[15px]!"
+                  className="h-12 shrink-0 rounded-[14px]! px-5! text-[15px]! sm:px-6!"
                   text="Analyze"
                   trailing={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   loading={analyzeState === "submitting"}
@@ -195,19 +189,19 @@ export function StepAnalyze({
             </div>
 
             {analyzeState === "error" && (
-              <div className="mt-4 rounded-2xl border border-danger/20 bg-danger-tint px-5 py-4 text-left">
+              <div className="mt-4 vs-group p-5 text-left">
                 <p className="flex items-start gap-2.5 text-[15px] text-heading">
                   <AlertTriangle className="mt-0.5 h-[18px] w-[18px] shrink-0 text-danger" strokeWidth={1.75} />
                   {errorMessage ?? "Something went wrong"}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-3 pl-7">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <button type="button" onClick={onRetry} className={cn(INK_BUTTON, "h-10 px-5 text-sm")}>
                     Try again
                   </button>
                   <button
                     type="button"
                     onClick={onShowManualFallback}
-                    className="text-sm font-medium text-heading underline-offset-4 hover:underline"
+                    className="vs-btn-glass h-10 px-4 text-sm"
                   >
                     Paste videos manually
                   </button>
@@ -218,22 +212,22 @@ export function StepAnalyze({
         )}
 
         {analyzeState === "polling" && (
-          <BezelPanel>
-            <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-6">
+          <div className="vs-viewer p-3 text-left">
+            <div className="flex items-center justify-between gap-4 px-2 pt-1 pb-3">
               <p className="min-w-0 truncate text-sm font-medium text-heading">
                 Reading {trimmedUrl.replace(/^https?:\/\/(www\.)?/, "")}
               </p>
-              <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider text-subtle">
-                Step {Math.min(phaseIndex + 1, LOADING_PHASES.length)} of {LOADING_PHASES.length}
+              <span className="shrink-0 text-[13px] tabular-nums text-subtle">
+                {Math.min(phaseIndex + 1, LOADING_PHASES.length)} of {LOADING_PHASES.length}
               </span>
             </div>
-            <ol className="divide-y divide-hairline" aria-live="polite">
+            <ol className="flex flex-col gap-1" aria-live="polite">
               {LOADING_PHASES.map((phase, i) => {
                 const isDone = phaseIndex > i;
                 const isCurrent = phaseIndex === i;
                 return (
-                  <li key={phase.status} className="flex items-center gap-4 px-5 py-3.5 sm:px-6">
-                    <MonoChip className={cn(isCurrent && "border-primary/30 text-primary")}>0{i + 1}</MonoChip>
+                  <li key={phase.status} className={cn("flex h-12 items-center gap-3 rounded-[12px] px-3", isCurrent && "bg-(--vs-grey)")}>
+                    <MonoChip>{i + 1}</MonoChip>
                     <span
                       className={cn(
                         "flex-1 text-left text-[15px]",
@@ -243,7 +237,7 @@ export function StepAnalyze({
                       {phase.label}
                     </span>
                     {isCurrent ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                      <Loader2 className="h-4 w-4 animate-spin text-heading" />
                     ) : isDone ? (
                       <Check className="h-4 w-4 text-success" strokeWidth={2} />
                     ) : null}
@@ -251,13 +245,13 @@ export function StepAnalyze({
                 );
               })}
             </ol>
-          </BezelPanel>
+          </div>
         )}
 
         {analyzeState === "manual-fallback" && (
-          <BezelPanel innerClassName="p-6 text-left">
+          <div className="vs-viewer p-5 text-left sm:p-6">
             <ManualPasteFallback onSubmit={onManualSubmit} submitting={manualSubmitting} />
-          </BezelPanel>
+          </div>
         )}
       </ToolStage>
     </div>

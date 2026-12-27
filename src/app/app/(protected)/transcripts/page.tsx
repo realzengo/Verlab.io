@@ -19,6 +19,7 @@ import {
 import { detectTranscriptPlatform } from "@/lib/transcript-platform";
 import { exportTranscripts } from "@/lib/transcript-export";
 import { pollUntilSettled } from "@/lib/polling";
+import { cn } from "@/lib/utils";
 import { isValidUrl } from "@/lib/validation";
 
 
@@ -221,12 +222,10 @@ export default function TranscriptsPage() {
 
   return (
     // History runs the full content width; the hero centers its own column
-    // and the reader stays capped so transcript lines keep a readable length.
-    <div className="@container flex w-full flex-col pb-16">
+    // and the reader fills it with the video beside its transcript.
+    <div className={cn("@container flex w-full flex-col", !(view === "result" && activeRow) && "pb-16")}>
       {view === "result" && activeRow ? (
-        <div className="mx-auto w-full max-w-6xl">
-          <TranscriptReader key={activeRow.id} row={activeRow} onBack={() => setView("history")} />
-        </div>
+        <TranscriptReader key={activeRow.id} row={activeRow} onBack={() => setView("history")} />
       ) : (
         <>
           <ToolStage
@@ -239,13 +238,6 @@ export default function TranscriptsPage() {
             accent="any video"
             accent3d="any-video"
             text="Paste a TikTok, Instagram or YouTube link and get every word it says, timestamped line by line."
-            cards={[
-              { scene: "fisherman", tag: "0:04", line: "My father built this boat himself." },
-              { scene: "barrel", tag: "0:09", line: "You get about two seconds in there." },
-              { scene: "astronaut", tag: "0:12", line: "Nobody expected the horse." },
-              { scene: "dancer", tag: "0:17", line: "She practised in the rain on purpose." },
-              { scene: "rider", tag: "0:21", line: "And that was only day one." },
-            ]}
             titleClass="w-[min(86vw,600px)]"
           >
             <form

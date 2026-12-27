@@ -26,6 +26,7 @@ import useSWR from "swr";
 import { PillDropdown } from "@/components/ui/PillDropdown";
 import { GenerateFoot, PROMPT_BOX } from "@/components/ui/ComposerKit";
 import { Title3D } from "@/components/studio/Title3D";
+import { ModelScene } from "@/components/studio/ModelScene";
 import { GeneratorSteps } from "@/components/features/GeneratorSteps";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TopUpModal } from "@/components/TopUpModal";
@@ -78,17 +79,6 @@ const MODE_TABS: { id: VideoMode; label: string; icon: LucideIcon }[] = [
   // Stored as mode "motion" in video_generations -- "Clone" is the UI name.
   { id: "motion", label: "Clone", icon: Copy },
 ];
-
-// What the model banner shows: one picture per model, made with Verlab.
-const MODEL_PICTURES: Record<string, string> = {
-  "Veo 3 Fast": "/images/models/veo-3-fast.jpg",
-  "Veo 3 Quality": "/images/models/veo-3-quality.jpg",
-  "Sora 2": "/images/models/sora-2.jpg",
-  "Kling 3.0": "/images/models/kling-3.jpg",
-  "Seedance 2": "/images/models/seedance-2.jpg",
-  "Seedance 2.5": "/images/models/seedance-25.jpg",
-  "Grok Imagine": "/images/models/grok-imagine.jpg",
-};
 
 interface GenerationHistoryItem {
   id: string;
@@ -1602,6 +1592,8 @@ export function VideoGenerator() {
   const desktopItems = activeTab === "edit" ? editGalleryItems : activeTab === "motion" ? cloneGalleryItems : galleryItems;
   const desktopElapsed = activeTab === "edit" ? editElapsedSeconds : activeTab === "motion" ? cloneElapsedSeconds : createElapsedSeconds;
 
+  const deleteTarget = deleteTargetId ? [historyData, editHistoryData, cloneHistoryData].flatMap((data) => data?.generations ?? []).find((item) => item.id === deleteTargetId) : undefined;
+
   return (
     <div className="relative">
       <div className="relative isolate">
@@ -1647,7 +1639,7 @@ export function VideoGenerator() {
                 role="tablist"
                 aria-label="Mode"
                 className={cn(
-                  "w-full gap-5 border-b border-(--vs-line-soft) px-2 lg:flex",
+                  "w-full gap-5 border-b border-(--vs-line-soft) lg:flex lg:px-2",
                   mobileView === "history" ? "hidden" : "flex"
                 )}
               >
@@ -1904,9 +1896,8 @@ export function VideoGenerator() {
 
                     {/* Tall screens only: the panel fits without scrolling on a laptop. */}
                     <div className="relative hidden h-[104px] shrink-0 overflow-hidden rounded-2xl bg-[#101114] [@media(min-height:860px)]:block">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
-                      <img key={model.id} src={MODEL_PICTURES[model.id] ?? "/images/scenes/rider.jpg"} alt="" className="absolute inset-0 h-full w-full object-cover motion-safe:animate-[note-fade_350ms_ease-out]" />
-                      <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.85),rgba(0,0,0,0.1)_75%)]" />
+                      <ModelScene model={model.id} className="absolute inset-0" />
+                      <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,0.72),rgba(0,0,0,0.28)_40%,transparent_70%)]" />
                       <span className="absolute inset-x-3 bottom-2.5 block">
                         <span className="vs-title block truncate text-lg leading-6 text-white">{model.id}</span>
                         <span className="block truncate text-xs text-white/75">{model.description}</span>
@@ -2365,7 +2356,8 @@ export function VideoGenerator() {
           if (deleteTargetId) void deleteGeneration(deleteTargetId);
         }}
         title="Delete this video?"
-        description="This permanently deletes the video and can't be undone."
+        description="It goes for good. This can't be undone."
+        media={deleteTarget?.status === "completed" && <video src={`/api/library/video/${deleteTarget.id}`} autoPlay muted loop playsInline />}
         confirmLabel="Delete"
         danger
       />

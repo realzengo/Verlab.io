@@ -295,7 +295,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
 
   if (!supported) {
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-hairline px-4 py-3.5">
+      <div className="flex items-start gap-3 rounded-[14px] bg-(--vs-fill) px-4 py-3.5">
         <MicOff className="mt-0.5 h-4 w-4 shrink-0 text-subtle" />
         <p className="text-sm leading-relaxed text-subtle">
           Recording needs microphone access, which this browser doesn&apos;t offer here.{" "}
@@ -325,27 +325,27 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
   else hint = { text: "Read in the tone you want your clone to have. 30 seconds to 2 minutes in a quiet room works best.", tone: "subtle" };
 
   return (
-    <div>
-      <div className={cn("overflow-hidden rounded-xl border transition-colors", phase === "recording" ? "border-danger/40" : "border-hairline")}>
-        <div className="px-4 pb-4 pt-3">
-          <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className={cn("flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] bg-(--vs-grey) transition-shadow dark:bg-white/[0.05]", phase === "recording" && "shadow-[inset_0_0_0_1.5px_var(--color-danger)]")}>
+        <div className="flex min-h-0 flex-1 flex-col px-5 pt-4">
+          <div className="flex shrink-0 items-center justify-between gap-3">
             <span className="text-[13px] font-medium text-subtle">Read this aloud</span>
             <button
               type="button"
               onClick={() => setScriptIndex((index) => (index + 1) % scripts.scripts.length)}
               disabled={disabled}
-              className="-mr-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px] font-medium text-subtle transition-colors hover:text-heading disabled:opacity-50"
+              className="-mr-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px] font-medium text-subtle transition-colors hover:text-heading disabled:opacity-50"
             >
               <Shuffle className="h-3.5 w-3.5" />
               Another script
             </button>
           </div>
-          <p lang={scripts.lang} dir={scripts.dir} className="mt-1.5 text-[15px] leading-relaxed text-body">
+          <p lang={scripts.lang} dir={scripts.dir} className="mt-3 min-h-0 flex-1 overflow-y-auto pb-5 text-[17px] leading-[1.65] tracking-[-0.01em] text-heading [scrollbar-width:thin] sm:text-[19px]">
             {scripts.scripts[scriptIndex]}
           </p>
         </div>
 
-        <div className="flex min-h-14 items-center gap-3 border-t border-hairline bg-(--app-fill) px-3 py-2.5 nest-r-12 nest-b-1 nest-p-3">
+        <div className="flex min-h-[68px] shrink-0 items-center gap-3 px-3 pb-3">
           {phase === "recording" ? (
             <>
               <span className="relative ml-1 flex h-2.5 w-2.5 shrink-0" aria-hidden>
@@ -370,7 +370,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
               <button
                 type="button"
                 onClick={stop}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 vs-edge px-3 text-sm font-medium text-heading transition-colors"
+                className="inline-flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-(--vs-panel) px-5 text-[15px] font-semibold text-heading transition-colors dark:bg-white/[0.1] dark:hover:bg-white/[0.15]"
               >
                 <Square className="h-3 w-3 fill-danger text-danger" />
                 Stop
@@ -382,20 +382,20 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
                 type="button"
                 onClick={() => void start()}
                 disabled={disabled}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-nested-8 vs-edge px-3.5 text-sm font-medium text-heading transition-colors disabled:opacity-50"
+                className="inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-(--vs-panel) px-4 text-[15px] font-semibold text-heading outline-none transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-50 dark:bg-white/[0.1] dark:hover:bg-white/[0.15]"
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-danger" aria-hidden />
                 Start recording
               </button>
               {devices.length > 1 && (
-                <div className="relative ml-auto min-w-0">
+                <div className="relative min-w-0 max-w-[45%]">
                   <Mic className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
                   <select
                     value={deviceId}
                     onChange={(event) => setDeviceId(event.target.value)}
                     disabled={disabled}
                     aria-label="Microphone"
-                    className="h-9 w-full max-w-56 cursor-pointer appearance-none truncate rounded-lg border border-hairline bg-surface pl-8 pr-8 text-[13px] text-heading outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
+                    className="h-12 w-full max-w-56 cursor-pointer appearance-none truncate rounded-xl border border-transparent bg-white pl-8 dark:bg-white/[0.1] pr-8 text-[13px] text-heading outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 disabled:opacity-50"
                   >
                     <option value="">System default</option>
                     {devices.map((device) => (
@@ -417,7 +417,7 @@ export function VoiceRecorder({ value, onChange, onBusyChange, onUseUpload, disa
         </div>
       </div>
       <p
-        className={cn("mt-2 text-[13px]", hint.tone === "danger" ? "font-medium text-danger" : hint.tone === "warning" ? "font-medium text-warning" : "text-subtle")}
+        className={cn("mt-2.5 min-h-5 shrink-0 text-[13px]", hint.tone === "danger" ? "font-medium text-danger" : hint.tone === "warning" ? "font-medium text-warning" : "text-subtle")}
         role={hint.tone === "subtle" ? undefined : "alert"}
       >
         {hint.text}
@@ -505,8 +505,8 @@ function TakePlayer({ take, disabled, onDiscard }: TakePlayerProps) {
   const bars = take.waveform.map((height, index) => <span key={index} className="flex-1 rounded-full bg-current" style={{ height: `${height * 100}%` }} />);
 
   return (
-    <div>
-      <div className="flex items-center gap-3 rounded-xl border border-hairline px-3 py-2.5">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 rounded-[18px] bg-(--vs-grey) p-6 dark:bg-white/[0.05]">
         <audio
           ref={audioRef}
           preload="auto"
@@ -519,9 +519,9 @@ function TakePlayer({ take, disabled, onDiscard }: TakePlayerProps) {
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pause recording" : "Play recording"}
-          className="flex h-9 w-9 shrink-0 items-center justify-center vs-btn"
+          className="vs-btn order-2 flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full"
         >
-          {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
+          {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
         </button>
         <div
           role="slider"
@@ -533,18 +533,18 @@ function TakePlayer({ take, disabled, onDiscard }: TakePlayerProps) {
           aria-valuetext={formatClock(position)}
           onClick={handleWaveClick}
           onKeyDown={handleWaveKey}
-          className="relative h-9 min-w-0 flex-1 cursor-pointer rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+          className="relative order-1 h-24 w-full shrink-0 cursor-pointer rounded outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
         >
           <div className="absolute inset-0 flex items-center gap-[2px] text-primary/25">{bars}</div>
           <div ref={progressRef} className="absolute inset-0 flex items-center gap-[2px] text-primary" style={{ clipPath: "inset(0 100% 0 0)" }}>
             {bars}
           </div>
         </div>
-        <span className="shrink-0 text-[13px] tabular-nums text-subtle">
+        <span className="order-3 shrink-0 text-sm tabular-nums text-subtle">
           {formatClock(position)} / {formatClock(duration)}
         </span>
       </div>
-      <div className="mt-2 flex items-start justify-between gap-4">
+      <div className="mt-2.5 flex min-h-5 shrink-0 items-start justify-between gap-4">
         <p className={cn("flex items-start gap-1.5 text-[13px]", take.issue ? "font-medium text-warning" : "text-success")}>
           {take.issue ? <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" /> : <CircleCheck className="mt-px h-3.5 w-3.5 shrink-0" />}
           {take.issue ? ISSUE_MESSAGES[take.issue] : "Clear take, ready to clone."}
@@ -553,7 +553,7 @@ function TakePlayer({ take, disabled, onDiscard }: TakePlayerProps) {
           type="button"
           onClick={onDiscard}
           disabled={disabled}
-          className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-subtle transition-colors hover:text-heading disabled:opacity-50"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] font-medium text-subtle transition-colors hover:text-heading disabled:opacity-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Re-record

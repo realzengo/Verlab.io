@@ -43,15 +43,15 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="vs-modal w-full max-w-md p-6"
+          className="vs-modal w-full max-w-md p-5 sm:p-6"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-4 nest-r-20 nest-b-1 nest-p-6">
             <div>
-              <h2 id={titleId} className="text-base font-semibold leading-6 text-heading">
+              <h2 id={titleId} className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
                 Export transcripts
               </h2>
-              <p className="mt-0.5 text-sm leading-5 text-subtle">
+              <p className="mt-2 text-[15px] leading-5 text-subtle">
                 All {count} {count === 1 ? "transcript" : "transcripts"} in one file
               </p>
             </div>
@@ -59,7 +59,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-nested-8 text-subtle transition-colors duration-150 hover:bg-btn-secondary hover:text-heading"
+              className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -76,8 +76,8 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
                   aria-checked={selected}
                   onClick={() => setSelectedFormat(format.id)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left outline-none transition-[background-color,border-color] duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-                    selected ? "border-primary bg-accent" : "border-hairline bg-surface hover:border-subtle/30 hover:bg-app"
+                    "flex w-full items-center gap-3 rounded-[14px] border px-4 py-3.5 text-left outline-none transition-[background-color,border-color] duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                    selected ? "border-primary bg-accent" : "border-transparent bg-(--vs-fill) hover:bg-(--vs-fill-hover)"
                   )}
                 >
                   <span
@@ -105,7 +105,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
             <button
               type="button"
               onClick={onClose}
-              className="vs-btn-glass flex h-10 flex-1 items-center justify-center text-sm"
+              className="vs-btn-glass flex h-11 flex-1 items-center justify-center text-sm"
             >
               Cancel
             </button>
@@ -113,7 +113,7 @@ export function ExportModal({ isOpen, onClose, count, onExport }: ExportModalPro
               type="button"
               onClick={handleExport}
               disabled={count === 0}
-              className="vs-btn flex h-10 flex-1 items-center justify-center rounded-nested-8 text-sm"
+              className="vs-btn flex h-11 flex-1 items-center justify-center text-sm"
             >
               Export .{selectedFormat.toLowerCase()}
             </button>

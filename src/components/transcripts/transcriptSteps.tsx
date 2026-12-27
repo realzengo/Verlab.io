@@ -1,12 +1,12 @@
 import { Check, Download, FileText, Link2 } from "lucide-react";
 import { StepGlass, StepPhoto, type HowStep } from "@/components/studio/ToolStage";
 
-const HD = "/images/scenes";
+const HD = "/images/shorts";
 const LINES = [
-  ["0:00", "He has fished this lake for fifty years"],
-  ["0:03", "He built the boat himself"],
-  ["0:06", "Nobody had ever asked him why"],
-  ["0:09", "Then one morning he finally told me"],
+  ["0:00", "A farmer entered a five day race"],
+  ["0:03", "He showed up in overalls and boots"],
+  ["0:06", "Everyone else stopped to sleep"],
+  ["0:09", "He never did, and won by ten hours"],
 ];
 
 function Lines({ active, count = LINES.length }: { active: number; count?: number }) {
@@ -28,8 +28,8 @@ export const TRANSCRIPT_STEPS: HowStep[] = [
     text: "A TikTok, a Reel, a Short or a YouTube video.",
     art: (
       <>
-        <StepPhoto src={`${HD}/barrel.jpg`} className="h-[86%] w-[34%] -translate-x-[96%] -translate-y-[44%] -rotate-6 group-hover/step:-rotate-3" />
-        <StepPhoto src={`${HD}/fisherman.jpg`} className="h-[86%] w-[34%] -translate-x-[4%] -translate-y-[44%] rotate-6 group-hover/step:rotate-3" />
+        <StepPhoto src={`${HD}/pirate.jpg`} className="h-[86%] w-[34%] -translate-x-[96%] -translate-y-[44%] -rotate-6 group-hover/step:-rotate-3" />
+        <StepPhoto src={`${HD}/marathon.jpg`} className="h-[86%] w-[34%] -translate-x-[4%] -translate-y-[44%] rotate-6 group-hover/step:rotate-3" />
         <StepGlass className="bottom-6 left-1/2 w-[80%] -translate-x-1/2">
           <Link2 className="h-4 w-4 shrink-0 text-subtle" />
           <span className="min-w-0 flex-1 truncate font-normal text-body">tiktok.com/@channel/video</span>
@@ -51,7 +51,7 @@ export const TRANSCRIPT_STEPS: HowStep[] = [
     text: "Take one transcript, or your whole history at once.",
     art: (
       <span className="absolute left-1/2 top-1/2 flex w-[74%] -translate-x-1/2 -translate-y-1/2 flex-col gap-2.5">
-        {["lake-story.txt", "space-facts.csv", "surf-clip.json"].map((file, i) => (
+        {["farmer-race.txt", "rich-skeleton.csv", "blackbeard.json"].map((file, i) => (
           <span key={file} className="flex items-center gap-3 rounded-[14px] bg-(--vs-panel) p-3 text-left text-sm font-medium text-heading shadow-[0_14px_30px_-20px_rgba(0,0,0,0.4)]">
             <span className="vs-tile h-9 w-9">
               <FileText className="h-4 w-4" />

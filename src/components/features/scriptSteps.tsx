@@ -3,9 +3,9 @@ import { StepGlass, StepPhoto, type HowStep } from "@/components/studio/ToolStag
 import { cn } from "@/lib/utils";
 
 const PARTS = [
-  ["Hook", "He has kept one secret for fifty years."],
-  ["Story", "Every morning he rows out alone."],
-  ["Payoff", "And today he finally tells us why."],
+  ["Hook", "This skeleton made $1.8 million on a pole."],
+  ["Story", "He took the job nobody else wanted."],
+  ["Payoff", "Now he retires before his own lawyer."],
 ];
 
 function Script({ className }: { className?: string }) {
@@ -32,8 +32,8 @@ export const SCRIPT_STEPS: HowStep[] = [
     text: "One line is enough. Say who it's for and what happens.",
     art: (
       <>
-        <StepPhoto src="/images/scenes/fisherman.jpg" className="h-[92%] w-[40%] -translate-x-1/2 -translate-y-[42%] -rotate-3 group-hover/step:rotate-0" />
-        <StepGlass className="bottom-6 left-1/2 w-[80%] -translate-x-1/2 leading-[18px]">A fisherman with a fifty year old secret</StepGlass>
+        <StepPhoto src="/images/shorts/skeleton-electrician.jpg" className="h-[92%] w-[40%] -translate-x-1/2 -translate-y-[42%] -rotate-3 group-hover/step:rotate-0" />
+        <StepGlass className="bottom-6 left-1/2 w-[80%] -translate-x-1/2 leading-[18px]">A skeleton electrician who retires rich</StepGlass>
       </>
     ),
   },

@@ -60,13 +60,13 @@ export function PromptExpandModal({ value, onChange, images, onImagesChange, pla
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-(--vs-line) px-8 py-5">
-          <h2 className="text-base font-bold text-heading">Prompt</h2>
+        <div className="flex shrink-0 items-center justify-between px-6 pb-1 pt-6 sm:px-8">
+          <h2 className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">Prompt</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-subtle transition-colors hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.06]"
+            className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
           >
             <X className="h-4 w-4" />
           </button>

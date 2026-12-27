@@ -3,10 +3,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Download, Eye, FileText, Loader2, MoreHorizontal, Search, Trash2, X } from "lucide-react";
+import { Download, Eye, Loader2, MoreHorizontal, Search, Trash2, X } from "lucide-react";
 import type { TranscriptRow, TranscriptRowStatus } from "@/lib/types";
 import type { TranscriptPlatform } from "@/lib/transcript-platform";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { PillTabs, QuietSelect } from "@/components/studio/Gallery";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
@@ -35,17 +36,12 @@ const STATUS_OPTIONS: { value: StatusFilterValue; label: string }[] = [
 ];
 
 const PLATFORM_OPTIONS: { value: PlatformFilterValue; label: string }[] = [
-  { value: "all", label: "All" },
+  { value: "all", label: "All platforms" },
   ...TRANSCRIPT_PLATFORM_ORDER.map((value) => ({ value, label: TRANSCRIPT_PLATFORMS[value].label })),
 ];
 
-// One column template for the header and every row, so checkboxes, covers,
-// lengths and dates line up. Length and date fold into the meta line on phones.
-const ROW_GRID =
-  "grid grid-cols-[16px_minmax(0,1fr)_32px] items-center gap-x-4 sm:grid-cols-[16px_minmax(0,1fr)_56px_120px_32px]";
-
 const QUIET_BUTTON =
-  "inline-flex h-8 items-center gap-1.5 rounded-lg vs-edge px-3 text-[13px] font-medium text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] vs-edge px-3.5 text-[13px] font-medium text-heading outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
 
 const MENU_SURFACE =
   "vs-pop vs-pop-in rounded-2xl p-1.5";
@@ -84,66 +80,12 @@ function useDismiss(open: boolean, onClose: () => void, refs: React.RefObject<HT
   }, [open, onClose, refs]);
 }
 
-function FilterMenu<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const refs = useMemo(() => [ref], []);
-  useDismiss(open, () => setOpen(false), refs);
-  const current = options.find((option) => option.value === value);
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className={cn(QUIET_BUTTON, "h-9 gap-1 px-3", open && "bg-(--app-fill)")}
-      >
-        <span className="text-body">{label}</span>
-        {value !== "all" && current && <span className="text-heading">· {current.label}</span>}
-        <ChevronDown className="ml-0.5 h-3.5 w-3.5 text-subtle" />
-      </button>
-      {open && (
-        <div role="listbox" aria-label={label} className={cn(MENU_SURFACE, "animate-menu-pop absolute left-0 z-20 mt-1.5 w-44 [transform-origin:top_left] nest-r-12 nest-b-1 nest-p-1")}>
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === value}
-              onClick={() => {
-                onChange(option.value);
-                setOpen(false);
-              }}
-              className={cn(MENU_ITEM, "justify-between")}
-            >
-              {option.label}
-              {option.value === value && <Check className="h-3.5 w-3.5 text-heading" />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Cover({ row }: { row: TranscriptRow }) {
   const [failed, setFailed] = useState(false);
   const pending = row.status === "queued" || row.status === "processing";
 
   return (
-    <div className="relative flex h-14 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-(--app-fill-strong)">
+    <div className="relative flex h-24 w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-(--vs-grey)">
       {row.cover_url && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -153,12 +95,12 @@ function Cover({ row }: { row: TranscriptRow }) {
           onError={() => setFailed(true)}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       ) : pending ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-subtle" />
+        <Loader2 className="h-5 w-5 animate-spin text-subtle" />
       ) : (
-        <FileText className="h-3.5 w-3.5 text-subtle" />
+        <TranscriptPlatformMark platform={row.platform} className="h-6 w-6 opacity-80" />
       )}
       <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/5 dark:ring-white/10" />
     </div>
@@ -265,42 +207,31 @@ function RowMenu({ row, onOpen, onDelete }: { row: TranscriptRow; onOpen: () => 
   );
 }
 
-function StatusMeta({ row }: { row: TranscriptRow }) {
-  if (row.status === "complete") return null;
+function StatusLine({ row }: { row: TranscriptRow }) {
   if (row.status === "failed") {
     return (
-      <>
-        <span aria-hidden>·</span>
-        <span className="min-w-0 truncate text-danger" title={row.error_message ?? undefined}>
-          {row.error_message ? `Failed: ${row.error_message}` : "Failed"}
-        </span>
-      </>
+      <p className="truncate text-xs leading-4 text-danger" title={row.error_message ?? undefined}>
+        {row.error_message ? `Failed: ${row.error_message}` : "Failed"}
+      </p>
     );
   }
-  return (
-    <>
-      <span aria-hidden>·</span>
-      <span className="shrink-0 text-body">{STATUS_LABEL[row.status]}</span>
-    </>
-  );
+  if (row.status !== "complete") return <p className="text-xs leading-4 text-primary">{STATUS_LABEL[row.status]}</p>;
+  const first = row.lines?.[0]?.text;
+  return first ? <p className="truncate text-xs leading-4 text-subtle">{first}</p> : null;
 }
 
-function SkeletonRows() {
+const GRID = "grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-2 xl:grid-cols-3";
+
+function SkeletonCards() {
   return (
-    <div className="divide-y divide-hairline">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className={cn(ROW_GRID, "px-4 py-3")}>
-          <Skeleton className="h-4 w-4 rounded-[5px]" />
-          <div className="flex min-w-0 items-center gap-3">
-            <Skeleton className="h-14 w-8 shrink-0 rounded-md" />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Skeleton className={cn("h-3.5 rounded-full", ["w-3/5", "w-2/5", "w-1/2", "w-1/3"][i])} />
-              <Skeleton className="h-3 w-20 rounded-full" />
-            </div>
+    <div className={GRID}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="vs-group flex items-center gap-3.5 p-2.5">
+          <Skeleton className="h-24 w-[68px] shrink-0 rounded-[10px]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <Skeleton className={cn("h-3.5 rounded-full", ["w-4/5", "w-3/5", "w-2/3"][i % 3])} />
+            <Skeleton className="h-3 w-24 rounded-full" />
           </div>
-          <Skeleton className="ml-auto hidden h-3 w-8 rounded-full sm:block" />
-          <Skeleton className="hidden h-3 w-24 rounded-full sm:block" />
-          <span />
         </div>
       ))}
     </div>
@@ -338,7 +269,6 @@ export function TranscriptHistoryTable({
   }, [rows, search, statusFilter, platformFilter]);
 
   const allSelected = filtered.length > 0 && filtered.every((row) => selected.has(row.id));
-  const someSelected = filtered.some((row) => selected.has(row.id));
   const isFiltered = search.trim() !== "" || statusFilter !== "all" || platformFilter !== "all";
 
   function toggleSelectAll() {
@@ -391,41 +321,45 @@ export function TranscriptHistoryTable({
 
   return (
     <section className="flex min-w-0 flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="vs-title text-xl text-heading">History</h2>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="vs-title text-[26px] leading-none text-heading sm:text-[32px]">History</h2>
         {hasRows && (
-          <button type="button" onClick={onExportAll} className={QUIET_BUTTON}>
-            <Download className="h-3.5 w-3.5 text-subtle" />
-            Export all
-          </button>
+          <div className="flex items-center gap-2">
+            <label className="vs-input flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px]! px-3 sm:w-64 sm:flex-none">
+              <Search className="h-4 w-4 shrink-0 text-subtle" />
+              <input
+                type="text"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search"
+                aria-label="Search transcripts"
+                className="w-full min-w-0 bg-transparent text-sm text-heading outline-none placeholder:text-subtle"
+              />
+            </label>
+            <button type="button" onClick={onExportAll} className={QUIET_BUTTON}>
+              <Download className="h-3.5 w-3.5 text-subtle" />
+              Export all
+            </button>
+          </div>
         )}
       </div>
 
       {hasRows && (
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-hairline bg-surface px-3 transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 sm:w-auto sm:max-w-64 sm:flex-1">
-            <Search className="h-4 w-4 shrink-0 text-subtle" />
-            <input
-              type="text"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search"
-              aria-label="Search transcripts"
-              className="w-full min-w-0 bg-transparent text-[14px] text-heading outline-none placeholder:text-subtle"
-            />
-          </label>
-          <FilterMenu label="Status" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
-          <FilterMenu label="Platform" value={platformFilter} options={PLATFORM_OPTIONS} onChange={setPlatformFilter} />
+        <div className="flex min-h-11 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <PillTabs label="Status" tabs={STATUS_OPTIONS} value={statusFilter} onChange={setStatusFilter} />
 
           {/* The count and the selection actions share one slot, so the
               toolbar never grows a second row when something is selected. */}
-          <div className="ml-auto flex h-9 items-center gap-1.5">
+          <div className="flex min-h-9 items-center gap-1.5">
             {selected.size > 0 ? (
               <>
-                <span className="mr-1 text-[13px] font-medium tabular-nums text-heading">{selected.size} selected</span>
+                <span className="mr-1 text-sm font-medium tabular-nums text-heading">{selected.size} selected</span>
+                <button type="button" onClick={toggleSelectAll} className={QUIET_BUTTON}>
+                  {allSelected ? "Deselect all" : "Select all"}
+                </button>
                 <button type="button" onClick={exportSelected} className={QUIET_BUTTON}>
                   <Download className="h-3.5 w-3.5 text-subtle" />
-                  Download
+                  <span className="max-sm:sr-only">Download</span>
                 </button>
                 <button
                   type="button"
@@ -434,135 +368,112 @@ export function TranscriptHistoryTable({
                   className={cn(QUIET_BUTTON, "text-danger")}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Delete
+                  <span className="max-sm:sr-only">Delete</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelected(new Set())}
                   aria-label="Clear selection"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-(--app-fill) hover:text-heading"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] text-subtle transition-colors hover:bg-(--vs-fill) hover:text-heading"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </>
             ) : (
-              <span className="text-[13px] tabular-nums text-subtle">
-                {isFiltered ? `${filtered.length} of ${rows.length}` : `${rows.length} ${rows.length === 1 ? "transcript" : "transcripts"}`}
-              </span>
+              <>
+                <span className="mr-1 text-sm tabular-nums text-subtle max-sm:order-last max-sm:ml-auto">
+                  {isFiltered ? `${filtered.length} of ${rows.length}` : `${rows.length} ${rows.length === 1 ? "transcript" : "transcripts"}`}
+                </span>
+                <div className="-mr-3 max-sm:-ml-3">
+                  <QuietSelect label="Platform" value={platformFilter} options={PLATFORM_OPTIONS} onChange={setPlatformFilter} />
+                </div>
+              </>
             )}
           </div>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
-        {isLoading ? (
-          <SkeletonRows />
-        ) : rows.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <p className="text-[14px] font-medium text-heading">No transcripts yet</p>
-            <p className="mt-1 text-[13px] text-subtle">Paste a link above and your first one will appear here</p>
-          </div>
-        ) : (
-          <>
-            <div className={cn(ROW_GRID, "h-10 border-b border-hairline px-4 text-[12px] text-subtle")}>
-              <Checkbox
-                checked={allSelected}
-                indeterminate={!allSelected && someSelected}
-                onChange={toggleSelectAll}
-                aria-label="Select all transcripts"
-              />
-              <span>Video</span>
-              <span className="hidden text-right sm:block">Length</span>
-              <span className="hidden sm:block">Created</span>
-              <span />
-            </div>
+      {isLoading ? (
+        <SkeletonCards />
+      ) : rows.length === 0 ? (
+        <div className="vs-group rounded-[20px]! px-6 py-16 text-center">
+          <p className="vs-title text-lg text-heading">No transcripts yet</p>
+          <p className="mt-1.5 text-sm text-subtle">Paste a link above and your first one will appear here</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="vs-group rounded-[20px]! px-6 py-14 text-center">
+          <p className="text-sm font-medium text-heading">Nothing matches these filters</p>
+          <button type="button" onClick={clearFilters} className={cn(QUIET_BUTTON, "mt-4")}>
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <ul className={GRID}>
+          {filtered.map((row) => {
+            const isComplete = row.status === "complete";
+            const isSelected = selected.has(row.id);
+            const duration = formatDuration(row.duration_seconds);
 
-            {filtered.length === 0 ? (
-              <div className="px-6 py-14 text-center">
-                <p className="text-[14px] font-medium text-heading">Nothing matches these filters</p>
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="mt-1 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+            return (
+              <li
+                key={row.id}
+                className={cn(
+                  "vs-group group relative flex min-w-0 items-center gap-3.5 p-2.5 transition-[background-color,box-shadow] duration-200",
+                  isComplete && "hover:bg-(--vs-grey-hover)",
+                  isSelected && "shadow-[inset_0_0_0_1.5px_var(--color-primary)]"
+                )}
+              >
+                <Cover row={row} />
+
+                {/* The box sits on the cover: on pointing, or once anything is picked. */}
+                <div
+                  className={cn(
+                    "vs-plate absolute top-3.5 left-3.5 z-10 flex rounded-[7px] p-1 transition-opacity duration-150 focus-within:opacity-100",
+                    selected.size === 0 && "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+                  )}
                 >
-                  Clear filters
-                </button>
-              </div>
-            ) : (
-              <ul className="divide-y divide-hairline">
-                {filtered.map((row) => {
-                  const isComplete = row.status === "complete";
-                  const isSelected = selected.has(row.id);
-                  const duration = formatDuration(row.duration_seconds);
+                  <Checkbox checked={isSelected} onChange={() => toggleRow(row.id)} aria-label={`Select ${row.title ?? "transcript"}`} />
+                </div>
 
-                  return (
-                    <li
-                      key={row.id}
-                      className={cn(
-                        ROW_GRID,
-                        "relative px-4 py-3 transition-colors",
-                        isSelected ? "bg-(--app-fill)" : isComplete && "hover:bg-(--app-fill)"
-                      )}
-                    >
-                      <div className="relative z-10 flex">
-                        <Checkbox
-                          checked={isSelected}
-                          onChange={() => toggleRow(row.id)}
-                          aria-label={`Select ${row.title ?? "transcript"}`}
-                        />
-                      </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 self-stretch py-1">
+                  {/* The title is the card's link: its ::after covers the whole
+                      card, so it opens on click while the box and the menu
+                      (z-10) stay on top. */}
+                  <button
+                    type="button"
+                    disabled={!isComplete}
+                    onClick={() => onOpenRow(row)}
+                    className="line-clamp-2 pr-8 text-left text-sm leading-5 font-medium break-words text-heading outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary/60 enabled:cursor-pointer disabled:cursor-default"
+                  >
+                    {row.title ?? displayUrl(row.source_url)}
+                  </button>
+                  <StatusLine row={row} />
+                  <p className="mt-auto flex min-w-0 items-center gap-1.5 text-xs leading-4 whitespace-nowrap text-subtle">
+                    <TranscriptPlatformMark platform={row.platform} className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate tabular-nums">
+                      {[TRANSCRIPT_PLATFORMS[row.platform].label, duration, formatCreated(row.created_at)].filter(Boolean).join(" · ")}
+                    </span>
+                  </p>
+                </div>
 
-                      <div className="flex min-w-0 items-center gap-3">
-                        <Cover row={row} />
-                        <div className="min-w-0">
-                          {/* The title is the row's link: its ::after covers the
-                              whole row, so the row opens on click while the
-                              checkbox and menu (z-10) stay on top. */}
-                          <button
-                            type="button"
-                            disabled={!isComplete}
-                            onClick={() => onOpenRow(row)}
-                            className="block max-w-full truncate text-left text-[14px] font-medium leading-5 text-heading outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary/40 disabled:cursor-default"
-                          >
-                            {row.title ?? displayUrl(row.source_url)}
-                          </button>
-                          <p className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13px] leading-5 text-subtle">
-                            <TranscriptPlatformMark platform={row.platform} className="h-3.5 w-3.5 shrink-0" />
-                            <span className="shrink-0">{TRANSCRIPT_PLATFORMS[row.platform].label}</span>
-                            <StatusMeta row={row} />
-                            {isComplete && <span className="truncate sm:hidden">· {formatCreated(row.created_at)}</span>}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="hidden text-right font-mono text-[12px] tabular-nums text-body sm:block">
-                        {duration ?? <span className="text-subtle">—</span>}
-                      </span>
-                      <span className="hidden text-[13px] tabular-nums text-subtle sm:block">
-                        {formatCreated(row.created_at)}
-                      </span>
-
-                      <div className="flex justify-end">
-                        <RowMenu row={row} onOpen={() => onOpenRow(row)} onDelete={() => setPendingDeleteIds([row.id])} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </>
-        )}
-      </div>
+                <div className="absolute top-2 right-2 z-10">
+                  <RowMenu row={row} onOpen={() => onOpenRow(row)} onDelete={() => setPendingDeleteIds([row.id])} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <ConfirmDialog
         isOpen={pendingDeleteIds !== null}
         onClose={() => setPendingDeleteIds(null)}
         onConfirm={confirmDelete}
-        title="Delete transcripts"
+        title={pendingDeleteIds?.length === 1 ? "Delete this transcript?" : `Delete ${pendingDeleteIds?.length ?? 0} transcripts?`}
         description={
-          pendingDeleteIds && pendingDeleteIds.length === 1
-            ? "Are you sure you want to delete this transcript? This cannot be undone."
-            : `Are you sure you want to delete these ${pendingDeleteIds?.length ?? 0} transcripts? This cannot be undone.`
+          pendingDeleteIds?.length === 1
+            ? `${rows.find((row) => row.id === pendingDeleteIds[0])?.title || "It"} goes for good. This can't be undone.`
+            : "They go for good. This can't be undone."
         }
         confirmLabel={deleting ? "Deleting…" : "Delete"}
         danger

@@ -126,9 +126,9 @@ export function CloneBanner({ href, cta = "Get Started" }: { href: string; cta?:
           </Card>
           <Card x={x} y={y} turn={-14} depth={12} className="right-16 top-1/2 mt-[4px] xl:right-20">
             <CardHead icon={<Images />} note="Ready">Text to Image</CardHead>
-            <p className="mt-3 truncate rounded-[10px] bg-white/[0.07] px-3 py-2.5 text-xs text-white/80">An astronaut crossing red dunes on a horse</p>
+            <p className="mt-3 truncate rounded-[10px] bg-white/[0.07] px-3 py-2.5 text-xs text-white/80">A skeleton lawyer at his desk</p>
             <span className="relative mt-2 block aspect-[16/8.4] overflow-hidden rounded-[12px]">
-              <Image src="/images/models/grok-imagine.jpg" alt="" fill sizes="540px" className="object-cover" />
+              <Image src="/images/shorts/wide-office.jpg" alt="" fill sizes="540px" className="object-cover" />
             </span>
           </Card>
         </div>

@@ -196,7 +196,7 @@ export function UpgradeModal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading backdrop-blur-md transition-colors hover:bg-(--vs-line) sm:right-5 sm:top-5"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors hover:bg-(--vs-line) sm:right-5 sm:top-5"
         >
           <X className="h-4 w-4" />
         </button>
@@ -215,7 +215,7 @@ export function UpgradeModal({
             {userHasActiveSubscription && <PlanTopupToggle activeTab={effectiveTab} onChange={setTab} />}
 
           <div className="mt-4 text-center sm:mt-6">
-            <h2 className="text-[28px] font-medium leading-tight tracking-[-0.035em] text-heading sm:text-[36px]">
+            <h2 className="vs-title text-[30px] leading-none text-heading sm:text-[40px]">
               {effectiveTab === "plan" ? "Upgrade your plan" : "Top up your credits"}
             </h2>
             <p
@@ -246,6 +246,7 @@ export function UpgradeModal({
                   <div key={plan.id} className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
                     <PricingCard
                       plan={{ ...plan, cta: checkingOutPlanId === plan.id ? "Starting checkout…" : plan.cta }}
+                      plans={plans}
                       frequency={frequency}
                       onSelect={handleSelectPlan}
                       // Only badge the card "Current Plan" when the toggle is

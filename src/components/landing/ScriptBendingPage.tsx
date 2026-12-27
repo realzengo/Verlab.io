@@ -515,7 +515,7 @@ export function ScriptBendingPage() {
                 <span className="text-xs leading-relaxed text-subtle">{step.description}</span>
                 <Link
                   href={step.href}
-                  className="mt-1 text-[11px] font-bold uppercase tracking-wide text-primary hover:underline"
+                  className="mt-0.5 inline-flex min-h-9 items-center text-[12px] font-bold uppercase tracking-wide text-primary hover:underline"
                 >
                   {step.cta} →
                 </Link>
@@ -530,16 +530,16 @@ export function ScriptBendingPage() {
 
       {/* CTA */}
       <section className="px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl plan-head plan-head-pro rounded-[32px] px-5 py-10 text-white sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-7xl rounded-[32px] bg-[#f6f7f8] px-5 py-12 text-heading sm:px-6 sm:py-20">
           <h2 className="vs-title text-[26px] leading-[1.02] sm:text-[40px]">
             Stop reinventing the wheel
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-white/80">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-body">
             Verlab runs this exact system for you. Find your niche, break down what&rsquo;s working, and generate
             scripts bent from proven frameworks in minutes.
           </p>
           <div className="mt-6 flex justify-center">
-            <Button href="/pricing" icon={ArrowRight} iconPosition="right" size="lg" variant="white">
+            <Button href="/pricing" icon={ArrowRight} iconPosition="right" size="lg">
               Get Started
             </Button>
           </div>

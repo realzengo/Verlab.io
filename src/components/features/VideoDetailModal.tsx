@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Eye, FileText, Heart, Lightbulb, Loader2, Play, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Eye, FileText, Heart, Lightbulb, Loader2, Play, Wand2, X } from "lucide-react";
 import {
   PLATFORM_BADGE,
   TrendingVideoCard,
+  captionWithoutHashtags,
   formatCompactNumber,
   formatTimeAgo,
   gradientForId,
@@ -81,13 +82,6 @@ function xBarWidth(x: number, capAt = 10): number {
   return Math.max(0, Math.min(100, (x / capAt) * 100));
 }
 
-// The caption with its hashtags taken out -- they're listed once, under it,
-// instead of twice. Falls back to the raw title for a caption that was
-// nothing but hashtags.
-function captionWithoutHashtags(title: string): string {
-  return title.replace(/#\w+/g, "").replace(/\s+/g, " ").trim() || title;
-}
-
 const PRIMARY_BUTTON = "vs-btn inline-flex h-11 cursor-pointer items-center justify-center gap-2 px-4 text-sm font-semibold disabled:pointer-events-none";
 const SECONDARY_BUTTON = "vs-edge inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px]! px-4 text-sm font-semibold text-heading";
 /** A block of the panel: flat grey, no border. */
@@ -102,7 +96,7 @@ function InsightRow({ label, detail, value, barWidth }: { label: string; detail:
         <p className="text-sm font-semibold tabular-nums text-heading">{value}</p>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-heading/10">
-        <div className="h-full rounded-full bg-primary transition-[width] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] dark:bg-[#5c86ff]" style={{ width: `${barWidth}%` }} />
+        <div className="h-full rounded-full bg-[linear-gradient(90deg,rgb(8,72,184)_0%,rgb(20,112,235)_45%,rgb(92,184,255)_100%)] transition-[width] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ width: `${barWidth}%` }} />
       </div>
       <p className="mt-1.5 truncate text-xs text-subtle">{detail}</p>
     </div>
@@ -259,7 +253,7 @@ export function VideoDetailModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Video by @${video.author}`}
-        className="vs-modal relative flex h-dvh w-full max-w-[1180px] flex-col overflow-y-auto bg-(--vs-panel) sm:h-[min(92dvh,820px)] sm:rounded-[28px] md:flex-row md:overflow-hidden"
+        className="vs-modal relative flex h-dvh w-full max-w-[1180px] flex-col overflow-y-auto bg-(--vs-panel) max-sm:rounded-none! sm:h-[min(92dvh,820px)] sm:rounded-[28px] md:flex-row md:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* The stage. The whole picture links out to the real video. */}
@@ -456,7 +450,7 @@ export function VideoDetailModal({
             )}
 
             {tab === "similar" && (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+              <div className="grid grid-cols-2 gap-2">
                 {related.map((v) => (
                   <TrendingVideoCard key={v.id} video={v} onOpen={onSelectVideo} />
                 ))}
@@ -465,8 +459,12 @@ export function VideoDetailModal({
           </div>
 
           <div className="sticky bottom-0 flex shrink-0 gap-2 border-t border-(--vs-line-soft) bg-(--vs-panel) p-4 sm:px-6">
-            <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" className={cn(PRIMARY_BUTTON, "flex-1 whitespace-nowrap")}>
-              Watch on {platformLabel}
+            <Link href="/bend" className={cn(PRIMARY_BUTTON, "flex-1 whitespace-nowrap")}>
+              <Wand2 className="h-4 w-4" />
+              Bend it
+            </Link>
+            <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Watch on ${platformLabel}`} className={SECONDARY_BUTTON}>
+              Watch
               <ArrowUpRight className="h-4 w-4" />
             </a>
             <button type="button" onClick={() => toggleSave(video)} aria-pressed={saved} className={SECONDARY_BUTTON}>

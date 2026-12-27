@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Heart, Loader2, Pause, Play, Plus, Search, Trash2, X } from "lucide-react";
 import { VOICES, isElevenLabsVoiceId, voiceMeta, voiceTitle, type ElevenLabsVoice } from "@/lib/config/elevenlabs";
+import { CloneVoiceView, useCloneVoiceForm } from "@/components/features/voiceover-generator/CloneVoiceView";
 import { VOICE_CLONING_ENABLED, type VoiceCloneSummary } from "@/lib/config/voices";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
@@ -211,7 +212,8 @@ interface VoiceLibraryModalProps {
   onSelectClone: (clone: VoiceCloneSummary) => void;
   onPlayClone: (clone: VoiceCloneSummary) => void;
   onDeleteClone: (clone: VoiceCloneSummary) => void;
-  onAddVoice: () => void;
+  onCloneCreated: (clone: VoiceCloneSummary) => void;
+  onStopClonePreview: () => void;
   previewingCloneId: string | null;
   playingCloneId: string | null;
   deletingCloneId: string | null;
@@ -220,14 +222,15 @@ interface VoiceLibraryModalProps {
 
 export function VoiceLibraryModal({
   isOpen,
-  onClose,
+  onClose: closeModal,
   selectedVoiceId,
   onSelectVoice,
   clones,
   onSelectClone,
   onPlayClone,
   onDeleteClone,
-  onAddVoice,
+  onCloneCreated,
+  onStopClonePreview,
   previewingCloneId,
   playingCloneId,
   deletingCloneId,
@@ -250,11 +253,37 @@ export function VoiceLibraryModal({
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Escape closes; the page behind doesn't scroll while the modal is open.
+  // Cloning is a second page of this window, never a window on top of it.
+  // `back` marks a return from it, so the list slides in from the left.
+  const [view, setView] = useState<"library" | "clone" | "back">("library");
+  const showLibrary = useCallback(() => setView("back"), []);
+  const form = useCloneVoiceForm({ onCreated: onCloneCreated, onDone: showLibrary });
+  const isCloning = view === "clone";
+  // Leaving is blocked mid-clone: the request is already paid for upstream,
+  // and closing would only hide its result.
+  const { isWorking } = form;
+  const isLocked = isCloning && (isWorking || form.recorderBusy);
+
+  const onClose = useCallback(() => {
+    if (isWorking) return;
+    setView("library");
+    closeModal();
+  }, [isWorking, closeModal]);
+
+  function openCloneView() {
+    audioRef.current?.pause();
+    setPlayingId(null);
+    onStopClonePreview();
+    setView("clone");
+  }
+
+  // Escape goes back a page, then closes; the page behind doesn't scroll while the modal is open.
   useEffect(() => {
     if (!isOpen) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape" || isLocked) return;
+      if (isCloning) showLibrary();
+      else onClose();
     }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -263,7 +292,7 @@ export function VoiceLibraryModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isCloning, isLocked, showLibrary]);
 
   // Stop any preview when the modal closes.
   useEffect(() => {
@@ -462,7 +491,7 @@ export function VoiceLibraryModal({
   const grid = "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3";
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 vs-scrim" onClick={() => !isLocked && onClose()}>
       <audio ref={audioRef} className="hidden" onEnded={() => setPlayingId(null)} />
       <div
         role="dialog"
@@ -471,6 +500,10 @@ export function VoiceLibraryModal({
         className="vs-modal flex h-[min(88vh,820px)] w-full max-w-[1080px] flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
+        {isCloning ? (
+          <CloneVoiceView form={form} titleId="voice-library-title" onBack={showLibrary} onClose={onClose} />
+        ) : (
+          <div className={cn("flex min-h-0 flex-1 flex-col", view === "back" && "vs-view-back")}>
         <div className="relative flex items-start justify-between gap-3 px-5 pt-6 sm:px-7 sm:pt-7">
           <div>
             <h2 id="voice-library-title" className="vs-title text-[28px] leading-none text-heading sm:text-[34px]">
@@ -513,7 +546,7 @@ export function VoiceLibraryModal({
           {voiceIdCard && <div className="mt-3">{voiceIdCard}</div>}
         </div>
 
-        <div className="mx-5 mt-4 flex w-fit shrink-0 gap-0.5 self-start rounded-[12px] bg-(--vs-track) p-[3px] sm:mx-7">
+        <div className="mx-5 mt-4 flex shrink-0 gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px] sm:mx-7 sm:w-fit sm:self-start">
           {tabs.map(({ key, label, count }) => (
             <button
               key={key}
@@ -521,7 +554,7 @@ export function VoiceLibraryModal({
               onClick={() => setTab(key)}
               aria-pressed={tab === key}
               className={cn(
-                "flex h-9 shrink-0 items-center gap-2 rounded-[9px] px-4 text-sm font-medium transition-colors",
+                "flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-2 text-[13px] font-medium transition-colors sm:flex-none sm:gap-2 sm:px-4 sm:text-sm",
                 tab === key ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none" : "text-subtle hover:text-heading"
               )}
             >
@@ -598,7 +631,7 @@ export function VoiceLibraryModal({
                 <p className="text-[15px] text-body">Voices you cloned from your own audio samples.</p>
                 <button
                   type="button"
-                  onClick={onAddVoice}
+                  onClick={openCloneView}
                   className="vs-btn inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm"
                 >
                   <Plus className="h-4 w-4" /> Clone a voice
@@ -690,6 +723,8 @@ export function VoiceLibraryModal({
               </>
             ))}
         </div>
+          </div>
+        )}
       </div>
     </div>,
     document.body

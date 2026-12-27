@@ -9,6 +9,7 @@ export function RangeSlider({
   min,
   max,
   step = 1,
+  label,
   valueMin,
   valueMax,
   onChange,
@@ -16,6 +17,8 @@ export function RangeSlider({
   min: number;
   max: number;
   step?: number;
+  /** What is being set; each handle is named after it. */
+  label?: string;
   valueMin: number;
   valueMax: number;
   onChange: (min: number, max: number) => void;
@@ -30,14 +33,14 @@ export function RangeSlider({
 
   return (
     <div className="relative flex h-4 w-full items-center">
-      <div className="pointer-events-none absolute inset-x-0 h-1.5 rounded-full bg-hairline" />
+      <div className="pointer-events-none absolute inset-x-0 h-1.5 rounded-full bg-heading/12" />
       <div
-        className="pointer-events-none absolute h-1.5 rounded-full bg-primary"
+        className="pointer-events-none absolute h-1.5 rounded-full bg-[linear-gradient(90deg,rgb(8,72,184)_0%,rgb(20,112,235)_45%,rgb(92,184,255)_100%)]"
         style={{ left: `${pctMin}%`, right: `${100 - pctMax}%` }}
       />
       <input
         type="range"
-        aria-label="Minimum"
+        aria-label={label ? `${label}, minimum` : "Minimum"}
         min={min}
         max={max}
         step={step}
@@ -48,7 +51,7 @@ export function RangeSlider({
       />
       <input
         type="range"
-        aria-label="Maximum"
+        aria-label={label ? `${label}, maximum` : "Maximum"}
         min={min}
         max={max}
         step={step}

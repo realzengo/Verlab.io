@@ -74,15 +74,15 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
           onClick={onClose}
           disabled={submitting}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading transition-colors hover:bg-(--vs-line) disabled:opacity-50"
+          className="vs-edge absolute! right-5 top-5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-heading disabled:opacity-50"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <h2 id="cancel-subscription-title" className="pr-8 text-lg font-semibold text-heading">
+        <h2 id="cancel-subscription-title" className="vs-title pr-12 text-[24px] leading-none text-heading sm:text-[32px]">
           Cancel your subscription?
         </h2>
-        <p className="mt-2 text-sm leading-6 text-body">
+        <p className="mt-3 text-[15px] leading-6 text-subtle">
           {accessEndsLabel
             ? `Your plan stays active with full access until ${accessEndsLabel}. After that it won't renew and you won't be charged again.`
             : "Your plan stays active with full access until the end of the period you've paid for. After that it won't renew and you won't be charged again."}
@@ -111,12 +111,12 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
 
         {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
-        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-(--vs-line-soft) pt-5 sm:flex-row">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="vs-btn-glass h-11 flex-auto whitespace-nowrap px-4 text-sm"
+            className="vs-btn-glass h-12 flex-auto rounded-[14px]! px-4 text-[15px]"
           >
             Keep subscription
           </button>
@@ -124,7 +124,7 @@ export function CancelSubscriptionDialog({ isOpen, onClose, onCancelled, accessE
             type="button"
             onClick={confirm}
             disabled={submitting}
-            className="flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-4 disabled:opacity-70 bg-[#e5264b] text-sm font-semibold text-white transition-colors hover:bg-[#cf1f41]"
+            className="vs-btn vs-btn-danger h-12 flex-auto rounded-[14px]! px-4 text-[15px]"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? "Cancelling…" : CANCEL_CONFIRM_LABEL}

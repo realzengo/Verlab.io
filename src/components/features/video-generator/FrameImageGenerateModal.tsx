@@ -515,18 +515,18 @@ export function FrameImageGenerateModal({
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-(--vs-line) px-4 py-3 sm:px-5">
           <div className="min-w-0">
-            <h2 id="frame-image-title" className="text-[17px] font-semibold text-heading">
+            <h2 id="frame-image-title" className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
               {title ?? copy.title}
             </h2>
-            <p className="mt-0.5 text-sm text-subtle">{description ?? copy.description}</p>
+            <p className="mt-2 text-[15px] text-subtle">{description ?? copy.description}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-subtle outline-none transition-colors hover:bg-(--vs-fill-hover) hover:text-heading focus-visible:ring-2 focus-visible:ring-blue-400/50"
+            className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -668,7 +668,7 @@ export function FrameImageGenerateModal({
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-(--vs-fill) text-subtle">
                       <ImageIcon className="h-5 w-5" />
                     </span>
-                    <p className="mt-4 text-[17px] font-semibold text-heading">Nothing staged yet</p>
+                    <p className="mt-4 vs-title text-[24px] leading-none text-heading sm:text-[28px]">Nothing staged yet</p>
                     <p className="mt-1.5 text-sm leading-relaxed text-subtle">
                       Describe an image below, or attach one you already have, to use as your {frameLabel}.
                     </p>

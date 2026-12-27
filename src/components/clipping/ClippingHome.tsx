@@ -261,7 +261,7 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
                     aria-checked={active}
                     onClick={() => setOptions((current) => ({ ...current, length: option.value }))}
                     className={cn(
-                      "h-9 flex-1 whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ",
+                      "h-9 flex-1 whitespace-nowrap rounded-[9px] px-2 text-[13px] sm:px-3.5 font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ",
                       active
                         ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
                         : "text-subtle hover:text-heading"
