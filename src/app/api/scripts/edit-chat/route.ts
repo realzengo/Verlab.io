@@ -7,7 +7,6 @@ import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { isSafeFreeText } from "@/lib/validation";
 import { parseScriptOutput, splitIntoSegments, stripChangeSummary } from "@/lib/script-format";
-import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 300;

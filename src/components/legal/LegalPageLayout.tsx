@@ -44,7 +44,12 @@ export function LegalPageLayout({
   return (
     <PageShell
       title={title}
-      text={description}
+      text={
+        <>
+          {description}
+          {intro && <span className="mt-4 block text-sm leading-6 text-white/60">{intro}</span>}
+        </>
+      }
       badge={
         <span className="flex items-center gap-2 whitespace-nowrap text-[11px] sm:text-[13px]">
           Effective {effectiveDate}
