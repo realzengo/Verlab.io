@@ -7,6 +7,7 @@ import { InsufficientCreditsError, chargeUser, refundUser } from "@/lib/server/c
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 60;
@@ -31,6 +32,10 @@ async function routePOST(request: NextRequest, { params }: { params: Promise<{ i
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`niches-videos-id-ideas:${user.id}`, 15, 60))) {
+    return rateLimitedResponse();
+  }
 
   const admin = createAdminClient();
   const insights = await computeVideoOutlierInsights(admin, id);

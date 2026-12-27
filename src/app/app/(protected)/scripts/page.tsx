@@ -136,7 +136,7 @@ function DropZone({ label, icon: Icon, file, isUploading, onSelect, onClear, inp
       onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       className={cn(
-        "group relative flex min-w-0 flex-1 aspect-square cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "group relative flex min-w-0 flex-1 max-md:h-24 md:aspect-square cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFile
           ? "border border-(--vs-line) bg-(--vs-fill)"
           : "border border-dashed border-(--vs-line) bg-(--vs-fill) hover:border-primary/60 hover:bg-primary/[0.06]",
@@ -239,7 +239,7 @@ function TranscriptDropZone({ files, isUploading, onSelect, onRemove, inputRef: 
       onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       className={cn(
-        "group relative flex min-w-0 flex-1 aspect-square flex-col overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "group relative flex min-w-0 flex-1 max-md:h-24 md:aspect-square flex-col overflow-hidden rounded-nested-16 text-center transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         hasFiles
           ? "border border-(--vs-line) bg-(--vs-fill)"
           : "border border-dashed border-(--vs-line) bg-(--vs-fill) hover:border-primary/60 hover:bg-primary/[0.06]",
@@ -638,7 +638,7 @@ function ScriptWriterPageInner() {
         accent="viral script"
         accent3d="viral-script"
         text="Create engaging scripts for your videos with AI-powered writing assistance."
-        titleClass="w-[min(86vw,660px)]"
+        titleClass="w-[min(76vw,500px)]"
       >
       <div className="group relative">
         <div className="vs-composer relative rounded-[24px] text-left">
@@ -653,7 +653,7 @@ function ScriptWriterPageInner() {
                 placeholder={PLACEHOLDER}
                 disabled={isGenerating}
                 maxLength={FREE_TEXT_MAX}
-                className="h-full min-h-[150px] w-full resize-none bg-transparent px-2 pt-2 text-[15px] font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle disabled:opacity-60"
+                className="h-full min-h-[120px] w-full md:min-h-[150px] resize-none bg-transparent px-2 pt-2 text-[15px] font-normal leading-relaxed text-heading outline-none placeholder:font-normal placeholder:text-subtle disabled:opacity-60"
               />
             </div>
 

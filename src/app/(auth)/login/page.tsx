@@ -2,6 +2,7 @@
 
 import { Suspense, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { safeNextPath } from "@/lib/safe-next";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -32,7 +33,7 @@ type View = "login" | "forgot" | "forgot-sent";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/app";
+  const next = safeNextPath(searchParams.get("next"));
 
   const [view, setView] = useState<View>("login");
   const [email, setEmail] = useState("");

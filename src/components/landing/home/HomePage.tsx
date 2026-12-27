@@ -1,43 +1,67 @@
-import { CloneBanner } from "@/components/studio/CloneBanner";
-import { FeaturedTools } from "@/components/dashboard/home/FeaturedTools";
+import { MadeWithWall } from "@/components/studio/sections";
 import { Faq } from "@/components/landing/Faq";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { Nav } from "@/components/landing/Nav";
-import { CoverRow, MadeWithWall, McpBanner } from "@/components/studio/sections";
-import { APP_URL } from "@/lib/constants";
-import { CreatorsSection, EverythingSection, StepsSection } from "./HomeSections";
+import { AssistantSection, BendSection, CreatorsSection, EverythingSection, LastCall, ModelStrip, PerksSection, WallSection, StepsSection, WRAP } from "@/components/landing/site/HomeSections";
+import { getSiteAnnouncements } from "@/lib/server/announcements";
+import { SiteTitle } from "@/components/landing/site/Reveal";
+import { PhoneBar } from "@/components/landing/site/PhoneBar";
+import { SolutionsTour } from "@/components/landing/site/SolutionsTour";
 
-/** The landing page: solid white, big media, the brand blue as the only loud colour. */
-export function HomePage() {
+/** A white sheet with round shoulders, lying over the dark stage before it. */
+const SHEET = "relative z-10 rounded-[26px] bg-white sm:rounded-[34px]";
+
+/** The landing page: it opens on white, then dark stages and white sheets by turns, one blue. */
+export async function HomePage() {
+  const announcements = await getSiteAnnouncements();
   return (
-    <div className="min-h-screen overflow-x-clip bg-white text-body">
-      <Nav />
+    <div className="min-h-screen overflow-x-clip bg-[#01040c] text-body">
+      <Nav announcements={announcements} />
       <main>
         <Hero />
 
-        <div className="mx-auto flex max-w-[1760px] flex-col gap-24 px-4 pb-14 pt-20 sm:gap-[168px] sm:pb-24 sm:pt-28 md:px-8">
-          <div id="features" className="flex scroll-mt-20 flex-col gap-14">
-            <CoverRow base={APP_URL} />
-            <FeaturedTools base={APP_URL} />
+        <div className={`${SHEET} rounded-t-none! pb-16 sm:pb-28`}>
+          <ModelStrip />
+          <section id="solutions" className="scroll-mt-20 pt-16 sm:pt-32">
+            <SiteTitle text="Research, scripts, voices, pictures and video, all in one account.">Our solutions</SiteTitle>
+            <div className="mt-7 sm:mt-12">
+              <SolutionsTour />
+            </div>
+          </section>
+          <div className="pt-16 sm:pt-28">
+            <EverythingSection />
           </div>
-
-          <CloneBanner href="/pricing" />
-
-          <EverythingSection base={APP_URL} />
-
-          <StepsSection />
-
-          <MadeWithWall title="Made with Verlab" cta="Make yours" href="/pricing" />
-
-          <McpBanner href="/mcp" />
-
-          <CreatorsSection />
+          <div className="pt-16 sm:pt-36">
+            <StepsSection />
+          </div>
         </div>
 
-        <Faq />
+        <WallSection />
+
+        <div className={`${SHEET} st-haze py-16 sm:py-28`}>
+          <PerksSection />
+        </div>
+
+        <BendSection />
+        <AssistantSection />
+
+        <div className={`${SHEET} rounded-b-none! pt-16 sm:pt-28`}>
+          <CreatorsSection />
+          <div className={`${WRAP} pt-16 sm:pt-36`}>
+            <SiteTitle text="Faceless shorts from one owner's channels, one niche each.">Made with Verlab</SiteTitle>
+            <div className="mt-7 sm:mt-14">
+              <MadeWithWall cta="Make yours" href="/pricing" />
+            </div>
+          </div>
+          <div className="pt-10 sm:pt-20">
+            <Faq />
+          </div>
+          <LastCall />
+        </div>
       </main>
       <Footer />
+      <PhoneBar />
     </div>
   );
 }

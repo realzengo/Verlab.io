@@ -275,7 +275,7 @@ export function TopBar({
             </>
           ) : (
             <h1 className={`vs-title text-[28px] leading-none text-heading sm:text-[40px] ${pathname === "/niches" ? "flex justify-center pt-4 sm:pt-8" : ""}`}>
-              {pathname === "/niches" ? <Title3D name="niche-finder" text="Niche Finder" className="w-[min(84vw,620px)]" /> : resolvedHeading}
+              {pathname === "/niches" ? <Title3D name="niche-finder" text="Niche Finder" className="w-[min(74vw,470px)]" /> : resolvedHeading}
             </h1>
           )}
         </div>

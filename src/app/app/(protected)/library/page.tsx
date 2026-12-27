@@ -580,12 +580,13 @@ export default function LibraryPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const { data: libraryData, error: libraryError } = useSWR<{ assets: LibraryAsset[] }>(
+  const { data: libraryData, error: libraryError, isValidating: libraryRetrying, mutate: retryLibrary } = useSWR<{ assets: LibraryAsset[] }>(
     `/api/library?type=${activeTab}&sort=${sort}`
   );
   const assets = libraryData?.assets ?? null;
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const error = deleteError ?? (libraryError ? "Couldn't load your library." : null);
+  const loadFailed = Boolean(libraryError) && assets === null;
+  const error = deleteError ?? (libraryError && !loadFailed ? "Couldn't refresh your library." : null);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -731,7 +732,15 @@ export default function LibraryPage() {
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      {visibleAssets === null ? (
+      {loadFailed ? (
+        <div className="vs-group flex flex-col items-center rounded-[20px]! px-6 py-16 text-center">
+          <p className="vs-title text-lg text-heading">Your library didn&apos;t load</p>
+          <p className="mt-1.5 text-balance text-sm text-subtle">Nothing is lost. Check your connection and try again.</p>
+          <button type="button" disabled={libraryRetrying} onClick={() => void retryLibrary()} className="vs-btn mt-6 h-10 px-5 text-sm">
+            {libraryRetrying ? "Trying…" : "Try again"}
+          </button>
+        </div>
+      ) : visibleAssets === null ? (
         <Masonry>
           {Array.from({ length: 15 }, (_, i) => (
             <div

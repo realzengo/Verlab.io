@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PinWall, type PinShape } from "@/components/studio/PinWall";
+import { LiquidTools } from "@/components/studio/LiquidTools";
+import type { PinShape } from "@/components/studio/PinWall";
 import { SectionTitle } from "@/components/studio/sections";
 import { cn } from "@/lib/utils";
 
@@ -20,19 +21,15 @@ const TOOLS: { name: string; text: string; href: string; shape: PinShape }[] = [
 const SHAPES = TOOLS.map((tool) => tool.shape);
 const STEP_MS = 3800;
 
-const WIDE = "(min-width: 1024px)";
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
+// Beside the list on a wide panel, above it on a narrow one.
+const stage = (width: number, height: number) =>
+  width >= 900 ? { x: width * 0.735, y: height / 2, room: Math.min(height * 0.98, width * 0.46) } : { x: width / 2, y: 152, room: Math.min(290, width * 0.86) };
 
-/** Every tool by name on a wall of pins. The pins push out into the tool
- * that is pointed at; left alone, the wall goes through them by itself. */
+/** Every tool by name beside one piece of liquid metal. It melts into the tool
+ * that is pointed at; left alone, it goes through them by itself. */
 export function ToolWall() {
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
-  const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => null);
 
   useEffect(() => {
     if (busy || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -53,16 +50,9 @@ export function ToolWall() {
       >
         Browse our tools
       </SectionTitle>
-      <div className="relative isolate overflow-hidden rounded-[24px] bg-[#0a2bd0] pt-[300px] lg:pt-0">
-        {wide !== null && (
-          <PinWall
-            key={String(wide)}
-            shapes={SHAPES}
-            active={active}
-            {...(wide ? { cols: 260, rows: 104, view: 66, spare: 83, at: [36, -1] as [number, number] } : { cols: 84, rows: 150, view: 130, at: [0, 36] as [number, number] })}
-          />
-        )}
-        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_24%,rgba(2,12,60,0.94)_46%)] lg:bg-[linear-gradient(90deg,rgba(2,12,60,0.95)_18%,rgba(2,14,70,0.72)_36%,transparent_56%)]" />
+      <div className="relative isolate overflow-hidden rounded-[24px] bg-[#03124f] pt-[300px] lg:pt-0">
+        <LiquidTools shapes={SHAPES} active={active} stage={stage} />
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(1,7,38,0.94)_48%)] lg:bg-[linear-gradient(90deg,rgba(1,7,38,0.95)_14%,rgba(1,9,48,0.74)_34%,transparent_56%)]" />
         <span aria-hidden className="vs-inset-lit" />
         <ul
           className="relative flex flex-col px-5 pb-6 sm:px-8 lg:w-[54%] lg:px-10 lg:py-9"

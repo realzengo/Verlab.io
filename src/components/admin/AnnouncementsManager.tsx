@@ -48,9 +48,10 @@ interface FormState {
   /** YYYY-MM-DD in the admin's time zone; "" = no end. */
   endsOn: string;
   isActive: boolean;
+  onSite: boolean;
 }
 
-const EMPTY_FORM: FormState = { kind: "update", message: "", ctaLabel: "", ctaHref: "", endsOn: "", isActive: true };
+const EMPTY_FORM: FormState = { kind: "update", message: "", ctaLabel: "", ctaHref: "", endsOn: "", isActive: true, onSite: false };
 
 type DialogState = { mode: "create" } | { mode: "edit"; target: AdminAnnouncement } | null;
 
@@ -98,10 +99,13 @@ function linkLabel(href: string): string {
 export function AnnouncementsManager({
   initialAnnouncements,
   tableMissing = false,
+  siteReady = false,
 }: {
   initialAnnouncements: AdminAnnouncement[];
   /** The migration hasn't been applied, so nothing can be saved yet. */
   tableMissing?: boolean;
+  /** The database can store "show on the website". */
+  siteReady?: boolean;
 }) {
   const [announcements, setAnnouncements] = useState(initialAnnouncements);
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -136,6 +140,7 @@ export function AnnouncementsManager({
       ctaHref: target.ctaHref ?? "",
       endsOn: target.expiresAt ? toLocalDate(target.expiresAt) : "",
       isActive: target.isActive,
+      onSite: target.onSite,
     });
     setError(null);
     setDialog({ mode: "edit", target });
@@ -175,6 +180,7 @@ export function AnnouncementsManager({
         ctaHref: ctaHref || null,
         expiresAt,
         isActive: form.isActive,
+        ...(siteReady ? { onSite: form.onSite } : {}),
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -264,6 +270,7 @@ export function AnnouncementsManager({
                             {announcement.kind === "promo" ? "Offer" : "Update"}
                           </Badge>
                           <p className="line-clamp-2 text-heading">{announcement.message}</p>
+                          {announcement.onSite && <Badge variant="neutral" className="mt-px shrink-0">Website</Badge>}
                         </div>
                       </TableCell>
                       <TableCell className="max-w-[220px]">
@@ -411,6 +418,16 @@ export function AnnouncementsManager({
                 </div>
               </div>
             </div>
+
+            {siteReady && (
+              <div>
+                <span className={ADMIN_LABEL}>Website</span>
+                <div className="flex h-[38px] items-center gap-3">
+                  <Switch size="sm" checked={form.onSite} onChange={() => setForm((prev) => ({ ...prev, onSite: !prev.onSite }))} label="Also show on the website" />
+                  <span className="text-[13px] text-body">{form.onSite ? "Also above the header of verlab.io, for visitors" : "Only in the app"}</span>
+                </div>
+              </div>
+            )}
 
             <div>
               <span className={ADMIN_LABEL}>Preview</span>

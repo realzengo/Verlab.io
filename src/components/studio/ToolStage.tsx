@@ -5,16 +5,22 @@ import { cn } from "@/lib/utils";
 
 // The opening of a tool page: its own wordmark and one field.
 
-export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", text, children }: { pill: ReactNode; /** The quiet line above the wordmark. */ title?: string; accent: string; accent3d: Title3DName; titleClass?: string; text?: string; children: ReactNode }) {
+export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", text, children }: { pill: ReactNode; /** The quiet line above the wordmark. */ title?: string; accent: string; /** Without it the title is set in type, on one line with `title`. */ accent3d?: Title3DName; titleClass?: string; text?: string; children: ReactNode }) {
   return (
-    <section className="relative flex flex-col items-center pb-6 pt-10 text-center sm:pt-14">
+    <section className="relative flex flex-col items-center pb-6 pt-6 text-center sm:pt-14">
       <span className="flex h-8 items-center gap-2 text-[13px] font-medium text-subtle">{pill}</span>
+      {accent3d ? (
       <h1 className="mt-4 flex max-w-full flex-col items-center text-[22px] font-semibold leading-none tracking-[-0.03em] text-heading sm:text-[30px]">
         {title && <span className="mb-4 sm:mb-5">{title} </span>}
         <Title3D name={accent3d} text={accent} className={titleClass} />
       </h1>
-      {text && <p className="mt-6 max-w-[480px] text-balance text-base leading-6 text-body sm:text-[17px]">{text}</p>}
-      <div className="relative mt-8 w-full max-w-[760px]">{children}</div>
+      ) : (
+        <h1 className="vs-title vs-title-fade mt-4 max-w-full text-balance text-[44px] leading-[0.92] text-heading sm:text-[72px] lg:text-[84px]">
+          {title ? `${title} ${accent}` : accent}
+        </h1>
+      )}
+      {text && <p className="mt-4 max-w-[330px] text-balance text-[15px] leading-[22px] text-body sm:mt-6 sm:max-w-[480px] sm:leading-6 sm:text-[17px]">{text}</p>}
+      <div className="relative mt-6 w-full max-w-[760px] sm:mt-8">{children}</div>
     </section>
   );
 }
@@ -25,21 +31,21 @@ export interface HowStep {
   art: ReactNode;
 }
 
-/** How a tool works, in three pictures. */
+/** How a tool works, in three pictures. On phones they swipe. */
 export function HowItWorks({ title, steps, className, compact = false }: { title?: string; steps: HowStep[]; className?: string; compact?: boolean }) {
   return (
     <section className={className}>
       {title && <h2 className="vs-title vs-title-fade mb-6 text-center text-[28px] leading-none text-heading sm:text-[40px]">{title}</h2>}
-      <ol className={cn("grid gap-3 md:grid-cols-3", !compact && "lg:gap-4")}>
+      <ol className={cn("max-md:-mx-4 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden flex gap-3 md:grid md:grid-cols-3", !compact && "lg:gap-4")}>
         {steps.map((step, index) => (
-          <li key={step.title} className="group/step flex min-w-0 flex-col overflow-hidden rounded-[24px] [background-image:var(--vs-step)]">
+          <li key={step.title} className="group/step flex min-w-0 flex-col overflow-hidden rounded-[24px] max-md:w-[300px] max-md:shrink-0 max-md:snap-start [background-image:var(--vs-step)]">
             <div aria-hidden className={cn("relative overflow-hidden", compact ? "h-[200px]" : "h-[250px]")}>
               {step.art}
             </div>
-            <div className={cn("flex items-start gap-3.5", compact ? "p-4" : "px-6 pb-6 pt-5")}>
+            <div className={cn("flex items-start gap-3.5", compact ? "p-4" : "p-4 md:px-6 md:pb-6 md:pt-5")}>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--vs-panel) text-sm font-semibold text-heading">{index + 1}</span>
               <div className="min-w-0 text-left">
-                <h3 className={cn("font-semibold tracking-[-0.025em] text-heading", compact ? "text-base leading-6" : "text-xl leading-7")}>{step.title}</h3>
+                <h3 className={cn("font-semibold tracking-[-0.025em] text-heading", compact ? "text-base leading-6" : "text-[17px] leading-6 md:text-xl md:leading-7")}>{step.title}</h3>
                 <p className="mt-1 text-sm leading-5 text-subtle">{step.text}</p>
               </div>
             </div>

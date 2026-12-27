@@ -49,7 +49,9 @@ export default function TranscriptsPage() {
   // re-requesting the whole history from scratch.
   const {
     data: transcriptsData,
+    error: rowsError,
     isLoading: isLoadingRows,
+    isValidating: rowsRetrying,
     mutate: mutateRows,
   } = useSWR<TranscriptsResponse>("/api/transcripts");
   const rows = transcriptsData?.transcripts ?? [];
@@ -236,9 +238,7 @@ export default function TranscriptsPage() {
             }
             title="Every word of"
             accent="any video"
-            accent3d="any-video"
             text="Paste a TikTok, Instagram or YouTube link and get every word it says, timestamped line by line."
-            titleClass="w-[min(86vw,600px)]"
           >
             <form
               onSubmit={(event) => {
@@ -310,6 +310,8 @@ export default function TranscriptsPage() {
             <TranscriptHistoryTable
               rows={rows}
               isLoading={isLoadingRows}
+              onRetry={rowsError && !transcriptsData ? () => void mutateRows() : undefined}
+              retrying={rowsRetrying}
               onOpenRow={openRow}
               onDeleteRows={handleDeleteRows}
               onExportAll={() => setExportModalOpen(true)}

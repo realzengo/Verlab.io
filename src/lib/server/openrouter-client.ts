@@ -47,18 +47,15 @@ export const NICHE_BEND_ANALYSIS_EFFORT = "medium";
 // verdict (see lib/server/niche-video-enrichment.ts). Kept distinct from
 // OPENROUTER_INSTRUCT_MODEL because this call is high-volume/low-latency
 // (one per scraped video) rather than a creative-writing pass.
-// Originally gemini-flash-1.5, which OpenRouter has since retired --
-// google/gemini-2.5-flash is the current pinned equivalent (checked against
-// GET https://openrouter.ai/api/v1/models on 2026-08-08; the catalog now
-// goes up to gemini-3.6-flash, but 2.5 is the long-stable, well-established
-// tier rather than the newest/least-proven one).
-export const FACELESS_CLASSIFIER_MODEL = "google/gemini-2.5-flash";
+// OpenRouter retired gemini-2.5-flash; this is its replacement in the same
+// price tier, and it reads pictures (checked 2026-12-27).
+export const FACELESS_CLASSIFIER_MODEL = "google/gemini-3.5-flash-lite";
 export const facelessClassifierModel = openrouter(FACELESS_CLASSIFIER_MODEL);
 
 // Same Gemini Flash tier, for the image dialogs' one-click "Enhance" prompt
 // rewrite (/api/generate-image/enhance) -- the user is waiting on it, so
 // latency matters more than prose quality.
-export const PROMPT_ENHANCE_MODEL = "google/gemini-2.5-flash";
+export const PROMPT_ENHANCE_MODEL = "google/gemini-3.5-flash-lite";
 export const promptEnhanceModel = openrouter(PROMPT_ENHANCE_MODEL);
 
 // The Clipping tool's viral-moment pass reads a whole long-form transcript

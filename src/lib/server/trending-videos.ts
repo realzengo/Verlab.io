@@ -2,6 +2,8 @@ import { unstable_cache } from "next/cache";
 import type { TranscriptAnalysis, TrendingVideo } from "@/lib/types";
 import { NICHE_ORDER, nicheForHashtag } from "@/lib/niches-catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { LONG_VIDEO_ID_PREFIX, VIRAL_VIEW_FLOOR } from "@/lib/niche-discovery";
+import { CURATED, inOrder, RANKING_COLUMNS, risingIds } from "@/lib/server/niche-rising-feed";
 
 export interface TrendingVideoRow {
   id: string;
@@ -65,8 +67,7 @@ export const TRENDING_VIDEOS_CACHE_TAG = "trending-videos";
 /**
  * Views floor applied to a video feed ONLY when the viewer has set no views
  * filter of their own, so the default Niche Finder feed leads with videos
- * that actually went viral rather than whatever a scrape happened to return
- * in view order. It is never intersected with a user-set views range -- an
+ * that actually went viral. Shorts and long videos each have their own floor. It is never intersected with a user-set views range -- an
  * explicit filter (even a lower one) replaces this outright, so an applied
  * filter always means "everything on the market matching this". Lives here
  * rather than in niche-video-query.ts so the server-rendered first page and
@@ -75,7 +76,7 @@ export const TRENDING_VIDEOS_CACHE_TAG = "trending-videos";
  * getNicheVideosPage, so this can't blank out a niche with no 50K+ videos
  * cached yet.
  */
-export const DEFAULT_VIRAL_VIEW_FLOOR = 50_000;
+export const DEFAULT_VIEW_FLOOR_FILTER = `view_count.gte.${VIRAL_VIEW_FLOOR.short},and(id.like.${LONG_VIDEO_ID_PREFIX}*,view_count.gte.${VIRAL_VIEW_FLOOR.long})`;
 
 /**
  * Days of history the default feed covers (the client's DEFAULT_VIDEO_TIME_WINDOW
@@ -112,31 +113,31 @@ const getCachedInitialNicheFeedInner = unstable_cache(
   async (limit: number): Promise<{ rows: TrendingVideoRow[]; hasMore: boolean }> => {
     const admin = createAdminClient();
     const windowStart = new Date(Date.now() - DEFAULT_FEED_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    const { data, error } = await admin
-      .from("trending_videos")
-      .select(TRENDING_VIDEO_COLUMNS)
-      .gte("posted_at", windowStart)
-      // Same default viral floor the client's own fetches apply (see
-      // DEFAULT_VIRAL_VIEW_FLOOR) -- without it, first paint showed a feed
-      // this page's very first client-side refetch would then replace.
-      .gte("view_count", DEFAULT_VIRAL_VIEW_FLOOR)
-      .order("view_count", { ascending: false })
-      .range(0, limit);
-
-    if (error) {
-      console.error("Failed to load initial trending videos page:", error);
-      return { rows: [], hasMore: false };
-    }
-
-    const rows = (data as TrendingVideoRow[]) ?? [];
-    return { rows: rows.slice(0, limit), hasMore: rows.length > limit };
+    // The same window, floor and ranking the client's own fetches use, so the
+    // first refetch never replaces what the page opened with.
+    // A failure must throw out of here: returning an empty page would cache
+    // it, and one dropped connection would empty the feed for everyone.
+    const ids = await risingIds(() =>
+      admin
+        .from("trending_videos")
+        .select(RANKING_COLUMNS)
+        .gte("posted_at", windowStart)
+        .or(DEFAULT_VIEW_FLOOR_FILTER)
+        .or(CURATED)
+        .order("view_count", { ascending: false })
+        .order("id")
+    );
+    const pageIds = ids.slice(0, limit);
+    const { data, error } = await admin.from("trending_videos").select(TRENDING_VIDEO_COLUMNS).in("id", pageIds);
+    if (error) throw new Error(error.message);
+    return { rows: inOrder(pageIds, (data ?? []) as TrendingVideoRow[]), hasMore: ids.length > limit };
   },
-  ["niches-initial-feed"],
+  ["niches-initial-feed-rising"],
   { tags: [TRENDING_VIDEOS_CACHE_TAG], revalidate: NICHE_FEED_CACHE_TTL_SECONDS }
 );
 
 /**
- * First page of the "all niches" feed (default window, ranked by views) -- the
+ * First page of the "all niches" feed (default window, rising first) -- the
  * query that blocks first paint on every /niches visit. Unauthenticated and
  * identical for every visitor (no per-user filtering), so it's cached
  * globally rather than per caller. Uses the service-role client since the
@@ -144,7 +145,12 @@ const getCachedInitialNicheFeedInner = unstable_cache(
  * cookie-scoped client.
  */
 export function getCachedInitialNicheFeed(limit: number): Promise<{ rows: TrendingVideoRow[]; hasMore: boolean }> {
-  return dedupeInFlight(`niches-initial-feed:${limit}`, () => getCachedInitialNicheFeedInner(limit));
+  return dedupeInFlight(`niches-initial-feed:${limit}`, () =>
+    getCachedInitialNicheFeedInner(limit).catch((error) => {
+      console.error("Failed to load initial trending videos page:", error);
+      return { rows: [], hasMore: false };
+    })
+  );
 }
 
 const getCachedNicheCountsInner = unstable_cache(
@@ -163,14 +169,15 @@ const getCachedNicheCountsInner = unstable_cache(
           .select("id", { count: "exact", head: true })
           .eq("niche_category", niche)
           .gte("posted_at", windowStart)
-          .gte("view_count", DEFAULT_VIRAL_VIEW_FLOOR);
-        if (error) console.warn(`[trending-videos] count failed for ${niche}:`, error.message);
+          .or(DEFAULT_VIEW_FLOOR_FILTER)
+          .or(CURATED);
+        if (error) throw new Error(`count failed for ${niche}: ${error.message}`);
         return [niche, count ?? 0] as const;
       })
     );
     return Object.fromEntries(results);
   },
-  ["niches-category-counts-v2"],
+  ["niches-category-counts-v3"],
   { tags: [TRENDING_VIDEOS_CACHE_TAG], revalidate: NICHE_FEED_CACHE_TTL_SECONDS }
 );
 

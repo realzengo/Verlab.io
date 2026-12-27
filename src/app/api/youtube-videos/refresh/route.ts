@@ -17,13 +17,9 @@ function isAuthorized(request: NextRequest): boolean {
   return Boolean(secret) && auth === `Bearer ${secret}`;
 }
 
-// YouTube search.list costs 100 quota units per niche keyword against
-// Google's default 10,000/day budget, so — unlike TikTok's cheap, frequent
-// full-pool refresh — this can't just re-scrape everything on every tick.
-// Instead each tick refreshes only the few niches whose pool is stalest,
-// which turns a string of small, cheap ticks into a full rotation across
-// every niche over the course of a day while leaving headroom for the
-// on-demand cache-aside refresh in /api/niches/[niche]/videos to also fire.
+// The API allows 100 searches a day and a niche takes four, so two niches
+// every three hours is 64. The rest is for people searching and for niches
+// opened while empty. Every niche gets its turn about every two days.
 const NICHES_PER_TICK = 2;
 const TARGET_COUNT_PER_NICHE = 60;
 

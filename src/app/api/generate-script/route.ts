@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { streamText, type ModelMessage } from "ai";
+import { type ModelMessage } from "ai";
+import { streamTextOrThrow } from "@/lib/server/stream-text";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
 import { MODEL_CANDIDATES, buildSystemPrompt } from "@/lib/server/script-generation";
 import { InsufficientCreditsError, chargeUser, refundUser } from "@/lib/server/credits";
@@ -130,14 +131,14 @@ async function handlePOST(request: NextRequest): Promise<Response> {
 
     for (const candidate of MODEL_CANDIDATES) {
       try {
-        const result = streamText({
+        const answer = streamTextOrThrow({
           model: candidate.model,
           system: systemPrompt,
           messages,
           maxOutputTokens: candidate.maxOutputTokens,
         });
 
-        for await (const chunk of result.textStream) {
+        for await (const chunk of answer) {
           fullText += chunk;
           send(chunk);
         }

@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/landing/Nav";
-import { Footer } from "@/components/landing/Footer";
 import { AffiliatePage } from "@/components/landing/AffiliatePage";
 
 export const metadata: Metadata = {
@@ -10,12 +8,6 @@ export const metadata: Metadata = {
 
 export default function Affiliates() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Nav />
-      <main className="flex-1">
-        <AffiliatePage />
-      </main>
-      <Footer />
-    </div>
+    <AffiliatePage />
   );
 }

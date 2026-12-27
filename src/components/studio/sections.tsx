@@ -69,13 +69,13 @@ export function PixelBanner({ href, cta, title, accent, text, className }: { hre
 const WALL = ["skeleton", "rain-hero", "farmer", "pirate", "last-day", "cotton-swabs", "earth-core", "no-shadow", "baboon", "lobster", "grimble", "parachute"];
 
 /** A wall of finished videos that sinks into the page, with one button on top. */
-export function MadeWithWall({ title, cta, href }: { title: string; cta: string; href: string }) {
+export function MadeWithWall({ title, cta, href }: { title?: string; cta: string; href: string }) {
   return (
     <section>
-      <SectionTitle>{title}</SectionTitle>
+      {title && <SectionTitle>{title}</SectionTitle>}
       <div className="relative">
         {/* The wall dissolves into the page, whatever colour the page is. */}
-        <div className="vs-fade-out max-h-[820px] overflow-hidden">
+        <div className="vs-fade-out max-h-[600px] sm:max-h-[820px] overflow-hidden">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
             {WALL.map((name, i) => (
               <span key={name} className={cn("vs-media block aspect-[9/16]", i % 2 === 1 && "sm:translate-y-8")}>

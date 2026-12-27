@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { streamText } from "ai";
+import { streamTextOrThrow } from "@/lib/server/stream-text";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
 import { MODEL_CANDIDATES, buildEditSystemPrompt } from "@/lib/server/script-generation";
 import { InsufficientCreditsError, chargeUser, refundUser } from "@/lib/server/credits";
@@ -7,6 +7,7 @@ import { withApiLogging } from "@/lib/server/api-logging";
 import { createClient } from "@/lib/supabase/server";
 import { isSafeFreeText } from "@/lib/validation";
 import { parseScriptOutput, splitIntoSegments, stripChangeSummary } from "@/lib/script-format";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 300;
@@ -38,6 +39,10 @@ async function handlePOST(request: NextRequest): Promise<Response> {
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`scripts-edit-chat:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: EditChatRequestBody;
   try {
@@ -103,14 +108,14 @@ async function handlePOST(request: NextRequest): Promise<Response> {
 
       for (const candidate of MODEL_CANDIDATES) {
         try {
-          const result = streamText({
+          const answer = streamTextOrThrow({
             model: candidate.model,
             system: systemPrompt,
             messages: [{ role: "user", content: instruction }],
             maxOutputTokens: candidate.maxOutputTokens,
           });
 
-          for await (const chunk of result.textStream) {
+          for await (const chunk of answer) {
             sentAnyOutput = true;
             fullText += chunk;
             controller.enqueue(encoder.encode(chunk));

@@ -56,18 +56,25 @@ export interface AnalyzedTranscript {
   niche: string;
   is_faceless: boolean;
   confidence: number;
-  /** 0-2 tags; see analyzeVideoTranscript's prompt in niche-video-enrichment.ts. */
+  /** 0-2 tags; see the prompt in video-judge.ts. */
   format_tags: FormatTag[];
   summary: string;
   reasoning: string;
   analyzed_at: string;
   model: string;
+  /** "frames" when the verdict comes from looking at the video's pictures.
+   * Older verdicts, read from the transcript, don't have the next three. */
+  method?: "frames";
+  /** How well made it looks, 1 to 5. */
+  quality?: number;
+  english?: boolean;
 }
 
 export interface UnavailableTranscript {
   status: "unavailable";
   reason: string;
   failed_at: string;
+  method?: "frames";
 }
 
 export interface FailedTranscript {

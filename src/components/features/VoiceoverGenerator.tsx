@@ -24,7 +24,6 @@ import { CreditCost } from "@/components/ui/CreditCost";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { GenerateFoot, SubmitHint } from "@/components/ui/ComposerKit";
 import { HowItWorks, type HowStep } from "@/components/studio/ToolStage";
-import { Title3D } from "@/components/studio/Title3D";
 import { IconButton } from "@/components/ui/IconButton";
 import { ProgressiveFluxLoader } from "@/components/ui/ProgressiveFluxLoader";
 import { HistoryPanel } from "@/components/features/voiceover-generator/HistoryPanel";
@@ -1304,9 +1303,7 @@ export function VoiceoverGenerator() {
           <section className={CANVAS}>
             {view !== "editor" && (
               <div className="flex flex-1 flex-col items-center justify-center">
-                <h1 className="flex w-full justify-center">
-                  <Title3D name="voiceover" text="AI Voiceover" className="w-[min(100%,620px)]" />
-                </h1>
+                <h1 className="vs-title vs-title-fade w-full text-center text-[44px] leading-[0.92] text-heading sm:text-[72px] lg:text-[84px]">AI Voiceover</h1>
                 <p className="mt-4 text-center text-base text-subtle lg:mt-5">Turn a script into natural-sounding narration.</p>
 
                 <div className={cn(SCRIPT_BOX, "mt-7 max-w-[980px] lg:mt-9")}>

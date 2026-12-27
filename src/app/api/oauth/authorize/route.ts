@@ -4,7 +4,12 @@ import { issueAuthorizationCode } from "@/lib/server/oauth/codes";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  }
   const clientId = form.get("client_id")?.toString();
   const redirectUri = form.get("redirect_uri")?.toString();
   const codeChallenge = form.get("code_challenge")?.toString();

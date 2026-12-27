@@ -10,6 +10,7 @@ import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { serverError } from "@/lib/server/api-error";
 import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 // Signed-URL playback, same pattern as /api/library/video/[id]: the
@@ -128,6 +129,10 @@ async function handlePATCH(
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`generate-voiceover-id-segments-index:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: RegenerateSegmentRequestBody;
   try {

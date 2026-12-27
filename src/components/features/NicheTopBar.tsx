@@ -18,7 +18,8 @@ export type VideoTimeWindow = "all" | "24h" | "7d" | "30d" | "90d" | "365d";
  * src/lib/server/trending-videos.ts, which renders the first page on the
  * server. Not counted as an active filter while it's still the default. */
 export const DEFAULT_VIDEO_TIME_WINDOW: VideoTimeWindow = "90d";
-export type VideoSort = "views" | "newest";
+export type VideoSort = "rising" | "views" | "newest";
+export type VideoLengthFilter = "" | "short" | "long";
 
 export interface VideoRangeFilters {
   viewsMin: string;
@@ -39,10 +40,11 @@ export interface VideoRangeFilters {
   viewsPerHourMax: string;
   /** 2-letter YouTube region codes; empty means worldwide. */
   countries: string[];
-  /** AI-verified "no real face on camera" — each video's own transcript
-   * verdict, falling back to its creator's other analyzed videos (see
-   * getFacelessAuthorSet in niche-video-query.ts). */
+  /** Only videos already checked for a presenter. The feed hides the ones
+   * that failed anyway; this also leaves out the ones not checked yet. */
   faceless: boolean;
+  /** Shorts and TikToks, or long YouTube videos; empty means both. */
+  length: VideoLengthFilter;
 }
 
 export const EMPTY_VIDEO_RANGE_FILTERS: VideoRangeFilters = {
@@ -56,6 +58,7 @@ export const EMPTY_VIDEO_RANGE_FILTERS: VideoRangeFilters = {
   viewsPerHourMax: "",
   countries: [],
   faceless: false,
+  length: "",
 };
 
 export function countActiveRangeFilters(filters: VideoRangeFilters): number {
@@ -70,8 +73,15 @@ const PLATFORM_PILLS: { id: VideoPlatformFilter; label: string; Icon?: typeof Ti
 ];
 
 const SORT_OPTIONS: { id: VideoSort; label: string }[] = [
+  { id: "rising", label: "Rising now" },
   { id: "views", label: "Most viewed" },
   { id: "newest", label: "Newest" },
+];
+
+const LENGTH_OPTIONS: { id: VideoLengthFilter; label: string }[] = [
+  { id: "", label: "Both" },
+  { id: "short", label: "Shorts" },
+  { id: "long", label: "Long videos" },
 ];
 
 /** The flat grey button behind Filters, Sort and the pager. */
@@ -502,6 +512,9 @@ function FiltersDialog({
             onChange={(min, max) => set({ viewsPerHourMin: min, viewsPerHourMax: max })}
             onReset={() => set({ viewsPerHourMin: "", viewsPerHourMax: "" })}
           />
+          <FilterCard label="Length" active={Boolean(pending.length)} onReset={() => set({ length: "" })} className="sm:col-span-2">
+            <Choices items={LENGTH_OPTIONS} isOn={(id) => id === pending.length} onPick={(length) => set({ length })} />
+          </FilterCard>
           <FilterCard
             label="Posted"
             active={pendingWindow !== DEFAULT_VIDEO_TIME_WINDOW}

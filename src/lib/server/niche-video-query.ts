@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
-  DEFAULT_VIRAL_VIEW_FLOOR,
+  DEFAULT_VIEW_FLOOR_FILTER,
   getCachedNicheCounts,
   mapTrendingVideoRow,
   TRENDING_VIDEO_COLUMNS,
@@ -21,21 +21,18 @@ import {
   searchTikTokUserVideos,
   type TrendingTikTokVideo,
 } from "@/lib/server/sociavault-client";
-import { fetchNicheYoutubeVideos, type TrendingYoutubeVideo } from "@/lib/server/youtube-client";
+import { searchYoutubeVideos, type TrendingYoutubeVideo } from "@/lib/server/youtube-client";
+import { judgeVideos, JUDGE_BATCH, type JudgeOutcome } from "@/lib/server/video-judge";
+import { CURATED, inOrder, isVerifiedFaceless, RANKING_COLUMNS, risingIds, type RankingRow } from "@/lib/server/niche-rising-feed";
+import { LONG_VIDEO_ID_PREFIX, rankRising, videoLength, type VideoLength } from "@/lib/niche-discovery";
 import { backfillTikTokVideoFollowerCounts } from "@/lib/server/tiktok-follower-cache";
 import { NICHE_ORDER, nicheForHashtag, type NicheName } from "@/lib/niches-catalog";
 import type { TrendingVideo } from "@/lib/types";
 
-// How many niches to warm in one shot when a cross-niche view ("All niches",
-// and/or "All platforms") can't fill the requested page from cache. The old
-// values (3 niches x 30 videos, and only when the page came back completely
-// empty) were the single biggest reason the default view felt like it only
-// knew about a sliver of the market: the default landing state IS "All
-// niches + All platforms", and that combination never scraped at all. These
-// warm the *coldest* niches (fewest cached rows) rather than always the
-// first three in NICHE_ORDER, so repeated visits walk the whole catalog
-// instead of re-warming the same head of the list.
-const ALL_NICHES_WARM_COUNT = 6;
+// How many niches to warm when a cross-niche view can't fill its page. Each
+// YouTube warm costs four of the API's 100 searches a day, and the 3-hourly
+// cron already uses 64, so this stays small. The coldest niches go first.
+const ALL_NICHES_WARM_COUNT = 2;
 const ALL_NICHES_WARM_TARGET = 150;
 
 // Each active filter roughly multiplies how deep a scrape has to reach for
@@ -43,15 +40,8 @@ const ALL_NICHES_WARM_TARGET = 150;
 // the shape that actually starved before: faceless + a view floor + a 7-day
 // window used to ask for ~60 raw rows and keep single digits.
 const FILTER_SCRAPE_DEPTH_MULTIPLIER = 4;
-// Backstop on a single request's scrape depth, and the one number here that's
-// a budget decision rather than a safety net. The provider clients page only
-// as deep as the target they're handed (they break out the moment they have
-// enough -- see MAX_PAGES_PER_HASHTAG / MAX_SEARCH_PAGES), so this is what
-// bounds a single page-turn's SociaVault credits and, more sharply, YouTube
-// search.list quota: 100 units per 50 results against a 10,000/day budget
-// means 400 is roughly 800 units worst case, the same order of magnitude the
-// existing high-view-floor path (HIGH_VIEW_FLOOR_SCRAPE_TARGET) already spent.
-// Raising it further trades breadth for running out of YouTube quota mid-day.
+// Most TikTok videos one request may ask for: it bounds the SociaVault
+// credits a page-turn can spend. YouTube costs the same at any depth.
 const MAX_ON_DEMAND_SCRAPE_DEPTH = 400;
 
 // Bounds how many (niche, platform) warms run at once inside one request --
@@ -142,17 +132,17 @@ export interface NicheVideoQueryParams {
   /** Views ÷ hours since posted. Same derived-in-JS treatment as outlier. */
   viewsPerHourMin?: string | null;
   viewsPerHourMax?: string | null;
-  /** AI-verified "no real face on camera": the video's own transcript
-   * verdict, or for a not-yet-analyzed video, whether its creator already has
+  /** AI-verified "no real face on camera": the video's own verdict, or for a not-yet-analyzed video, whether its creator already has
    * another video judged faceless (see getFacelessAuthorSet). */
   faceless?: boolean;
   /** Free-text match against title/author/hashtag -- the search box in the
    * niche finder's top bar. Empty/omitted means no text filter. */
   q: string | null;
-  /** "views" (default) ranks by real view_count; "newest" ranks by real
-   * posted_at -- both are genuine columns already on trending_videos, no
-   * separate "trending score" concept exists to sort by. */
-  sort: "views" | "newest";
+  /** Shorts and TikToks, or long YouTube videos. Omitted means both. */
+  length?: VideoLength | null;
+  /** "rising" (the default feed) puts first what is climbing right now, see
+   * rankRising; "views" and "newest" are the plain columns. */
+  sort: "rising" | "views" | "newest";
 }
 
 export interface NicheVideoPage {
@@ -264,6 +254,7 @@ function filterAndSortLiveResults(
 
   let results = raw;
   if (style !== "all") results = results.filter((v) => matchesStyle(v.hashtag, style));
+  if (params.length) results = results.filter((v) => videoLength(v.id) === params.length);
   if (params.faceless) {
     results = results.filter((v) => isFacelessAuthor(facelessAuthorSet, v.platform, v.author));
   }
@@ -306,10 +297,81 @@ function filterAndSortLiveResults(
     });
   }
 
+  if (sort === "rising") {
+    const byId = new Map(results.map((v) => [v.id, v]));
+    const ranked = rankRising(
+      results.map((v) => ({
+        id: v.id,
+        platform: v.platform,
+        author: v.author,
+        view_count: v.viewCount,
+        follower_count: v.followerCount,
+        posted_at: v.postedAt,
+        niche_category: v.niche,
+      })),
+      Math.floor(Date.now() / 3_600_000) * 3_600_000,
+      () => false
+    );
+    return ranked.flatMap(({ id }) => byId.get(id) ?? []);
+  }
   return sort === "newest"
     ? results.sort((a, b) => new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime())
     : results.sort((a, b) => b.viewCount - a.viewCount);
 }
+
+// Search results are checked by eye like the feed's own videos, before anyone
+// sees them. Twice a page's worth is looked at, since some will fail.
+const LIVE_JUDGE_FACTOR = 2;
+const LIVE_JUDGE_TIMEOUT_MS = 20_000;
+const VERDICTS_KEPT = 5_000;
+const liveVerdicts = new Map<string, JudgeOutcome>();
+
+async function loadStoredVerdicts(admin: SupabaseClient, ids: string[]): Promise<void> {
+  const { data } = await admin
+    .from("trending_videos")
+    .select("id, transcript_analysis")
+    .in("id", ids)
+    .eq("transcript_analysis->>status", "analyzed");
+  for (const row of (data ?? []) as Pick<TrendingVideoRow, "id" | "transcript_analysis">[]) {
+    if (row.transcript_analysis?.status === "analyzed") liveVerdicts.set(row.id, row.transcript_analysis);
+  }
+}
+
+/** Drops the results that fail the check and labels the rest with their real
+ * niche. A result that could not be checked stays: an AI outage must not turn
+ * search off. */
+async function curateLiveResults(admin: SupabaseClient, videos: TrendingVideo[]): Promise<TrendingVideo[]> {
+  const unknown = () => videos.filter((v) => !liveVerdicts.has(v.id));
+  if (unknown().length > 0) await loadStoredVerdicts(admin, unknown().map((v) => v.id));
+
+  const toCheck = unknown();
+  const batches = Array.from({ length: Math.ceil(toCheck.length / JUDGE_BATCH) }, (_, i) => toCheck.slice(i * JUDGE_BATCH, (i + 1) * JUDGE_BATCH));
+  const checks = Promise.allSettled(
+    batches.map(async (batch) => {
+      for (const [id, outcome] of await judgeVideos(batch)) liveVerdicts.set(id, outcome);
+    })
+  );
+  const settled = await withSoftTimeout(checks, LIVE_JUDGE_TIMEOUT_MS);
+  if (settled !== SOFT_TIMEOUT) {
+    const failed = settled.find((outcome) => outcome.status === "rejected");
+    if (failed) console.warn("[niche-video-query] some search results could not be checked:", failed.reason);
+  }
+
+  const curated = videos.flatMap((video) => {
+    const verdict = liveVerdicts.get(video.id);
+    if (!verdict || verdict === "no_picture") return [video];
+    if (!isVerifiedFaceless({ transcript_analysis: verdict })) return [];
+    return [{ ...video, niche: verdict.niche, transcriptAnalysis: verdict }];
+  });
+  for (const id of liveVerdicts.keys()) {
+    if (liveVerdicts.size <= VERDICTS_KEPT) break;
+    liveVerdicts.delete(id);
+  }
+  return curated;
+}
+
+// How far back a YouTube search looks. Longer windows are for the feed.
+const LIVE_SEARCH_DAYS = 90;
 
 async function searchLiveVideos(rawQuery: string, params: NicheVideoQueryParams): Promise<NicheVideoPage> {
   const { page, limit, platform, country } = params;
@@ -341,7 +403,11 @@ async function searchLiveVideos(rawQuery: string, params: NicheVideoQueryParams)
           : searchTikTokKeyword(term, targetCount)
       : Promise.resolve([]),
     wantsYoutube
-      ? fetchNicheYoutubeVideos([term], targetCount, countries.length > 0 ? countries : null)
+      ? searchYoutubeVideos(
+          [{ query: term, durations: params.length === "short" ? ["short"] : params.length === "long" ? ["medium", "long"] : ["short", "medium", "long"] }],
+          Math.min(TIME_WINDOW_DAYS[params.timeWindow] ?? 365, params.postedAfter || params.postedBefore ? 365 : LIVE_SEARCH_DAYS),
+          countries
+        )
       : Promise.resolve([]),
   ]);
 
@@ -371,14 +437,16 @@ async function searchLiveVideos(rawQuery: string, params: NicheVideoQueryParams)
     relaxedFilters = results.length > 0;
   }
 
-  const pageVideos = results.slice(offset, offset + limit);
+  const span = limit * LIVE_JUDGE_FACTOR;
+  const candidates = results.slice((page - 1) * span, page * span);
+  const pageVideos = (await curateLiveResults(admin, candidates)).slice(0, limit);
   await backfillPageFollowerCounts(admin, pageVideos);
 
   return {
     videos: pageVideos,
     page,
     limit,
-    hasMore: results.length > offset + limit,
+    hasMore: results.length > page * span,
     relaxedFilters,
   };
 }
@@ -404,14 +472,8 @@ function parseNonNegativeNumber(raw: string | null): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-// The "faceless only" filter uses each video's own transcript_analysis
-// verdict when it has one -- analyzeVideoTranscript (niche-video-enrichment.ts)
-// runs Gemini against that specific video's transcript on the hourly
-// enrichment cron, the same signal behind the "Faceless" badge on the card.
-// A video the cron hasn't reached yet falls back to its creator: if any other
-// video by the same author has already been judged faceless, the channel is
-// treated as faceless. That set grows on its own as the cron works through
-// new scrapes, so nobody has to curate a channel list by hand.
+// "Faceless only" keeps a video whose own check says so (see video-judge.ts).
+// One not checked yet counts when another video by the same creator passed.
 const LEARNED_FACELESS_PAGE = 1000;
 
 const getLearnedFacelessAuthors = unstable_cache(
@@ -451,7 +513,7 @@ function isFacelessAuthor(authorSet: Set<string>, platform: string, author: stri
   return authorSet.has(`${platform}::${(author ?? "").trim().toLowerCase()}`);
 }
 
-function isFacelessVideo(row: TrendingVideoRow, authorSet: Set<string>): boolean {
+function isFacelessVideo(row: RankingRow, authorSet: Set<string>): boolean {
   const analysis = row.transcript_analysis;
   if (analysis?.status === "analyzed") return analysis.is_faceless;
   return isFacelessAuthor(authorSet, row.platform, row.author);
@@ -493,9 +555,8 @@ async function warmCrossCutCache(args: {
   platforms: VideoPlatform[];
   region: string;
   target: number;
-  minViews: number;
 }): Promise<void> {
-  const { admin, niches, platforms, region, target, minViews } = args;
+  const { admin, niches, platforms, region, target } = args;
   const candidates = niches.flatMap((n) => platforms.map((pf) => ({ niche: n, platform: pf })));
   if (candidates.length === 0) return;
 
@@ -524,7 +585,7 @@ async function warmCrossCutCache(args: {
     for (let i = nextIndex++; i < jobs.length; i = nextIndex++) {
       const { niche, platform } = jobs[i];
       try {
-        await refreshNicheVideoCache(admin, niche, platform, target, region, minViews);
+        await refreshNicheVideoCache(admin, niche, platform, target, region);
       } catch (err) {
         console.warn(`[niche-video-query] cross-cut warm failed (${platform}/${niche}):`, err);
       }
@@ -553,13 +614,13 @@ export async function getNicheVideosPage(
   const requestedViewsMin = parseNonNegativeNumber(params.viewsMin);
   const viewsMax = parseNonNegativeNumber(params.viewsMax);
   // No views filter of the user's own => lead with what actually went viral
-  // (see DEFAULT_VIRAL_VIEW_FLOOR) instead of whatever the scrape returned.
+  // (see DEFAULT_VIEW_FLOOR_FILTER) instead of whatever the scrape returned.
   // The moment they set either end of the views range themselves, their
   // filter replaces this outright -- so an applied filter always means "show
   // me everything on the market matching this", never "this, intersected with
   // a floor we didn't tell you about".
   const viewFloorIsDefault = requestedViewsMin === null && viewsMax === null;
-  const viewsMin = viewFloorIsDefault ? DEFAULT_VIRAL_VIEW_FLOOR : requestedViewsMin;
+  const viewsMin = requestedViewsMin;
   const followersMin = parseNonNegativeNumber(params.followersMin);
   const followersMax = parseNonNegativeNumber(params.followersMax);
   const outlierMin = parseNonNegativeNumber(params.outlierMin ?? null);
@@ -608,11 +669,13 @@ export async function getNicheVideosPage(
     });
   }
 
-  function buildBaseQuery(applyViewFilter = true, applyTimeWindow = true) {
-    let query = admin.from("trending_videos").select(TRENDING_VIDEO_COLUMNS);
+  function buildBaseQuery(applyViewFilter = true, applyTimeWindow = true, columns: string = TRENDING_VIDEO_COLUMNS) {
+    let query = admin.from("trending_videos").select(columns).or(CURATED);
 
     if (!isAllNiches) query = query.eq("niche_category", niche);
     if (platform !== "all") query = query.eq("platform", platform);
+    if (params.length === "long") query = query.like("id", `${LONG_VIDEO_ID_PREFIX}%`);
+    if (params.length === "short") query = query.not("id", "like", `${LONG_VIDEO_ID_PREFIX}%`);
 
     // TikTok rows are always tagged region='global' (SociaVault has no
     // country param) — the OR keeps them visible under a country filter
@@ -631,6 +694,7 @@ export async function getNicheVideosPage(
     }
 
     if (applyViewFilter) {
+      if (viewFloorIsDefault) query = query.or(DEFAULT_VIEW_FLOOR_FILTER);
       if (viewsMin !== null) query = query.gte("view_count", viewsMin);
       if (viewsMax !== null) query = query.lte("view_count", viewsMax);
     }
@@ -647,12 +711,14 @@ export async function getNicheVideosPage(
       }
     }
 
+    // Most viewed first, so a pool past POOL_MAX loses its smallest videos, not random ones.
+    if (sort === "rising") return query.order("view_count", { ascending: false }).order("id");
     return sort === "newest"
       ? query.order("posted_at", { ascending: false, nullsFirst: false })
       : query.order("view_count", { ascending: false });
   }
 
-  function applyDerivedFilters(batch: TrendingVideoRow[]): TrendingVideoRow[] {
+  function applyDerivedFilters<T extends RankingRow>(batch: T[]): T[] {
     if (!hasDerivedFilters) return batch;
     // Approximation: "niche average" is the average view_count among this
     // same batch (already scoped to the niche + every other active filter),
@@ -734,8 +800,8 @@ export async function getNicheVideosPage(
       throw new Error(youtubeResult.error.message);
     }
 
-    const tiktokRows = (tiktokResult.data ?? []) as TrendingVideoRow[];
-    const youtubeRows = (youtubeResult.data ?? []) as TrendingVideoRow[];
+    const tiktokRows = (tiktokResult.data ?? []) as unknown as TrendingVideoRow[];
+    const youtubeRows = (youtubeResult.data ?? []) as unknown as TrendingVideoRow[];
 
     // Each half is only fetched `perPlatform` deep, which is correct while
     // both platforms have rows -- but when one is empty at this depth, the
@@ -758,7 +824,7 @@ export async function getNicheVideosPage(
         );
         throw new Error(error.message);
       }
-      const rows = (data ?? []) as TrendingVideoRow[];
+      const rows = (data ?? []) as unknown as TrendingVideoRow[];
       return { pageRows: rows.slice(0, limit), hasMore: rows.length > limit };
     }
 
@@ -805,7 +871,7 @@ export async function getNicheVideosPage(
         );
         throw new Error(error.message);
       }
-      const rows = (data ?? []) as TrendingVideoRow[];
+      const rows = (data ?? []) as unknown as TrendingVideoRow[];
       survivors.push(...applyDerivedFilters(rows));
       scanned += rows.length;
       // Short read means the ordered result set is exhausted -- every further
@@ -827,7 +893,8 @@ export async function getNicheVideosPage(
   }
 
   // Runs the query and returns this page's rows plus whether more exist.
-  // Three shapes: the derived-filter case scans in windows and paginates in
+  // Four shapes: "rising" ranks the whole matching pool in JS and reads only
+  // this page's rows back; the derived-filter case scans in windows and paginates in
   // JS (outlier/views-per-hour/faceless can't be expressed as column
   // filters -- see runDerivedFilterScan, above); the "all platforms" case
   // interleaves two independently-paged queries (see runAllPlatformsQuery,
@@ -836,6 +903,15 @@ export async function getNicheVideosPage(
     applyViewFilter = true,
     applyTimeWindow = true
   ): Promise<{ pageRows: TrendingVideoRow[]; hasMore: boolean }> {
+    if (sort === "rising") {
+      const ids = await risingIds(() => buildBaseQuery(applyViewFilter, applyTimeWindow, RANKING_COLUMNS), applyDerivedFilters);
+      const pageIds = ids.slice(offset, offset + limit);
+      if (pageIds.length === 0) return { pageRows: [], hasMore: false };
+      const { data, error } = await admin.from("trending_videos").select(TRENDING_VIDEO_COLUMNS).in("id", pageIds);
+      if (error) throw new Error(error.message);
+      return { pageRows: inOrder(pageIds, (data ?? []) as unknown as TrendingVideoRow[]), hasMore: ids.length > offset + limit };
+    }
+
     if (hasDerivedFilters) {
       return runDerivedFilterScan(applyViewFilter, applyTimeWindow);
     }
@@ -849,7 +925,7 @@ export async function getNicheVideosPage(
       console.error(`[niche-video-query] Supabase error (niche=${niche}, platform=${platform}, applyViewFilter=${applyViewFilter}):`, error);
       throw new Error(error.message);
     }
-    const rows = (data ?? []) as TrendingVideoRow[];
+    const rows = (data ?? []) as unknown as TrendingVideoRow[];
     if (NICHE_QUERY_DEBUG) {
       console.log(
         `[niche-video-query] page query: applyViewFilter=${applyViewFilter} rawRowsReturned=${rows.length} offset=${offset} limit=${limit}`
@@ -918,7 +994,6 @@ export async function getNicheVideosPage(
     // with a single provider to refresh against.
     const ranOutOfCache = pageRows.length < limit;
     const staleFirstPage = page === 1 && (await isNicheCacheStale(admin, niche, platform, region));
-    const minViews = viewsMin ?? 0;
 
     if (ranOutOfCache) {
       // Nothing usable cached for this page -- give a real scrape a bounded
@@ -935,8 +1010,7 @@ export async function getNicheVideosPage(
         niche as NicheName,
         platform,
         scrapeDepth,
-        region,
-        minViews
+        region
       );
       const outcome = await withSoftTimeout(refreshPromise, ON_DEMAND_SCRAPE_SOFT_TIMEOUT_MS);
       if (outcome === SOFT_TIMEOUT) {
@@ -959,7 +1033,7 @@ export async function getNicheVideosPage(
       // background instead -- after() keeps this running past the response
       // (Vercel's waitUntil under the hood) so the *next* request benefits
       // without this one waiting on it.
-      after(() => refreshNicheVideoCache(admin, niche as NicheName, platform, scrapeDepth, region, minViews));
+      after(() => refreshNicheVideoCache(admin, niche as NicheName, platform, scrapeDepth, region));
     }
   } else if (page === 1 && pageRows.length < limit) {
     // Cross-cutting views -- "All niches", "All platforms", or both. These
@@ -981,7 +1055,6 @@ export async function getNicheVideosPage(
       platforms: platform === "all" ? ["tiktok", "youtube"] : [platform],
       region,
       target: Math.max(ALL_NICHES_WARM_TARGET, scrapeDepth),
-      minViews: viewsMin ?? 0,
     });
     ({ pageRows, hasMore } = await runQuery(true, !timeWindowRelaxed));
   }
@@ -993,10 +1066,10 @@ export async function getNicheVideosPage(
   // surface the closest matches instead. Runs for every shape of query (not
   // just the single-pair one) and on every page, so paging forward through a
   // relaxed result set doesn't hit a phantom wall at page 2.
-  if (pageRows.length === 0 && viewsMin !== null) {
+  if (pageRows.length === 0 && (viewFloorIsDefault || viewsMin !== null)) {
     ({ pageRows, hasMore } = await runQuery(false, !timeWindowRelaxed));
     // Only call it out when the user set the floor themselves. Relaxing our
-    // own DEFAULT_VIRAL_VIEW_FLOOR isn't a filter of theirs failing to match,
+    // own DEFAULT_VIEW_FLOOR_FILTER isn't a filter of theirs failing to match,
     // so saying "no videos matched your view-count filter" there would be
     // reporting on a filter they never applied.
     if (!viewFloorIsDefault) relaxedFilters = pageRows.length > 0 || relaxedFilters;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withApiLogging } from "@/lib/server/api-logging";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 30;
@@ -54,6 +55,10 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`generate-video-edit-upload-source:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: { durationSeconds?: number; mode?: string; normalized?: boolean; width?: number; height?: number };
   try {

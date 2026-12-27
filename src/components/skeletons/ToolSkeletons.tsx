@@ -189,9 +189,9 @@ export function VideoGeneratorSkeleton() {
 /** studio/HowItWorks: three pictures, each with its number and two lines. */
 function StepsSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("grid w-full gap-3 md:grid-cols-3", className)}>
+    <div className={cn("flex w-full gap-3 overflow-hidden md:grid md:grid-cols-3", className)}>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="overflow-hidden rounded-[24px] [background-image:var(--vs-step)]">
+        <div key={i} className="overflow-hidden rounded-[24px] [background-image:var(--vs-step)] max-md:w-[300px] max-md:shrink-0">
           <div className="flex h-[200px] items-center justify-center">
             <Skeleton className="h-32 w-24 rounded-[16px]" />
           </div>
@@ -255,8 +255,8 @@ export function ScriptsSkeleton() {
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:w-[248px]">
             <div className="grid grid-cols-2 gap-3">
-              <Skeleton className="aspect-square rounded-[12px]" />
-              <Skeleton className="aspect-square rounded-[12px]" />
+              <Skeleton className="rounded-[12px] max-md:h-24 md:aspect-square" />
+              <Skeleton className="rounded-[12px] max-md:h-24 md:aspect-square" />
             </div>
             <Skeleton className="h-12 rounded-[12px]" />
           </div>

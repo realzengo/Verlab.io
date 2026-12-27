@@ -18,7 +18,8 @@ export function isMissingTableError(error: { code?: string } | null | undefined)
 export const MISSING_TABLE_MESSAGE =
   "The announcements table doesn't exist yet. Apply supabase/migrations/20261119140000_announcements.sql, then try again.";
 
-export const ANNOUNCEMENT_SELECT = "id, kind, message, cta_label, cta_href, expires_at, is_active, created_at, updated_at";
+// "*" so a database without the later `on_site` column still answers.
+export const ANNOUNCEMENT_SELECT = "*";
 
 // Enough that closing the newest still leaves the next ones to show, and that
 // a few stale-but-active rows can't crowd out a live one.
@@ -32,6 +33,8 @@ export interface AnnouncementRow {
   cta_href: string | null;
   expires_at: string | null;
   is_active: boolean;
+  /** Missing until 20261227120000_announcements_on_site.sql is applied. */
+  on_site?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -45,6 +48,7 @@ export function mapAnnouncementRow(row: AnnouncementRow): AdminAnnouncement {
     ctaHref: row.cta_href,
     expiresAt: row.expires_at,
     isActive: row.is_active,
+    onSite: row.on_site === true,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -58,6 +62,7 @@ export function announcementInputToRow(input: Partial<AnnouncementInput>): Parti
   if (input.ctaHref !== undefined) row.cta_href = input.ctaHref;
   if (input.expiresAt !== undefined) row.expires_at = input.expiresAt;
   if (input.isActive !== undefined) row.is_active = input.isActive;
+  if (input.onSite !== undefined) row.on_site = input.onSite;
   return row;
 }
 
@@ -70,7 +75,7 @@ export function announcementInputToRow(input: Partial<AnnouncementInput>): Parti
  * moment it ends.
  */
 const getActiveAnnouncementRows = unstable_cache(
-  async (): Promise<Announcement[]> => {
+  async (): Promise<(Announcement & { onSite: boolean })[]> => {
     const { data, error } = await createAdminClient()
       .from("announcements")
       .select(ANNOUNCEMENT_SELECT)
@@ -87,11 +92,11 @@ const getActiveAnnouncementRows = unstable_cache(
     }
 
     return (data as AnnouncementRow[]).map((row) => {
-      const { id, kind, message, ctaLabel, ctaHref, expiresAt } = mapAnnouncementRow(row);
-      return { id, kind, message, ctaLabel, ctaHref, expiresAt };
+      const { id, kind, message, ctaLabel, ctaHref, expiresAt, onSite } = mapAnnouncementRow(row);
+      return { id, kind, message, ctaLabel, ctaHref, expiresAt, onSite };
     });
   },
-  ["announcements-active"],
+  ["announcements-active-v2"],
   { tags: [ANNOUNCEMENTS_CACHE_TAG], revalidate: 60 }
 );
 
@@ -107,8 +112,14 @@ export async function getLiveAnnouncements(): Promise<Announcement[]> {
   }
 }
 
+/** What the public site shows: only the ones switched on for it. Never throws. */
+export async function getSiteAnnouncements(): Promise<Announcement[]> {
+  const rows = (await getLiveAnnouncements()) as (Announcement & { onSite?: boolean })[];
+  return rows.filter((row) => row.onSite === true);
+}
+
 /** Every row, for the admin page. Uncached. `tableMissing` drives a setup notice there. */
-export async function getAllAnnouncements(): Promise<{ announcements: AdminAnnouncement[]; tableMissing: boolean }> {
+export async function getAllAnnouncements(): Promise<{ announcements: AdminAnnouncement[]; tableMissing: boolean; siteReady: boolean }> {
   const { data, error } = await createAdminClient()
     .from("announcements")
     .select(ANNOUNCEMENT_SELECT)
@@ -116,7 +127,10 @@ export async function getAllAnnouncements(): Promise<{ announcements: AdminAnnou
 
   if (error) {
     console.error("[announcements] admin load failed:", error.message);
-    return { announcements: [], tableMissing: isMissingTableError(error) };
+    return { announcements: [], tableMissing: isMissingTableError(error), siteReady: false };
   }
-  return { announcements: (data as AnnouncementRow[]).map(mapAnnouncementRow), tableMissing: false };
+  // Can an announcement be put on the site yet? Asked of the column itself,
+  // so it is right with an empty table too.
+  const siteReady = !(await createAdminClient().from("announcements").select("on_site").limit(1)).error;
+  return { announcements: (data as AnnouncementRow[]).map(mapAnnouncementRow), tableMissing: false, siteReady };
 }

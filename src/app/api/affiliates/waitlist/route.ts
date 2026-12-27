@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/server/rate-limit";
+import { clientIp } from "@/lib/server/abuse-guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/server/usage";
 
-const BodySchema = z.object({ email: z.string().email() });
+const BodySchema = z.object({ email: z.string().max(254).email() });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (!(await checkRateLimit(`affiliate-waitlist:${clientIp(request.headers) ?? "unknown"}`, 10, 60 * 60))) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

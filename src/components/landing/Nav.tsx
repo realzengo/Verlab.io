@@ -10,9 +10,12 @@ import { MegaPanel } from "@/components/dashboard/MegaPanel";
 import { TOOLS_MENU } from "@/lib/mock-data";
 import { APP_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import type { Announcement } from "@/lib/announcements";
+import { SiteAnnouncement } from "./site/SiteAnnouncement";
+import "./site/site.css";
 
 const NAV_LINKS = [
-  { label: "Features", href: "/#features" },
+  { label: "Tools", href: "/#tools" },
   { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "/#faq" },
 ];
@@ -21,19 +24,32 @@ const NAV_LINKS = [
 const CLOSE_DELAY_MS = 140;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
-/** The site's top bar: wide and bare at the top of the page, a white card that
- * draws in from both sides once the page moves. */
-export function Nav() {
+const NO_ANNOUNCEMENTS: Announcement[] = [];
+
+/** The site's top bar. It takes the tone of the section passing under it:
+ * dark over the dark stages (`data-tone="dark"`), white over the rest. */
+export function Nav({
+  announcements = NO_ANNOUNCEMENTS,
+  startDark = false,
+}: {
+  /** What is switched on in the admin. Empty most of the time. */
+  announcements?: Announcement[];
+  /** The page opens on a dark stage, so the first paint is dark too. */
+  startDark?: boolean;
+} = {}) {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const [overDark, setOverDark] = useState(startDark);
+  const [atTop, setAtTop] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const [menuTop, setMenuTop] = useState(64);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openMega = (event: React.PointerEvent) => {
     if (event.pointerType === "touch") return;
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMenuTop(bar.current?.getBoundingClientRect().bottom ?? 64);
     setMegaOpen(true);
   };
   const scheduleClose = () => {
@@ -64,14 +80,34 @@ export function Nav() {
     window.history.pushState(null, "", href);
   };
 
-  // One threshold flips one boolean; the CSS transition plays the whole move, so
-  // the bar always takes the same half second to draw in, however fast the scroll.
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 20);
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const line = (bar.current?.getBoundingClientRect().top ?? 0) + 32;
+      const under = (tone: string) =>
+        Array.from(document.querySelectorAll(`[data-tone='${tone}']`)).some((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top <= line && box.bottom > line;
+        });
+      // A light part inside a dark stage wins.
+      setAtTop(window.scrollY < 24);
+      setOverDark(under("dark") && !under("light"));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+  // The phone menu is a white page, so the bar over it is white too.
+  const dark = overDark && !mobileOpen;
 
   // Full-page takeover locks the page underneath.
   useEffect(() => {
@@ -85,51 +121,27 @@ export function Nav() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[120] flex justify-center pt-4 sm:pt-5">
-        <div
-          className={cn(
-            "vs-bar pointer-events-auto relative flex items-center justify-between",
-            isScrolled ? "is-card h-[60px] w-[92%] max-w-[1024px] pl-3.5 pr-2.5 lg:w-[80%]" : "h-[60px] w-full max-w-[1400px] px-5 sm:px-10",
-            mobileOpen && "shadow-none!",
-          )}
-        >
-          <Link href="/" onClick={() => setMobileOpen(false)} className="relative flex shrink-0 items-center" aria-label="Verlab Studio">
-            <Image
-              src="/verlab-studio-logo.png"
-              alt="Verlab Studio"
-              width={1600}
-              height={474}
-              sizes="160px"
-              priority
-              className="h-9 w-auto sm:h-10"
-            />
+      <SiteAnnouncement announcements={announcements} />
+      <header ref={bar} data-dark={dark} data-top={atTop} className="st-header sticky top-0 z-[120] -mb-16 h-16 shrink-0">
+        <div className="mx-auto flex h-full max-w-[1328px] items-center justify-between px-4 sm:px-6">
+          <Link href="/" onClick={() => setMobileOpen(false)} className="relative flex shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Verlab Studio">
+            {/* Two prints of one file, so nothing moves: only the letters change colour. */}
+            <Image src="/verlab-studio-logo.png" alt="" width={1200} height={356} sizes="160px" priority className="h-8 w-auto sm:h-9" />
+            <Image src="/verlab-studio-logo-on-dark.png" alt="" width={1200} height={356} sizes="160px" priority className={cn("absolute inset-0 h-8 w-auto max-w-none sm:h-9 transition-opacity duration-150", !dark && "opacity-0")} />
           </Link>
 
-          <nav aria-label="Main" onPointerLeave={() => setHovered(null)} className="absolute left-1/2 hidden -translate-x-1/2 items-center md:flex">
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
             {NAV_LINKS.map((link) => {
-              const mega = link.label === "Features";
+              const mega = link.label === "Tools";
               return (
                 <Link
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleNavLinkClick(e, link.href)}
-                  onPointerEnter={(e) => {
-                    setHovered(link.label);
-                    if (mega) openMega(e);
-                    else scheduleClose();
-                  }}
+                  onPointerEnter={mega ? openMega : scheduleClose}
                   onPointerLeave={mega ? scheduleClose : undefined}
-                  className="relative flex h-10 items-center rounded-[10px] px-4 text-[16px] font-medium tracking-[-0.01em] text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="st-link flex h-10 items-center px-4 text-[15px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  {/* One soft plate slides from word to word under the pointer. */}
-                  {hovered === link.label && (
-                    <motion.span
-                      layoutId="nav-plate"
-                      aria-hidden
-                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                      className="absolute inset-0 -z-10 rounded-[10px] bg-[#f1f2f4]"
-                    />
-                  )}
                   {link.label}
                   {mega && <ChevronDown aria-hidden className={cn("-mr-1 ml-1 h-4 w-4 opacity-60 transition-transform duration-300", megaOpen && "rotate-180")} />}
                 </Link>
@@ -137,14 +149,11 @@ export function Nav() {
             })}
           </nav>
 
-          <div className="flex items-center gap-1">
-            <Link
-              href="/login"
-              className="hidden h-10 items-center rounded-[10px] px-4 text-[15px] font-medium text-heading outline-none transition-colors duration-300 hover:bg-[#f1f2f4] focus-visible:ring-2 focus-visible:ring-primary sm:flex"
-            >
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="st-ghost hidden h-10 items-center px-4 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex">
               Sign in
             </Link>
-            <Link href="/pricing" className="vs-btn hidden! h-10 px-4 text-[15px] sm:inline-flex!">
+            <Link href="/pricing" className="vs-btn hidden! h-10 px-4 text-[14px] sm:inline-flex!">
               Get Started
             </Link>
             <button
@@ -152,9 +161,9 @@ export function Nav() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-heading outline-none active:bg-[#f1f2f4] md:hidden"
+              className="st-ghost flex h-10 w-10 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
             >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
@@ -169,10 +178,10 @@ export function Nav() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.28, ease: EASE }}
-            style={{ transformOrigin: "50% 0", x: "-50%" }}
+            style={{ transformOrigin: "50% 0", x: "-50%", top: menuTop }}
             onPointerEnter={openMega}
             onPointerLeave={scheduleClose}
-            className="fixed left-1/2 top-[80px] z-[122] hidden pt-2 md:block"
+            className="fixed left-1/2 z-[122] hidden pt-3 md:block"
           >
             <MegaPanel columns={TOOLS_MENU} hrefPrefix={APP_URL} onNavigate={() => setMegaOpen(false)} />
           </motion.div>
@@ -189,7 +198,7 @@ export function Nav() {
             className="fixed inset-0 z-[115] flex flex-col bg-white md:hidden dark:bg-black"
           >
             <div aria-hidden className="h-[84px] shrink-0" />
-            <div className="flex flex-1 flex-col justify-center px-6">
+            <div className="flex flex-1 flex-col px-4">
               {NAV_LINKS.map((link, index) => (
                 <motion.div
                   key={link.label}
@@ -203,9 +212,9 @@ export function Nav() {
                       handleNavLinkClick(e, link.href);
                       setMobileOpen(false);
                     }}
-                    className="flex items-center justify-between gap-4 border-b border-(--vs-line-soft) py-5"
+                    className="flex items-center justify-between gap-4 border-b border-(--vs-line-soft) py-4"
                   >
-                    <span className="vs-title text-3xl text-heading">{link.label}</span>
+                    <span className="st-title text-[24px] text-heading">{link.label}</span>
                     <ArrowUpRight size={20} className="shrink-0 text-subtle" />
                   </Link>
                 </motion.div>

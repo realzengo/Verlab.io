@@ -30,7 +30,7 @@ import {
 
 const NICHE_QUERY_DEFAULTS = {
   style: "all",
-  timeWindow: "all",
+  timeWindow: "90d",
   country: "",
   viewsMin: null,
   viewsMax: null,
@@ -39,7 +39,7 @@ const NICHE_QUERY_DEFAULTS = {
   postedAfter: null,
   postedBefore: null,
   q: null,
-  sort: "views",
+  sort: "rising",
 } as const;
 
 /** Niche Finder is a Pro/Scale feature (same rule as /niches and its API routes). Null means allowed. */

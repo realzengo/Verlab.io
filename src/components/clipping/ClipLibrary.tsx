@@ -57,12 +57,12 @@ export function ClipLibrary({
   const [tab, setTab] = useState<Tab>("clips");
   const [openId, setOpenId] = useState<string | null>(null);
   const { mutate: mutateKey } = useSWRConfig();
-  const { data: projectsData, mutate: mutateProjects } = useSWR<{ projects: ClipProject[] }>(PROJECTS_KEY, fetchJson, {
+  const { data: projectsData, error: projectsError, isValidating: retryingProjects, mutate: mutateProjects } = useSWR<{ projects: ClipProject[] }>(PROJECTS_KEY, fetchJson, {
     // Keeps the processing rows live; stops once nothing is working.
     refreshInterval: (latest) =>
       latest?.projects.some((project) => isClipProjectWorking(project.status)) ? POLL_MS : 0,
   });
-  const { data: exportsData, mutate: mutateExports } = useSWR<{ exports: ClipExport[] }>(EXPORTS_KEY, fetchJson, {
+  const { data: exportsData, error: exportsError, isValidating: retryingExports, mutate: mutateExports } = useSWR<{ exports: ClipExport[] }>(EXPORTS_KEY, fetchJson, {
     revalidateOnFocus: false,
   });
 
@@ -73,7 +73,25 @@ export function ClipLibrary({
     (entry) => entry.status !== "done" || (entry.saved !== "saved" && entry.saved !== undefined)
   );
 
+  const loadFailed = (!projectsData && Boolean(projectsError)) || (!exportsData && Boolean(exportsError));
+  const retrying = retryingProjects || retryingExports;
   const loading = !projectsData || !exportsData;
+  const failedState = (
+    <EmptyState
+      title="Your clips didn't load"
+      body="Nothing is lost. Check your connection and try again."
+      action={
+        <PlasticButton
+          text={retrying ? "Trying…" : "Try again"}
+          onClick={() => {
+            void mutateProjects();
+            void mutateExports();
+          }}
+          className="h-11"
+        />
+      }
+    />
+  );
   const projects = projectsData?.projects ?? [];
   const processing = projects.filter((project) => isClipProjectWorking(project.status));
   const videos = projects.filter((project) => !isClipProjectWorking(project.status));
@@ -125,7 +143,9 @@ export function ClipLibrary({
   return (
     <div className="@container mx-auto flex w-full max-w-[1400px] flex-col pb-20 pt-1">
       {videoId ? (
-        loading ? (
+        loadFailed ? (
+          failedState
+        ) : loading ? (
           <VideoPageSkeleton />
         ) : video ? (
           <VideoPage
@@ -182,7 +202,9 @@ export function ClipLibrary({
             </button>
           </header>
 
-          {loading ? (
+          {loadFailed ? (
+            failedState
+          ) : loading ? (
             <LibrarySkeleton />
           ) : !projects.length && !clips.length ? (
             <EmptyState

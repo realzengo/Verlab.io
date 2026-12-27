@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Check } from "lucide-react";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
-import { button3d, BUTTON_3D_MOTION } from "@/components/landing/button3d";
-import { cn } from "@/lib/utils";
 import { OnlineCount } from "./OnlineCount";
 
 export const metadata: Metadata = {
@@ -86,16 +84,11 @@ export default function DiscordPage() {
         ))}
       </div>
 
-      {/* Landing's 3D blue CTA face (button3d), kept in this full-width shape. */}
       <a
         href={DISCORD_INVITE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(
-          "mt-8 inline-flex w-full items-center justify-center rounded-2xl px-11 py-3.5 text-base font-bold text-white",
-          BUTTON_3D_MOTION
-        )}
-        style={button3d(4)}
+        className="vs-btn mt-8 h-12 w-full text-[15px]"
       >
         Join Discord
       </a>

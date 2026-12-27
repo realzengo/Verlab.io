@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchFacelessTrendingVideos } from "@/lib/server/sociavault-client";
-import { GLOBAL_REGION } from "@/lib/server/niche-video-refresh";
+import { GLOBAL_REGION, judgedNiches } from "@/lib/server/niche-video-refresh";
 import { nicheForHashtag } from "@/lib/niches-catalog";
+import { isWorthSaving } from "@/lib/niche-discovery";
 import { batchUpsertTrendingVideos } from "@/lib/server/trending-videos-batch-upsert";
 import { removeCoversOfPrunedVideos } from "@/lib/server/tiktok-covers";
 
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const admin = createAdminClient();
 
   try {
-    const videos = await fetchFacelessTrendingVideos();
+    const videos = (await fetchFacelessTrendingVideos()).filter(isWorthSaving);
 
     if (videos.length === 0) {
       throw new Error("No trending videos returned");
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // trending, which is why per-video faceless coverage stayed near zero
     // despite the enrichment worker running steadily.
     const refreshedAt = new Date().toISOString();
+    const judged = await judgedNiches(admin, videos.map((v) => v.id));
     const summary = await batchUpsertTrendingVideos(
       admin,
       videos.map((v) => ({
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         author: v.author,
         avatar_url: v.avatarUrl,
         hashtag: v.hashtag,
-        niche_category: nicheForHashtag(v.hashtag),
+        niche_category: judged.get(v.id) ?? nicheForHashtag(v.hashtag),
         platform: "tiktok",
         region: GLOBAL_REGION,
         posted_at: v.postedAt,

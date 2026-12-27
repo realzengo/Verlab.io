@@ -58,6 +58,7 @@ const APP_HOST_PASSTHROUGH_PREFIXES = [
   "/pricing",
   "/affiliates",
   "/script-bending",
+  "/blog",
   "/dev-preview-script-modal",
   "/.well-known",
 ];
@@ -160,6 +161,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
+  // Only this file may set these: never take them from the visitor.
+  for (const name of ["x-is-admin", "x-paywalled", "x-never-paid"]) requestHeaders.delete(name);
   let pendingCookies: { name: string; value: string; options?: CookieOptions }[] = [];
 
   const supabase = createServerClient(

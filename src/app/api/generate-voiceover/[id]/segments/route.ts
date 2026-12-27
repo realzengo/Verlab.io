@@ -9,6 +9,7 @@ import { withApiLogging } from "@/lib/server/api-logging";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, ensureBucket } from "@/lib/supabase/admin";
 import { GENERIC_GENERATION_ERROR } from "@/lib/server/generation-error";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/server/rate-limit";
 import { requirePaidPlan } from "@/lib/server/subscription";
 
 export const maxDuration = 60;
@@ -37,6 +38,10 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
 
   const planRequired = await requirePaidPlan(user);
   if (planRequired) return planRequired;
+
+  if (!(await checkRateLimit(`generate-voiceover-id-segments:${user.id}`, 20, 60))) {
+    return rateLimitedResponse();
+  }
 
   let body: AddSegmentRequestBody;
   try {

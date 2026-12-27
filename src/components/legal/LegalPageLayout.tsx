@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Nav } from "@/components/landing/Nav";
-import { Footer } from "@/components/landing/Footer";
-import { BezelPanel, INK_TITLE } from "@/components/brand/BrandKit";
+import { PageShell } from "@/components/landing/site/PageShell";
+import { BezelPanel } from "@/components/brand/BrandKit";
 import { LegalToc } from "@/components/legal/LegalToc";
 import { LEGAL_DOCS } from "@/components/legal/legalDocs";
 import { clauseNumber } from "@/components/legal/prose";
@@ -40,33 +39,22 @@ export function LegalPageLayout({
   sections,
 }: LegalPageLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Nav />
-      <main className="flex-1">
-        <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-32 sm:px-8 sm:pt-40">
-          {/* Header: title on the left, the document's dates on the right */}
-          <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <Link href="/legal" className="text-sm text-subtle transition-colors hover:text-heading">
-                Legal
-              </Link>
-              <h1 className={cn(INK_TITLE, "mt-3 text-[36px] leading-none sm:text-[56px]")}>
-                {title}
-              </h1>
-              <p className="mt-3 text-lg leading-7 text-subtle">{description}</p>
-            </div>
-            <dl className="grid w-fit grid-cols-[auto_auto] gap-x-6 gap-y-1.5 text-sm lg:pb-2">
-              <dt className="text-subtle">Effective</dt>
-              <dd className="tabular-nums text-heading">{effectiveDate}</dd>
-              <dt className="text-subtle">Last updated</dt>
-              <dd className="tabular-nums text-heading">{updatedDate}</dd>
-            </dl>
-          </header>
-
+    <PageShell
+      title={title}
+      text={description}
+      badge={
+        <span className="flex items-center gap-2 whitespace-nowrap text-[11px] sm:text-[13px]">
+          Effective {effectiveDate}
+          <span aria-hidden className="h-3.5 w-px bg-white/20" />
+          Updated {updatedDate}
+        </span>
+      }
+    >
+        <div className="mx-auto w-full max-w-[1328px] px-4 pb-24 sm:px-6">
           {/* Document switcher */}
           <nav
             aria-label="Legal documents"
-            className="mt-10 flex gap-6 overflow-x-auto border-b border-hairline [scrollbar-width:none] sm:gap-8 [&::-webkit-scrollbar]:hidden"
+            className="flex gap-6 pt-8 sm:pt-10 overflow-x-auto border-b border-hairline [scrollbar-width:none] sm:gap-8 [&::-webkit-scrollbar]:hidden"
           >
             {LEGAL_DOCS.map((doc) => {
               const isActive = doc.href === activeHref;
@@ -128,8 +116,6 @@ export function LegalPageLayout({
             </div>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

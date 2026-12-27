@@ -1,20 +1,18 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-// Every tool has a wordmark of its own, drawn letter by letter: one file for
-// the white theme and one for the dark. The words are still there for screen
-// readers. `className` sets the width; the height follows.
+// Most tools have a wordmark of its own, in its own metal, lit and rendered in
+// Blender (scripts/tool-titles.py): one file for the white theme and one for
+// the dark. The words are still there for screen readers. `className` sets the width; the height follows.
 
 const TITLES = {
-  "viral-clips": [2400, 281],
-  bending: [2400, 405],
-  "any-video": [2400, 327],
-  "viral-script": [2400, 288],
-  "image-generator": [2400, 187],
-  "video-generator": [2400, 205],
-  voiceover: [2400, 303],
-  "niche-finder": [2400, 475],
-  "verlab-mcp": [2400, 281],
+  "viral-clips": [1800, 222],
+  bending: [1500, 527],
+  "viral-script": [1500, 450],
+  "image-generator": [1500, 358],
+  "video-generator": [1500, 350],
+  "niche-finder": [1500, 446],
+  "verlab-mcp": [1800, 153],
 } as const;
 
 export type Title3DName = keyof typeof TITLES;

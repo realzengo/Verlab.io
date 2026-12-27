@@ -241,12 +241,17 @@ function SkeletonCards() {
 export function TranscriptHistoryTable({
   rows,
   isLoading = false,
+  onRetry,
+  retrying = false,
   onOpenRow,
   onDeleteRows,
   onExportAll,
 }: {
   rows: TranscriptRow[];
   isLoading?: boolean;
+  /** Set when the history could not be read: an empty list would be a lie. */
+  onRetry?: () => void;
+  retrying?: boolean;
   onOpenRow: (row: TranscriptRow) => void;
   onDeleteRows: (ids: string[]) => void | Promise<void>;
   onExportAll: () => void;
@@ -395,6 +400,14 @@ export function TranscriptHistoryTable({
 
       {isLoading ? (
         <SkeletonCards />
+      ) : onRetry && rows.length === 0 ? (
+        <div className="vs-group rounded-[20px]! px-6 py-16 text-center">
+          <p className="vs-title text-lg text-heading">Your history didn&apos;t load</p>
+          <p className="mt-1.5 text-balance text-sm text-subtle">Nothing is lost. Check your connection and try again.</p>
+          <button type="button" disabled={retrying} onClick={onRetry} className="vs-btn mt-6 h-10 px-5 text-sm">
+            {retrying ? "Trying…" : "Try again"}
+          </button>
+        </div>
       ) : rows.length === 0 ? (
         <div className="vs-group rounded-[20px]! px-6 py-16 text-center">
           <p className="vs-title text-lg text-heading">No transcripts yet</p>
