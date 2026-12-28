@@ -7,15 +7,10 @@ import Image from "next/image";
 const PAGES = ["video", "tools", "niches", "image", "clone"];
 const STAY_MS = 6000;
 
-// Three flat waves, back to front. Each holds the same swell twice, so sliding
-// it by half its width comes back to where it began.
-const WAVES = [100, 88, 77];
-const SWELL = [58, 44, 34].map((h) => `M0 ${h}C150 ${-h / 3} 200 ${-h / 3} 300 ${h}S500 ${h * 2.3} 600 ${h}S800 ${-h / 3} 900 ${h}S1100 ${h * 2.3} 1200 ${h}V400H0Z`);
-
 /**
  * The left half of the sign-in page: the upper corner of a laptop, seen from
- * close up, with the app's pages melting into each other on its screen. Rings
- * spread behind it and flat waves roll in front. The styles are `.auth-stage` in globals.css.
+ * close up, with the app's pages melting into each other on its screen. The
+ * styles are `.auth-stage` in globals.css.
  */
 export function AuthShowcasePanel() {
   const [turn, setTurn] = useState(0);
@@ -37,13 +32,12 @@ export function AuthShowcasePanel() {
 
   return (
     <div className="auth-stage relative isolate h-full overflow-hidden rounded-[24px]">
-      <div aria-hidden className="auth-rings absolute -z-20">
-        <span />
-        <span />
-        <span />
-        <span />
+      <div aria-hidden className="absolute inset-0 -z-20">
+        <span className="auth-light auth-light-a" />
+        <span className="auth-light auth-light-b" />
+        <span className="auth-light auth-light-c" />
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10">
+      <div aria-hidden className="auth-laptop absolute inset-0 -z-10">
         <div className="absolute left-[10%] top-[10%] w-[140%] rounded-[34px] bg-[linear-gradient(135deg,#eef1f6,#9aa3b2_30%,#c9cfd9)] p-[3px] shadow-[0_40px_90px_-10px_rgba(2,10,60,0.6)]">
           <div className="rounded-[31px] bg-[#08090c] p-[15px]">
             <div className="relative overflow-hidden rounded-[17px] bg-white">
@@ -69,13 +63,6 @@ export function AuthShowcasePanel() {
             </div>
           </div>
         </div>
-      </div>
-      <div aria-hidden className="auth-sea absolute inset-x-0 bottom-0">
-        {WAVES.map((height, i) => (
-          <svg key={height} viewBox="0 0 1200 400" preserveAspectRatio="none" className="auth-wave" style={{ height: `${height}%` }}>
-            <path d={SWELL[i]} />
-          </svg>
-        ))}
       </div>
       <div className="pointer-events-none absolute inset-x-8 bottom-9 xl:inset-x-10 xl:bottom-10">
         <h2 className="vs-title max-w-[620px] text-balance text-[44px] leading-[0.94] text-white xl:text-[60px] [@media(max-height:760px)]:text-[40px]!">

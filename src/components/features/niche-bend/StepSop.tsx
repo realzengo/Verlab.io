@@ -6,6 +6,7 @@ import type { NicheBendSopResult } from "@/lib/types";
 import { formatSopAsMarkdown } from "@/lib/niche-bend/markdown";
 import { slugifySopTitle } from "@/lib/niche-bend/sop-blocks";
 import { cn, downloadBlob } from "@/lib/utils";
+import { BendArt } from "./BendArt";
 import { ChannelAnalysisSummary } from "./ChannelAnalysisSummary";
 import { ChannelAvatar } from "./ChannelAvatar";
 
@@ -103,14 +104,15 @@ export function StepSop({
     );
     if (elements.length === 0) return;
 
+    // The section under the bar: the last one whose top has passed it. Measured
+    // live, since the observer only reports what changed. Above them all: the first.
     const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
+      () => {
+        const line = window.innerHeight * 0.3;
+        const passed = elements.filter((el) => el.getBoundingClientRect().top < line);
+        setActiveSection((passed[passed.length - 1] ?? elements[0]).id);
       },
-      { rootMargin: "-100px 0px -70% 0px", threshold: 0 }
+      { rootMargin: "0px 0px -70% 0px", threshold: 0 }
     );
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
@@ -146,16 +148,20 @@ export function StepSop({
   return (
     <div className="animate-bend-in flex flex-col gap-8 pb-16 lg:flex-row lg:items-start lg:gap-10">
       <div className="min-w-0 flex-1 max-lg:contents">
-        <div className="max-lg:order-1">
-        <h1 className="vs-title text-balance text-[40px] leading-[0.94] text-heading sm:text-[64px]">{content.title}</h1>
-        <p className="mt-4 max-w-2xl text-base leading-6 text-subtle">{content.subtitle}</p>
-        </div>
+        <header className="bend-stage flex flex-col rounded-[24px] max-lg:order-1 sm:min-h-[260px] sm:flex-row sm:items-center">
+          <BendArt angle={sop.chosenBend.angle} className="mx-auto h-[170px] sm:order-last sm:mr-4 sm:h-[210px]" />
+          <div className="min-w-0 flex-1 p-5 pt-0 sm:p-8 sm:pr-0">
+            <h1 className="vs-title text-balance text-[34px] leading-[0.98] text-heading sm:text-[44px]">{content.title}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-6 text-body">{content.subtitle}</p>
+          </div>
+        </header>
 
         <div className="min-w-0 max-lg:order-3">
+        <div className="app-subbar -mx-4 mt-4 md:-mx-5 lg:mx-0 max-lg:mt-0">
         <nav
           ref={tabsRef}
           aria-label="SOP sections"
-          className="sticky top-(--app-nav-h) z-10 -mx-1 mt-6 flex gap-1 overflow-x-auto bg-(--app-canvas) px-1 py-2.5 [scrollbar-width:none] max-lg:mt-0"
+          className="relative flex gap-1 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] md:px-5 lg:px-0"
         >
           {SECTIONS.map((section) => {
             const active = activeSection === section.id;
@@ -171,8 +177,9 @@ export function StepSop({
             );
           })}
         </nav>
+        </div>
 
-        <div className="mt-6 flex flex-col gap-12">
+        <div className="mt-5 flex flex-col gap-12">
           <Section id="channel-overview">
             <Block label="Channel">
               <Text>{channelOverview.channel}</Text>

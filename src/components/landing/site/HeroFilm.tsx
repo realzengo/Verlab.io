@@ -19,7 +19,7 @@ export function HeroFilm() {
         <div onContextMenu={keep} className="st-phone">
           <span aria-hidden className="st-phone-island" />
           <span className="st-phone-screen block aspect-[2/3]">
-            <LoopVideo src="/videos/hd/hero-verlab-phone.mp4" />
+            <LoopVideo src="/videos/hd/hero-verlab-phone-2.mp4" />
           </span>
         </div>
       </div>
@@ -43,7 +43,7 @@ function WideFilm() {
         <span />
       </div>
       <motion.div style={{ rotateX, scale }} onContextMenu={keep} className="st-film relative aspect-video origin-[50%_0%] overflow-hidden rounded-[32px] will-change-transform">
-        <LoopVideo src="/videos/hd/hero-verlab.mp4" />
+        <LoopVideo src="/videos/hd/hero-verlab-2.mp4" />
       </motion.div>
     </div>
   );

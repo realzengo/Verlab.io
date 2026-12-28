@@ -208,17 +208,13 @@ export function SopSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex flex-col gap-8 pb-16 lg:flex-row lg:items-start lg:gap-10">
       <div className="min-w-0 flex-1">
-        <Skeleton className="h-9 w-11/12 rounded-[10px] sm:h-14 sm:w-3/4 sm:rounded-[14px]" />
-        <Skeleton className="mt-2 h-9 w-3/5 rounded-[10px] sm:h-14 sm:w-1/2 sm:rounded-[14px]" />
-        <div className="mt-4">
-          <SkeletonLine line="h-6" className="w-96" />
-        </div>
-        <div className="mt-6 flex gap-1 overflow-hidden py-2.5">
+        <Skeleton className="h-[300px] w-full rounded-[24px] sm:h-[260px]" />
+        <div className="mt-4 flex gap-1 overflow-hidden py-2.5">
           {["w-20", "w-24", "w-16", "w-28", "w-20"].map((width, i) => (
             <Skeleton key={i} className={cn("h-9 shrink-0 rounded-[10px]", width)} />
           ))}
         </div>
-        <div className="mt-6 flex flex-col gap-12">
+        <div className="mt-5 flex flex-col gap-12">
           {[0, 1].map((section) => (
             <div key={section}>
               <Skeleton className="h-6 w-40 rounded-[8px] sm:h-7" />

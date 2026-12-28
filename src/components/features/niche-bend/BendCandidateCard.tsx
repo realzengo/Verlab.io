@@ -5,6 +5,7 @@ import type { NicheBendCandidate } from "@/lib/types";
 import { INK_BUTTON } from "@/components/brand/BrandKit";
 import { CreditCost } from "@/components/ui/CreditCost";
 import { TOOL_CREDIT_COSTS } from "@/lib/config/pricing";
+import { BendArt } from "./BendArt";
 import { useFakeStepProgress } from "@/lib/niche-bend/useFakeStepProgress";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ const SOP_LOADING_PHASES = [
 ];
 
 const toolButton =
-  "vs-tile h-9 min-w-9 shrink-0 cursor-pointer gap-1 rounded-full! text-subtle transition-colors hover:text-heading disabled:pointer-events-none disabled:opacity-50";
+  "flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-white text-[#5b6069] outline-none transition-colors hover:text-[#131416] focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50";
 
 /** One bend as one large card of the choose step. */
 export function BendCandidateCard({
@@ -57,14 +58,15 @@ export function BendCandidateCard({
   return (
     <div
       className={cn(
-        "vs-group flex min-h-[380px] flex-col rounded-[20px]! p-5 transition-opacity duration-200 sm:p-6",
+        "bend-card vs-viewer flex flex-col rounded-[24px]! p-2 transition-opacity duration-200",
         locked && "pointer-events-none opacity-40"
       )}
     >
-      <div className="flex min-h-9 items-center justify-between gap-2">
-        <span className="text-[13px] text-subtle">{candidate.angle}</span>
+      <div className="bend-stage h-[196px] shrink-0 rounded-[17px] sm:h-[220px]">
+        <BendArt angle={candidate.angle} className="absolute inset-0 m-auto h-[86%]" />
+        <span className="absolute left-3 top-3 flex h-8 items-center rounded-full bg-white px-3 text-[13px] font-semibold text-[#131416]">{candidate.angle}</span>
         {!generatingSop && !regenerating && (
-          <div className="flex items-center gap-1.5">
+          <div className="absolute right-3 top-3 flex items-center gap-1.5">
             <button
               type="button"
               disabled={busy}
@@ -94,7 +96,8 @@ export function BendCandidateCard({
           </div>
         )}
       </div>
-      <h3 className="vs-title mt-5 text-balance text-[32px] leading-[0.98] sm:text-[38px] text-heading">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4 sm:pb-4">
+      <h3 className="vs-title text-balance text-[26px] leading-none text-heading sm:text-[30px]">
         {candidate.nicheName}
       </h3>
 
@@ -112,15 +115,15 @@ export function BendCandidateCard({
         </div>
       ) : (
         <>
-          <ul className={cn("mt-4 flex flex-col gap-2.5 transition-opacity duration-200", regenerating && "opacity-40")}>
+          <ul className={cn("mt-3.5 flex flex-col divide-y divide-(--vs-line-soft) transition-opacity duration-200", regenerating && "opacity-40")}>
             {candidate.exampleTitles.map((title, i) => (
-              <li key={i} className="text-[15px] leading-6 text-body">
+              <li key={i} className="py-2.5 text-[15px] leading-[22px] text-body">
                 {title}
               </li>
             ))}
           </ul>
 
-          <div className="mt-auto pt-8">
+          <div className="mt-auto pt-5">
             {regenerating ? (
               <span className="flex h-11 items-center justify-center gap-2 text-sm text-subtle" role="status">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -145,6 +148,7 @@ export function BendCandidateCard({
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

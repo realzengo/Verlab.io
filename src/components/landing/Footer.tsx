@@ -118,7 +118,9 @@ function Pour({ className, fill }: { className: string; fill: string }) {
  * links, then the name as wide as the screen. */
 export function Footer() {
   return (
-    <footer data-tone="dark" className="st-dark relative isolate w-full overflow-hidden">
+    // It overlaps the page by two pixels and starts white: a page height that isn't a
+    // whole number of pixels let the dark behind show as a thin line on phones.
+    <footer data-tone="dark" className="st-dark relative isolate -mt-0.5 w-full overflow-hidden" style={{ background: "linear-gradient(#fff 4px, var(--st-ground) 4px)" }}>
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[820px] bg-[radial-gradient(56%_72%_at_50%_100%,rgba(20,96,235,0.72)_0%,rgba(12,60,170,0.38)_42%,transparent_100%)]" />
 
       {/* The white of the page runs down like milk and becomes the star of the
@@ -130,13 +132,14 @@ export function Footer() {
         />
         {/* One shape, drawn three times: the light it throws, a tighter halo,
             then the edge itself. The halos are blue, so white never fades to
-            black through a dirty grey. */}
-        <Pour className="opacity-55 blur-[13px] sm:blur-[18px]" fill="#2f86ff" />
-        <Pour className="opacity-70 blur-[4.5px] sm:blur-[6px]" fill="#8cc2ff" />
+            black through a dirty grey. They start 3px down, so the seam with
+            the page is pure white. */}
+        <Pour className="opacity-55 blur-[13px] [clip-path:inset(67px_0_0)] sm:blur-[18px]" fill="#2f86ff" />
+        <Pour className="opacity-70 blur-[4.5px] [clip-path:inset(67px_0_0)] sm:blur-[6px]" fill="#8cc2ff" />
         <Pour className="blur-[1.1px] sm:blur-[1.5px]" fill="url(#st-pour-ink)" />
         {/* A grain too fine to see: it breaks up the steps a screen shows in a
             slow, dark gradient. */}
-        <span className="absolute inset-x-0 -bottom-[125px] top-0 bg-[url(/dither.png)] bg-[length:64px_64px] [mask-image:linear-gradient(#000_70%,transparent)]" />
+        <span className="absolute inset-x-0 -bottom-[125px] top-[3px] bg-[url(/dither.png)] bg-[length:64px_64px] [mask-image:linear-gradient(#000_70%,transparent)]" />
       </div>
 
       <div className="relative flex flex-col items-center px-4 text-center">
