@@ -85,7 +85,7 @@ export function LegalPageLayout({
           </nav>
 
           <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-16">
-            <aside className="sticky top-[84px] z-30 self-start lg:top-32">
+            <aside className="sticky top-16 z-30 max-lg:-mx-4 max-lg:bg-surface max-lg:px-4 max-lg:py-2.5 max-lg:shadow-[inset_0_-1px_0_var(--color-hairline)] sm:max-lg:-mx-6 sm:max-lg:px-6 self-start max-lg:self-stretch lg:top-32">
               <LegalToc items={sections.map(({ id, title: sectionTitle }) => ({ id, title: sectionTitle }))} />
             </aside>
 

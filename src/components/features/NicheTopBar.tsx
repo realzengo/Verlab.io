@@ -782,7 +782,7 @@ export function NicheToolbar({
   const activeCount = countActiveRangeFilters(rangeFilters) + (timeWindow !== DEFAULT_VIDEO_TIME_WINDOW ? 1 : 0);
 
   return (
-    <div className="sticky top-(--app-nav-h) z-20 -mx-4 flex items-center gap-2 bg-(--app-canvas) px-4 py-3 md:-mx-5 md:px-5">
+    <div className="app-subbar -mx-4 flex items-center gap-2 px-4 py-3 md:-mx-5 md:px-5">
       <NicheRow />
       <button
         type="button"

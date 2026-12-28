@@ -147,7 +147,7 @@ export function TopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-(--app-nav-h) items-center gap-2 bg-(--app-canvas)/85 px-3 backdrop-blur-xl sm:px-5">
+      <header className="sticky top-0 z-40 flex h-(--app-nav-h) items-center gap-2 bg-(--app-canvas) px-3 sm:px-5">
         <button
           type="button"
           onClick={onMenuClick}
@@ -230,6 +230,10 @@ export function TopBar({
           )}
         </AnimatePresence>
       </header>
+
+      {/* The page fades out under the bar. A bar of the page's own (.app-subbar)
+          covers this and brings its own fade, so the two read as one. */}
+      <div aria-hidden className="app-nav-fade" />
 
       {/* Tools mega menu: the page and the header go dark behind it, never blurred. */}
       <AnimatePresence>

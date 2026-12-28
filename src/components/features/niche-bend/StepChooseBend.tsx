@@ -46,8 +46,8 @@ export function StepChooseBend({
 
   return (
     <div className="animate-bend-in flex flex-col items-center pb-8">
-      <section className="flex flex-col items-center pt-8 text-center sm:pt-12">
-        <h2 className={cn(INK_TITLE, "text-[42px] leading-[0.94] sm:text-[72px]")}>
+      <section className="flex flex-col items-center pt-1 text-center sm:pt-2">
+        <h2 className={cn(INK_TITLE, "text-[40px] leading-[0.94] sm:text-[64px]")}>
           Pick your bend
         </h2>
         <p className="mt-3 max-w-lg text-base leading-relaxed text-subtle">
@@ -81,7 +81,7 @@ export function StepChooseBend({
         </div>
       )}
 
-        <div className="mt-10 grid w-full grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="mt-8 grid w-full max-w-[1240px] grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
           {candidatesRegenerating || !candidates
             ? [0, 1, 2].map((i) => <BendCandidateSkeleton key={i} />)
             : candidates.map((candidate) => (

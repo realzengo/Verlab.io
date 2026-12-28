@@ -347,8 +347,8 @@ export function NicheBendWizard() {
   }, [state.jobId, state.selectedCandidateId]);
 
   // Steps 2 and 3 can be reached after scrolling down on the previous step
-  // (e.g. clicking the sticky "Generate my SOP" CTA below the fold) — reset
-  // to the top so the new step's heading isn't hidden under the sticky Stepper.
+  // (e.g. pressing "Get SOP" on the last card) — reset
+  // to the top so the new step opens on its heading.
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [state.step]);

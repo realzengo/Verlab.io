@@ -7,8 +7,8 @@ const STEPS: { step: 1 | 2 | 3; label: string }[] = [
   { step: 3, label: "Your SOP" },
 ];
 
-// The MCP page's tab track: a soft gray pill holding white segments, with
-// step numbers. Sticky so it stays in reach through the long SOP.
+/** Where you are, as three marks joined by a line. It scrolls away with the page:
+ * a bar floating over the content collides with the page's own bars. */
 export function Stepper({
   currentStep,
   onStepClick,
@@ -17,41 +17,38 @@ export function Stepper({
   onStepClick?: (step: 1 | 2 | 3) => void;
 }) {
   return (
-    <div className="pointer-events-none sticky top-[calc(var(--app-nav-h)+12px)] z-20 flex justify-center">
-      <nav
-        aria-label="Progress"
-        className="pointer-events-auto inline-flex items-center gap-0.5 rounded-[12px] bg-(--vs-track) p-[3px]"
-      >
-        {STEPS.map(({ step, label }) => {
-          const complete = step < currentStep;
-          const current = step === currentStep;
-          const clickable = complete && !!onStepClick;
-          return (
+    <nav aria-label="Progress" className="flex items-center justify-center gap-2 sm:gap-3">
+      {STEPS.map(({ step, label }) => {
+        const complete = step < currentStep;
+        const current = step === currentStep;
+        const clickable = complete && !!onStepClick;
+        return (
+          <div key={step} className="flex items-center gap-2 sm:gap-3">
+            {step > 1 && <span aria-hidden className={cn("h-px w-4 sm:w-12", step <= currentStep ? "bg-primary" : "bg-(--vs-line)")} />}
             <button
-              key={step}
               type="button"
               disabled={!clickable}
               onClick={() => onStepClick?.(step)}
               aria-current={current ? "step" : undefined}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-medium transition-colors duration-150",
-                current
-                  ? "bg-(--vs-panel) text-heading shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none"
-                  : complete
-                    ? "text-heading hover:bg-white/70 dark:hover:bg-white/5"
-                    : "text-subtle"
+                "group flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary sm:gap-2 sm:text-sm",
+                current || complete ? "text-heading" : "text-subtle",
+                clickable && "cursor-pointer"
               )}
             >
-              {complete ? (
-                <Check className="h-3.5 w-3.5 text-primary" strokeWidth={2.25} />
-              ) : (
-                <span className="text-xs tabular-nums text-subtle">{step}</span>
-              )}
-              <span className={cn(!current && "hidden sm:inline")}>{label}</span>
+              <span
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+                  current ? "bg-primary text-white" : complete ? "bg-primary/12 text-primary transition-colors group-hover:bg-primary/20" : "bg-(--vs-grey) text-subtle"
+                )}
+              >
+                {complete ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : step}
+              </span>
+              {label}
             </button>
-          );
-        })}
-      </nav>
-    </div>
+          </div>
+        );
+      })}
+    </nav>
   );
 }
