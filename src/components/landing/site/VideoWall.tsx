@@ -17,7 +17,7 @@ export function VideoWall({ className }: { className?: string }) {
         {ROWS.map((row, i) => (
           <div key={i} className={cn("st-marquee st-wall-row", i === 1 && "is-back")} style={{ "--st-time": i === 1 ? "84s" : "70s" } as CSSProperties}>
             {[...row, ...row].map((name, j) => (
-              <span key={j} className="st-wall-card">
+              <span key={j} className={cn("st-wall-card", j % row.length > 5 && "max-sm:hidden")}>
                 <LoopVideo src={`/videos/wall/${name}.mp4`} poster={`/videos/wall/${name}.jpg`} />
               </span>
             ))}

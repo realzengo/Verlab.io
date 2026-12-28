@@ -84,14 +84,8 @@ export function StepAnalyze({
   return (
     <div className="animate-bend-in">
       <ToolStage
-        pill={
-          <>
-            Works with <YouTubeIcon className="h-4 w-4" /> YouTube <TikTokIcon className={cn("h-4 w-4", TIKTOK_ON_DARK)} /> TikTok
-          </>
-        }
         accent="Niche Bending"
         accent3d="bending"
-        text="Paste a channel that's winning. Verlab finds its format and bends it into three new niches for you."
         titleClass="w-[min(76vw,520px)]"
       >
         {showForm && (
@@ -124,7 +118,7 @@ export function StepAnalyze({
                   autoCorrect="off"
                   value={sourceUrl}
                   onChange={(event) => onUrlChange(event.target.value)}
-                  placeholder="Paste a channel link"
+                  placeholder="YouTube or TikTok channel"
                   aria-label="Channel link"
                   aria-invalid={missingLink || showValidation || showUrlFormatError}
                   className="h-12 min-w-0 flex-1 bg-transparent text-[16px] sm:h-14 sm:text-[17px] text-heading outline-none placeholder:text-subtle"

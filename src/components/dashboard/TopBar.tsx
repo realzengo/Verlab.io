@@ -11,7 +11,7 @@ import { ChevronDown, Menu, Rocket, Search, ShieldCheck } from "lucide-react";
 import { SIDEBAR_NAV, TOOLS_MENU } from "@/lib/mock-data";
 import { MegaPanel } from "@/components/dashboard/MegaPanel";
 import { ProfileDropdown } from "@/components/dashboard/ProfileDropdown";
-import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { UpgradeModal } from "@/components/pricing/popups";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";

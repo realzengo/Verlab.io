@@ -21,7 +21,7 @@ import { CREDITS_CHANGED_EVENT } from "@/lib/client/credits-bus";
 import { Avatar } from "@/components/ui/Avatar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { UpgradeModal } from "@/components/pricing/popups";
 import { SignOutScreen, signOutAndLeave } from "@/components/dashboard/SignOutScreen";
 import { cn } from "@/lib/utils";
 
@@ -177,7 +177,16 @@ export function ProfileDropdown({ isPaywalled = false }: { isPaywalled?: boolean
 
           {!isPaywalled && (
             <div className="mt-1 rounded-nested-8 bg-(--app-fill) px-2.5 pb-3 pt-2.5">
-              <p className="text-[12px] leading-4 text-subtle">Credits</p>
+              <div className="flex items-center justify-between">
+                <p className="text-[12px] leading-4 text-subtle">Credits</p>
+                <Link
+                  href="/settings/credits"
+                  onClick={() => setIsOpen(false)}
+                  className="-my-1 rounded-[6px] py-1 text-[13px] font-medium leading-4 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary dark:text-blue-300"
+                >
+                  Top up
+                </Link>
+              </div>
               {summary == null ? (
                 <Skeleton className="mt-1 h-6 w-36 rounded" />
               ) : (

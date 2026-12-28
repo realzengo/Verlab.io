@@ -3,10 +3,9 @@
 import { useEffect, useId, useState } from "react";
 import { TURNSTILE_PENDING_MESSAGE, TurnstileWidget, useTurnstile } from "@/components/security/Turnstile";
 import type { FormEvent } from "react";
-import { ChevronDown, CircleCheck, Lock, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CircleCheck, TicketPercent, X } from "lucide-react";
 import { Portal } from "@/components/ui/Portal";
-import { PlasticButton } from "@/components/ui/plastic-button";
+import { CreditTopupPanel } from "@/components/pricing/CreditTopupPanel";
 import { CODE_MAX, isValidCode } from "@/lib/validation";
 import { useResetOnPageRestore } from "@/lib/hooks/useResetOnPageRestore";
 import { startCheckout } from "@/lib/billing/checkout-client";
@@ -51,8 +50,7 @@ export function shortRate(perK: string) {
 }
 
 export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
-  const [selectedPack, setSelectedPack] = useState<PackId>("3000");
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkingOutId, setCheckingOutId] = useState<PackId | null>(null);
   const [showPromoField, setShowPromoField] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [redeeming, setRedeeming] = useState(false);
@@ -64,7 +62,7 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
 
   const titleId = useId();
 
-  useResetOnPageRestore(() => setIsCheckingOut(false));
+  useResetOnPageRestore(() => setCheckingOutId(null));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -77,18 +75,16 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
 
   if (!isOpen) return null;
 
-  const activePack = PACKS.find((pack) => pack.id === selectedPack) ?? PACKS[0];
-
-  async function handleCheckout() {
+  async function handleCheckout(packId: PackId) {
     setCheckoutError(null);
     setRequiresSubscription(false);
     if (!turnstile.ready) {
       setCheckoutError(TURNSTILE_PENDING_MESSAGE);
       return;
     }
-    setIsCheckingOut(true);
-    const result = await startCheckout({ kind: "credits", packId: selectedPack, turnstileToken: turnstile.consume() });
-    setIsCheckingOut(false);
+    setCheckingOutId(packId);
+    const result = await startCheckout({ kind: "credits", packId, turnstileToken: turnstile.consume() });
+    setCheckingOutId(null);
     if (!result.ok) {
       setCheckoutError(result.error);
       setRequiresSubscription(result.code === "no_active_subscription");
@@ -145,147 +141,71 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden vs-pop vs-pop-in rounded-t-3xl sm:max-h-[85dvh] sm:rounded-3xl"
+        className="vs-pop-in relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-(--vs-pop) dark:bg-[#0e0f12] sm:max-w-[900px] sm:rounded-[28px]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="shrink-0 px-5 pt-3 sm:px-6 sm:pt-6">
-          <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-hairline sm:hidden" />
-          <div className="flex items-start justify-between gap-4 nest-r-24 nest-b-1 nest-p-5 sm:nest-p-6">
-            <div>
-              <h2 id={titleId} className="vs-title text-[24px] leading-none text-heading sm:text-[28px]">
-                Top up credits
-              </h2>
-              <p className="mt-2 text-[15px] leading-5 text-subtle">
-                Credits never expire while your plan is active.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="vs-edge flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-heading"
-            >
-              <X className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--vs-fill-hover) text-heading outline-none transition-colors hover:bg-(--vs-line) focus-visible:ring-2 focus-visible:ring-primary sm:right-5 sm:top-5"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
-        <div className="flex-1 overflow-y-auto">
-          <div role="radiogroup" aria-label="Credit pack" className="flex flex-col gap-2 px-5 pt-5 sm:px-6">
-            {PACKS.map((pack) => {
-              const selected = selectedPack === pack.id;
-              return (
-                <button
-                  key={pack.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setSelectedPack(pack.id)}
-                  className={cn(
-                    "flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left outline-none transition-[background-color,border-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-                    selected ? "border-primary bg-accent" : "border-transparent bg-(--vs-fill) hover:bg-(--vs-fill-hover)"
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
-                      selected ? "border-primary bg-primary" : "border-subtle/40 bg-surface"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full bg-white transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                        selected ? "scale-100 opacity-100" : "scale-50 opacity-0"
-                      )}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="text-sm font-medium leading-5 tabular-nums text-heading">
-                        {pack.creditsNum.toLocaleString()} credits
-                      </span>
-                      {pack.badge && (
-                        <span className="rounded-md bg-btn-secondary px-1.5 py-0.5 text-xs font-medium leading-4 text-body">
-                          {pack.badge.label}
-                        </span>
-                      )}
-                    </span>
-                    <span className="mt-0.5 block text-xs leading-4 tabular-nums text-subtle">{shortRate(pack.perK)}</span>
-                  </span>
-                  <span className="text-sm font-semibold leading-5 tabular-nums text-heading">{pack.price}</span>
-                </button>
-              );
-            })}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-7 sm:px-12 sm:pb-8 sm:pt-11">
+          <div className="text-center">
+            <h2 id={titleId} className="vs-title text-[30px] leading-none text-heading sm:text-[42px]">
+              Buy credits
+            </h2>
+            <p className="mt-2 text-[14px] leading-5 text-subtle sm:mt-3 sm:text-[15px]">They never expire while your plan is active.</p>
           </div>
 
-          <div className="px-5 pb-5 pt-4 sm:px-6">
+          <div className="mx-auto mt-4 w-full max-w-[430px] sm:mt-5">
             {redeemSuccess ? (
-              <p className="flex items-center gap-2 rounded-lg bg-success-tint px-3 py-2.5 text-sm text-heading">
-                <CircleCheck className="h-4 w-4 shrink-0 text-success" strokeWidth={1.75} />
+              <p role="status" className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-success-tint px-4 text-sm font-medium text-heading">
+                <CircleCheck className="h-4 w-4 shrink-0 text-success" strokeWidth={2} />
                 {redeemSuccess}
               </p>
-            ) : showPromoField ? (
-              <div>
-                <form onSubmit={handleRedeem} className="flex gap-2">
-                  <input
-                    autoFocus
-                    type="text"
-                    aria-label="Promo code"
-                    value={promoCode}
-                    maxLength={CODE_MAX}
-                    onChange={(event) => {
-                      setPromoCode(event.target.value);
-                      setRedeemError(null);
-                    }}
-                    placeholder="Promo code"
-                    className={cn(
-                      "h-10 min-w-0 flex-1 rounded-[10px] border bg-(--vs-fill) px-3 text-sm uppercase text-heading outline-none transition-[border-color,box-shadow] duration-150 placeholder:normal-case placeholder:text-subtle focus:ring-2",
-                      redeemError
-                        ? "border-danger/50 focus:ring-danger/15"
-                        : "border-transparent focus:border-primary focus:ring-primary/15"
-                    )}
-                  />
+            ) : (
+              <>
+                <form onSubmit={handleRedeem} className="topup-promo flex h-11 items-center gap-2.5 rounded-[14px] pl-3.5 pr-1.5">
+                  <TicketPercent aria-hidden className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                  {showPromoField ? (
+                    <input
+                      autoFocus
+                      type="text"
+                      aria-label="Promo code"
+                      aria-invalid={redeemError !== null}
+                      value={promoCode}
+                      maxLength={CODE_MAX}
+                      onChange={(event) => {
+                        setPromoCode(event.target.value);
+                        setRedeemError(null);
+                      }}
+                      placeholder="Enter your code"
+                      className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold uppercase text-heading outline-none placeholder:font-medium placeholder:normal-case placeholder:text-subtle sm:text-sm"
+                    />
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">Have a promo code?</span>
+                  )}
                   <button
-                    type="submit"
-                    disabled={redeeming || !promoCode.trim()}
-                    className="vs-btn-glass h-10 shrink-0 px-4 text-sm disabled:pointer-events-none disabled:opacity-50"
+                    key={showPromoField ? "apply" : "add"}
+                    type={showPromoField ? "submit" : "button"}
+                    onClick={showPromoField ? undefined : () => setShowPromoField(true)}
+                    disabled={showPromoField && (redeeming || !promoCode.trim())}
+                    className="vs-btn-invert h-8 shrink-0 cursor-pointer rounded-[9px] px-3.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50"
                   >
-                    {redeeming ? "Applying…" : "Apply"}
+                    {showPromoField ? (redeeming ? "Applying…" : "Apply") : "Add"}
                   </button>
                 </form>
-                {redeemError && <p className="mt-2 text-xs leading-4 text-danger">{redeemError}</p>}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowPromoField(true)}
-                className="inline-flex items-center gap-1 rounded text-sm text-subtle transition-colors duration-150 hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              >
-                Have a promo code?
-                <ChevronDown className="h-4 w-4" strokeWidth={1.75} />
-              </button>
+                {redeemError && <p role="alert" className="mt-2 text-center text-[13px] leading-4 text-danger">{redeemError}</p>}
+              </>
             )}
           </div>
-        </div>
-
-        <div className="shrink-0 border-t border-hairline px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-6">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium leading-5 text-heading">Total</p>
-              <p className="text-xs leading-4 tabular-nums text-subtle">
-                {activePack.creditsNum.toLocaleString()} credits
-              </p>
-            </div>
-            <span className="text-2xl font-semibold leading-8 tracking-[-0.01em] tabular-nums text-heading">
-              {activePack.price}
-            </span>
-          </div>
-
-          <TurnstileWidget onToken={turnstile.setToken} resetKey={turnstile.resetKey} className="mt-4" />
 
           {checkoutError && (
-            <p className="mt-4 text-sm leading-5 text-danger">
+            <p role="alert" className="mt-4 text-center text-sm leading-5 text-danger">
               {checkoutError}
               {requiresSubscription && (
                 <>
@@ -298,28 +218,8 @@ export function TopUpModal({ isOpen, onClose, onRedeemed }: TopUpModalProps) {
             </p>
           )}
 
-          <div className="mt-5 flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="vs-btn-glass h-11 flex-1 rounded-xl text-sm"
-            >
-              Cancel
-            </button>
-            <PlasticButton
-              className="h-11 flex-1"
-              text="Checkout"
-              loading={isCheckingOut}
-              loadingText="Processing…"
-              onClick={handleCheckout}
-              disabled={requiresSubscription}
-            />
-          </div>
-
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-xs leading-4 text-subtle">
-            <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Secure checkout, payments are encrypted
-          </p>
+          <CreditTopupPanel className="mt-4 sm:mt-6" onCheckoutPack={handleCheckout} checkingOutId={checkingOutId} />
+          <TurnstileWidget onToken={turnstile.setToken} resetKey={turnstile.resetKey} className="mt-4" />
         </div>
       </div>
     </div>

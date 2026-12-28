@@ -5,22 +5,20 @@ import { cn } from "@/lib/utils";
 
 // The opening of a tool page: its own wordmark and one field.
 
-export function ToolStage({ pill, title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", text, children }: { pill: ReactNode; /** The quiet line above the wordmark. */ title?: string; accent: string; /** Without it the title is set in type, on one line with `title`. */ accent3d?: Title3DName; titleClass?: string; text?: string; children: ReactNode }) {
+export function ToolStage({ title, accent, accent3d, titleClass = "w-[min(88vw,720px)]", children }: { /** The quiet line above the wordmark. */ title?: string; accent: string; /** Without it the title is set in type, on one line with `title`. */ accent3d?: Title3DName; titleClass?: string; children: ReactNode }) {
   return (
-    <section className="relative flex flex-col items-center pb-6 pt-6 text-center sm:pt-14">
-      <span className="flex h-8 items-center gap-2 text-[13px] font-medium text-subtle">{pill}</span>
+    <section className="relative flex flex-col items-center pb-6 pt-8 text-center sm:pt-[72px]">
       {accent3d ? (
-      <h1 className="mt-4 flex max-w-full flex-col items-center text-[22px] font-semibold leading-none tracking-[-0.03em] text-heading sm:text-[30px]">
+      <h1 className="flex max-w-full flex-col items-center text-[22px] font-semibold leading-none tracking-[-0.03em] text-heading sm:text-[30px]">
         {title && <span className="mb-4 sm:mb-5">{title} </span>}
         <Title3D name={accent3d} text={accent} className={titleClass} />
       </h1>
       ) : (
-        <h1 className="vs-title vs-title-fade mt-4 max-w-full text-balance text-[44px] leading-[0.92] text-heading sm:text-[72px] lg:text-[84px]">
+        <h1 className="vs-title vs-title-fade max-w-full text-balance text-[44px] leading-[0.92] text-heading sm:text-[72px] lg:text-[84px]">
           {title ? `${title} ${accent}` : accent}
         </h1>
       )}
-      {text && <p className="mt-4 max-w-[330px] text-balance text-[15px] leading-[22px] text-body sm:mt-6 sm:max-w-[480px] sm:leading-6 sm:text-[17px]">{text}</p>}
-      <div className="relative mt-6 w-full max-w-[760px] sm:mt-8">{children}</div>
+      <div className="relative mt-7 w-full max-w-[760px] sm:mt-10">{children}</div>
     </section>
   );
 }

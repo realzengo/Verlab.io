@@ -29,8 +29,7 @@ import { Title3D } from "@/components/studio/Title3D";
 import { ModelScene } from "@/components/studio/ModelScene";
 import { GeneratorSteps } from "@/components/features/GeneratorSteps";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { TopUpModal } from "@/components/TopUpModal";
-import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { TopUpModal, UpgradeModal } from "@/components/pricing/popups";
 import { CREDITS_CHANGED_EVENT, notifyCreditsChanged } from "@/lib/client/credits-bus";
 import { readHistoryCache, writeHistoryCache } from "@/lib/client/history-cache";
 import { consumeImageToVideoHandoff } from "@/lib/client/image-to-video-handoff";
@@ -2136,7 +2135,6 @@ export function VideoGenerator() {
                 <h1 className="flex w-full justify-center">
                   <Title3D name="video-generator" text="AI Video Generator" className="w-[min(88%,540px)]" />
                 </h1>
-                <p className="mt-5 text-base text-subtle">Generate stunning, watermark-free AI videos.</p>
                 <GeneratorSteps />
               </div>
             ) : (

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Coins, MessageSquareText, Mic, Quote, Repeat2, TrendingUp, VenetianMask, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Quote, Repeat2 } from "lucide-react";
 import { ChatGPTMarkIcon, ClaudeMarkIcon } from "@/components/landing/AssistantIcons";
 import { BendScene, ExtractScene, FindScene } from "@/components/landing/home/StepScenes";
 import { ChatStage } from "@/components/studio/ChatStage";
@@ -161,39 +161,6 @@ export function WallSection() {
 }
 
 // ---------------------------------------------------------------------------
-// Perks
-// ---------------------------------------------------------------------------
-
-const PERKS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: TrendingUp, title: "Be early", text: "See a niche while it is still rising, before everybody copies it." },
-  { icon: VenetianMask, title: "Stay faceless", text: "Videos led by a presenter are filtered out, so every idea is one you can make." },
-  { icon: Repeat2, title: "Keep the pattern", text: "The hook, the pace and the payoff stay. Only the topic changes." },
-  { icon: Mic, title: "Sound like you", text: "Clone your voice once and use it for every script." },
-  { icon: Coins, title: "Pay once", text: "One credit balance covers every tool and every model." },
-  { icon: MessageSquareText, title: "Stay hands-free", text: "Ask from Claude or ChatGPT and the finished video lands in the chat." },
-];
-
-export function PerksSection() {
-  return (
-    <section className={WRAP}>
-      <Reveal className="flex flex-col gap-3 max-md:items-center max-md:text-center md:flex-row md:gap-4 md:items-start md:justify-between">
-        <h2 className="st-title st-h2 text-heading">Perks of Verlab</h2>
-        <p className="max-w-[330px] text-[15px] leading-[1.55] text-body sm:text-[18px] md:pt-2">Built by faceless creators, for people starting and growing a page.</p>
-      </Reveal>
-      <dl className="mt-9 grid gap-x-12 gap-y-7 sm:mt-20 sm:grid-cols-2 sm:gap-y-16 lg:grid-cols-3">
-        {PERKS.map((perk, i) => (
-          <Reveal key={perk.title} delay={(i % 3) * 0.06} className="max-sm:relative max-sm:pl-10">
-            <perk.icon aria-hidden className="h-[22px] w-[22px] text-[#1f6fe5] max-sm:absolute max-sm:left-0 max-sm:top-0.5 sm:mb-5 sm:h-[26px] sm:w-[26px]" strokeWidth={1.75} />
-            <dt className="text-[16px] font-semibold tracking-[-0.02em] text-heading sm:text-[18px]">{perk.title}</dt>
-            <dd className="mt-1 max-w-[330px] text-[15px] leading-[1.5] text-body sm:mt-2.5 sm:text-[16px] sm:leading-[1.6]">{perk.text}</dd>
-          </Reveal>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Niche Bending, under the lamp
 // ---------------------------------------------------------------------------
 
@@ -229,7 +196,7 @@ export function BendSection() {
       </SiteTitle>
       <div aria-hidden className={cn(WRAP, "relative h-[430px] sm:h-[600px]")}>
         <span className="st-lamp absolute left-1/2 top-0 h-full w-[min(1000px,140vw)] -translate-x-1/2" />
-        <span className="absolute bottom-[34px] left-1/2 h-[90px] w-[620px] max-w-[96vw] -translate-x-1/2 rounded-[50%] bg-[#1c6cf0] opacity-60 blur-[44px]" />
+        <span className="absolute bottom-[34px] left-1/2 h-[90px] w-[620px] max-w-[96vw] -translate-x-1/2 rounded-[50%] opacity-60 max-sm:h-[190px] max-sm:translate-y-[50px] max-sm:bg-[radial-gradient(closest-side,#1c6cf0,transparent)] sm:bg-[#1c6cf0] sm:blur-[44px]" />
         {/* A folder with three videos coming out of it */}
         <div className="absolute bottom-[10px] left-1/2 h-[380px] w-[330px] -translate-x-1/2 max-sm:scale-90 sm:bottom-[70px] sm:h-[440px] sm:w-[400px]">
           <span className="absolute inset-x-3 bottom-3 h-[226px] rounded-[34px] bg-[linear-gradient(180deg,#2a93ff,#0b4fbe)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] sm:h-[262px]" />
@@ -314,7 +281,7 @@ export function AssistantSection() {
         Verlab inside your AI assistant
       </SiteTitle>
       <div className={cn(WRAP, "relative mt-8 sm:mt-16")}>
-        <span aria-hidden className="absolute inset-x-[12%] inset-y-[8%] -z-10 rounded-full bg-[#1c6cf0] opacity-55 blur-[90px]" />
+        <span aria-hidden className="absolute inset-x-[12%] inset-y-[8%] -z-10 opacity-55 max-sm:-inset-x-4 max-sm:-inset-y-16 max-sm:bg-[radial-gradient(closest-side,#1c6cf0,transparent)] sm:rounded-full sm:bg-[#1c6cf0] sm:blur-[90px]" />
         <Assistant side="left" name="Claude" icon={<ClaudeMarkIcon className="h-14 w-14" />} />
         <Assistant side="right" name="ChatGPT" icon={<ChatGPTMarkIcon className="h-14 w-14" />} />
         <div className="mx-auto max-w-[940px]">

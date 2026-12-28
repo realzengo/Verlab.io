@@ -81,7 +81,11 @@ import {
   type TranscriptWord,
 } from "@/lib/clips";
 import { cn } from "@/lib/utils";
-// Caption and hook typefaces (Open Sauce One comes from the root layout).
+// Caption and hook typefaces.
+import "@fontsource/open-sauce-one/600.css";
+import "@fontsource/open-sauce-one/700.css";
+import "@fontsource/open-sauce-one/800.css";
+import "@fontsource/open-sauce-one/900.css";
 import "@fontsource/montserrat/latin-700.css";
 import "@fontsource/montserrat/latin-800.css";
 import "@fontsource/montserrat/latin-900.css";

@@ -1,5 +1,6 @@
 "use client";
 
+import { TaggedText } from "@/components/features/voiceover-generator/VoiceTag";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -493,7 +494,7 @@ export function HistoryPanel({
                           {item.status === "completed" && <span className="shrink-0 rounded-[8px] bg-heading/8 px-2 py-1 text-xs font-semibold tabular-nums text-heading">{formatDuration(item.durationSeconds)}</span>}
                         </div>
 
-                        <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.45] text-body">{item.scriptPreview || "(empty script)"}</p>
+                        <p className="mt-2.5 line-clamp-2 text-[13px] leading-[1.45] text-body">{item.scriptPreview ? <TaggedText text={item.scriptPreview} /> : "(empty script)"}</p>
 
                         <div className="mt-2 flex h-8 items-center justify-between gap-2">
                           <span className="text-xs tabular-nums text-subtle">{item.status === "completed" ? `${item.segmentCount} segment${item.segmentCount === 1 ? "" : "s"}` : ""}</span>

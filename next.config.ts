@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
+      // Films and pictures: kept for a week, so a second visit downloads none
+      // of them. A file replaced under the same name can take that long to show.
+      ...["/videos/:path*", "/images/:path*", "/voice-previews/:path*", "/logos/:path*", "/reviewers/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      })),
     ];
   },
   images: {

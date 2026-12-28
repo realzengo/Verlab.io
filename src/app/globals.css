@@ -220,9 +220,8 @@ html {
 
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-brand: var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --font-ui: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-logo: var(--font-geist-sans), "Open Sauce One", sans-serif;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1582,30 +1581,6 @@ html[data-scrolling="true"] *::after {
     background-position: 100% 50%;
   }
 }
-/* Top-up modal, "Most popular" credit pack: the Verlab app-icon blue (same
-   ramp as BrandKit's VerlabTile) -- an even top-lit blue body, a lit top
-   bevel and shaded bottom bevel, a crisp dark hairline and a soft drop
-   shadow, instead of a diagonal sheen. */
-.topup-featured-card {
-  background:
-    radial-gradient(70% 120% at 80% 120%, rgba(120, 165, 255, 0.7), transparent 70%),
-    linear-gradient(180deg, #3f6dff 0%, #1a4bff 48%, #0f38dc 100%);
-  box-shadow:
-    0 0 0 0.5px rgba(10, 25, 110, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -1px 0 rgba(8, 18, 95, 0.35),
-    0 1px 2px rgba(15, 23, 42, 0.12),
-    0 18px 36px -18px rgba(16, 32, 120, 0.5);
-}
-.dark .topup-featured-card {
-  box-shadow:
-    0 0 0 0.5px rgba(150, 175, 255, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(8, 18, 95, 0.45),
-    0 2px 4px rgba(0, 0, 0, 0.5),
-    0 18px 36px -18px rgba(0, 0, 0, 0.9);
-}
-
 /* Blue-tinted glass puck for an icon nested inside a .liquid-glass control */
 .liquid-glass-puck {
   background: linear-gradient(165deg, rgba(117, 163, 255, 0.95), rgba(29, 90, 220, 0.92));
@@ -4666,6 +4641,48 @@ button.vs-set:hover {
     radial-gradient(40% 90% at 73% 50%, rgba(239, 29, 186, 0.6), transparent),
     #ff0040;
   box-shadow: inset 0 -2px 2px rgba(255, 255, 255, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* Top up: one quiet row per pack, the popular one lit from below. */
+.topup-row {
+  border-radius: 18px;
+  background: #f4f5f7;
+}
+.dark .topup-row {
+  background: linear-gradient(180deg, #212327, #1c1e21);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.topup-row-popular {
+  background: radial-gradient(90% 150% at 50% 135%, rgba(58, 138, 255, 0.5), transparent 72%), #e9f2ff;
+  box-shadow: inset 0 0 0 1.5px #2f86ff, inset 0 0 22px rgba(47, 134, 255, 0.22);
+}
+.dark .topup-row-popular {
+  background: radial-gradient(90% 150% at 50% 140%, rgba(47, 134, 255, 0.62), transparent 74%), linear-gradient(180deg, #0b2450, #0a1c3c);
+  box-shadow: inset 0 0 0 1.5px #3f92ff, inset 0 0 26px rgba(47, 134, 255, 0.35);
+}
+.topup-row-popular .text-subtle {
+  color: #3f5270;
+}
+.dark .topup-row-popular .text-subtle {
+  color: #b4c8e6;
+}
+.topup-rate {
+  background: rgba(15, 20, 30, 0.07);
+}
+.dark .topup-rate {
+  background: rgba(0, 0, 0, 0.34);
+}
+.topup-off {
+  background: linear-gradient(100deg, #d61c86, #e8327a);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -1px 2px rgba(255, 255, 255, 0.2);
+}
+.topup-promo {
+  background: #e3eeff;
+  color: #0b55c4;
+}
+.dark .topup-promo {
+  background: #10264a;
+  color: #9cc6ff;
 }
 
 /* A line of light running round a frame (NeonEdge). */

@@ -42,7 +42,7 @@ import { Title3D } from "@/components/studio/Title3D";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CreditCost } from "@/components/ui/CreditCost";
-import { TopUpModal } from "@/components/TopUpModal";
+import { TopUpModal } from "@/components/pricing/popups";
 import { notifyCreditsChanged } from "@/lib/client/credits-bus";
 import { readHistoryCache, writeHistoryCache } from "@/lib/client/history-cache";
 import { writeImageToVideoHandoff } from "@/lib/client/image-to-video-handoff";
@@ -2062,7 +2062,6 @@ export function ImageGenerator() {
               <h1 className="mt-10 flex justify-center">
                 <Title3D name="image-generator" text="AI Image Generator" className="w-[min(80vw,540px)]" />
               </h1>
-              <p className="mt-5 text-base text-subtle">Generate stunning images by AI.</p>
             </div>
           )}
         </div>

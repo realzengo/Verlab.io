@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { TopUpModal } from "@/components/TopUpModal";
+import { TopUpModal } from "@/components/pricing/popups";
 
 export function TopUpButton() {
   const router = useRouter();

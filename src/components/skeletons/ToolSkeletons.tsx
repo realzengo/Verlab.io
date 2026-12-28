@@ -9,22 +9,14 @@ import { cn } from "@/lib/utils";
 /** The white card a tool's one field sits in. */
 const COMPOSER = "relative w-full rounded-[24px] bg-(--vs-panel) shadow-[inset_0_0_0_1px_var(--vs-line-soft)]";
 
-/** studio/ToolStage while it loads: the quiet line, the wordmark, the text. */
-function StageSkeleton({ lead = true, title, text, children }: { /** A line above the wordmark. */ lead?: boolean; /** The wordmark's size. */ title: string; /** One width per line of text. */ text?: string[]; children: ReactNode }) {
+/** studio/ToolStage while it loads: the quiet line and the wordmark. */
+function StageSkeleton({ lead = true, title, children }: { /** A line above the wordmark. */ lead?: boolean; /** The wordmark's size. */ title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col items-center pb-6 pt-10 sm:pt-14">
-      <SkeletonLine line="h-8" className="w-48" />
-      <div className="mt-4 flex w-full flex-col items-center">
+    <section className="flex flex-col items-center pb-6 pt-8 sm:pt-[72px]">
+      <div className="flex w-full flex-col items-center">
         {lead && <Skeleton className="mb-4 h-[22px] w-40 rounded-[8px] sm:mb-5 sm:h-[30px] sm:w-56" />}
         <Skeleton className={cn("max-w-full rounded-[14px] sm:rounded-[22px]", title)} />
       </div>
-      {text && (
-        <div className="mt-6 flex w-full flex-col items-center">
-          {text.map((width) => (
-            <SkeletonLine key={width} line="h-6" className={width} />
-          ))}
-        </div>
-      )}
       <div className="mt-8 w-full max-w-[760px]">{children}</div>
     </section>
   );
@@ -51,7 +43,7 @@ function SectionTitleSkeleton({ className }: { className?: string }) {
 export function BendSkeleton() {
   return (
     <div role="status" aria-label="Loading">
-      <StageSkeleton lead={false} title="h-[60px] w-[336px] sm:h-[152px] sm:w-[900px]" text={["w-80", "w-72"]}>
+      <StageSkeleton lead={false} title="h-[60px] w-[336px] sm:h-[152px] sm:w-[900px]">
         <LinkFieldSkeleton className="h-[68px] sm:h-[76px]" button="w-[104px] sm:w-32" />
         <div className="mt-4 h-8" />
       </StageSkeleton>
@@ -246,7 +238,7 @@ export function VoiceoverSkeleton() {
 export function ScriptsSkeleton() {
   return (
     <div role="status" aria-label="Loading">
-      <StageSkeleton title="h-10 w-[336px] sm:h-[79px] sm:w-[660px]" text={["w-72", "w-60"]}>
+      <StageSkeleton title="h-10 w-[336px] sm:h-[79px] sm:w-[660px]">
         {/* The brief, with the transcript and SOP tiles beside it */}
         <div className={cn(COMPOSER, "flex flex-col gap-4 p-3 sm:h-[202px] sm:flex-row")}>
           <div className="h-[150px] flex-1 px-2 pt-1 sm:h-auto">
@@ -294,7 +286,7 @@ export function ScriptGridSkeleton() {
 export function TranscriptsSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex w-full flex-col pb-16">
-      <StageSkeleton title="h-[46px] w-[336px] sm:h-[82px] sm:w-[600px]" text={["w-80", "w-72"]}>
+      <StageSkeleton title="h-[46px] w-[336px] sm:h-[82px] sm:w-[600px]">
         <LinkFieldSkeleton className="h-[68px]" button="w-[100px] sm:w-[118px]" />
         <div className="mt-4 flex h-6 items-center justify-center">
           <SkeletonLine className="w-72" />
