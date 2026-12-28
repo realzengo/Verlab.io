@@ -71,13 +71,16 @@ export function TopBar({
   heading?: string;
   isAdmin?: boolean;
   onMenuClick: () => void;
-  /** Hides the Upgrade button and credit balance -- both point at a plan/credits the user doesn't have yet while the main content area is already the pricing view (see AppShell). */
+  /** No active plan: hides the credit balance, and on a tool page (where the content is already the pricing view) the Upgrade button too. */
   isPaywalled?: boolean;
 }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const isTools = pathname.startsWith("/tools");
-  const resolvedHeading = heading ?? defaultHeading(pathname);
+  // Home and Tools stay open without a plan (see app/(open)); everywhere else
+  // the page is the pricing view.
+  const showsPricing = isPaywalled && !isHome && !isTools;
+  const resolvedHeading = (showsPricing ? "Pricing" : heading) ?? defaultHeading(pathname);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [justSignedIn, setJustSignedIn] = useState(
@@ -126,7 +129,7 @@ export function TopBar({
   }, [isHome]);
 
   const hideHeading =
-    !isPaywalled &&
+    !showsPricing &&
     (isHome ||
       pathname.startsWith("/scripts") ||
       pathname.startsWith("/library") ||
@@ -140,7 +143,7 @@ export function TopBar({
       pathname.startsWith("/tools") ||
       pathname.startsWith("/settings"));
 
-  const showHeading = !hideHeading || (!isPaywalled && (isHome || isTools));
+  const showHeading = !hideHeading || isHome || isTools;
 
   return (
     <>
@@ -204,7 +207,7 @@ export function TopBar({
           >
             <Search className="h-4 w-4" />
           </button>
-          {!isPaywalled && (
+          {!showsPricing && (
             <button type="button" onClick={() => setIsUpgradeOpen(true)} className="vs-btn h-8! gap-1.5 px-3 text-sm">
               <Rocket className="h-3.5 w-3.5" fill="currentColor" />
               <span>Upgrade</span>
@@ -259,7 +262,7 @@ export function TopBar({
 
       {showHeading ? (
         <div className="mx-auto w-full max-w-[1760px] px-4 pb-4 pt-6 md:px-5">
-          {isHome && !isPaywalled ? (
+          {isHome ? (
             // Home opens straight on its films; the greeting is for screen readers.
             <div className="sr-only">
               <p suppressHydrationWarning>
@@ -268,7 +271,7 @@ export function TopBar({
               </p>
               <h1>What will you create?</h1>
             </div>
-          ) : isTools && !isPaywalled ? (
+          ) : isTools ? (
             <>
               <h1 className="vs-title text-[28px] leading-none text-heading sm:text-[40px]">Tools</h1>
               <p className="mt-2 text-sm text-subtle">Everything Verlab can do, in one place.</p>
@@ -283,7 +286,7 @@ export function TopBar({
         <div aria-hidden className="h-4 shrink-0 sm:h-6" />
       )}
 
-      {!isPaywalled && <UpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />}
+      {!showsPricing && <UpgradeModal isOpen={isUpgradeOpen} onClose={() => setIsUpgradeOpen(false)} />}
     </>
   );
 }

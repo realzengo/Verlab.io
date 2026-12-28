@@ -300,7 +300,7 @@ export async function proxy(request: NextRequest) {
       // src/lib/server/subscription.ts), since this gate only covers pages.
       const userHasActiveSubscription = hasActiveSubscription(profile);
 
-      // No redirect: the dashboard itself still renders, sidebar and all,
+      // No redirect: Home and Tools (app/(open)) stay open, and a tool page renders
       // with the main content area swapped for an inline pricing view (see
       // app/(protected)/layout.tsx / PaywallPricing.tsx) instead of bouncing
       // straight to /pricing. This header is how that server-rendered layout

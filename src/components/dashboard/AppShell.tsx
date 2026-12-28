@@ -42,7 +42,7 @@ export function AppShell({
 
   const topBarAndMain = (
     <>
-      <TopBar onMenuClick={() => setMobileNavOpen(true)} heading={isPaywalled ? "Pricing" : undefined} isPaywalled={isPaywalled} isAdmin={isAdmin} />
+      <TopBar onMenuClick={() => setMobileNavOpen(true)} isPaywalled={isPaywalled} isAdmin={isAdmin} />
       <main className="mx-auto w-full max-w-[1760px] flex-1 px-4 pb-8 sm:pb-12 md:px-5">{children}</main>
     </>
   );
