@@ -1,17 +1,6 @@
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import "@fontsource/open-sauce-one/400.css";
-import "@fontsource/open-sauce-one/500.css";
-import "@fontsource/open-sauce-one/600.css";
-import "@fontsource/open-sauce-one/700.css";
-import "@fontsource/open-sauce-one/800.css";
-import "@fontsource/open-sauce-one/900.css";
-import "@fontsource/roboto/400.css";
-import "@fontsource/roboto/700.css";
-import "@fontsource/roboto/900.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 import { IdentifyUser } from "@/components/analytics/IdentifyUser";
 import { inter, jakarta, spaceGrotesk } from "@/lib/fonts";
@@ -82,11 +71,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${GeistSans.variable} ${inter.variable} ${spaceGrotesk.variable} ${jakarta.variable}`}
+      className={`h-full antialiased ${inter.variable} ${spaceGrotesk.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
-      {/* In the head: PostHog puts its own script before the page's first one,
-          and doing that inside the body broke React's hydration. */}
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
@@ -94,11 +81,9 @@ export default function RootLayout({
         <Script id="whop-pixel" strategy="beforeInteractive">
           {WHOP_PIXEL_SCRIPT}
         </Script>
-        <PostHogProvider>
-          <PostHogPageView />
-          <IdentifyUser />
-          <ThemeProvider>{children}</ThemeProvider>
-        </PostHogProvider>
+        <PostHogPageView />
+        <IdentifyUser />
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

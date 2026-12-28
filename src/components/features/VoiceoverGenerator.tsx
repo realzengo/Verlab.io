@@ -28,7 +28,9 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ProgressiveFluxLoader } from "@/components/ui/ProgressiveFluxLoader";
 import { HistoryPanel } from "@/components/features/voiceover-generator/HistoryPanel";
 import { VoiceLibraryModal } from "@/components/features/voiceover-generator/VoiceLibraryModal";
-import { ScriptTextarea } from "@/components/features/voiceover-generator/ScriptTextarea";
+import { TopUpModal } from "@/components/pricing/popups";
+import { ScriptLine, ScriptTextarea } from "@/components/features/voiceover-generator/ScriptTextarea";
+import { VoiceTag } from "@/components/features/voiceover-generator/VoiceTag";
 import { VOICE_CLONING_ENABLED, type VoiceCloneSummary } from "@/lib/config/voices";
 import {
   DEFAULT_MODEL_ID,
@@ -207,15 +209,6 @@ function SegmentedControl<T extends string | number>({
 // The selected half of every segmented control on the page.
 const SEGMENT_ACTIVE = "absolute inset-0 rounded-[9px] bg-surface shadow-[0_1px_3px_rgba(12,12,12,0.12)] dark:bg-white/[0.14] dark:shadow-none";
 
-// An [audio tag] in the footer hint, drawn the way the editor highlights it.
-function AudioTagSample({ children }: { children: ReactNode }) {
-  return (
-    <span className="rounded-md bg-primary/[0.06] px-1 py-px font-mono text-[11px] text-primary shadow-[inset_0_0_0_1px_rgba(26,75,255,0.3)] dark:bg-primary/15 dark:text-blue-300">
-      {children}
-    </span>
-  );
-}
-
 // The explanation lives in the label's tooltip rather than an info icon
 // beside every control.
 function SettingLabel({ label, hint, value }: { label: string; hint: string; value?: string }) {
@@ -295,7 +288,7 @@ const STEPS: HowStep[] = [
     text: "Type it or paste it, and add tags for the mood",
     art: (
       <span className="absolute left-1/2 top-1/2 block w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-[20px] bg-(--vs-panel) p-4 text-left text-sm leading-6 text-heading shadow-[0_18px_40px_-20px_rgba(0,0,0,0.3)] transition-transform duration-500 group-hover/step:-translate-y-[54%]">
-        <AudioTagSample>[whispers]</AudioTagSample> Every night, the water off this coast turns blue.
+        <VoiceTag>[whispers]</VoiceTag> Every night, the water off this coast turns blue.
       </span>
     ),
   },
@@ -632,7 +625,7 @@ export function VoiceoverGenerator() {
   // cloned voice. `elevenLabsVoice` holds the display info for the former.
   const [voiceId, setVoiceId] = useState(DEFAULT_VOICE.voiceId);
   const [elevenLabsVoice, setElevenLabsVoice] = useState<ElevenLabsVoice>(DEFAULT_VOICE);
-  const [generationMode, setGenerationMode] = useState<GenerationMode>("line_by_line");
+  const [generationMode, setGenerationMode] = useState<GenerationMode>("all_at_once");
 
   const [modelId, setModelId] = useState(DEFAULT_MODEL_ID);
   const [isModelListOpen, setIsModelListOpen] = useState(false);
@@ -662,6 +655,7 @@ export function VoiceoverGenerator() {
   const [view, setView] = useState<View>("input");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const [showTopUp, setShowTopUp] = useState(false);
   const [generationId, setGenerationId] = useState<string | null>(null);
   const [segments, setSegments] = useState<SegmentState[]>([]);
   const [creditsQuoted, setCreditsQuoted] = useState<number | null>(null);
@@ -727,6 +721,7 @@ export function VoiceoverGenerator() {
   const selectedClone = voiceId.startsWith("clone:") ? voiceClones.find((clone) => `clone:${clone.id}` === voiceId) : undefined;
 
   const currentModel = ELEVENLABS_MODELS.find((m) => m.id === modelId) ?? ELEVENLABS_MODELS[0];
+  const tagNote = supportsAudioTags(currentModel.id) ? undefined : `Tags need Eleven v4 or v3. You're on ${currentModel.name.replace("Eleven ", "")}.`;
   const discreteStability = hasDiscreteStability(currentModel.id);
   const showLanguage = supportsLanguageSelection(currentModel.id);
 
@@ -957,7 +952,7 @@ export function VoiceoverGenerator() {
       });
 
       if (response.status === 402) {
-        setGenerationError("You don't have enough credits for this generation.");
+        setShowTopUp(true);
         setIsGenerating(false);
         setView("input");
         return;
@@ -985,6 +980,10 @@ export function VoiceoverGenerator() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: newSegmentText }),
       });
+      if (response.status === 402) {
+        setShowTopUp(true);
+        return;
+      }
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error ?? "Could not add segment");
 
@@ -1044,6 +1043,10 @@ export function VoiceoverGenerator() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
+      if (response.status === 402) {
+        setShowTopUp(true);
+        return;
+      }
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error ?? "Could not regenerate segment");
 
@@ -1304,7 +1307,6 @@ export function VoiceoverGenerator() {
             {view !== "editor" && (
               <div className="flex flex-1 flex-col items-center justify-center">
                 <h1 className="vs-title vs-title-fade w-full text-center text-[44px] leading-[0.92] text-heading sm:text-[72px] lg:text-[84px]">AI Voiceover</h1>
-                <p className="mt-4 text-center text-base text-subtle lg:mt-5">Turn a script into natural-sounding narration.</p>
 
                 <div className={cn(SCRIPT_BOX, "mt-7 max-w-[980px] lg:mt-9")}>
                   {view === "loading" ? (
@@ -1331,6 +1333,7 @@ export function VoiceoverGenerator() {
                         }}
                         onSubmit={submitScript}
                         highlightTags
+                        tagNote={tagNote}
                         placeholder="Type or paste your script"
                         maxLength={MAX_SCRIPT_CHARS}
                         className="mt-2 h-[260px] lg:h-[clamp(190px,26dvh,340px)]"
@@ -1343,8 +1346,7 @@ export function VoiceoverGenerator() {
                           </span>
                           {supportsAudioTags(currentModel.id) && (
                             <span className="ml-4 hidden xl:inline">
-                              Tags like <AudioTagSample>[excited]</AudioTagSample> or <AudioTagSample>[whispers]</AudioTagSample> work with{" "}
-                              {currentModel.name}
+                              Type <b className="font-semibold text-heading">[</b> for tags like&ensp;<VoiceTag>[excited]</VoiceTag>&ensp;or&ensp;<VoiceTag>[whispers]</VoiceTag>
                             </span>
                           )}
                         </span>
@@ -1412,6 +1414,7 @@ export function VoiceoverGenerator() {
                         value={script}
                         onChange={(value) => setScript(value.slice(0, MAX_SCRIPT_CHARS))}
                         highlightTags
+                        tagNote={tagNote}
                         placeholder="Type or paste your script"
                         maxLength={MAX_SCRIPT_CHARS}
                         className="min-h-[320px] flex-1"
@@ -1449,15 +1452,11 @@ export function VoiceoverGenerator() {
                           <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--vs-panel) text-[13px] font-semibold tabular-nums dark:bg-white/[0.07]", playingIndex === index ? "text-(--vs-brand)" : "text-heading")}>
                             {index + 1}
                           </span>
-                          <input
+                          <ScriptLine
                             value={segment.text}
-                            onChange={(event) => {
-                              const value = event.target.value;
-                              setSegments((prev) => prev.map((s, i) => (i === index ? { ...s, text: value } : s)));
-                            }}
+                            onChange={(value) => setSegments((prev) => prev.map((s, i) => (i === index ? { ...s, text: value } : s)))}
                             disabled={regeneratingIndex === index}
-                            aria-label={`Segment ${index + 1} text`}
-                            className="min-w-0 flex-1 truncate rounded-[10px] bg-transparent px-2 py-2 text-[15px] text-heading outline-none transition-colors focus:bg-(--vs-panel) disabled:opacity-60"
+                            label={`Segment ${index + 1} text`}
                           />
                           <div className="flex shrink-0 items-center gap-0.5 nest-r-10 nest-p-1">
                             <div
@@ -1735,8 +1734,8 @@ export function VoiceoverGenerator() {
                 <div role="radiogroup" aria-label="Generation mode" className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { key: "line_by_line", label: "Line by line", text: "Edit each sentence", icon: Rows3 },
                       { key: "all_at_once", label: "All at once", text: "One single take", icon: AudioLines },
+                      { key: "line_by_line", label: "Line by line", text: "Edit each sentence", icon: Rows3 },
                     ] as const
                   ).map(({ key, label, text, icon: Icon }) => {
                     const selected = generationMode === key;
@@ -1861,6 +1860,8 @@ export function VoiceoverGenerator() {
           </div>
         </div>
       </div>
+
+      <TopUpModal isOpen={showTopUp} onClose={() => setShowTopUp(false)} />
     </div>
   );
 }

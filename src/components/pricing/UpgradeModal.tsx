@@ -301,7 +301,7 @@ export function UpgradeModal({
             <>
               {packError && <p className="mt-4 text-center text-sm text-danger">{packError}</p>}
 
-              <CreditTopupPanel onCheckoutPack={handleCheckoutPack} checkingOutId={checkingOutTopupId} />
+              <CreditTopupPanel className="mt-6 sm:mt-8" onCheckoutPack={handleCheckoutPack} checkingOutId={checkingOutTopupId} />
               <TurnstileWidget onToken={turnstile.setToken} resetKey={turnstile.resetKey} className="mt-6" />
             </>
           )}

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { usePostHog } from "posthog-js/react";
+import { capture } from "@/lib/client/analytics";
 
 // App Router client-side navigations don't fire full page loads, so
 // posthog-js's own autocapture never sees them -- this fires $pageview
@@ -11,18 +11,17 @@ import { usePostHog } from "posthog-js/react";
 function PageViewTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const posthog = usePostHog();
   const previousUrl = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname || !posthog) return;
+    if (!pathname) return;
     const query = searchParams.toString();
     const url = query ? `${pathname}?${query}` : pathname;
     if (url === previousUrl.current) return;
     previousUrl.current = url;
 
-    posthog.capture("$pageview", { $current_url: `${window.location.origin}${url}` });
-  }, [pathname, searchParams, posthog]);
+    capture("$pageview", { $current_url: `${window.location.origin}${url}` });
+  }, [pathname, searchParams]);
 
   return null;
 }

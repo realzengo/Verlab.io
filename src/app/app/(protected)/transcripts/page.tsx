@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { ArrowRight, FileText, Link2 } from "lucide-react";
+import { ArrowRight, Link2 } from "lucide-react";
 import type { TranscriptRow } from "@/lib/types";
 import { HowItWorks, ToolStage } from "@/components/studio/ToolStage";
 import { PlasticButton } from "@/components/ui/plastic-button";
@@ -231,14 +231,8 @@ export default function TranscriptsPage() {
       ) : (
         <>
           <ToolStage
-            pill={
-              <>
-                <FileText className="h-4 w-4 text-subtle" /> The full text, second by second
-              </>
-            }
             title="Every word of"
             accent="any video"
-            text="Paste a TikTok, Instagram or YouTube link and get every word it says, timestamped line by line."
           >
             <form
               onSubmit={(event) => {
@@ -266,7 +260,7 @@ export default function TranscriptsPage() {
                     setLinkInput(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Paste a video link"
+                  placeholder="TikTok, Instagram or YouTube link"
                   aria-label="Video link"
                   aria-invalid={Boolean(error)}
                   className="h-12 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-subtle"

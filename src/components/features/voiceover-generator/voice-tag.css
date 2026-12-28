@@ -1,0 +1,110 @@
+/* Voice tags: a chip lit in the colours of its mood. */
+
+/* Only "[" and "]", drawn wide. A text field can't hold a real chip, so the
+ * brackets themselves make the room: 1.45em before the word for the wave,
+ * 0.6em after it. The field and the copy behind it both use it. */
+@font-face {
+  font-family: "Verlab Tag";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAAF0AAoAAAAAAtQAAAEuAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPApgbQE2AiQDDAsIAAQgBWkHLhslAuCeBXbj00noRXUeBmKmWQ8ePKCIh+/3S8997+8GURLZTBS5TCQQKiq5rlAVvm6VinKtJm6Af1O9yQRWr5OD79vpigdqi4NEM2vd8fd9Fzzw6a4/YIQhJF55ltXWPOAwqJONgnCb+jSh+FHOK/FOSSElAPNV7NrPzxmMTwD26YSMzp1Ap8IYygoh2bX/P+JW7wUAMiijjF70AwpAlgvPX9c0lCMavKk4FlTfXlDZ0hsL1dS/nyKZfDvwr3MgENQubtYetsws5I/woT0zV+m4k34gSyC4/blSVcVSaUcAAHJ8oVQtSlsqAlmjDBIAAArTAoR6BEhq1MuiqBM6tYlR0mx4Y+/vjk/6ai5/Ti3ZcO7enWMn+qw5dmnFuUtPq4J7SXu2TqTI6eQundwD") format("woff2");
+  unicode-range: U+5B, U+5D;
+}
+.vt-font {
+  font-family: "Verlab Tag", var(--font-sans);
+  /* Letters cut into spans lose their kerning; without any, both copies match. */
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+.vt {
+  --a: #1a4bff;
+  --b: #2f8bff;
+  --speed: 1.1s;
+  --low: 0.4;
+  position: relative;
+  /* No side padding: it would push the letters off the field's own. */
+  padding: 3.5px 0;
+  border-radius: 9px;
+  color: var(--a);
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat,
+    linear-gradient(100deg, color-mix(in srgb, var(--a) 15%, transparent), color-mix(in srgb, var(--b) 13%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--a) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 3px 10px -4px color-mix(in srgb, var(--a) 45%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: vt-lit 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.vt[data-mood="joy"] { --a: #d9480f; --b: #f0329b; --speed: 0.62s; --low: 0.3; }
+.vt[data-mood="soft"] { --a: #0a7c9e; --b: #3b6cf6; --speed: 2.2s; --low: 0.6; }
+.vt[data-mood="fire"] { --a: #d61f3c; --b: #f2600c; --speed: 0.46s; --low: 0.2; }
+.vt[data-mood="blue"] { --a: #3a4fd8; --b: #6d7fae; --speed: 2.6s; --low: 0.35; }
+.vt[data-mood="sly"] { --a: #7a2ff2; --b: #d02fd0; --speed: 0.95s; --low: 0.35; }
+
+.vt-text {
+  color: transparent;
+  background: linear-gradient(100deg, var(--a), var(--b));
+  background-clip: text;
+  -webkit-background-clip: text;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.vt-end { color: transparent; }
+
+/* Three bars where the opening bracket is. */
+.vt-wave { position: relative; color: transparent; }
+.vt-wave i {
+  position: absolute;
+  top: 50%;
+  left: 0.5em;
+  width: 2px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 2px;
+  background: linear-gradient(var(--b), var(--a));
+  animation: vt-wave var(--speed) ease-in-out infinite alternate;
+}
+.vt-wave i:nth-child(2) { left: calc(0.5em + 3.5px); animation-delay: calc(var(--speed) * -0.55); }
+.vt-wave i:nth-child(3) { left: calc(0.5em + 7px); animation-delay: calc(var(--speed) * -1.2); }
+
+/* Still being typed: only the outline, no light yet. */
+.vt-open {
+  background: color-mix(in srgb, var(--a) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 20%, transparent);
+  animation: none;
+}
+
+.dark .vt {
+  --a: #7ea2ff;
+  --b: #8fd0ff;
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.3) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat,
+    linear-gradient(100deg, color-mix(in srgb, var(--a) 24%, transparent), color-mix(in srgb, var(--b) 15%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--a) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 16px -5px color-mix(in srgb, var(--a) 60%, transparent);
+}
+.dark .vt[data-mood="joy"] { --a: #ffb05c; --b: #ff7ec2; }
+.dark .vt[data-mood="soft"] { --a: #6fe0f2; --b: #93b4ff; }
+.dark .vt[data-mood="fire"] { --a: #ff7a85; --b: #ffa35c; }
+.dark .vt[data-mood="blue"] { --a: #97a8ff; --b: #b9c6e6; }
+.dark .vt[data-mood="sly"] { --a: #bd97ff; --b: #ff94f2; }
+.dark .vt-open {
+  background: color-mix(in srgb, var(--a) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 24%, transparent);
+}
+
+/* The light crosses the chip once, when the tag is closed. */
+@keyframes vt-lit {
+  from { background-position: 130% 0, 0 0; filter: brightness(1.35) saturate(1.3); }
+  to { background-position: -60% 0, 0 0; filter: none; }
+}
+@keyframes vt-wave {
+  from { transform: scaleY(var(--low)); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt, .vt-wave i { animation: none; }
+  .vt-wave i:nth-child(odd) { transform: scaleY(0.55); }
+}

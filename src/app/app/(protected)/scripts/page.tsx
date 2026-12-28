@@ -39,7 +39,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ProgressiveFluxLoader } from "@/components/ui/ProgressiveFluxLoader";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { CreditCost } from "@/components/ui/CreditCost";
-import { TopUpModal } from "@/components/TopUpModal";
+import { TopUpModal } from "@/components/pricing/popups";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ScriptEditorModal } from "@/components/features/ScriptEditorModal";
 import { isSafeFreeText, FREE_TEXT_MAX } from "@/lib/validation";
@@ -342,7 +342,7 @@ function ScriptWriterPageInner() {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deletingScript, setDeletingScript] = useState<ScriptHistoryItem | null>(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
-  const [showBriefModal, setShowBriefModal] = useState(false);
+  const [askNoReferences, setAskNoReferences] = useState(false);
   const job = useSyncExternalStore(subscribeScriptJob, getScriptJob, getServerScriptJob);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const sopInputRef = useRef<HTMLInputElement>(null);
@@ -566,14 +566,11 @@ function ScriptWriterPageInner() {
     if (outcome === "insufficient-credits") setShowTopUp(true);
   }
 
-  // Nudges toward a better brief before spending the credits, rather than
-  // silently generating off just the prompt -- but never blocks the user
-  // outright, since "Generate anyway" from the modal (or a repeat submit
-  // once references exist) always falls through to the real request.
+  // Asks once before spending credits on the idea alone. "Go ahead" writes it.
   function handleGenerateClick() {
     if (!canSubmit) return;
     if (!hasReferences) {
-      setShowBriefModal(true);
+      setAskNoReferences(true);
       return;
     }
     handleSubmit();
@@ -629,15 +626,9 @@ function ScriptWriterPageInner() {
     <div className="relative">
       <div className="relative w-full">
       <ToolStage
-        pill={
-          <>
-            <FileText className="h-4 w-4 text-subtle" /> Add transcripts and an SOP to match a style
-          </>
-        }
         title="Write your next"
         accent="viral script"
         accent3d="viral-script"
-        text="Create engaging scripts for your videos with AI-powered writing assistance."
         titleClass="w-[min(76vw,500px)]"
       >
       <div className="group relative">
@@ -953,102 +944,19 @@ function ScriptWriterPageInner() {
       )}
       </div>
 
-      {showBriefModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4 vs-scrim"
-          onClick={() => setShowBriefModal(false)}
-        >
-          <div
-            className="vs-modal w-full max-w-md overflow-hidden"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="relative border-b border-hairline px-6 py-5">
-              <button
-                type="button"
-                onClick={() => setShowBriefModal(false)}
-                aria-label="Close"
-                className="absolute right-4 top-4 text-subtle hover:text-heading"
-              >
-                <X className="h-5 w-5" />
-              </button>
-              <h3 className="pr-6 text-lg font-semibold text-heading">Sharpen the brief</h3>
-              <p className="mt-2 text-sm leading-relaxed text-body">
-                The writer will run without these, but scripts come back noticeably better when it knows them.
-              </p>
-            </div>
-
-            <div className="space-y-2 px-4 py-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowBriefModal(false);
-                  transcriptInputRef.current?.click();
-                }}
-                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app nest-r-12 nest-b-1 nest-p-3"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-8 bg-app text-body">
-                  <FileText className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-heading">Transcript</span>
-                  <span className="block truncate text-xs text-subtle">
-                    Give the AI a transcript to learn the formula from
-                  </span>
-                </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-app text-subtle transition-transform group-hover:translate-x-0.5">
-                  <ChevronRight className="h-4 w-4" />
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowBriefModal(false);
-                  sopInputRef.current?.click();
-                }}
-                className="group flex w-full items-center gap-3 rounded-xl border border-hairline px-3 py-3 text-left transition-colors hover:bg-app nest-r-12 nest-b-1 nest-p-3"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-nested-8 bg-app text-body">
-                  <FileBadge className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-heading">SOP</span>
-                  <span className="block truncate text-xs text-subtle">
-                    Add your SOP so scripts follow your process
-                  </span>
-                </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-app text-subtle transition-transform group-hover:translate-x-0.5">
-                  <ChevronRight className="h-4 w-4" />
-                </span>
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-t border-hairline px-6 py-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowBriefModal(false);
-                  handleSubmit();
-                }}
-                className="vs-btn-glass rounded-xl px-4 py-2.5 text-sm"
-              >
-                Generate anyway
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBriefModal(false)}
-                className="vs-btn rounded-xl px-5 py-2.5 text-sm"
-              >
-                Add details
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <HowItWorks title="Hook, story, payoff" className="mt-16 sm:mt-24" steps={SCRIPT_STEPS} />
 
       <TopUpModal isOpen={showTopUp} onClose={() => setShowTopUp(false)} />
+
+      <ConfirmDialog
+        isOpen={askNoReferences}
+        onClose={() => setAskNoReferences(false)}
+        onConfirm={handleSubmit}
+        title="No transcript or SOP?"
+        description="Your script comes out better with one. You can also write it without."
+        cancelLabel="Add one"
+        confirmLabel="Go ahead"
+      />
 
       <ConfirmDialog
         isOpen={deletingScript !== null}

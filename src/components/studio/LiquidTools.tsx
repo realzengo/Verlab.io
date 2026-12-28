@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { SHAPES, type PinShape } from "@/components/studio/PinWall";
+import { whenNear } from "@/lib/client/when-near";
 
 // One solid of polished metal over blue silk. It turns once and melts from one
 // tool's shape into the next. Every shape is a small distance map; the shader
 // walks through the two that are in play, so the change is a real melt and not
 // a cross-fade.
 
-const MAP = 288; // texels across a map
+const TEXELS = 288; // across a map; fewer on a phone, where the solid is small
 const SPAN = 76; // shape units across a map
 const MELT = 1.25; // seconds from one shape to the next
 
@@ -163,7 +164,7 @@ function spread(f: Float64Array, n: number, at: number, stride: number) {
 }
 
 /** How far every point is from the shape's edge, in shape units; inside is below 0. */
-function distances(shape: PinShape) {
+function distances(shape: PinShape, MAP: number) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = MAP;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
@@ -223,135 +224,159 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
 
   useEffect(() => {
     const canvas = host.current;
-    const gl = canvas?.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-    if (!canvas || !gl) return; // No WebGL: the panel stays plain blue.
+    if (!canvas) return;
+    return whenNear(canvas, () => {
+      const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+      if (!gl) return; // No WebGL: the panel stays plain blue.
 
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.warn("LiquidTools:", gl.getProgramInfoLog(program), ...(gl.getAttachedShaders(program) ?? []).map((s) => gl.getShaderInfoLog(s)));
-      return;
-    }
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.bindAttribLocation(program, 0, "p");
-    const corner = gl.getAttribLocation(program, "p");
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-    const at = Object.fromEntries(["centre", "unit", "time", "melt", "turn", "a", "b"].map((name) => [name, gl.getUniformLocation(program, name)]));
-    gl.uniform1i(at.a, 0);
-    gl.uniform1i(at.b, 1);
-
-    const maps = (list.split(",") as PinShape[]).map((shape) => {
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, MAP, MAP, 0, gl.RED, gl.FLOAT, distances(shape));
-      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
-      for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
-      return texture;
-    });
-
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let sharp = Math.min(window.devicePixelRatio, 1.75);
-    let from = wanted.current;
-    let to = wanted.current;
-    let melt = 1;
-    let clock = 0;
-    let visible = true;
-    const hand = { x: 0, y: 0, toX: 0, toY: 0 };
-
-    const draw = () => {
-      const { clientWidth: w, clientHeight: h } = canvas;
-      const { x, y, room } = place.current(w, h);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(at.centre, x * sharp, (h - y + Math.sin(clock * 0.9) * room * 0.012) * sharp);
-      gl.uniform1f(at.unit, (room / 78) * sharp);
-      gl.uniform1f(at.time, clock);
-      const eased = melt < 0.5 ? 4 * melt ** 3 : 1 - (2 - 2 * melt) ** 3 / 2;
-      gl.uniform1f(at.melt, eased);
-      gl.uniform2f(at.turn, -0.42 + Math.sin(clock * 0.55) * 0.16 + hand.x * 0.38 + eased * Math.PI * 2, 0.2 + Math.cos(clock * 0.43) * 0.06 - hand.y * 0.24);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, maps[from]);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, maps[to]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    const resize = () => {
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * sharp));
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight * sharp));
-      draw();
-    };
-    const step = (dt: number) => {
-      clock += dt;
-      hand.x += (hand.toX - hand.x) * (1 - Math.exp(-dt * 5));
-      hand.y += (hand.toY - hand.y) * (1 - Math.exp(-dt * 5));
-      // Someone running down the list gets quicker melts, never a jump.
-      if (melt < 1) melt = Math.min(1, melt + (dt / MELT) * (wanted.current === to ? 1 : 2.6));
-      else if (wanted.current !== to) {
-        from = to;
-        to = wanted.current;
-        melt = 0;
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
       }
-    };
-
-    const move = (event: PointerEvent) => {
-      const box = canvas.getBoundingClientRect();
-      const x = ((event.clientX - box.left) / box.width) * 2 - 1;
-      const y = 1 - ((event.clientY - box.top) / box.height) * 2;
-      const inside = Math.abs(x) <= 1 && Math.abs(y) <= 1;
-      hand.toX = inside ? x : 0;
-      hand.toY = inside ? y : 0;
-    };
-
-    let frame = 0;
-    let before = 0;
-    let slow = 0;
-    const loop = (ms: number) => {
-      frame = requestAnimationFrame(loop);
-      const took = ms - before;
-      before = ms;
-      if (!visible) return;
-      // A slow graphics card gets fewer pixels rather than a slow picture.
-      if (took > 24 && took < 200 && ++slow === 40 && sharp > 0.8) {
-        sharp = Math.max(0.75, sharp * 0.7);
-        slow = 0;
-        resize();
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.warn("LiquidTools:", gl.getProgramInfoLog(program), ...(gl.getAttachedShaders(program) ?? []).map((s) => gl.getShaderInfoLog(s)));
+        return;
       }
-      step(Math.min(took / 1000, 0.05));
-      draw();
-    };
-    const sizes = new ResizeObserver(resize);
-    sizes.observe(canvas);
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
-    seen.observe(canvas);
-    if (still) {
-      redraw.current = () => {
-        from = to = wanted.current;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.bindAttribLocation(program, 0, "p");
+      const corner = gl.getAttribLocation(program, "p");
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      const at = Object.fromEntries(["centre", "unit", "time", "melt", "turn", "a", "b"].map((name) => [name, gl.getUniformLocation(program, name)]));
+      gl.uniform1i(at.a, 0);
+      gl.uniform1i(at.b, 1);
+
+      // Measuring a shape takes a while, so each one is made in a quiet moment,
+      // the one to show first. A shape that is asked for early is made at once.
+      const small = canvas.clientWidth < 640;
+      const MAP = small ? 192 : TEXELS;
+      const names = list.split(",") as PinShape[];
+      const maps: (WebGLTexture | undefined)[] = names.map(() => undefined);
+      const need = (i: number) => {
+        if (maps[i]) return maps[i];
+        const field = distances(names[i], MAP);
+        const texture = gl.createTexture()!;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, MAP, MAP, 0, gl.RED, gl.FLOAT, field);
+        for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+        for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+        return (maps[i] = texture);
+      };
+      let quiet: ReturnType<typeof setTimeout>;
+      const makeNext = () => {
+        const next = maps.findIndex((texture) => !texture);
+        if (next < 0) return;
+        need(next);
+        quiet = setTimeout(makeNext, 160);
+      };
+      need(wanted.current);
+      quiet = setTimeout(makeNext, 300);
+
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let sharp = Math.min(window.devicePixelRatio, small ? 1.25 : 1.75);
+      let from = wanted.current;
+      let to = wanted.current;
+      let melt = 1;
+      let clock = 0;
+      const hand = { x: 0, y: 0, toX: 0, toY: 0 };
+
+      const draw = () => {
+        const { clientWidth: w, clientHeight: h } = canvas;
+        const { x, y, room } = place.current(w, h);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(at.centre, x * sharp, (h - y + Math.sin(clock * 0.9) * room * 0.012) * sharp);
+        gl.uniform1f(at.unit, (room / 78) * sharp);
+        gl.uniform1f(at.time, clock);
+        const eased = melt < 0.5 ? 4 * melt ** 3 : 1 - (2 - 2 * melt) ** 3 / 2;
+        gl.uniform1f(at.melt, eased);
+        gl.uniform2f(at.turn, -0.42 + Math.sin(clock * 0.55) * 0.16 + hand.x * 0.38 + eased * Math.PI * 2, 0.2 + Math.cos(clock * 0.43) * 0.06 - hand.y * 0.24);
+        const [first, second] = [need(from)!, need(to)!];
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, first);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, second);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const resize = () => {
+        canvas.width = Math.max(1, Math.round(canvas.clientWidth * sharp));
+        canvas.height = Math.max(1, Math.round(canvas.clientHeight * sharp));
         draw();
       };
-    } else {
-      window.addEventListener("pointermove", move, { passive: true });
-      frame = requestAnimationFrame(loop);
-    }
+      const step = (dt: number) => {
+        clock += dt;
+        hand.x += (hand.toX - hand.x) * (1 - Math.exp(-dt * 5));
+        hand.y += (hand.toY - hand.y) * (1 - Math.exp(-dt * 5));
+        // Someone running down the list gets quicker melts, never a jump.
+        if (melt < 1) melt = Math.min(1, melt + (dt / MELT) * (wanted.current === to ? 1 : 2.6));
+        else if (wanted.current !== to) {
+          from = to;
+          to = wanted.current;
+          melt = 0;
+        }
+      };
 
-    return () => {
-      cancelAnimationFrame(frame);
-      redraw.current = () => {};
-      window.removeEventListener("pointermove", move);
-      sizes.disconnect();
-      seen.disconnect();
-      maps.forEach((texture) => gl.deleteTexture(texture));
-      gl.deleteProgram(program);
-    };
+      const move = (event: PointerEvent) => {
+        const box = canvas.getBoundingClientRect();
+        const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+        const y = 1 - ((event.clientY - box.top) / box.height) * 2;
+        const inside = Math.abs(x) <= 1 && Math.abs(y) <= 1;
+        hand.toX = inside ? x : 0;
+        hand.toY = inside ? y : 0;
+      };
+
+      let frame = 0;
+      let before = 0;
+      let slow = 0;
+      const loop = (ms: number) => {
+        frame = requestAnimationFrame(loop);
+        const took = ms - before;
+        before = ms;
+        // A slow graphics card gets fewer pixels rather than a slow picture.
+        if (took > 24 && took < 200 && ++slow === 40 && sharp > 0.8) {
+          sharp = Math.max(0.75, sharp * 0.7);
+          slow = 0;
+          resize();
+        }
+        step(Math.min(took / 1000, 0.05));
+        draw();
+      };
+      const sizes = new ResizeObserver(resize);
+      sizes.observe(canvas);
+      const seen = new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting && !still) {
+          before = performance.now();
+          frame = requestAnimationFrame(loop);
+        }
+      });
+      seen.observe(canvas);
+      if (still) {
+        redraw.current = () => {
+          from = to = wanted.current;
+          draw();
+        };
+      } else {
+        window.addEventListener("pointermove", move, { passive: true });
+      }
+
+      return () => {
+        cancelAnimationFrame(frame);
+        redraw.current = () => {};
+        window.removeEventListener("pointermove", move);
+        sizes.disconnect();
+        seen.disconnect();
+        clearTimeout(quiet);
+        maps.forEach((texture) => texture && gl.deleteTexture(texture));
+        gl.deleteProgram(program);
+      };
+    });
   }, [list]);
 
   return <canvas ref={host} aria-hidden className="absolute inset-0 h-full w-full motion-safe:animate-[note-fade_700ms_ease-out]" />;

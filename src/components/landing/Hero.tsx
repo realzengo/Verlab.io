@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -6,8 +5,8 @@ import { HeroFilm } from "./site/HeroFilm";
 
 function Star() {
   return (
-    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-[11px] w-3">
-      <polygon points="10,0 12.25,6.91 19.51,6.91 13.63,11.18 15.88,18.09 10,13.82 4.12,18.09 6.37,11.18 0.49,6.91 7.75,6.91" fill="#f5b301" />
+    <svg aria-hidden viewBox="0.49 0 19.02 18.09" className="h-2.5 w-[10.5px]">
+      <polygon points="10,0 12.25,6.91 19.51,6.91 13.63,11.18 15.88,18.09 10,13.82 4.12,18.09 6.37,11.18 0.49,6.91 7.75,6.91" fill="#1668e3" />
     </svg>
   );
 }
@@ -39,32 +38,56 @@ function SideLines({ className }: { className?: string }) {
   );
 }
 
-const FACES = ["02", "05", "07"];
+// One laurel branch: where each leaf grows, the way it points and its size.
+const LEAVES = [
+  [17.1, 35.2, 184, 1.0],
+  [17.1, 35.2, 252, 0.82],
+  [12.0, 30.0, 205, 0.93],
+  [12.0, 30.0, 273, 0.76],
+  [9.3, 23.4, 226, 0.86],
+  [9.3, 23.4, 294, 0.71],
+  [9.4, 16.3, 247, 0.79],
+  [9.4, 16.3, 315, 0.65],
+  [12.2, 9.8, 268, 0.72],
+  [12.2, 9.8, 336, 0.59],
+  [17.4, 4.6, 289, 0.65],
+  [17.4, 4.6, 357, 0.53],
+];
+
+/** Half of the wreath round the number of users. */
+function Laurel({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 -4 26 48" fill="#4a9dfa" className={cn("h-11 w-[24px] shrink-0", className)}>
+      {LEAVES.map(([x, y, turn, size]) => (
+        <path key={`${x} ${turn}`} d="M0 0C2.2-2.6 6-2.7 9 0C6 1.7 2.4 1.7 0 0Z" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} />
+      ))}
+    </svg>
+  );
+}
 
 /** White from the first line: one promise, two ways in, and the film
  * floating on blue light, with lines running down to it from both sides. */
 export function Hero() {
   return (
-    <section className="relative isolate z-[1] overflow-x-clip bg-white px-4 pb-16 sm:px-6 sm:pb-44">
+    <section className="relative isolate z-[1] overflow-x-clip bg-white px-4 sm:px-6 sm:pb-44">
       <div aria-hidden className="st-hero-air absolute inset-x-0 top-0 -z-20 h-[min(820px,100%)]" />
       <SideLines className="absolute left-0 top-0 -z-10 hidden h-[900px] w-[420px] lg:block" />
       <SideLines className="absolute right-0 top-0 -z-10 hidden h-[900px] w-[420px] -scale-x-100 lg:block" />
 
       <div className="mx-auto flex max-w-[980px] flex-col items-center pt-[92px] text-center sm:pt-[124px]">
-        <Rise delay={0} className="flex h-8 items-center gap-2 whitespace-nowrap rounded-[10px] bg-white/80 pl-1.5 pr-3 text-[14px] font-medium tracking-[-0.01em] text-body shadow-[0_0_0_1px_rgba(12,18,32,0.08),0_6px_16px_-10px_rgba(12,24,60,0.3)]">
-          <span className="flex -space-x-1.5">
-            {FACES.map((face) => (
-              <Image key={face} src={`/reviewers/reviewer-${face}.jpeg`} alt="" width={48} height={48} className="h-5 w-5 rounded-full object-cover ring-[1.5px] ring-white" />
-            ))}
-          </span>
-          <span className="flex gap-px">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} />
-            ))}
-          </span>
+        <Rise delay={0} className="flex items-center gap-2 whitespace-nowrap">
+          <Laurel />
           <span>
-            <b className="font-semibold text-heading">8,000</b> users <span className="max-[359px]:hidden">worldwide</span>
+            <span aria-hidden className="flex justify-center gap-[3px]">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} />
+              ))}
+            </span>
+            <span className="mt-1.5 block text-[14px] font-medium leading-[18px] tracking-[-0.015em] text-body">
+              <b className="font-semibold text-heading">8,000</b> users worldwide
+            </span>
           </span>
+          <Laurel className="-scale-x-100" />
         </Rise>
 
         {/* Three short lines on a phone, so the words can be large; two from `sm`. */}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import { UpgradeModal } from "@/components/pricing/UpgradeModal";
+import { UpgradeModal } from "@/components/pricing/popups";
 
 /** Renders in place of NicheFinder for users without Pro or Scale -- see
  * requireNicheFinderAccess in src/lib/server/subscription.ts for the server-side

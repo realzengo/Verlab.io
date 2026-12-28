@@ -1,4 +1,6 @@
-import { Caveat, Host_Grotesk, Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { Caveat, Inter, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+// Only what every page shows at once is preloaded (Inter and the titles); the
+// others load when a page uses them.
 import localFont from "next/font/local";
 
 export const europaGrotesk = localFont({
@@ -6,6 +8,7 @@ export const europaGrotesk = localFont({
   weight: "700",
   style: "normal",
   display: "swap",
+  preload: false,
   variable: "--font-europa-grotesk",
 });
 
@@ -14,34 +17,29 @@ export const caveat = Caveat({
   subsets: ["latin"],
   weight: ["500"],
   display: "swap",
+  preload: false,
 });
 
 // The product's two voices: Inter for everything you read, Space Grotesk
 // (bold, uppercase, see .vs-title) for section and tool titles.
 export const inter = Inter({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
 });
 
 // The titles of the public site (see .st-title).
 export const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   weight: ["600"],
   display: "swap",
   variable: "--font-jakarta",
-});
-
-// The home page's voice.
-export const hostGrotesk = Host_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
 });
 
 export const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["500", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-space-grotesk",
 });

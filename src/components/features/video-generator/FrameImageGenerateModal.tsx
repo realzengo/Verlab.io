@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { TopUpModal } from "@/components/TopUpModal";
+import { TopUpModal } from "@/components/pricing/popups";
 import { notifyCreditsChanged } from "@/lib/client/credits-bus";
 import { getImageGenerationCost, type ImageQuality, type ImageResolution } from "@/lib/config/pricing";
 import { pollUntilSettled } from "@/lib/polling";

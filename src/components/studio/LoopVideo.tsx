@@ -2,20 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { watchClip } from "./clip-player";
 
-/** A clip that plays while it is on screen. */
-export function LoopVideo({ src, poster, className }: { src: string; poster: string; className?: string }) {
+/** A clip that plays while it is on screen. Its picture and its film are only
+ * asked for when it comes near (see clip-player). With no `poster`,
+ * the picture is the business of the box around it. */
+export function LoopVideo({ src, poster, className }: { src: string; poster?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) el.play().catch(() => {});
-      else el.pause();
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    if (ref.current && src) return watchClip(ref.current, src, poster);
+  }, [src, poster]);
   // No clip: the picture itself, drifting slowly.
   if (!src) {
     return (
@@ -25,5 +21,5 @@ export function LoopVideo({ src, poster, className }: { src: string; poster: str
       </span>
     );
   }
-  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" disablePictureInPicture aria-hidden tabIndex={-1} className={cn("h-full w-full object-cover", className)} />;
+  return <video ref={ref} muted loop playsInline preload="none" disablePictureInPicture aria-hidden tabIndex={-1} className={cn("h-full w-full object-cover", className)} />;
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import posthog from "posthog-js";
 import { useEffect } from "react";
+import { analytics } from "@/lib/client/analytics";
 
 // Shown when a crash takes down the whole page. It replaces the root layout,
 // so it gets none of globals.css: everything it needs is inline.
@@ -13,7 +13,7 @@ export default function GlobalError({
   retry: () => void;
 }) {
   useEffect(() => {
-    posthog.captureException(error, { digest: error.digest, boundary: "global-error" });
+    void analytics({ now: true }).then((posthog) => posthog?.captureException(error, { digest: error.digest, boundary: "global-error" }));
   }, [error]);
 
   return (

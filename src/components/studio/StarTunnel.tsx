@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { whenNear } from "@/lib/client/when-near";
 import { cn } from "@/lib/utils";
 
 // The retro corridor: a grid box flown through at speed, stars behind its
@@ -81,74 +82,75 @@ export function StarTunnel({ className }: { className?: string }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    const gl = canvas?.getContext("webgl2", { antialias: false, alpha: false });
-    if (!canvas || !gl) return;
+    if (!canvas) return;
+    return whenNear(canvas, () => {
+      const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+      if (!gl) return;
 
-    const program = gl.createProgram()!;
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const slot = gl.getAttribLocation(program, "a");
-    gl.enableVertexAttribArray(slot);
-    gl.vertexAttribPointer(slot, 2, gl.FLOAT, false, 0, 0);
-    const size = gl.getUniformLocation(program, "size");
-    const time = gl.getUniformLocation(program, "time");
-    const look = gl.getUniformLocation(program, "look");
+      const program = gl.createProgram()!;
+      for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const slot = gl.getAttribLocation(program, "a");
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, 2, gl.FLOAT, false, 0, 0);
+      const size = gl.getUniformLocation(program, "size");
+      const time = gl.getUniformLocation(program, "time");
+      const look = gl.getUniformLocation(program, "look");
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const eye = { x: 0, y: 0, toX: 0, toY: 0 };
-    const draw = (seconds: number) => {
-      gl.uniform2f(size, canvas.width, canvas.height);
-      gl.uniform1f(time, seconds);
-      gl.uniform2f(look, eye.x, eye.y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio, 1.75);
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      if (still) draw(8);
-    };
-    const watcher = new ResizeObserver(resize);
-    watcher.observe(canvas);
-    let visible = false;
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const eye = { x: 0, y: 0, toX: 0, toY: 0 };
+      const draw = (seconds: number) => {
+        gl.uniform2f(size, canvas.width, canvas.height);
+        gl.uniform1f(time, seconds);
+        gl.uniform2f(look, eye.x, eye.y);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const resize = () => {
+        const ratio = Math.min(window.devicePixelRatio, canvas.clientWidth < 640 ? 1.25 : 1.75);
+        canvas.width = Math.round(canvas.clientWidth * ratio);
+        canvas.height = Math.round(canvas.clientHeight * ratio);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        if (still) draw(8);
+      };
+      const watcher = new ResizeObserver(resize);
+      watcher.observe(canvas);
+      const seen = new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop);
+      });
+      const move = (event: PointerEvent) => {
+        eye.toX = (event.clientX / window.innerWidth) * 2 - 1;
+        eye.toY = 1 - (event.clientY / window.innerHeight) * 2;
+      };
+
+      let frame = 0;
+      const loop = (ms: number) => {
+        frame = requestAnimationFrame(loop);
+        eye.x += (eye.toX - eye.x) * 0.05;
+        eye.y += (eye.toY - eye.y) * 0.05;
+        draw(8 + ms / 1000);
+      };
+      seen.observe(canvas);
+      if (!still) {
+        window.addEventListener("pointermove", move, { passive: true });
+      }
+      return () => {
+        cancelAnimationFrame(frame);
+        watcher.disconnect();
+        seen.disconnect();
+        window.removeEventListener("pointermove", move);
+        gl.deleteProgram(program);
+      };
     });
-    seen.observe(canvas);
-    const move = (event: PointerEvent) => {
-      eye.toX = (event.clientX / window.innerWidth) * 2 - 1;
-      eye.toY = 1 - (event.clientY / window.innerHeight) * 2;
-    };
-
-    let frame = 0;
-    const loop = (ms: number) => {
-      frame = requestAnimationFrame(loop);
-      if (!visible) return;
-      eye.x += (eye.toX - eye.x) * 0.05;
-      eye.y += (eye.toY - eye.y) * 0.05;
-      draw(8 + ms / 1000);
-    };
-    if (!still) {
-      window.addEventListener("pointermove", move, { passive: true });
-      frame = requestAnimationFrame(loop);
-    }
-    return () => {
-      cancelAnimationFrame(frame);
-      watcher.disconnect();
-      seen.disconnect();
-      window.removeEventListener("pointermove", move);
-      gl.deleteProgram(program);
-    };
   }, []);
 
   return <canvas ref={ref} aria-hidden className={cn("absolute inset-0 h-full w-full", className)} />;

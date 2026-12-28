@@ -13,7 +13,7 @@ import {
   Loader2,
   TriangleAlert,
 } from "lucide-react";
-import { usePostHog } from "posthog-js/react";
+import { capture } from "@/lib/client/analytics";
 import { TURNSTILE_PENDING_MESSAGE, TurnstileWidget, useTurnstile } from "@/components/security/Turnstile";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import {
@@ -43,7 +43,6 @@ function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const turnstile = useTurnstile();
-  const posthog = usePostHog();
 
   useResetOnPageRestore(() => {
     setIsSubmitting(false);
@@ -79,7 +78,7 @@ function LoginForm() {
       return;
     }
 
-    posthog?.capture("login_succeeded", { method: "email" });
+    capture("login_succeeded", { method: "email" }, { now: true });
     router.push(next);
     router.refresh();
   }
@@ -87,7 +86,7 @@ function LoginForm() {
   async function handleGoogleSignIn() {
     setError(null);
     setIsGoogleLoading(true);
-    posthog?.capture("google_auth_started", { context: "login" });
+    capture("google_auth_started", { context: "login" }, { now: true });
 
     const supabase = createClient();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({

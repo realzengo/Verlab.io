@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePostHog } from "posthog-js/react";
-import { createClient } from "@/lib/supabase/client";
+import { analytics } from "@/lib/client/analytics";
 import { consumeSignupSignal, trackWhopEvent } from "@/lib/analytics/whop";
 
 type IdentifiableUser = { id: string; email?: string | null };
@@ -28,33 +27,42 @@ function trackSignupIfMarked(user: IdentifiableUser) {
 // (marketing + app), so anonymous pre-signup activity and later
 // authenticated activity land on one person profile. Resets on sign-out so
 // a shared/public machine doesn't keep attributing events to the last user.
+// Both libraries come after the page, so a visitor never waits for them.
 export function IdentifyUser() {
-  const posthog = usePostHog();
-
   useEffect(() => {
-    const supabase = createClient();
+    let gone = false;
+    let stop: (() => void) | undefined;
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return;
-      if (posthog && posthog.get_distinct_id() !== user.id) {
-        posthog.identify(user.id, { email: user.email });
-      }
-      trackSignupIfMarked(user);
+    // Runs without PostHog too (no key, or blocked): a fresh signup still has
+    // to be counted.
+    void analytics().then(async (posthog) => {
+      if (gone) return;
+      const { createClient } = await import("@/lib/supabase/client");
+      if (gone) return;
+      const supabase = createClient();
+
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        if (!user) return;
+        if (posthog && posthog.get_distinct_id() !== user.id) posthog.identify(user.id, { email: user.email });
+        trackSignupIfMarked(user);
+      });
+
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN" && session?.user) {
+          posthog?.identify(session.user.id, { email: session.user.email });
+          trackSignupIfMarked(session.user);
+        } else if (event === "SIGNED_OUT") {
+          posthog?.reset();
+        }
+      });
+      stop = () => data.subscription.unsubscribe();
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session?.user) {
-        posthog?.identify(session.user.id, { email: session.user.email });
-        trackSignupIfMarked(session.user);
-      } else if (event === "SIGNED_OUT") {
-        posthog?.reset();
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [posthog]);
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
 
   return null;
 }

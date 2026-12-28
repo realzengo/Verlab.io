@@ -12,7 +12,7 @@ import {
   Loader2,
   TriangleAlert,
 } from "lucide-react";
-import { usePostHog } from "posthog-js/react";
+import { capture } from "@/lib/client/analytics";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import {
   AUTH_INPUT_CLASSES,
@@ -40,7 +40,6 @@ function SignupForm() {
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const turnstile = useTurnstile();
-  const posthog = usePostHog();
 
   useResetOnPageRestore(() => {
     setIsSubmitting(false);
@@ -50,7 +49,7 @@ function SignupForm() {
   async function handleGoogleSignIn() {
     setError(null);
     setIsGoogleLoading(true);
-    posthog?.capture("google_auth_started", { context: "signup" });
+    capture("google_auth_started", { context: "signup" }, { now: true });
     markPendingSignup();
 
     const supabase = createClient();
@@ -106,7 +105,7 @@ function SignupForm() {
       return;
     }
 
-    posthog?.capture("sign_up_submitted", { method: "email" });
+    capture("sign_up_submitted", { method: "email" }, { now: true });
 
     // If email confirmation is off, Supabase returns a session immediately
     // -- this is unambiguously a fresh signup, so track it directly here

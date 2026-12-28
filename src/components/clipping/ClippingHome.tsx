@@ -201,11 +201,6 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
   return (
     <div className="@container flex w-full flex-col pb-20">
       <ToolStage
-        pill={
-          <>
-            <YouTubeIcon className="h-4 w-4" /> Any YouTube video from 2 minutes to 3 hours
-          </>
-        }
         title="Turn YouTube videos into"
         accent="viral clips"
         accent3d="viral-clips"
@@ -237,7 +232,7 @@ export function ClippingHome({ onOpenProject }: { onOpenProject: (id: string) =>
                 setLink(event.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Paste a YouTube link"
+              placeholder="YouTube link, 2 minutes to 3 hours"
               aria-label="YouTube video link"
               aria-invalid={Boolean(error)}
               className="h-14 min-w-0 flex-1 bg-transparent text-[17px] text-heading outline-none placeholder:text-subtle"
