@@ -2,6 +2,8 @@
 // it comes near, only a few play at once, and one left far behind gives its
 // decoder and memory back.
 
+import { isLight } from "@/lib/client/power";
+
 /** Clips with a lighter print for small screens: name.mp4 and name-s.mp4, name.jpg and name-s.jpg. */
 const HAS_SMALL = /^\/videos\/(films|made|wall|stack)\//;
 const PHONE = "(max-width: 639px)";
@@ -17,12 +19,13 @@ let nearby: IntersectionObserver | null = null;
 let onScreen: IntersectionObserver | null = null;
 let queued = false;
 
-const small = (path: string) => (HAS_SMALL.test(path) && matchMedia(PHONE).matches ? path.replace(/(\.\w+)$/, "-s$1") : path);
+const small = (path: string) => (HAS_SMALL.test(path) && (matchMedia(PHONE).matches || isLight()) ? path.replace(/(\.\w+)$/, "-s$1") : path);
 
 /** The most visible clips play, the rest wait on their picture. */
 function deal() {
   queued = false;
-  const most = matchMedia(PHONE).matches ? 6 : 16;
+  const phone = matchMedia(PHONE).matches;
+  const most = isLight() ? (phone ? 2 : 5) : phone ? 6 : 16;
   const turn = [...clips].filter(([, clip]) => clip.seen > 0).sort((a, b) => b[1].seen - a[1].seen);
   const playing = new Set(turn.slice(0, most).map(([el]) => el));
   for (const [el, clip] of clips) {

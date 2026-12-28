@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { cleanAppPath, useAppPathname } from "@/lib/client/app-pathname";
 import { ArrowRight, X } from "lucide-react";
 import { DEFAULT_CTA_LABEL, isExternalHref, safeCtaHref, type Announcement } from "@/lib/announcements";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,7 @@ function rememberDismissed(id: string) {
 // Screens sized to the viewport, where a bar above would push their bottom
 // edge off screen: a clip project (processing, then the editor).
 function isFullHeightScreen(pathname: string, searchParams: { has(name: string): boolean }): boolean {
-  const path = pathname.replace(/^\/app(?=\/|$)/, "") || "/";
+  const path = cleanAppPath(pathname);
   return path.startsWith("/clipping") && searchParams.has("project");
 }
 
@@ -124,7 +125,7 @@ export function useCurrentAnnouncement(announcements: Announcement[], folded = f
 }
 
 function AnnouncementSlot({ announcements }: { announcements: Announcement[] }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const searchParams = useSearchParams();
   const { open, announcement, dismiss } = useCurrentAnnouncement(announcements, isFullHeightScreen(pathname, searchParams));
 

@@ -16,7 +16,7 @@ try {
     platform: "node",
     format: "esm",
     packages: "external",
-    plugins: [{ name: "server-only", setup: (b) => { b.onResolve({ filter: /^server-only$/ }, () => ({ path: "server-only", namespace: "empty" })); b.onLoad({ filter: /.*/, namespace: "empty" }, () => ({ contents: "" })); } }],
+    plugins: [{ name: "next-server", setup: (b) => { b.onResolve({ filter: /^next\/(server|navigation)$/ }, ({ path }) => ({ path: `${path}.js`, external: true })); } }, { name: "server-only", setup: (b) => { b.onResolve({ filter: /^server-only$/ }, () => ({ path: "server-only", namespace: "empty" })); b.onLoad({ filter: /.*/, namespace: "empty" }, () => ({ contents: "" })); } }],
   });
   const run = spawnSync(process.execPath, ["--test", ...readdirSync(out).map((name) => join(out, name))], { stdio: "inherit" });
   process.exitCode = run.status ?? 1;

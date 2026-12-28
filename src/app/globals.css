@@ -4856,3 +4856,141 @@ a.vs-edge {
     font-size: 16px;
   }
 }
+
+/* Light mode (lib/client/power): nothing blurred behind glass, which is what a
+   weak graphics card redraws on every scrolled frame. */
+html[data-light] *,
+html[data-light] *::before,
+html[data-light] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-light] .app-theme header.sticky {
+  background-color: var(--app-canvas);
+}
+
+/* Sign-in panel (AuthShowcasePanel): rings spread behind the laptop, three flat
+   waves roll over its foot. Only transform and opacity move. */
+.auth-stage {
+  background: #1f66fb;
+}
+.auth-rings {
+  left: 10%;
+  top: 10%;
+}
+.auth-rings span {
+  position: absolute;
+  left: -900px;
+  top: -900px;
+  width: 1800px;
+  height: 1800px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.13);
+  animation: auth-ring 12s linear infinite both;
+}
+.auth-rings span:nth-child(2) {
+  animation-delay: -3s;
+}
+.auth-rings span:nth-child(3) {
+  animation-delay: -6s;
+}
+.auth-rings span:nth-child(4) {
+  animation-delay: -9s;
+}
+@keyframes auth-ring {
+  from {
+    transform: scale(0.04);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.auth-sea {
+  height: clamp(300px, 44%, 470px);
+}
+@media (max-height: 760px) {
+  .auth-sea {
+    height: 250px;
+  }
+}
+.auth-wave {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 200%;
+  fill: #4b93ff;
+  animation: auth-roll 11s linear infinite;
+}
+.auth-wave:nth-child(2) {
+  fill: #1c5cf5;
+  animation-duration: 15s;
+  animation-direction: reverse;
+}
+.auth-wave:nth-child(3) {
+  fill: #0b36d6;
+  animation-duration: 9s;
+}
+@keyframes auth-roll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.auth-page {
+  opacity: 0;
+}
+.auth-page[data-state="still"],
+.auth-page[data-state="in"],
+.auth-page[data-state="out"] {
+  opacity: 1;
+}
+.auth-page[data-state="in"] {
+  z-index: 1;
+  animation: auth-melt-in 2.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.auth-page[data-state="out"] {
+  animation: auth-melt-out 2.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.auth-page-bar {
+  z-index: 2;
+  clip-path: inset(0 0 94.9% 0);
+}
+.auth-page-bar[data-state="in"] {
+  z-index: 3;
+  animation-name: auth-fade-in;
+}
+.auth-page-bar[data-state="out"] {
+  animation: none;
+}
+@keyframes auth-melt-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(10px);
+  }
+}
+@keyframes auth-melt-out {
+  to {
+    transform: scale(0.97);
+    filter: blur(10px);
+  }
+}
+@keyframes auth-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Light mode: the same melt without the blur */
+html[data-light] .auth-page[data-state="in"] {
+  animation-name: auth-fade-in;
+}
+html[data-light] .auth-page[data-state="out"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-rings span,
+  .auth-wave {
+    animation: none;
+  }
+}

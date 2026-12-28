@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import useSWR from "swr";
 import NumberFlow from "@number-flow/react";
 import { motion } from "framer-motion";
@@ -8,7 +9,6 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Play } from "lucide-react";
 import { PlasticButton } from "@/components/ui/plastic-button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { MobileActionBar, ScoreChip, fetchJson } from "@/components/clipping/parts";
-import { ClipEditor } from "@/components/clipping/ClipEditor";
 import { ClipResults, SavedClips } from "@/components/clipping/ClipResults";
 import { useClipWorkspace } from "@/components/clipping/useClipWorkspace";
 import { rendersFor } from "@/components/clipping/renderQueue";
@@ -25,6 +25,10 @@ import {
 import { cn } from "@/lib/utils";
 
 type Step = "choose" | "edit" | "post";
+
+// The editor is as heavy as the rest of the page, and only the second step needs it.
+const loadEditor = () => import("@/components/clipping/ClipEditor");
+const ClipEditor = dynamic(() => loadEditor().then((m) => m.ClipEditor), { ssr: false, loading: () => <Skeleton className="h-[60vh] w-full rounded-2xl" /> });
 
 const STEPS: { id: "video" | Step; label: string }[] = [
   { id: "video", label: "Video" },
@@ -122,6 +126,11 @@ function ProjectWorkspace({
 
   // The render queue warns before a tab close would lose a render.
   const hasRenders = Object.values(workspace.renders).some((r) => r.status !== "error");
+
+  // Fetched while the clips are being chosen, so the next step opens at once.
+  useEffect(() => {
+    if (project.status === "ready") void loadEditor().catch(() => {});
+  }, [project.status]);
 
   const goTo = (target: "video" | Step) => {
     if (target === "video") onBack();

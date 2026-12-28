@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bookmark, Check, Copy, FileDown, Loader2, X } from "lucide-react";
 import type { NicheBendSopResult } from "@/lib/types";
-import { buildSopDocxBlob } from "@/lib/niche-bend/export-docx";
-import { buildSopPdfBlob } from "@/lib/niche-bend/export-pdf";
 import { formatSopAsMarkdown } from "@/lib/niche-bend/markdown";
 import { slugifySopTitle } from "@/lib/niche-bend/sop-blocks";
 import { cn, downloadBlob } from "@/lib/utils";
@@ -129,7 +127,11 @@ export function StepSop({
     setDownloadError(null);
     const filename = `${slugifySopTitle(content.title)}.${format}`;
     try {
-      const blob = format === "docx" ? await buildSopDocxBlob(sop) : buildSopPdfBlob(sop);
+      // The two writers weigh more than the page itself: fetched on the click.
+      const blob =
+        format === "docx"
+          ? await (await import("@/lib/niche-bend/export-docx")).buildSopDocxBlob(sop)
+          : (await import("@/lib/niche-bend/export-pdf")).buildSopPdfBlob(sop);
       downloadBlob(blob, filename);
     } catch {
       setDownloadError(format);

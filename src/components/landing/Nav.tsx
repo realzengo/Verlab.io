@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { MegaPanel } from "@/components/dashboard/MegaPanel";
 import { TOOLS_MENU } from "@/lib/mock-data";
 import { APP_URL } from "@/lib/constants";
@@ -150,12 +150,21 @@ export function Nav({
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href="/login" className="st-ghost hidden h-10 items-center px-4 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex">
-              Sign in
-            </Link>
-            <Link href="/pricing" className="vs-btn hidden! h-10 px-4 text-[14px] sm:inline-flex!">
-              Get Started
-            </Link>
+            {/* Both sets are in the page; the mark on <html> picks one before the first paint. */}
+            <div className="hidden items-center gap-2 sm:flex sm:[[data-signed-in]_&]:hidden">
+              <Link href="/login" className="st-ghost flex h-10 items-center px-4 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                Sign in
+              </Link>
+              <Link href="/pricing" className="vs-btn h-10 px-4 text-[14px]">
+                Get Started
+              </Link>
+            </div>
+            <div className="hidden sm:[[data-signed-in]_&]:block">
+              <a href={APP_URL} className="vs-btn h-10 gap-1.5 px-4 text-[14px]">
+                Open Verlab
+                <ArrowRight aria-hidden className="h-4 w-4" />
+              </a>
+            </div>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
@@ -220,13 +229,21 @@ export function Nav({
                 </motion.div>
               ))}
             </div>
-            <div className="grid shrink-0 grid-cols-2 gap-2.5 border-t border-(--vs-line-soft) p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-              <Link href="/login" onClick={() => setMobileOpen(false)} className="flex h-12 items-center justify-center rounded-[12px] bg-[#f1f2f4] text-base font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                Sign in
-              </Link>
-              <Link href="/pricing" onClick={() => setMobileOpen(false)} className="vs-btn flex! h-12 w-full text-base">
-                Get Started
-              </Link>
+            <div className="shrink-0 border-t border-(--vs-line-soft) p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+              <div className="grid grid-cols-2 gap-2.5 [[data-signed-in]_&]:hidden">
+                <Link href="/login" onClick={() => setMobileOpen(false)} className="flex h-12 items-center justify-center rounded-[12px] bg-[#f1f2f4] text-base font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  Sign in
+                </Link>
+                <Link href="/pricing" onClick={() => setMobileOpen(false)} className="vs-btn flex! h-12 w-full text-base">
+                  Get Started
+                </Link>
+              </div>
+              <div className="hidden [[data-signed-in]_&]:block">
+                <a href={APP_URL} className="vs-btn flex! h-12 w-full gap-2 text-base">
+                  Open Verlab
+                  <ArrowRight aria-hidden className="h-[18px] w-[18px]" />
+                </a>
+              </div>
             </div>
           </motion.div>
         )}

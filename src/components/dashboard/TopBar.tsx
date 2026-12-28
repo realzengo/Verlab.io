@@ -4,7 +4,7 @@ import { Title3D } from "@/components/studio/Title3D";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAppPathname } from "@/lib/client/app-pathname";
 import { AnimatePresence, motion } from "framer-motion";
 import type { User } from "@supabase/supabase-js";
 import { ChevronDown, Menu, Rocket, Search, ShieldCheck } from "lucide-react";
@@ -74,7 +74,7 @@ export function TopBar({
   /** No active plan: hides the credit balance, and on a tool page (where the content is already the pricing view) the Upgrade button too. */
   isPaywalled?: boolean;
 }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const isHome = pathname === "/";
   const isTools = pathname.startsWith("/tools");
   // Home and Tools stay open without a plan (see app/(open)); everywhere else

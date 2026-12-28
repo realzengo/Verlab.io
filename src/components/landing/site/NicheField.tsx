@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { APP_URL } from "@/lib/constants";
+import { isLight, onLight, sharpness } from "@/lib/client/power";
 import { SiteTitle } from "./Reveal";
 
 /** What each picture of field.jpg is about, in its order (7 across, 3 down). */
@@ -169,7 +170,7 @@ export function NicheField() {
       width = el.clientWidth;
       height = el.clientHeight;
       if (!width || !height) return;
-      const density = Math.min(devicePixelRatio, width < 640 ? 1.5 : 2);
+      const density = sharpness(width < 640 ? 1.5 : 2);
       el.width = Math.round(width * density);
       el.height = Math.round(height * density);
       gl.viewport(0, 0, el.width, el.height);
@@ -270,7 +271,7 @@ export function NicheField() {
     const run = (now: number) => {
       frame = requestAnimationFrame(run);
       // On a phone with no finger on it, half the frames are enough.
-      if (width < 640 && !goal && now - last < 30) return;
+      if (((width < 640 && !goal) || isLight()) && now - last < 30) return;
       // Small even steps, so a slow frame cannot shake the springs loose.
       const box = el.getBoundingClientRect();
       // With no pointer the climb stays near the middle of the screen, so it crosses the field as the page scrolls.
@@ -307,6 +308,7 @@ export function NicheField() {
     const sized = new ResizeObserver(lay);
     lay();
     sized.observe(el);
+    const forget = onLight(lay);
     seen.observe(el);
     if (!still) {
       host.addEventListener("pointermove", point);
@@ -317,6 +319,7 @@ export function NicheField() {
     return () => {
       cancelAnimationFrame(frame);
       seen.disconnect();
+      forget();
       sized.disconnect();
       host.removeEventListener("pointermove", point);
       host.removeEventListener("pointerdown", point);

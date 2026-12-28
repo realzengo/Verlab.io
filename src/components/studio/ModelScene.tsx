@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onLight, sharpness } from "@/lib/client/power";
 import { cn } from "@/lib/utils";
 
 // The moving landscape behind a video model's name. Every model has a place of
@@ -336,15 +337,17 @@ export function ModelScene({ model, className }: { model: string; className?: st
       cancelAnimationFrame(frame);
       if (visible && !still) frame = requestAnimationFrame(loop);
     };
-    const resize = new ResizeObserver(() => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const fit = () => {
+      const ratio = sharpness(2);
       const width = Math.round(canvas.clientWidth * ratio);
       const height = Math.round(canvas.clientHeight * ratio);
       if (!width || !height) return;
       canvas.width = width;
       canvas.height = height;
       draw(performance.now());
-    });
+    };
+    const resize = new ResizeObserver(fit);
+    const forget = onLight(fit);
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
@@ -354,6 +357,7 @@ export function ModelScene({ model, className }: { model: string; className?: st
 
     return () => {
       cancelAnimationFrame(frame);
+      forget();
       resize.disconnect();
       seen.disconnect();
       dispose();

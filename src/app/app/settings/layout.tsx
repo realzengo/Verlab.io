@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useAppPathname } from "@/lib/client/app-pathname";
 import { CreditCard, Plug, ShieldCheck, UserRound, Zap, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { hasActiveSubscription } from "@/lib/subscription-status";
@@ -41,7 +42,7 @@ const RESTRICTED_TABS: NavEntry[] = [
 const RESTRICTED_PATHS = new Set(RESTRICTED_TABS.map((tab) => tab.href));
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const router = useRouter();
   const [hasAccess, setHasAccess] = useState(false);
   const [checked, setChecked] = useState(false);

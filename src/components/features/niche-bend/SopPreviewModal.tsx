@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { Check, Copy, FileDown, Loader2, X } from "lucide-react";
 import { pollStatus } from "@/lib/api/niche-bend";
 import type { NicheBendSopResult } from "@/lib/types";
-import { buildSopDocxBlob } from "@/lib/niche-bend/export-docx";
 import { formatSopAsMarkdown } from "@/lib/niche-bend/markdown";
 import { slugifySopTitle } from "@/lib/niche-bend/sop-blocks";
 import { downloadBlob } from "@/lib/utils";
@@ -113,6 +112,7 @@ export function SopPreviewModal({ jobId, onClose }: { jobId: string | null; onCl
     setDownloading(true);
     setDownloadError(false);
     try {
+      const { buildSopDocxBlob } = await import("@/lib/niche-bend/export-docx"); // heavy: only on the click
       const blob = await buildSopDocxBlob(sop);
       downloadBlob(blob, `${slugifySopTitle(sop.content.title)}.docx`);
     } catch {

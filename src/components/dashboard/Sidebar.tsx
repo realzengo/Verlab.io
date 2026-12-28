@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAppPathname } from "@/lib/client/app-pathname";
 import { Search, ShieldCheck, X } from "lucide-react";
 import { SIDEBAR_NAV } from "@/lib/mock-data";
 import { CommandPalette } from "@/components/dashboard/CommandPalette";
@@ -46,7 +46,7 @@ export function Sidebar({
   isAdmin: boolean;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = useAppPathname();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

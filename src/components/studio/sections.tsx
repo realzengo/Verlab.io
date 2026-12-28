@@ -34,10 +34,10 @@ const COVERS: { title: string; href: string; film: ToolFilmName }[] = [
 export function CoverRow({ base = "" }: { base?: string }) {
   return (
     <section className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-5 md:scroll-px-5 md:px-5 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0">
-      {COVERS.map((tool) => (
+      {COVERS.map((tool, i) => (
         <Link key={tool.href} href={`${base}${tool.href}`} className={cn("group block w-[84vw] max-w-[512px] shrink-0 snap-start rounded-[20px] lg:w-auto lg:max-w-none", FOCUS)}>
           <span className="vs-media aspect-video rounded-[20px]!">
-            <ToolFilm name={tool.film} className="vs-media-zoom" />
+            <ToolFilm name={tool.film} first={i < 2} className="vs-media-zoom" />
           </span>
           <span className="vs-title mt-3 block truncate text-[15px] leading-5 tracking-[0.1px]! text-heading">{tool.title}</span>
         </Link>

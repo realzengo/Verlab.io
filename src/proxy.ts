@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminEmail } from "@/lib/server/admin";
+import { SIGNED_IN_HINT, SIGNED_IN_HINT_MAX_AGE, signedInHintDomain } from "@/lib/signed-in-hint";
 import { hasActiveSubscription } from "@/lib/subscription-status";
 
 // Every /app /admin /checkout /oauth /login /signup request blocks on this
@@ -217,6 +218,16 @@ export async function proxy(request: NextRequest) {
   const user: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"] =
     userSettled.status === "fulfilled" ? userSettled.value.data.user : null;
 
+  // Keeps the marketing site's header in step (see signed-in-hint.ts). A
+  // lookup that failed says nothing about the account, so the note is only
+  // taken away when the visitor is known to be signed out.
+  const authError = userSettled.status === "fulfilled" ? userSettled.value.error : null;
+  const knownSignedOut =
+    userSettled.status === "fulfilled" &&
+    !user &&
+    (!authError || authError.name === "AuthSessionMissingError" || [400, 401, 403].includes(authError.status ?? 0));
+  const hasHint = request.cookies.get(SIGNED_IN_HINT)?.value === "1";
+
   // Single place responses get built, so a refreshed session's cookies (set
   // via the Supabase client above) always ride along -- including on
   // redirects, which the previous per-branch NextResponse.redirect() calls
@@ -228,6 +239,15 @@ export async function proxy(request: NextRequest) {
         ? NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } })
         : NextResponse.next({ request: { headers: requestHeaders } });
     pendingCookies.forEach(({ name, value, options }) => res.cookies.set(name, value, options ?? {}));
+    if ((user && !hasHint) || (knownSignedOut && hasHint)) {
+      res.cookies.set(SIGNED_IN_HINT, user ? "1" : "", {
+        domain: signedInHintDomain(currentHost),
+        path: "/",
+        maxAge: user ? SIGNED_IN_HINT_MAX_AGE : 0,
+        sameSite: "lax",
+        secure: !isDev,
+      });
+    }
     return res;
   }
 
