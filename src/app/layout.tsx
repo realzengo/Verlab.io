@@ -3,6 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 import { IdentifyUser } from "@/components/analytics/IdentifyUser";
+import { PowerWatch } from "@/components/PowerWatch";
+import { POWER_INIT_SCRIPT } from "@/lib/client/power";
+import { SIGNED_IN_INIT_SCRIPT } from "@/lib/signed-in-hint";
 import { inter, jakarta, spaceGrotesk } from "@/lib/fonts";
 import "./globals.css";
 
@@ -76,6 +79,8 @@ export default function RootLayout({
     >
       <head>
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script id="signed-in-init" dangerouslySetInnerHTML={{ __html: SIGNED_IN_INIT_SCRIPT }} />
+        <script id="power-init" dangerouslySetInnerHTML={{ __html: POWER_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <Script id="whop-pixel" strategy="beforeInteractive">
@@ -83,6 +88,7 @@ export default function RootLayout({
         </Script>
         <PostHogPageView />
         <IdentifyUser />
+        <PowerWatch />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

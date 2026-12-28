@@ -37,6 +37,8 @@ export function IdentifyUser() {
     // to be counted.
     void analytics().then(async (posthog) => {
       if (gone) return;
+      // On the public site a browser that never signed in has nobody to name.
+      if (location.hostname.endsWith("verlab.io") && !location.hostname.startsWith("app.") && !document.documentElement.hasAttribute("data-signed-in")) return;
       const { createClient } = await import("@/lib/supabase/client");
       if (gone) return;
       const supabase = createClient();

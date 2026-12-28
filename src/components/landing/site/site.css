@@ -293,48 +293,312 @@
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
 
-/* Two rows of playing shorts, leaning back */
-.st-wall {
-  --card: 236px;
-  height: calc(var(--card) * 3.42);
-  overflow: hidden;
-  perspective: 1500px;
-  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
-}
-.st-wall-stage {
+/* The feed and the short that is taking off (FeedFinder.tsx). --w is the width
+   of the phone's screen; its lower end goes under the next sheet. */
+.st-feed {
+  --w: 226px;
+  --spring: cubic-bezier(0.2, 1.3, 0.35, 1);
   position: relative;
-  left: -8%;
-  width: 116%;
-  transform: rotateX(16deg) rotateZ(-5deg) translateY(-3%);
-  transform-origin: 50% 40%;
+  height: calc(var(--w) * 16 / 9 + 36px);
+  margin-top: 40px;
+  pointer-events: none;
 }
-.st-wall-row {
-  margin-bottom: 18px;
+@media (min-width: 640px) {
+  .st-feed {
+    --w: clamp(262px, 19.6vw, 330px);
+    height: calc(var(--w) * 16 / 9 + 36px);
+    margin-top: 44px;
+  }
 }
-.st-wall-row.is-back {
-  animation-direction: reverse;
+.st-feed-glow {
+  position: absolute;
+  inset: -12% 0 0;
+  background: radial-gradient(min(46vw, 620px) 62% at 50% 52%, rgba(36, 108, 255, 0.62), rgba(20, 72, 220, 0.24) 46%, transparent);
+  opacity: 0.45;
+  transition: opacity 0.9s;
 }
-.st-wall-card {
-  display: block;
-  flex-shrink: 0;
-  width: var(--card);
-  aspect-ratio: 9 / 16;
-  margin-right: 18px;
+.st-feed[data-locked] .st-feed-glow {
+  opacity: 1;
+}
+.st-feed-phone {
+  --edge: calc(var(--w) * 0.032);
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--w) / 2 - var(--edge));
+  width: calc(var(--w) + var(--edge) * 2);
+  height: calc(var(--w) * 2.12);
+  padding: var(--edge);
+  border-radius: calc(var(--w) * 0.175);
+  background: #05070d;
+  box-shadow: inset 0 0 0 1.5px #56607a, inset 0 0 0 3px #1a2030, inset 0 2px 1px 1px rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 50px 120px -20px rgba(18, 88, 255, 0.55);
+  clip-path: inset(-140px -200px calc(var(--w) * 2.12 - var(--w) * 16 / 9 - 36px));
+}
+.st-feed-screen {
+  position: relative;
+  height: calc(var(--w) * 16 / 9);
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: calc(var(--w) * 0.145) calc(var(--w) * 0.145) 0 0;
   background: #0a1226;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 70px -30px rgba(0, 0, 0, 0.9);
 }
-@media (max-width: 639px) {
-  .st-wall {
-    --card: 148px;
+.st-feed-reel {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.st-feed-short {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.st-feed-short img,
+.st-feed-short video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.st-feed-short video:not(.is-on) {
+  opacity: 0;
+}
+.st-feed-island {
+  position: absolute;
+  top: calc(var(--w) * 0.068);
+  left: 50%;
+  width: calc(var(--w) * 0.28);
+  height: calc(var(--w) * 0.078);
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+/* The buttons every short has */
+.st-feed-side {
+  position: absolute;
+  right: calc(var(--w) * 0.045);
+  top: 40%;
+  display: grid;
+  gap: calc(var(--w) * 0.06);
+  color: #fff;
+}
+.st-feed-side svg {
+  display: block;
+  width: calc(var(--w) * 0.092);
+  height: calc(var(--w) * 0.092);
+  fill: currentColor;
+  stroke: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.st-feed-heart {
+  position: relative;
+  transition: color 0.2s 0.5s;
+}
+.st-feed[data-locked] .st-feed-heart {
+  color: #ff3b5c;
+}
+.st-feed[data-locked] .st-feed-heart > svg:first-child {
+  animation: st-feed-like 0.55s 0.45s var(--spring) backwards;
+}
+@keyframes st-feed-like {
+  from {
+    transform: scale(0.4);
   }
-  .st-wall-card {
-    margin-right: 12px;
-    border-radius: 18px;
+}
+.st-feed-heart .st-feed-fly {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: none;
+}
+.st-feed[data-locked] .st-feed-fly {
+  animation: st-feed-fly 1.9s calc(0.6s + var(--n, 0) * 0.34s) ease-out 2;
+}
+.st-feed-fly:nth-child(3) {
+  --n: 1;
+  --x: -34px;
+}
+.st-feed-fly:nth-child(4) {
+  --n: 2;
+  --x: 4px;
+}
+.st-feed-fly:nth-child(5) {
+  --n: 3;
+  --x: -24px;
+}
+.st-feed-fly:nth-child(6) {
+  --n: 4;
+  --x: -8px;
+}
+@keyframes st-feed-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
   }
-  .st-wall-row {
-    margin-bottom: 12px;
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x, -14px), calc(var(--w) * -0.5)) scale(1.1) rotate(-14deg);
+  }
+}
+/* The frame that closes on it */
+.st-feed-lock {
+  position: absolute;
+  inset: 17% 9% 27%;
+  opacity: 0;
+  transform: scale(1.22);
+  transition: opacity 0.25s, transform 0.3s;
+}
+.st-feed[data-locked] .st-feed-lock {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s, transform 0.6s var(--spring);
+}
+.st-feed-lock b {
+  position: absolute;
+  width: calc(var(--w) * 0.12);
+  height: calc(var(--w) * 0.12);
+  border: solid #fff;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: calc(var(--w) * 0.05);
+}
+.st-feed-lock b:nth-child(2) {
+  right: 0;
+  rotate: 90deg;
+}
+.st-feed-lock b:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.st-feed-lock b:nth-child(4) {
+  bottom: 0;
+  rotate: 270deg;
+}
+/* What Verlab says about it */
+.st-feed-card {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100vw - 32px, 400px);
+  padding: 10px 12px 10px 10px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 60px -12px rgba(0, 10, 40, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.5);
+  color: #0b1220;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 22px;
+  text-align: left;
+  opacity: 0;
+  transform: translate(-50%, 34px) scale(0.92);
+  transition: opacity 0.25s, transform 0.35s ease-in;
+}
+.st-feed[data-locked] .st-feed-card {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: opacity 0.3s 0.35s, transform 0.75s 0.35s var(--spring);
+}
+.st-feed-card img {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.st-feed-card span {
+  flex: 1;
+  min-width: 0;
+}
+.st-feed-card small {
+  display: block;
+  color: #5b6577;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 18px;
+}
+.st-feed-card em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px 8px 10px;
+  border-radius: 99px;
+  background: #1168f5;
+  color: #fff;
+  font-size: 13.5px;
+  font-style: normal;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.st-feed-card em svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.6;
+}
+/* Where the shorts come from: a light runs from each app to the phone */
+.st-feed-source {
+  --far: calc(50% + var(--w) / 2 + var(--w) * 0.032);
+  position: absolute;
+  top: 30%;
+  right: var(--far);
+  display: flex;
+  align-items: center;
+}
+.st-feed-source.is-youtube {
+  right: auto;
+  left: var(--far);
+  flex-direction: row-reverse;
+}
+.st-feed-source span {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 5.4vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(180deg, #17213c, #0a1022);
+  box-shadow: inset 0 0 0 1px rgba(160, 195, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+.st-feed-source svg {
+  width: 48%;
+  height: 48%;
+}
+.st-feed-source i {
+  position: relative;
+  width: clamp(16px, 24vw - 80px, 190px);
+  height: 2px;
+  overflow: hidden;
+  background: rgba(120, 170, 255, 0.2);
+}
+.st-feed-source i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #8fc0ff 80%, #fff);
+  animation: st-feed-run 2.2s linear infinite;
+}
+.st-feed-source.is-youtube i {
+  rotate: 180deg;
+}
+.st-feed-source.is-youtube i::after {
+  animation-delay: -1.1s;
+}
+@keyframes st-feed-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-feed *,
+  .st-feed *::after {
+    animation: none !important;
   }
 }
 
@@ -801,13 +1065,24 @@
     background: linear-gradient(180deg, rgba(122, 172, 246, 0.88), rgba(48, 124, 246, 0.92) 62%, rgba(11, 80, 200, 0.97));
     backdrop-filter: none;
   }
-  .st-wall-card {
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
-  }
   /* The slabs keep one thickness and one shadow while they open. */
   .st-open-plate {
     --edge: calc(var(--big) * 0.006);
     --shade: 0.2;
     will-change: transform;
   }
+}
+
+/* Light mode (lib/client/power) on a wide screen: what a phone gets above */
+html[data-light] .st-header {
+  background-color: rgba(255, 255, 255, 0.97);
+}
+html[data-light] .st-header[data-dark="true"] {
+  background-color: rgba(1, 4, 12, 0.95);
+}
+html[data-light] .st-pocket {
+  background: linear-gradient(180deg, rgba(122, 172, 246, 0.88), rgba(48, 124, 246, 0.92) 62%, rgba(11, 80, 200, 0.97));
+}
+html[data-light] .st-aura > * {
+  animation: none;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SHAPES, type PinShape } from "@/components/studio/PinWall";
+import { isLight, onLight, restsNow } from "@/lib/client/power";
 import { whenNear } from "@/lib/client/when-near";
 
 // One solid of polished metal over blue silk. It turns once and melts from one
@@ -138,11 +139,9 @@ void main() {
   ink = vec4(c, 1.0);
 }`;
 
-/** Squared distance to the nearest zero, one row at a time (Felzenszwalb). */
-function spread(f: Float64Array, n: number, at: number, stride: number) {
-  const v = new Int32Array(n);
-  const z = new Float64Array(n + 1);
-  const from = Float64Array.from({ length: n }, (_, i) => f[at + i * stride]);
+/** Squared distance to the nearest zero, along one row (Felzenszwalb). `v`, `z` and `from` are scratch. */
+function spread(f: Float64Array, n: number, at: number, stride: number, v: Int32Array, z: Float64Array, from: Float64Array) {
+  for (let i = 0; i < n; i++) from[i] = f[at + i * stride];
   let k = 0;
   z[0] = -Infinity;
   z[1] = Infinity;
@@ -182,23 +181,23 @@ function distances(shape: PinShape, MAP: number) {
     outside[i] = cover >= 1 ? 0 : cover <= 0 ? FAR : Math.max(0, 0.5 - cover) ** 2;
     inside[i] = cover <= 0 ? 0 : cover >= 1 ? FAR : Math.max(0, cover - 0.5) ** 2;
   }
+  const v = new Int32Array(MAP);
+  const z = new Float64Array(MAP + 1);
+  const line = new Float64Array(MAP);
   for (const grid of [outside, inside]) {
-    for (let x = 0; x < MAP; x++) spread(grid, MAP, x, MAP);
-    for (let y = 0; y < MAP; y++) spread(grid, MAP, y * MAP, 1);
+    for (let x = 0; x < MAP; x++) spread(grid, MAP, x, MAP, v, z, line);
+    for (let y = 0; y < MAP; y++) spread(grid, MAP, y * MAP, 1, v, z, line);
   }
-  const raw = Float32Array.from(outside, (d, i) => ((Math.sqrt(d) - Math.sqrt(inside[i])) * SPAN) / MAP);
+  const raw = new Float32Array(MAP * MAP);
+  for (let i = 0; i < raw.length; i++) raw[i] = ((Math.sqrt(outside[i]) - Math.sqrt(inside[i])) * SPAN) / MAP;
   // A light blur takes the pixel steps out of the edge before it is polished.
+  // Across, then down: the same as weighing all nine neighbours, for a third of the work.
   const soft = new Float32Array(raw.length);
   for (let pass = 0; pass < 5; pass++) {
-    for (let i = 0; i < raw.length; i++) {
-      const x = i % MAP;
-      const y = Math.floor(i / MAP);
-      let sum = 0;
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) sum += raw[Math.min(MAP - 1, Math.max(0, y + dy)) * MAP + Math.min(MAP - 1, Math.max(0, x + dx))] * (2 - Math.abs(dx)) * (2 - Math.abs(dy));
-      soft[i] = sum / 16;
-    }
-    raw.set(soft);
+    for (let y = 0, i = 0; y < MAP; y++)
+      for (let x = 0; x < MAP; x++, i++) soft[i] = (raw[x ? i - 1 : i] + 2 * raw[i] + raw[x < MAP - 1 ? i + 1 : i]) / 4;
+    for (let y = 0, i = 0; y < MAP; y++)
+      for (let x = 0; x < MAP; x++, i++) raw[i] = (soft[y ? i - MAP : i] + 2 * soft[i] + soft[y < MAP - 1 ? i + MAP : i]) / 4;
   }
   return raw;
 }
@@ -255,7 +254,7 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
       // Measuring a shape takes a while, so each one is made in a quiet moment,
       // the one to show first. A shape that is asked for early is made at once.
       const small = canvas.clientWidth < 640;
-      const MAP = small ? 192 : TEXELS;
+      const MAP = isLight() ? 144 : small ? 192 : TEXELS;
       const names = list.split(",") as PinShape[];
       const maps: (WebGLTexture | undefined)[] = names.map(() => undefined);
       const need = (i: number) => {
@@ -270,17 +269,22 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
         return (maps[i] = texture);
       };
       let quiet: ReturnType<typeof setTimeout>;
+      let idle = 0;
       const makeNext = () => {
         const next = maps.findIndex((texture) => !texture);
         if (next < 0) return;
-        need(next);
-        quiet = setTimeout(makeNext, 160);
+        const make = () => {
+          need(next);
+          quiet = setTimeout(makeNext, 160);
+        };
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(make, { timeout: 2500 });
+        else make();
       };
       need(wanted.current);
       quiet = setTimeout(makeNext, 300);
 
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let sharp = Math.min(window.devicePixelRatio, small ? 1.25 : 1.75);
+      let sharp = Math.min(window.devicePixelRatio, isLight() ? 0.75 : small ? 1.25 : 1.75);
       let from = wanted.current;
       let to = wanted.current;
       let melt = 1;
@@ -336,10 +340,11 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
       let slow = 0;
       const loop = (ms: number) => {
         frame = requestAnimationFrame(loop);
+        if (restsNow(ms, before)) return;
         const took = ms - before;
         before = ms;
         // A slow graphics card gets fewer pixels rather than a slow picture.
-        if (took > 24 && took < 200 && ++slow === 40 && sharp > 0.8) {
+        if (took > 24 && took < 200 && ++slow === 40 && sharp > 0.8 && !isLight()) {
           sharp = Math.max(0.75, sharp * 0.7);
           slow = 0;
           resize();
@@ -347,6 +352,10 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
         step(Math.min(took / 1000, 0.05));
         draw();
       };
+      const forget = onLight(() => {
+        sharp = Math.min(sharp, 0.75);
+        resize();
+      });
       const sizes = new ResizeObserver(resize);
       sizes.observe(canvas);
       const seen = new IntersectionObserver(([entry]) => {
@@ -369,10 +378,12 @@ export function LiquidTools({ shapes, active, stage }: LiquidToolsProps) {
       return () => {
         cancelAnimationFrame(frame);
         redraw.current = () => {};
+        forget();
         window.removeEventListener("pointermove", move);
         sizes.disconnect();
         seen.disconnect();
         clearTimeout(quiet);
+        if (idle) window.cancelIdleCallback(idle);
         maps.forEach((texture) => texture && gl.deleteTexture(texture));
         gl.deleteProgram(program);
       };

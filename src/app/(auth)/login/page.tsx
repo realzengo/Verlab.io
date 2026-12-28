@@ -239,7 +239,7 @@ function LoginForm() {
         exit={{ opacity: 0, y: -6 }}
         transition={FADE_TRANSITION}
       >
-        <h1 className="text-center vs-title text-balance text-[38px] leading-[0.98] text-heading sm:text-[44px]">
+        <h1 className="text-center vs-title whitespace-nowrap text-[38px] leading-[0.98] text-heading max-[359px]:text-[32px] sm:text-[44px]">
           Sign in to <span className="text-primary">Verlab</span>
         </h1>
         <p className="mt-2 text-center text-[15px] text-body">

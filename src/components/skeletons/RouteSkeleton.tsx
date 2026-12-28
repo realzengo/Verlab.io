@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useAppPathname } from "@/lib/client/app-pathname";
 import {
   GenericPageSkeleton,
   HomeSkeleton,
@@ -30,7 +30,7 @@ import {
 } from "@/components/skeletons/ToolSkeletons";
 
 // Keyed by the clean URL the browser shows (proxy.ts rewrites /library to
-// /app/library), which is what usePathname() returns.
+// /app/library), which is what useAppPathname() returns.
 const PAGE_SKELETONS: Record<string, ReactNode> = {
   "/": <HomeSkeleton />,
   "/niches": <NichesSkeleton />,
@@ -60,11 +60,7 @@ const SETTINGS_SKELETONS: Record<string, ReactNode> = {
  * the skeleton matching the route being navigated to -- the router has
  * already committed the new URL by the time this fallback renders. */
 export function RouteSkeleton() {
-  const rawPathname = usePathname() ?? "/";
-  // Tolerate the old-style /app prefix too, in case a request reaches the
-  // page without the clean-URL rewrite (e.g. local dev on the bare host).
-  const pathname =
-    rawPathname === "/app" ? "/" : rawPathname.startsWith("/app/") ? rawPathname.slice("/app".length) : rawPathname;
+  const pathname = useAppPathname();
 
   const settingsSkeleton = SETTINGS_SKELETONS[pathname];
   if (settingsSkeleton) return <SettingsShellSkeleton>{settingsSkeleton}</SettingsShellSkeleton>;

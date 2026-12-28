@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onLight, restsNow, sharpness } from "@/lib/client/power";
 import { whenNear } from "@/lib/client/when-near";
 import { cn } from "@/lib/utils";
 
@@ -115,7 +116,7 @@ export function StarTunnel({ className }: { className?: string }) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       const resize = () => {
-        const ratio = Math.min(window.devicePixelRatio, canvas.clientWidth < 640 ? 1.25 : 1.75);
+        const ratio = sharpness(canvas.clientWidth < 640 ? 1.25 : 1.75);
         canvas.width = Math.round(canvas.clientWidth * ratio);
         canvas.height = Math.round(canvas.clientHeight * ratio);
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -133,18 +134,23 @@ export function StarTunnel({ className }: { className?: string }) {
       };
 
       let frame = 0;
+      let last = 0;
       const loop = (ms: number) => {
         frame = requestAnimationFrame(loop);
+        if (restsNow(ms, last)) return;
+        last = ms;
         eye.x += (eye.toX - eye.x) * 0.05;
         eye.y += (eye.toY - eye.y) * 0.05;
         draw(8 + ms / 1000);
       };
       seen.observe(canvas);
+      const forget = onLight(resize);
       if (!still) {
         window.addEventListener("pointermove", move, { passive: true });
       }
       return () => {
         cancelAnimationFrame(frame);
+        forget();
         watcher.disconnect();
         seen.disconnect();
         window.removeEventListener("pointermove", move);

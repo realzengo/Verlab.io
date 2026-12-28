@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onLight, sharpness } from "@/lib/client/power";
 
 /** Blue lines of dots, bending like cloth. Moves only while it is on screen. */
 export function DotWaves({ className }: { className?: string }) {
@@ -37,7 +38,7 @@ export function DotWaves({ className }: { className?: string }) {
       }
     };
     const fit = () => {
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = sharpness(2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.round(width * scale);
@@ -58,8 +59,10 @@ export function DotWaves({ className }: { className?: string }) {
       if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop);
     });
     seen.observe(canvas);
+    const forget = onLight(fit);
     return () => {
       cancelAnimationFrame(frame);
+      forget();
       resize.disconnect();
       seen.disconnect();
     };

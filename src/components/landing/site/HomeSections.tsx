@@ -10,8 +10,8 @@ import { LoopVideo } from "@/components/studio/LoopVideo";
 import { APP_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Reveal, SiteTitle } from "./Reveal";
+import { FeedFinder } from "./FeedFinder";
 import { ToolArc } from "./ToolArc";
-import { VideoWall } from "./VideoWall";
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 export const WRAP = "mx-auto w-full max-w-[1328px] px-4 sm:px-6";
@@ -138,12 +138,12 @@ export function StepsSection() {
 }
 
 // ---------------------------------------------------------------------------
-// The wall of videos
+// The feed, and the short that is taking off
 // ---------------------------------------------------------------------------
 
 export function WallSection() {
   return (
-    <section data-tone="dark" className="st-dark st-dusk relative isolate overflow-hidden pb-16 pt-16 sm:pb-24 sm:pt-32">
+    <section data-tone="dark" className="st-dark relative isolate -mb-9 overflow-hidden pt-16 sm:pt-32">
       <SiteTitle
         dark
         text="Verlab follows TikTok and YouTube every day and brings you the faceless videos that just took off."
@@ -155,7 +155,7 @@ export function WallSection() {
       >
         See what blows up before everybody else
       </SiteTitle>
-      <VideoWall className="mt-8 sm:mt-16" />
+      <FeedFinder />
     </section>
   );
 }

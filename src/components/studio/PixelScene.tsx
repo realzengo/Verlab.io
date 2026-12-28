@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useIsDark } from "@/components/dashboard/ToolFilm";
+import { sharpness } from "@/lib/client/power";
 import { cn } from "@/lib/utils";
 
 const STITCH = 6;
@@ -48,7 +49,7 @@ export function PixelScene({ className }: { className?: string }) {
     if (!canvas || !ctx || isDark === null) return;
     const palette = isDark ? DARK : LIGHT;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 640 ? 1.5 : 2);
+    const dpr = sharpness(window.innerWidth < 640 ? 1.5 : 2);
     const small = document.createElement("canvas");
     const pen = small.getContext("2d")!;
 
