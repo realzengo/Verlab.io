@@ -16,6 +16,11 @@ import { PaywallPricing } from "@/components/dashboard/PaywallPricing";
 // requires Next.js to render this file fresh off the current request's
 // headers (set by proxy.ts from the live subscription/credits state in the
 // database), so there is nothing cached client-side for a bypass to reuse.
+//
+// Home and Tools sit in `(open)` instead, so someone who just signed up lands
+// in their account and meets the plans when they open a tool. That is its own
+// route group for the same reason: a render without the gate must never be
+// reused for a page that has it.
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers();
   const isPaywalled = headersList.get("x-paywalled") === "1";

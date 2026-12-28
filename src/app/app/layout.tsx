@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { AppShell } from "@/components/dashboard/AppShell";
 import { getLiveAnnouncements } from "@/lib/server/announcements";
 
-// The dashboard is gated behind login and a paid subscription -- nothing
+// The dashboard is behind login, and its tools behind a paid plan -- nothing
 // here should ever appear in search results.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
