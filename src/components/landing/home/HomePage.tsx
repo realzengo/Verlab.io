@@ -3,7 +3,7 @@ import { Faq } from "@/components/landing/Faq";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { Nav } from "@/components/landing/Nav";
-import { AssistantSection, BendSection, CreatorsSection, EverythingSection, LastCall, ModelStrip, WallSection, StepsSection, WRAP } from "@/components/landing/site/HomeSections";
+import { AssistantSection, CreatorsSection, EverythingSection, LastCall, ModelStrip, VideoSection, WallSection, StepsSection, WRAP } from "@/components/landing/site/HomeSections";
 import { getSiteAnnouncements } from "@/lib/server/announcements";
 import { SiteTitle } from "@/components/landing/site/Reveal";
 import { RestOffscreen } from "@/components/landing/site/RestOffscreen";
@@ -46,7 +46,7 @@ export async function HomePage() {
           </div>
         </div>
 
-        <BendSection />
+        <VideoSection />
         <AssistantSection />
 
         <div className={`${SHEET} rounded-b-none! pt-16 sm:pt-28`}>

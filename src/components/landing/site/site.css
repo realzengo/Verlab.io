@@ -600,47 +600,139 @@
   }
 }
 
-/* The lamp over Niche Bending */
-.st-lamp {
-  background:
-    conic-gradient(from 154deg at 50% -70px, transparent 0deg, rgba(120, 185, 255, 0.4) 26deg, transparent 52deg),
-    conic-gradient(from 134deg at 50% -40px, transparent 0deg, rgba(31, 110, 250, 0.3) 46deg, transparent 92deg);
-  mask-image: linear-gradient(180deg, #000 20%, transparent 94%);
+/* One sentence, three AI models: the film in front turns with the picked model.
+   Everything that moves is a transform or opacity. */
+.st-films {
+  --w: 250px;
+  --side: 176px;
+  position: relative;
+  height: calc(var(--w) * 16 / 9 + 40px);
+  perspective: 1500px;
 }
-/* The front of the folder: thick glass over the three videos */
-.st-pocket {
-  background: linear-gradient(180deg, rgba(205, 228, 255, 0.34), rgba(48, 124, 246, 0.6) 62%, rgba(11, 80, 200, 0.9));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -26px 50px -20px rgba(120, 190, 255, 0.6), 0 40px 80px -24px rgba(16, 90, 240, 0.8);
-  backdrop-filter: blur(16px) saturate(1.3);
+.st-films-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
 }
-.st-rise-card {
-  transform: rotate(var(--tilt));
-  transform-origin: 50% 120%;
-  animation: st-rise-card 5.2s ease-in-out infinite alternate;
+.st-take {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: var(--w);
+  aspect-ratio: 9 / 16;
+  margin-left: calc(var(--w) / -2);
+  overflow: hidden;
+  border-radius: calc(var(--w) * 0.105);
+  background: #0a1020 center / cover;
+  box-shadow: 0 40px 70px -30px #000;
+  transition: transform 1.15s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.7s ease;
+  will-change: transform;
 }
-@keyframes st-rise-card {
-  from {
-    translate: 0 8px;
-  }
-  to {
-    translate: 0 -12px;
-  }
+.st-take[data-spot="0"] {
+  transform: translate3d(0, 0, 0);
 }
-.st-bob {
-  animation: st-bob 6s ease-in-out infinite alternate;
+.st-take[data-spot="1"] {
+  transform: translate3d(var(--side), 0, -260px) rotateY(-32deg);
 }
-@keyframes st-bob {
-  from {
-    transform: translateY(-5px);
-  }
-  to {
-    transform: translateY(7px);
-  }
+.st-take[data-spot="2"] {
+  transform: translate3d(calc(var(--side) * -1), 0, -260px) rotateY(32deg);
 }
-.st-chip {
+/* The two behind sit in the shade; every film has a lit edge. */
+.st-take::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #01040c;
+  opacity: 0.58;
+  transition: opacity 0.9s ease;
+}
+.st-take[data-spot="0"]::before {
+  opacity: 0;
+}
+.st-take::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+}
+/* Until the sentence is sent, there is one film, waiting in the dark. */
+[data-made="false"] .st-take {
+  opacity: 0;
+  transform: translate3d(0, 0, -260px);
+}
+[data-made="false"] .st-take[data-spot="0"] {
+  opacity: 1;
+  transform: translate3d(0, 0, -80px);
+}
+[data-made="false"] .st-take[data-spot="0"]::before {
+  opacity: 0.985;
+}
+.st-films-light {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(1240px, 200vw);
+  height: 112%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(38, 122, 255, 0.5), rgba(20, 84, 220, 0.2) 50%, transparent);
+  transition: opacity 1.4s ease;
+}
+[data-made="false"] .st-films-light {
+  opacity: 0.25;
+}
+/* The prompt box, lying over the foot of the film. */
+.st-ask {
+  position: relative;
+  z-index: 5;
+  border-radius: 24px;
+  background: #0b111f;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 30px 60px -20px #000;
+}
+.st-ask-word {
+  transition: opacity 0.35s ease;
+}
+.st-ask-word[data-in="false"] {
+  opacity: 0;
+}
+.st-ask-send {
+  transition: transform 0.25s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+.st-ask-send[data-down="true"] {
+  transform: scale(0.88);
+}
+.st-ask-model {
+  position: relative;
   border-radius: 14px;
-  background: rgba(9, 16, 34, 0.92);
-  box-shadow: inset 0 0 0 1px rgba(150, 190, 255, 0.17), 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+  color: rgba(255, 255, 255, 0.62);
+  transition: color 0.3s ease;
+}
+.st-ask-model[aria-pressed="true"],
+.st-ask-model:hover {
+  color: #fff;
+}
+.st-ask-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+@media (min-width: 640px) {
+  .st-films {
+    --w: 300px;
+    --side: 270px;
+  }
+}
+@media (min-width: 1024px) {
+  .st-films {
+    --w: 296px;
+    --side: 336px;
+  }
 }
 
 .st-dots {
@@ -787,11 +879,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .st-take,
+  .st-ask-thumb {
+    transition: none;
+  }
   .st-flow,
   .st-marquee,
-  .st-bob,
-  .st-aura > span,
-  .st-rise-card {
+  .st-aura > span {
     animation: none;
   }
   .st-marquee-box {
@@ -1052,10 +1146,6 @@
 
 /* Phones: the same look, without what makes a phone redraw on every frame */
 @media (max-width: 639px) {
-  .st-pocket {
-    background: linear-gradient(180deg, rgba(122, 172, 246, 0.88), rgba(48, 124, 246, 0.92) 62%, rgba(11, 80, 200, 0.97));
-    backdrop-filter: none;
-  }
   /* The slabs keep one thickness and one shadow while they open. */
   .st-open-plate {
     --edge: calc(var(--big) * 0.006);
@@ -1065,9 +1155,6 @@
 }
 
 /* Light mode (lib/client/power) on a wide screen: what a phone gets above */
-html[data-light] .st-pocket {
-  background: linear-gradient(180deg, rgba(122, 172, 246, 0.88), rgba(48, 124, 246, 0.92) 62%, rgba(11, 80, 200, 0.97));
-}
 html[data-light] .st-aura > * {
   animation: none;
 }

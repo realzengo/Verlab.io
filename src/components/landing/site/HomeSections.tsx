@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Quote, Repeat2 } from "lucide-react";
+import { ArrowRight, Quote } from "lucide-react";
 import { ChatGPTMarkIcon, ClaudeMarkIcon } from "@/components/landing/AssistantIcons";
 import { BendScene, ExtractScene, FindScene } from "@/components/landing/home/StepScenes";
 import { ChatStage } from "@/components/studio/ChatStage";
 import { ToolFilm, type ToolFilmName } from "@/components/dashboard/ToolFilm";
-import { LoopVideo } from "@/components/studio/LoopVideo";
 import { APP_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Reveal, SiteTitle } from "./Reveal";
 import { FeedFinder } from "./FeedFinder";
+import { ModelStage } from "./ModelStage";
 import { ToolArc } from "./ToolArc";
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
@@ -161,88 +161,24 @@ export function WallSection() {
 }
 
 // ---------------------------------------------------------------------------
-// Niche Bending, under the lamp
+// The video generator: one sentence, three real answers
 // ---------------------------------------------------------------------------
 
-const KEPT = [
-  { label: "Hook", note: "Stays", className: "left-[6%] top-[22%] lg:left-[11%]", line: "M0 24 C 90 24, 90 120, 190 120", lineClass: "left-full top-1/2" },
-  { label: "Pacing", note: "Stays", className: "left-[2%] top-[62%] lg:left-[7%]", line: "M0 24 C 100 24, 120 -10, 230 -10", lineClass: "left-full top-1/2" },
-  { label: "Payoff", note: "Stays", className: "right-[5%] top-[18%] lg:right-[10%]", line: "M0 24 C 90 24, 90 140, 190 140", lineClass: "right-full top-1/2 -scale-x-100" },
-  { label: "Topic", note: "Becomes yours", swap: true, className: "right-[1%] top-[60%] lg:right-[6%]", line: "M0 24 C 100 24, 120 0, 210 0", lineClass: "right-full top-1/2 -scale-x-100" },
-];
-
-/** One of the shorts, playing inside its white edge. */
-function Clip({ name, className }: { name: string; className: string }) {
+export function VideoSection() {
   return (
-    <span className={cn("block overflow-hidden bg-[#0a1226]", className)}>
-      <LoopVideo src={`/videos/wall/${name}.mp4`} poster={`/videos/wall/${name}.jpg`} />
-    </span>
-  );
-}
-
-export function BendSection() {
-  return (
-    <section data-tone="dark" className="st-dark relative isolate overflow-hidden pb-16 pt-16 sm:pb-24 sm:pt-32">
+    <section data-tone="dark" className="st-dark relative isolate overflow-hidden pb-16 pt-16 sm:pb-28 sm:pt-32">
       <SiteTitle
         dark
-        text="Take a video that already works, keep what made it work, and move it to a topic nobody is covering."
+        text="Write your idea once and pick the AI model that films it. All of them are inside Verlab."
         action={
-          <Link href={`${APP_URL}/bend`} className={cn("vs-btn h-12 px-7 text-[15px]", FOCUS, "focus-visible:ring-offset-[#01040c]")}>
-            Bend a video
+          <Link href={`${APP_URL}/video-generator`} className={cn("vs-btn h-12 px-7 text-[15px]", FOCUS, "focus-visible:ring-offset-[#01040c]")}>
+            Make a video
           </Link>
         }
       >
-        Bend a winning format
+        Turn one sentence into a video
       </SiteTitle>
-      <div aria-hidden className={cn(WRAP, "relative h-[430px] sm:h-[600px]")}>
-        <span className="st-lamp absolute left-1/2 top-0 h-full w-[min(1000px,140vw)] -translate-x-1/2" />
-        <span className="absolute bottom-[34px] left-1/2 h-[90px] w-[620px] max-w-[96vw] -translate-x-1/2 rounded-[50%] opacity-60 max-sm:h-[190px] max-sm:translate-y-[50px] max-sm:bg-[radial-gradient(closest-side,#1c6cf0,transparent)] sm:bg-[#1c6cf0] sm:blur-[44px]" />
-        {/* A folder with three videos coming out of it */}
-        <div className="absolute bottom-[10px] left-1/2 h-[380px] w-[330px] -translate-x-1/2 max-sm:scale-90 sm:bottom-[70px] sm:h-[440px] sm:w-[400px]">
-          <span className="absolute inset-x-3 bottom-3 h-[226px] rounded-[34px] bg-[linear-gradient(180deg,#2a93ff,#0b4fbe)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] sm:h-[262px]" />
-          <span className="st-rise-card absolute bottom-[96px] left-3 [--tilt:-10deg] sm:left-4">
-            <Clip name="bend-skeleton" className="h-[220px] w-[132px] rounded-[20px] shadow-[0_0_0_3px_rgba(255,255,255,0.9),0_30px_50px_-20px_rgba(0,0,0,0.9)] sm:h-[260px] sm:w-[156px]" />
-          </span>
-          <span className="st-rise-card absolute bottom-[96px] right-3 [--tilt:10deg] [animation-delay:-2.6s] sm:right-4">
-            <Clip name="bend-rival" className="h-[220px] w-[132px] rounded-[20px] shadow-[0_0_0_3px_rgba(255,255,255,0.9),0_30px_50px_-20px_rgba(0,0,0,0.9)] sm:h-[260px] sm:w-[156px]" />
-          </span>
-          <span className="st-rise-card absolute bottom-[104px] left-1/2 -ml-[78px] [--tilt:0deg] [animation-delay:-1.3s] sm:-ml-[94px]">
-            <Clip name="bend-gatekeeper" className="h-[262px] w-[156px] rounded-[22px] shadow-[0_0_0_3px_#fff,0_30px_60px_-16px_rgba(0,0,0,0.9)] sm:h-[318px] sm:w-[188px]" />
-          </span>
-          <span className="st-pocket absolute inset-x-0 bottom-0 flex h-[176px] items-center justify-center rounded-[34px] sm:h-[204px]">
-            <Image src="/logo-mark-white.png" alt="" width={230} height={200} className="h-[60px] w-auto drop-shadow-[0_6px_18px_rgba(0,20,80,0.5)] sm:h-[74px]" />
-          </span>
-        </div>
-        {KEPT.map((item, i) => (
-          <div key={item.label} className={cn("absolute hidden md:block", item.className)}>
-            <svg viewBox="0 0 230 150" fill="none" className={cn("absolute hidden h-[150px] w-[230px] overflow-visible lg:block", item.lineClass)} style={{ marginTop: -24 }}>
-              <path d={item.line} stroke={item.swap ? "#6db6ff" : "rgba(255,255,255,0.34)"} strokeWidth="1.6" className="st-flow" />
-            </svg>
-            <div className="st-chip st-bob flex items-center gap-3 py-3 pl-3 pr-6" style={{ animationDelay: `${i * -2.1}s` }}>
-              <span className={cn("flex h-10 w-10 items-center justify-center rounded-[11px] text-white", item.swap ? "bg-[linear-gradient(180deg,#2a93ff,#0b5ed6)] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]" : "bg-white/10")}>
-                {item.swap ? <Repeat2 className="h-[19px] w-[19px]" /> : <Check className="h-[18px] w-[18px]" strokeWidth={2.5} />}
-              </span>
-              <span>
-                <span className="block text-[16px] font-semibold leading-5 text-white">{item.label}</span>
-                <span className="mt-0.5 block text-[13px] leading-[18px] text-white/60">{item.note}</span>
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-      <ul className={cn(WRAP, "relative z-[12] grid grid-cols-2 gap-2 md:hidden")}>
-        {KEPT.map((item) => (
-          <li key={item.label} className="st-chip flex items-center gap-2.5 p-2.5">
-            <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-white", item.swap ? "bg-[linear-gradient(180deg,#2a93ff,#0b5ed6)]" : "bg-white/10")}>
-              {item.swap ? <Repeat2 className="h-4 w-4" /> : <Check className="h-4 w-4" strokeWidth={2.5} />}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[14px] font-semibold leading-[18px] text-white">{item.label}</span>
-              <span className="block text-[12px] leading-4 text-white/60">{item.note}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <ModelStage />
     </section>
   );
 }
