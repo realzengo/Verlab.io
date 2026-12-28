@@ -118,7 +118,7 @@ export function StepAnalyze({
                   autoCorrect="off"
                   value={sourceUrl}
                   onChange={(event) => onUrlChange(event.target.value)}
-                  placeholder="YouTube or TikTok channel"
+                  placeholder="YouTube or TikTok link"
                   aria-label="Channel link"
                   aria-invalid={missingLink || showValidation || showUrlFormatError}
                   className="h-12 min-w-0 flex-1 bg-transparent text-[16px] sm:h-14 sm:text-[17px] text-heading outline-none placeholder:text-subtle"

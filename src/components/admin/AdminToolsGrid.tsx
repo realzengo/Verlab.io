@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@phosphor-icons/react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ const DOT: Record<StatusTone, string> = {
 export interface AdminToolCardData {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: Icon;
   description: string;
   badge?: string;
   badgeTone?: StatusTone;
@@ -32,7 +32,7 @@ export function AdminToolsGrid({ items }: { items: AdminToolCardData[] }) {
             className="group -mx-2 my-1 flex min-w-0 items-center gap-3.5 rounded-[14px] p-2 outline-none transition-colors hover:bg-(--admin-fill) focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <span className="admin-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-heading">
-              <item.icon className="h-5 w-5" aria-hidden="true" />
+              <item.icon weight="fill" className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold leading-5 tracking-[-0.015em] text-heading">{item.label}</span>

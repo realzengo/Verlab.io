@@ -53,7 +53,7 @@ function pageList(page: number, pageCount: number): (number | "gap")[] {
 }
 
 const STEP =
-  "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
+  "inline-flex h-8 min-w-8 items-center justify-center rounded-[9px] px-2 text-[13px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
 
 /**
  * The footer under a paged admin table: the visible range on the left, page
@@ -127,7 +127,7 @@ export function Pagination({
               className={cn(
                 STEP,
                 p === page
-                  ? "bg-surface font-medium text-heading shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_var(--color-hairline)]"
+                  ? "bg-(--admin-fill-strong) font-medium text-heading"
                   : "text-body hover:bg-(--admin-fill) hover:text-heading"
               )}
             >

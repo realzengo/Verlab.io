@@ -197,8 +197,8 @@ export function TimeSeriesChart({
             <defs>
               {paths.map((p, i) => (
                 <linearGradient key={p.label} id={`${id}-fill-${i}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" style={{ stopColor: p.color, stopOpacity: solo ? 0.26 : 0.08 }} />
-                  <stop offset="0.55" style={{ stopColor: p.color, stopOpacity: solo ? 0.07 : 0.02 }} />
+                  <stop offset="0" style={{ stopColor: p.color, stopOpacity: solo ? 0.42 : 0.08 }} />
+                  <stop offset="0.55" style={{ stopColor: p.color, stopOpacity: solo ? 0.12 : 0.02 }} />
                   <stop offset="1" style={{ stopColor: p.color, stopOpacity: 0 }} />
                 </linearGradient>
               ))}
@@ -259,6 +259,8 @@ export function TimeSeriesChart({
               paths.map(
                 (p, i) => p.area && <path key={`a-${p.label}`} className="admin-area-in" d={p.area} fill={`url(#${id}-fill-${i})`} />
               )}
+            {/* Light spilling off a lone line. */}
+            {solo && <path className="admin-area-in" d={paths[0].line} fill="none" stroke={`url(#${id}-stroke)`} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" opacity={0.18} />}
             {paths.map((p) => (
               <path
                 key={`l-${p.label}`}

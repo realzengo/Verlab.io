@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { formatCompactValue, formatDay, formatValue, niceTicks, type ValueFormat } from "./format";
 import { AXIS_BAND, AXIS_GUTTER, AxisValuePill, ChartTooltip, GridY, PLOT_TOP, SrTable, XLabels, type PlotBox } from "./parts";
@@ -59,6 +59,7 @@ export function ColumnChart({
       row is taller; the panel body must be a flex column. */
   fill?: boolean;
 }) {
+  const id = useId().replace(/:/g, "");
   const [ref, { width, height: boxHeight }] = useElementSize<HTMLDivElement>();
   const n = values.length;
   // `at` is where the hover marks sit; they stay put (hidden) when the
@@ -128,6 +129,16 @@ export function ColumnChart({
     >
       {width > 0 && n > 0 && (
         <svg width={width} height={svgHeight} className="absolute left-0 top-0 block overflow-visible" aria-hidden="true">
+          {/* Lit columns: bright at the head, deeper at the foot. */}
+          <defs>
+            {[color, restColor].map((c, i) => (
+              <linearGradient key={i} id={`${id}-${i}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" style={{ stopColor: `color-mix(in srgb, ${c} 78%, white)` }} />
+                <stop offset="0.35" style={{ stopColor: c }} />
+                <stop offset="1" style={{ stopColor: c, stopOpacity: 0.72 }} />
+              </linearGradient>
+            ))}
+          </defs>
           {axes && (
             <GridY
               ticks={ticks}
@@ -159,8 +170,7 @@ export function ColumnChart({
                   key={dates[i]}
                   d={columnPath(xCenter(i) - barW / 2, box.bottom - h, barW, h)}
                   style={{
-                    fill: i === focus ? color : restColor,
-                    transition: "fill 180ms ease",
+                    fill: `url(#${id}-${i === focus ? 0 : 1})`,
                     animationDelay: `${Math.min(i * 18, 540)}ms`,
                   }}
                 />

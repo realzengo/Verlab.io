@@ -105,10 +105,10 @@ export function AdminSelect<T extends string>({
         onClick={() => (open ? close() : show())}
         onKeyDown={onTriggerKeyDown}
         className={cn(
-          "flex w-full items-center gap-1.5 rounded-lg border bg-surface text-left text-heading outline-none transition-[border-color,box-shadow,background-color] duration-150",
+          "flex w-full items-center gap-1.5 rounded-[10px] border bg-(--admin-fill) text-left text-heading outline-none transition-[border-color,box-shadow,background-color] duration-150",
           "focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--color-accent)]",
           size === "sm" ? "h-8 pl-3 pr-2 text-[13px]" : "h-[38px] pl-3 pr-2.5 text-sm",
-          open ? "border-primary shadow-[0_0_0_3px_var(--color-accent)]" : "border-hairline hover:bg-(--admin-fill)"
+          open ? "border-primary shadow-[0_0_0_3px_var(--color-accent)]" : "border-hairline hover:bg-(--admin-fill-strong)"
         )}
       >
         {prefix && <span className="shrink-0 text-subtle">{prefix}</span>}
@@ -130,7 +130,7 @@ export function AdminSelect<T extends string>({
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKeyDown}
           className={cn(
-            "admin-select-menu absolute top-[calc(100%+6px)] z-40 max-h-72 min-w-full overflow-y-auto rounded-xl p-1 shadow-(--admin-menu-shadow) outline-none admin-float",
+            "admin-select-menu absolute top-[calc(100%+6px)] z-40 max-h-72 min-w-full overflow-y-auto rounded-[14px] p-1.5 shadow-(--admin-menu-shadow) outline-none admin-float",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -151,7 +151,7 @@ export function AdminSelect<T extends string>({
                 )}
               >
                 <span className="flex-1">{option.label}</span>
-                <Check className={cn("h-4 w-4 shrink-0 text-primary", !isSelected && "invisible")} aria-hidden="true" />
+                <Check className={cn("h-4 w-4 shrink-0 text-heading", !isSelected && "invisible")} aria-hidden="true" />
               </li>
             );
           })}

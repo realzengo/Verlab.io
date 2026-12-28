@@ -77,7 +77,6 @@ export function ImageGeneratorSkeleton() {
         {/* Phones: the switch, then the settings one under the other */}
         <div className="md:hidden">
           <h1 className="vs-title text-3xl text-heading">AI Image Generator</h1>
-          <p className="mt-1 text-sm text-subtle">Generate stunning images by AI.</p>
           <div className="mt-6 flex h-11 rounded-xl bg-(--vs-fill) p-1">
             <div className="h-full w-1/2 rounded-[9px] bg-white dark:bg-white/12" />
           </div>
@@ -128,7 +127,6 @@ export function VideoGeneratorSkeleton() {
       {/* Phones: the title, the switch, then the settings one under the other */}
       <div className="lg:hidden">
         <h1 className="vs-title text-3xl text-heading">AI Video Generator</h1>
-        <p className="mt-1 text-sm text-subtle">Generate stunning, trending videos by AI.</p>
         <div className="mt-5 flex h-8 gap-6">
           <SkeletonLine className="w-16" />
           <SkeletonLine className="w-12" />

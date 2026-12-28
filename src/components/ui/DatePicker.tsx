@@ -74,7 +74,7 @@ export function DatePicker({
       <button
         type="button"
         onClick={() => (isOpen ? setIsOpen(false) : open())}
-        className="flex w-full items-center gap-2 rounded-lg border border-hairline bg-surface px-3 py-2 text-left text-sm outline-none transition-colors focus:border-primary"
+        className="flex w-full items-center gap-2 rounded-[10px] border border-hairline bg-(--admin-fill,var(--color-surface)) px-3 py-2 text-left text-sm outline-none transition-colors focus:border-primary"
       >
         <Calendar className="h-4 w-4 shrink-0 text-subtle" />
         <span className={selected ? "text-heading" : "text-subtle"}>
