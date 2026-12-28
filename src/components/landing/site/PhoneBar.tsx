@@ -41,7 +41,7 @@ export function PhoneBar() {
         <span className="block truncate text-[14px] font-semibold leading-5 max-[359px]:text-[13px] text-white">Start your faceless page</span>
         <span className="block text-[12px] leading-4 text-white/60">Cancel anytime</span>
       </p>
-      <Link href="/pricing" className="vs-btn h-10 shrink-0 rounded-[11px]! px-5 text-[14px] max-[359px]:px-3.5">
+      <Link href="/signup" className="vs-btn h-10 shrink-0 rounded-[11px]! px-5 text-[14px] max-[359px]:px-3.5">
         Get Started
       </Link>
     </div>

@@ -96,7 +96,7 @@ export function ShowcaseGridSection() {
               One toolkit for every step, from finding a niche to shipping the video.
             </p>
           </div>
-          <a href="/pricing" className="vs-btn h-11 shrink-0 px-6 text-base">
+          <a href="/signup" className="vs-btn h-11 shrink-0 px-6 text-base">
             Get Started
             <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
           </a>

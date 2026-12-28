@@ -155,7 +155,7 @@ export function Nav({
               <Link href="/login" className="st-ghost flex h-10 items-center px-4 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 Sign in
               </Link>
-              <Link href="/pricing" className="vs-btn h-10 px-4 text-[14px]">
+              <Link href="/signup" className="vs-btn h-10 px-4 text-[14px]">
                 Get Started
               </Link>
             </div>
@@ -234,7 +234,7 @@ export function Nav({
                 <Link href="/login" onClick={() => setMobileOpen(false)} className="flex h-12 items-center justify-center rounded-[12px] bg-[#f1f2f4] text-base font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   Sign in
                 </Link>
-                <Link href="/pricing" onClick={() => setMobileOpen(false)} className="vs-btn flex! h-12 w-full text-base">
+                <Link href="/signup" onClick={() => setMobileOpen(false)} className="vs-btn flex! h-12 w-full text-base">
                   Get Started
                 </Link>
               </div>

@@ -145,7 +145,7 @@ export function Footer() {
       <div className="relative flex flex-col items-center px-4 text-center">
         <h2 className="st-title st-h2 relative mt-6 text-white">Ready to begin?</h2>
         <p className="mt-3 max-w-[290px] text-balance text-[15px] leading-[1.55] text-white/70 sm:mt-4 sm:max-w-[340px] sm:text-[18px]">Find your niche and make your first video today.</p>
-        <Link href="/pricing" className="vs-btn-white mt-5 h-12 w-full rounded-[13px] px-8 text-[15px] font-medium sm:mt-7 sm:h-13 sm:w-auto sm:rounded-[14px] sm:text-[16px] outline-none focus-visible:ring-2 focus-visible:ring-[#6db6ff] focus-visible:ring-offset-4 focus-visible:ring-offset-[#01040c]">
+        <Link href="/signup" className="vs-btn-white mt-5 h-12 w-full rounded-[13px] px-8 text-[15px] font-medium sm:mt-7 sm:h-13 sm:w-auto sm:rounded-[14px] sm:text-[16px] outline-none focus-visible:ring-2 focus-visible:ring-[#6db6ff] focus-visible:ring-offset-4 focus-visible:ring-offset-[#01040c]">
           Get Started
         </Link>
       </div>

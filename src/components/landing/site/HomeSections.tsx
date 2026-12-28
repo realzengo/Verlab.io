@@ -345,7 +345,7 @@ export function LastCall() {
           faceless page today
         </h2>
         <p className="mt-3 max-w-[300px] text-balance text-[15px] leading-[1.55] text-body sm:mt-4 sm:max-w-none sm:text-[18px]">Pick a niche this morning, post the first video tonight.</p>
-        <Link href="/pricing" className={cn("vs-btn mt-5 h-12 w-full rounded-[13px]! px-8 text-[15px] sm:mt-7 sm:h-13 sm:w-auto sm:rounded-[14px]! sm:text-[16px]", FOCUS)}>
+        <Link href="/signup" className={cn("vs-btn mt-5 h-12 w-full rounded-[13px]! px-8 text-[15px] sm:mt-7 sm:h-13 sm:w-auto sm:rounded-[14px]! sm:text-[16px]", FOCUS)}>
           Get Started
         </Link>
       </Reveal>
