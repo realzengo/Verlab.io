@@ -1344,7 +1344,6 @@ export function ImageGenerator() {
         <div className="w-full">
         <div className="md:hidden">
           <h1 className="vs-title text-3xl text-heading">AI Image Generator</h1>
-          <p className="mt-1 text-sm text-subtle">Generate stunning images by AI.</p>
         </div>
 
         {/* ---------------- Mobile layout (< md) ---------------- */}

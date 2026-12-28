@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, PanelLeft, Search, X } from "lucide-react";
+import { ArrowUpRightIcon, CaretDownIcon, MagnifyingGlassIcon, SidebarSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { AdminPulseCard, AdminPulseDot, useAdminPulse } from "@/components/admin/AdminPulseCard";
 import { UserAvatar } from "@/components/admin/UserAvatar";
 import { VerlabMark } from "@/components/brand/VerlabMark";
@@ -12,7 +12,7 @@ import { ADMIN_NAV_SECTIONS } from "@/lib/mock/nav";
 import { cn } from "@/lib/utils";
 
 const ROW =
-  "group flex h-[33px] w-full shrink-0 items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] font-medium leading-none tracking-[-0.01em] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/50";
+  "group flex h-9 w-full shrink-0 items-center gap-3 rounded-[10px] px-2.5 text-[14px] font-medium leading-none tracking-[-0.01em] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/50";
 
 const ICON_BUTTON =
   "flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] text-subtle outline-none transition-colors hover:bg-(--admin-side-row) hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50";
@@ -55,13 +55,13 @@ function Workspace({ onNavigate }: { onNavigate: () => void }) {
       >
         <VerlabMark className="h-7 w-7 shrink-0" />
         <span className="truncate text-[15px] font-semibold tracking-[-0.02em] text-heading">Verlab Admin</span>
-        <ChevronDown className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} aria-hidden="true" />
+        <CaretDownIcon className={cn("h-4 w-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} aria-hidden="true" />
       </button>
       {open && (
         <div className="admin-select-menu absolute left-0 top-[calc(100%+6px)] z-20 w-[210px] rounded-[16px] bg-(--admin-float) p-1.5 shadow-(--admin-menu-shadow)">
           <Link href="/" onClick={leave} className={cn(ROW, "text-heading hover:bg-(--admin-fill-strong)")}>
             <span className="flex-1">Open Verlab</span>
-            <ArrowUpRight className="h-4 w-4 text-subtle" aria-hidden="true" />
+            <ArrowUpRightIcon className="h-4 w-4 text-subtle" aria-hidden="true" />
           </Link>
           <Link href="/admin/system" onClick={leave} className={cn(ROW, "text-heading hover:bg-(--admin-fill-strong)")}>
             System status
@@ -98,9 +98,9 @@ export function AdminSidebar({
   return (
     <aside
       className={cn(
-        "fixed inset-y-2 left-2 z-50 flex w-[264px] flex-col rounded-[18px] bg-(--admin-side) shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-[transform,width] duration-200 md:sticky md:top-2 md:z-30 md:my-2 md:ml-2 md:h-[calc(100dvh-16px)] md:shrink-0 md:translate-x-0",
+        "fixed inset-y-2 left-2 z-50 flex w-[264px] flex-col rounded-[20px] bg-(--admin-side) shadow-[inset_0_0_0_1px_var(--color-hairline)] transition-[transform,width] duration-200 md:sticky md:top-2 md:z-30 md:my-2 md:ml-2 md:h-[calc(100dvh-16px)] md:shrink-0 md:translate-x-0",
         mobileOpen ? "translate-x-0" : "-translate-x-[calc(100%+16px)]",
-        collapsed ? "md:w-[60px]" : "md:w-[238px]"
+        collapsed ? "md:w-[60px]" : "md:w-[248px]"
       )}
     >
       <div className={cn("flex shrink-0 items-center gap-1 p-2.5", collapsed && "md:flex-col md:gap-2")}>
@@ -111,10 +111,10 @@ export function AdminSidebar({
           <VerlabMark className="h-8 w-8" />
         </Link>
         <button type="button" onClick={onToggleCollapsed} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={cn(ICON_BUTTON, "hidden md:flex")}>
-          <PanelLeft className="h-[18px] w-[18px]" />
+          <SidebarSimpleIcon className="h-[18px] w-[18px]" />
         </button>
         <button type="button" onClick={onCloseMobile} aria-label="Close menu" className={cn(ICON_BUTTON, "md:hidden")}>
-          <X className="h-[18px] w-[18px]" />
+          <XIcon className="h-[18px] w-[18px]" />
         </button>
       </div>
 
@@ -127,9 +127,9 @@ export function AdminSidebar({
           }}
           aria-label="Search the admin"
           title={collapsed ? "Search" : undefined}
-          className={cn(ROW, "text-body hover:bg-(--admin-side-row) hover:text-heading", collapsed && "md:justify-center md:px-0")}
+          className={cn(ROW, "text-heading hover:bg-(--admin-side-row)", collapsed && "md:justify-center md:px-0")}
         >
-          <Search className="h-[17px] w-[17px] shrink-0 text-subtle group-hover:text-heading" aria-hidden="true" />
+          <MagnifyingGlassIcon className="h-[19px] w-[19px] shrink-0 text-subtle group-hover:text-heading" aria-hidden="true" />
           <span className={cn("flex-1 text-left", collapsed && "md:hidden")}>Search</span>
           <kbd className={cn("font-sans text-[12px] font-medium text-subtle", collapsed && "md:hidden")}>⌘K</kbd>
         </button>
@@ -137,19 +137,19 @@ export function AdminSidebar({
         {ADMIN_NAV_SECTIONS.map((section) => {
           const closed = Boolean(section.label && folded.includes(section.label)) && !collapsed;
           return (
-            <div key={section.label ?? "root"} className={cn(section.label && "mt-1.5 border-t border-hairline pt-1.5")}>
+            <div key={section.label ?? "root"} className={cn(section.label && "mt-3 border-t border-hairline pt-2.5")}>
               {section.label && (
                 <button
                   type="button"
                   onClick={() => toggle(section.label!)}
                   aria-expanded={!closed}
                   className={cn(
-                    "flex h-8 items-center gap-1 rounded-[9px] px-2.5 text-[13px] font-medium text-subtle outline-none transition-colors hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50",
+                    "flex h-8 w-full items-center justify-between rounded-[9px] px-2.5 text-[13px] font-medium text-subtle outline-none transition-colors hover:text-heading focus-visible:ring-2 focus-visible:ring-primary/50",
                     collapsed && "md:hidden"
                   )}
                 >
                   {section.label}
-                  <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", closed && "-rotate-90")} aria-hidden="true" />
+                  <CaretDownIcon className={cn("h-3.5 w-3.5 transition-transform", closed && "-rotate-90")} aria-hidden="true" />
                 </button>
               )}
               <div className={cn("grid transition-[grid-template-rows] duration-200", closed ? "grid-rows-[0fr]" : "grid-rows-[1fr]")} inert={closed}>
@@ -166,10 +166,10 @@ export function AdminSidebar({
                         className={cn(
                           ROW,
                           collapsed && "md:justify-center md:px-0",
-                          active ? "bg-(--admin-side-row) text-heading" : "text-body hover:bg-(--admin-side-row) hover:text-heading"
+                          active ? "bg-(--admin-side-row) text-heading" : "text-heading hover:bg-(--admin-side-row)"
                         )}
                       >
-                        <item.icon className={cn("h-[17px] w-[17px] shrink-0 transition-colors", active ? "text-primary" : "text-subtle group-hover:text-heading")} aria-hidden="true" />
+                        <item.icon weight={active ? "fill" : "regular"} className={cn("h-[19px] w-[19px] shrink-0 transition-colors", active ? "text-heading" : "text-subtle group-hover:text-heading")} aria-hidden="true" />
                         <span className={cn("truncate leading-5", collapsed && "md:hidden")}>{item.label}</span>
                       </Link>
                     );
@@ -196,7 +196,7 @@ export function AdminSidebar({
           className={cn(ROW, "h-10 rounded-[12px] text-heading shadow-[inset_0_0_0_1px_var(--color-hairline)] hover:bg-(--admin-side-row)", collapsed && "md:w-10 md:justify-center md:px-0")}
         >
           <span className={cn("flex-1", collapsed && "md:hidden")}>Open Verlab</span>
-          <ArrowUpRight className="h-4 w-4 text-subtle" aria-hidden="true" />
+          <ArrowUpRightIcon className="h-4 w-4 text-subtle" aria-hidden="true" />
         </Link>
         <div className={cn("flex items-center gap-2.5 pl-1", collapsed && "md:flex-col md:pl-0")} title={email || undefined}>
           <UserAvatar name={email || "Admin"} you size="sm" />

@@ -262,6 +262,13 @@ export interface NavItem {
   section?: string;
 }
 
+/** A page of the admin. */
+export interface AdminNavItem {
+  label: string;
+  href: string;
+  icon: PhosphorIcon;
+}
+
 export type ToolTone = "blue" | "violet" | "amber" | "green" | "rose" | "sky" | "orange";
 
 export interface ToolTileData {

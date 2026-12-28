@@ -61,7 +61,7 @@ export function Kpi({
   indicator?: ReactNode;
   /** A Phosphor icon (from "@phosphor-icons/react/dist/ssr"); drawn filled. */
   icon?: PhosphorIcon;
-  /** The page's lead figure: its icon is blue. */
+  /** The page's lead figure: the whole card is lit blue. */
   accent?: boolean;
   /**
    * Whether the figure is good news: green, amber or red ink. Left out, it
@@ -77,14 +77,14 @@ export function Kpi({
   const change: KpiTone = delta?.sentiment ?? "neutral";
   return (
     // Label and icon on top, the figure under them, then what it moved by.
-    <div className="admin-figure flex min-h-[132px] min-w-0 flex-col p-4 sm:min-h-[148px] sm:p-5">
+    <div className={cn("admin-figure flex min-h-[132px] min-w-0 flex-col p-4 sm:min-h-[148px] sm:p-5", accent && "admin-figure-lead")}>
       <div className="flex items-start justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5 pt-1.5 text-[13px] font-medium leading-5 text-subtle sm:text-[14px]">
           <span className="truncate">{label}</span>
           {indicator}
         </p>
         {Icon && (
-          <span aria-hidden="true" className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] sm:h-9 sm:w-9 sm:rounded-[11px]", accent ? "vs-btn p-0!" : "admin-tile text-heading")}>
+          <span aria-hidden="true" className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] sm:h-9 sm:w-9 sm:rounded-[11px]", accent ? "bg-white/20 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25)]" : "admin-tile text-heading")}>
             <Icon className="h-[18px] w-[18px]" weight="fill" />
           </span>
         )}

@@ -1,33 +1,29 @@
-import {
-  Activity,
-  BarChart3,
-  Coins,
-  DollarSign,
-  Folder,
-  Image as ImageIcon,
-  LayoutDashboard,
-  Settings,
-  Wallet,
-  Tag,
-  Ticket,
-  Users,
-  Telescope,
-  Megaphone,
-} from "lucide-react";
+import { Folder, Image as ImageIcon, Telescope } from "lucide-react";
 import {
   BinocularsIcon,
+  ChartBarIcon,
   ClosedCaptioningIcon,
+  CoinsIcon,
+  CurrencyCircleDollarIcon,
   FilmSlateIcon,
+  GearSixIcon,
   ImageIcon as ImageFillIcon,
   MagicWandIcon,
+  MegaphoneSimpleIcon,
   MicrophoneIcon,
   PencilLineIcon,
+  PlugsConnectedIcon,
+  PulseIcon,
   ScissorsIcon,
+  SquaresFourIcon,
+  TagIcon,
+  TicketIcon,
+  UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { McpIcon } from "@/components/icons/McpIcon";
 import { RailClipIcon, RailHomeIcon, RailToolsIcon, RailVideoIcon, RailWizardIcon } from "@/components/icons/RailIcons";
-import type { NavItem, NavMenuItem, NavMenuSection } from "@/lib/types";
+import type { AdminNavItem, NavItem, NavMenuItem, NavMenuSection } from "@/lib/types";
 
 // Every tool, grouped the way the sidebar's Tools hover menu shows them:
 // one array per column, each a list of titled sections.
@@ -90,18 +86,18 @@ export const SIDEBAR_NAV: NavItem[] = [
   { label: "Discord", href: "/discord", icon: DiscordIcon, section: "Library" },
 ];
 
-export const ADMIN_NAV: NavItem[] = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboard },
-  { label: "Users", href: "/admin/users", icon: Users },
-  { label: "Plans", href: "/admin/plans", icon: Tag },
-  { label: "Credits", href: "/admin/credits", icon: Coins },
-  { label: "Promo Codes", href: "/admin/promo-codes", icon: Ticket },
-  { label: "Revenue", href: "/admin/revenue", icon: DollarSign },
-  { label: "API Costs", href: "/admin/api-costs", icon: Wallet },
-  { label: "Usage & Tools", href: "/admin/usage", icon: BarChart3 },
-  { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
-  { label: "System", href: "/admin/system", icon: Activity },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
+export const ADMIN_NAV: AdminNavItem[] = [
+  { label: "Overview", href: "/admin", icon: SquaresFourIcon },
+  { label: "Users", href: "/admin/users", icon: UsersIcon },
+  { label: "Plans", href: "/admin/plans", icon: TagIcon },
+  { label: "Credits", href: "/admin/credits", icon: CoinsIcon },
+  { label: "Promo Codes", href: "/admin/promo-codes", icon: TicketIcon },
+  { label: "Revenue", href: "/admin/revenue", icon: CurrencyCircleDollarIcon },
+  { label: "API Costs", href: "/admin/api-costs", icon: PlugsConnectedIcon },
+  { label: "Usage & Tools", href: "/admin/usage", icon: ChartBarIcon },
+  { label: "Announcements", href: "/admin/announcements", icon: MegaphoneSimpleIcon },
+  { label: "System", href: "/admin/system", icon: PulseIcon },
+  { label: "Settings", href: "/admin/settings", icon: GearSixIcon },
 ];
 
 // The admin sidebar's grouping of ADMIN_NAV. Kept as hrefs so a page added to
@@ -114,11 +110,11 @@ const ADMIN_NAV_GROUPS: { label: string | null; hrefs: string[] }[] = [
   { label: "Operations", hrefs: ["/admin/system", "/admin/settings"] },
 ];
 
-export const ADMIN_NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = (() => {
+export const ADMIN_NAV_SECTIONS: { label: string | null; items: AdminNavItem[] }[] = (() => {
   const grouped = new Set(ADMIN_NAV_GROUPS.flatMap((g) => g.hrefs));
   const sections = ADMIN_NAV_GROUPS.map((g) => ({
     label: g.label,
-    items: g.hrefs.map((href) => ADMIN_NAV.find((item) => item.href === href)).filter((item): item is NavItem => !!item),
+    items: g.hrefs.map((href) => ADMIN_NAV.find((item) => item.href === href)).filter((item): item is AdminNavItem => !!item),
   }));
   const rest = ADMIN_NAV.filter((item) => !grouped.has(item.href));
   return rest.length ? [...sections, { label: "More", items: rest }] : sections;

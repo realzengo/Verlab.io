@@ -44,6 +44,7 @@ export function GridY({
               y2={y}
               style={{ stroke: tick === 0 ? "var(--viz-baseline)" : "var(--viz-grid)" }}
               strokeWidth={1}
+              strokeDasharray={tick === 0 ? undefined : "2 5"}
             />
             {labels && (clearY == null || Math.abs(clearY - y) > 12) && (
               <text

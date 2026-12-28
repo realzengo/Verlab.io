@@ -17,9 +17,9 @@ export interface BarListItem {
 }
 
 /**
- * A ranked list: a mono rank, the label over a thin track that carries its
- * length, the value at the end. The tracks are neutral steps and only the
- * leader takes the accent, so the eye lands on what ranks first. Rows with a
+ * A ranked list: its rank, the label over a thin track that carries its
+ * length, the value at the end. The leader takes the full blue
+ * and the rest a quieter step of it, so the eye lands on what ranks first. Rows with a
  * `detail` open it in a dialog.
  */
 export function BarList({
@@ -57,7 +57,7 @@ export function BarList({
           const clickable = Boolean(item.detail);
           const body = (
             <>
-              <span className="pt-px font-mono text-[11px] tabular-nums text-subtle">{String(index + 1).padStart(2, "0")}</span>
+              <span className="pt-px text-[12px] font-medium tabular-nums text-subtle">{index + 1}</span>
               <span className="min-w-0">
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-[13.5px] text-heading">{item.label}</span>
@@ -67,13 +67,13 @@ export function BarList({
                     </span>
                   )}
                 </span>
-                <span className="mt-2 block h-1 overflow-hidden rounded-full bg-(--admin-fill-strong)">
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-(--admin-fill-strong)">
                   {item.value > 0 && (
                     <span
-                      className="admin-grow-x block h-full rounded-full"
+                      className="admin-grow-x admin-lit-bar block h-full rounded-full"
                       style={{
                         width: `max(${pct}%, 4px)`,
-                        background: index === 0 ? "var(--viz-1)" : "var(--viz-neutral)",
+                        backgroundColor: index === 0 ? "var(--viz-1)" : "var(--viz-1-rest)",
                         animationDelay: `${Math.min(index * 50, 400)}ms`,
                       }}
                     />

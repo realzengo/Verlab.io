@@ -260,7 +260,7 @@ export default function TranscriptsPage() {
                     setLinkInput(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="TikTok, Instagram or YouTube link"
+                  placeholder="Paste a video link"
                   aria-label="Video link"
                   aria-invalid={Boolean(error)}
                   className="h-12 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-subtle"

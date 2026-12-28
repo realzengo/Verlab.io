@@ -63,7 +63,22 @@ const ASK = [
 // The page's edge falling to a thin neck, which opens straight into the star:
 // the stream is the star's top point.
 const POUR =
-  "M-1400 -60 H2840 V-12 H1480 C1150 -8 930 6 826 52 C752 85 729 146 728 212 C728 268 748 291 818 300 C748 309 731 330 720 392 C709 330 692 309 622 300 C692 291 712 268 712 212 C711 146 688 85 614 52 C510 6 290 -8 -40 -12 H-1400 Z";
+  "M-1400 -60 H2840 V13 H1560 C1210 13 936 8 826 52 C752 85 729 146 728 212 C728 268 748 291 818 300 C748 309 731 330 720 392 C709 330 692 309 622 300 C692 291 712 268 712 212 C711 146 688 85 614 52 C504 8 230 13 -120 13 H-1400 Z";
+
+// The light behind the star, as a gradient with many eased stops rather than a
+// blurred disc, whose falloff showed rings.
+const GLOW = `radial-gradient(closest-side, ${[
+  [0, 0.45],
+  [18, 0.41],
+  [34, 0.31],
+  [48, 0.2],
+  [61, 0.11],
+  [73, 0.05],
+  [86, 0.014],
+  [100, 0],
+]
+  .map(([at, alpha]) => `rgba(74,155,255,${alpha}) ${at}%`)
+  .join(",")})`;
 
 const LINK = "rounded text-[14px] text-white/60 sm:text-[15px] outline-none transition-colors duration-200 hover:text-white focus-visible:ring-2 focus-visible:ring-[#6db6ff]";
 
@@ -109,10 +124,19 @@ export function Footer() {
       {/* The white of the page runs down like milk and becomes the star of the
           Verlab mark. Drawn at a fixed size, so the star is never cropped. */}
       <div aria-hidden className="relative h-[290px] sm:h-[400px]">
-        <span className="absolute bottom-0 left-1/2 h-[190px] w-[190px] -translate-x-1/2 rounded-full bg-[#4a9bff] opacity-45 blur-[50px] sm:h-[250px] sm:w-[250px]" />
-        {/* One shape, drawn twice: a wide haze, then the same edge just out of focus. */}
-        <Pour className="opacity-75 blur-[8px] sm:blur-[11px]" fill="#fff" />
-        <Pour className="blur-[1.9px] sm:blur-[2.6px]" fill="url(#st-pour-ink)" />
+        <span
+          className="absolute -bottom-[95px] left-1/2 h-[380px] w-[380px] -translate-x-1/2 sm:-bottom-[125px] sm:h-[500px] sm:w-[500px]"
+          style={{ background: GLOW }}
+        />
+        {/* One shape, drawn three times: the light it throws, a tighter halo,
+            then the edge itself. The halos are blue, so white never fades to
+            black through a dirty grey. */}
+        <Pour className="opacity-55 blur-[13px] sm:blur-[18px]" fill="#2f86ff" />
+        <Pour className="opacity-70 blur-[4.5px] sm:blur-[6px]" fill="#8cc2ff" />
+        <Pour className="blur-[1.1px] sm:blur-[1.5px]" fill="url(#st-pour-ink)" />
+        {/* A grain too fine to see: it breaks up the steps a screen shows in a
+            slow, dark gradient. */}
+        <span className="absolute inset-x-0 -bottom-[125px] top-0 bg-[url(/dither.png)] bg-[length:64px_64px] [mask-image:linear-gradient(#000_70%,transparent)]" />
       </div>
 
       <div className="relative flex flex-col items-center px-4 text-center">

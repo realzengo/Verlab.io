@@ -34,16 +34,16 @@ export function Meter({
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        "h-2 w-full rounded-full bg-(--admin-fill-strong) shadow-[inset_0_1px_1px_rgba(10,10,30,0.06)]",
+        "h-2 w-full rounded-full bg-(--admin-fill-strong)",
         className
       )}
     >
       {pct > 0 && (
         <div
-          className="admin-grow-x h-full rounded-full"
+          className="admin-grow-x admin-lit-bar h-full rounded-full"
           style={{
             width: `max(${pct}%, 8px)`,
-            background: FILL[tone],
+            backgroundColor: FILL[tone],
           }}
         />
       )}

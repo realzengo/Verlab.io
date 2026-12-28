@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CornerDownLeft, Moon, Search, Sun, type LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { ADMIN_NAV_SECTIONS } from "@/lib/mock/nav";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ interface Command {
   id: string;
   label: string;
   group: string;
-  icon: LucideIcon;
+  icon: LucideIcon | PhosphorIcon;
   run: () => void;
 }
 
@@ -185,11 +186,11 @@ export function AdminCommandMenu({ open, onOpenChange }: { open: boolean; onOpen
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-nested-6 transition-colors",
-                      selected ? "admin-tile text-primary" : "text-subtle"
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-colors",
+                      selected ? "admin-tile text-heading" : "text-subtle"
                     )}
                   >
-                    <cmd.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <cmd.icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="truncate">{cmd.label}</span>
                   {selected && <CornerDownLeft className="ml-auto h-3.5 w-3.5 shrink-0 text-subtle" aria-hidden="true" />}

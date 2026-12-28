@@ -56,10 +56,10 @@ export function ShareBar({
           visible.map((seg) => (
             <div
               key={seg.label}
-              className="h-full rounded-[3px] transition-opacity duration-150 first:rounded-l-full last:rounded-r-full"
+              className="admin-lit-bar h-full rounded-[3px] transition-opacity duration-150 first:rounded-l-full last:rounded-r-full"
               style={{
                 width: `${(seg.value / total) * 100}%`,
-                background: seg.color,
+                backgroundColor: seg.color,
                 opacity: hover === null || hover === seg.label ? 1 : 0.35,
               }}
               onPointerEnter={() => setHover(seg.label)}
@@ -78,7 +78,7 @@ export function ShareBar({
                   {seg.icon}
                 </span>
               ) : (
-                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: seg.color }} />
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: seg.color }} />
               )}
               <span className="min-w-0 truncate text-[13.5px] text-heading">
                 {seg.label}

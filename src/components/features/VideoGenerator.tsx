@@ -1604,9 +1604,6 @@ export function VideoGenerator() {
               <h1 className="vs-title text-3xl text-heading">
                 AI Video Generator
               </h1>
-              <p className="mt-1 text-sm text-subtle">
-                Generate stunning, watermark-free AI videos.
-              </p>
             </div>
 
             {/* Generate/History -- mobile only (desktop shows history as the

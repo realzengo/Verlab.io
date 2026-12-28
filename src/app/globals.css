@@ -1775,8 +1775,8 @@ html[data-scrolling="true"] *::after {
    dashboard. The overrides redeclare tokens the shared UI primitives (Card,
    Button, Badge, Table) already consume, so none of them need admin variants.
 
-   Brand read: a quiet operator console. One neutral family (zinc) for canvas,
-   surfaces and ink; one accent -- the product's own blue -- for actions,
+   Brand read: a studio console. One neutral family (true blacks and greys)
+   for canvas, surfaces and ink; one accent -- the landing's blue -- for actions,
    links, focus and the primary data series. Status colors only ever mean
    status. Depth on light comes from a white surface over a near-white canvas
    with a hairline; on dark, from a lighter surface step, never from shadow.
@@ -1789,8 +1789,8 @@ html[data-scrolling="true"] *::after {
   --foreground: #0a0a0b;
   --admin-canvas: #ffffff;
   /* The floating sidebar and its rows. */
-  --admin-side: #f7f7f8;
-  --admin-side-row: #ebecee;
+  --admin-side: #f6f7f8;
+  --admin-side-row: #e9ebee;
   --admin-canvas-top: #ffffff;
   --color-app: #ffffff;
   /* Ivory to graphite: every big surface is a soft vertical tone shift
@@ -1803,8 +1803,8 @@ html[data-scrolling="true"] *::after {
 
   /* --- Raised icon tiles, the ink tooltip, and floating layers (dialogs,
          menus, cards that pop over the page). --- */
-  --admin-tile: #f1f2f4;
-  --admin-tile-shadow: none;
+  --admin-tile: linear-gradient(180deg, #f6f7f9, #e9ebef);
+  --admin-tile-shadow: inset 0 0 0 1px rgba(12, 18, 32, 0.06), inset 0 1px 0 #ffffff;
   --admin-tooltip-bg: #0c0c10;
   --admin-tooltip-fg: #fafafa;
   --admin-tooltip-muted: #a1a1aa;
@@ -1815,18 +1815,23 @@ html[data-scrolling="true"] *::after {
   --admin-menu-shadow: 0 0 0 1px rgba(10, 10, 30, 0.07), 0 2px 4px rgba(10, 10, 30, 0.04), 0 12px 24px -8px rgba(10, 10, 30, 0.12);
 
   /* --- The one accent: the product blue. Actions, links, active, focus. --- */
-  --color-primary: #1a4bff;
-  --color-primary-hover: #2447e0;
-  --color-btn-primary: #1a4bff;
-  --color-btn-primary-hover: #2447e0;
+  --color-primary: #1668e3;
+  --color-primary-hover: #0f55c4;
+  --color-btn-primary: #1470e6;
+  --color-btn-primary-hover: #0f55c4;
+
+  /* The studio's own buttons, tabs and fields, in the same blue. */
+  --vs-brand: #1668e3;
+  --vs-brand-hi: #4a9dfa;
+  --vs-brand-lip: #0b4aa8;
 
   --color-btn-secondary: #ffffff;
   --color-btn-secondary-hover: #f4f4f5;
   --color-btn-secondary-border: #e4e4e7;
 
   /* `bg-accent`: the blue wash behind default badges and ghost hovers. */
-  --color-accent: #eef1ff;
-  --color-accent-line: #d9e0ff;
+  --color-accent: #e9f3ff;
+  --color-accent-line: #c9e1ff;
 
   /* --- Text ramp: ink -> body -> muted --- */
   --color-heading: #0a0a0b;
@@ -1856,22 +1861,22 @@ html[data-scrolling="true"] *::after {
 
   /* --- Data viz. Validated with the dataviz six-checks script against
          #ffffff (light) and #141417 (dark):
-         categorical  #1a4bff #eb6834 #1baf7a   all gates pass (slot 3 is
+         categorical  #1668e3 #eb6834 #1baf7a   all gates pass (slot 3 is
                       under 3:1 on white, so every chart ships a legend or
                       tooltip plus a table twin);
-         plan tiers   #93a6ff #1a4bff #1a2e9e   ordinal: one hue, monotone L,
+         plan tiers   #9ccafc #2a8bff #0b4aa8   ordinal: one hue, monotone L,
                       light end 2.3:1.
          Status steps are fixed and never used for a series. --- */
-  --viz-1: #1a4bff;
+  --viz-1: #1668e3;
   --viz-2: #eb6834;
   --viz-3: #1baf7a;
-  --viz-1-wash: rgba(26,75,255, 0.12);
+  --viz-1-wash: rgba(22, 104, 227, 0.12);
   /* Columns at rest: a solid lighter step of the accent, so history stays
      crisp blue instead of a see-through tint muddied by the surface. */
-  --viz-1-rest: #93a6ff;
-  --viz-tier-1: #93a6ff;
-  --viz-tier-2: #1a4bff;
-  --viz-tier-3: #1a2e9e;
+  --viz-1-rest: #a6cdfb;
+  --viz-tier-1: #9ccafc;
+  --viz-tier-2: #2a8bff;
+  --viz-tier-3: #0b4aa8;
   --viz-good: #0ca30c;
   --viz-warning: #fab219;
   --viz-serious: #ec835a;
@@ -1884,10 +1889,10 @@ html[data-scrolling="true"] *::after {
   --viz-crosshair: #a1a1aa;
 
   /* Read by src/lib/charts.ts through var(--chart-*). */
-  --chart-blue: #1a4bff;
+  --chart-blue: #1668e3;
   --chart-green: #1baf7a;
   --chart-amber: #eda100;
-  --chart-violet: #4a3aa7;
+  --chart-violet: #0b4aa8;
   --chart-rose: #e87ba4;
   --chart-sky: #2a78d6;
   --chart-orange: #eb6834;
@@ -1943,21 +1948,21 @@ html[data-scrolling="true"] *::after {
 .dark .admin-theme {
   /* Graphite, no blue cast: one flat page tone, cards a step up, raised
      controls a step above that. */
-  --background: #0a0a0a;
+  --background: #060606;
   --foreground: #f4f4f4;
-  --admin-canvas: #0a0a0a;
-  --admin-side: #141414;
-  --admin-side-row: #232325;
-  --admin-canvas-top: #0a0a0a;
-  --color-app: #0a0a0a;
-  --admin-canvas-bg: #0a0a0a;
-  --admin-card-bg: linear-gradient(#141414, #141414);
-  --admin-float-bg: linear-gradient(#1c1c1d, #1c1c1d);
-  --color-surface: #141414;
+  --admin-canvas: #060606;
+  --admin-side: #131313;
+  --admin-side-row: rgba(255, 255, 255, 0.08);
+  --admin-canvas-top: #060606;
+  --color-app: #060606;
+  --admin-canvas-bg: #060606;
+  --admin-card-bg: linear-gradient(180deg, #161616, #111111);
+  --admin-float-bg: linear-gradient(#1c1e21, #1c1e21);
+  --color-surface: #131313;
   --color-ink: #f4f4f4;
 
-  --admin-tile: #232325;
-  --admin-tile-shadow: none;
+  --admin-tile: linear-gradient(180deg, #2c2d30, #1d1e20);
+  --admin-tile-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --admin-tooltip-bg: #262626;
   --admin-tooltip-fg: #f4f4f4;
   --admin-tooltip-muted: #8f8f8f;
@@ -1967,24 +1972,24 @@ html[data-scrolling="true"] *::after {
      hairline of light along the top edge carry the lift. */
   --admin-float-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
   --admin-menu-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 32px -12px rgba(0, 0, 0, 0.7);
-  --admin-float: #1c1c1d;
+  --admin-float: #1c1e21;
 
-  --color-primary: #7d97ff;
-  --color-primary-hover: #a3b4ff;
-  --color-btn-primary: #1a4bff;
-  --color-btn-primary-hover: #4a6dff;
+  --color-primary: #4a9dfa;
+  --color-primary-hover: #8cc4ff;
+  --color-btn-primary: #1470e6;
+  --color-btn-primary-hover: #2a8bff;
 
   --color-btn-secondary: rgba(255, 255, 255, 0.04);
   --color-btn-secondary-hover: rgba(255, 255, 255, 0.08);
   --color-btn-secondary-border: rgba(255, 255, 255, 0.1);
 
-  --color-accent: rgba(92, 124, 255, 0.14);
-  --color-accent-line: rgba(92, 124, 255, 0.28);
+  --color-accent: rgba(42, 139, 255, 0.16);
+  --color-accent-line: rgba(74, 157, 250, 0.3);
 
   --color-heading: #f4f4f4;
   --color-slate: #f4f4f4;
-  --color-body: #b5b5b5;
-  --color-subtle: #808080;
+  --color-body: #c3c4c7;
+  --color-subtle: #8a8b8f;
 
   --color-hairline: rgba(255, 255, 255, 0.07);
 
@@ -1998,14 +2003,14 @@ html[data-scrolling="true"] *::after {
   --admin-fill: rgba(255, 255, 255, 0.045);
   --admin-fill-strong: rgba(255, 255, 255, 0.085);
 
-  --viz-1: #5c7cff;
+  --viz-1: #2a8bff;
   --viz-2: #d95926;
   --viz-3: #199e70;
-  --viz-1-wash: rgba(92, 124, 255, 0.2);
-  --viz-1-rest: #3a55d9;
-  --viz-tier-1: #2f47c8;
-  --viz-tier-2: #5c7cff;
-  --viz-tier-3: #a6b6ff;
+  --viz-1-wash: rgba(42, 139, 255, 0.2);
+  --viz-1-rest: #1b4f94;
+  --viz-tier-1: #1d5cad;
+  --viz-tier-2: #3d9aff;
+  --viz-tier-3: #b3d9ff;
   --viz-neutral: #5a5a63;
   --viz-muted: #4a4a52;
   --viz-grid: rgba(255, 255, 255, 0.05);
@@ -2013,10 +2018,10 @@ html[data-scrolling="true"] *::after {
   --viz-axis: #7c7c86;
   --viz-crosshair: rgba(255, 255, 255, 0.28);
 
-  --chart-blue: #5c7cff;
+  --chart-blue: #2a8bff;
   --chart-green: #199e70;
   --chart-amber: #c98500;
-  --chart-violet: #9085e9;
+  --chart-violet: #b3d9ff;
   --chart-rose: #d55181;
   --chart-sky: #3987e5;
   --chart-orange: #d95926;
@@ -2115,26 +2120,24 @@ html[data-scrolling="true"] *::after {
   background-color: var(--admin-fill);
 }
 
-/* Status badges: a dot of the status color, then the word, on a faint tint
-   with a hairline of the same hue. Badges that carry an icon skip the dot. */
+/* Badges: a small pill lit along its edge in its own colour. */
 .admin-theme [data-badge] {
-  gap: 6px;
+  gap: 5px;
+  height: 22px;
   border: 0;
-  border-radius: 6px;
-  padding: 2px 8px;
+  border-radius: 9999px;
+  padding: 0 9px;
   font-size: 12px;
   font-weight: 500;
-  line-height: 18px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent),
+    inset 0 0 7px color-mix(in srgb, currentColor 24%, transparent);
 }
 
-.admin-theme [data-badge]:not(:has(svg))::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 9999px;
-  background: currentColor;
+.admin-theme [data-badge="new"] {
+  background: linear-gradient(180deg, #0b5ed6, #2a93ff);
 }
 
 /* The three surface materials, as classes because they're gradients. */
@@ -2345,327 +2348,53 @@ html[data-scrolling="true"] *::after {
   box-shadow: var(--admin-tile-shadow);
 }
 
-/* Chess-piece avatars: ivory and ebony sides, plus the accent king (you). */
-.admin-piece-ivory {
-  background: linear-gradient(155deg, #ffffff 0%, #ebebef 100%);
-  color: #1b1b20;
-  box-shadow:
-    inset 0 0 0 1px rgba(10, 10, 30, 0.09),
-    0 1px 2px rgba(10, 10, 30, 0.06);
+/* Chess-piece avatars: a disc inside a thin ring of light. Ice and deep blue
+   for the two sides, the full brand blue for the admin's own. */
+.admin-piece-ivory,
+.admin-piece-ebony,
+.admin-piece-accent {
+  --ring: linear-gradient(180deg, #a9d6ff, #4a9dfa 55%, rgba(74, 157, 250, 0.15));
+  --disc: linear-gradient(180deg, #ffffff, #edf3fb);
+  border: 1.5px solid transparent;
+  color: #14407f;
+  background:
+    var(--disc) padding-box,
+    var(--ring) border-box;
 }
 
 .admin-piece-ebony {
-  background: linear-gradient(155deg, #45454d 0%, #121215 100%);
-  color: #f6f6f8;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px rgba(10, 10, 30, 0.16);
+  --ring: linear-gradient(180deg, #2a8bff, #0b4aa8 60%, rgba(11, 74, 168, 0.2));
+  --disc: linear-gradient(180deg, #26292f, #111317);
+  color: #ffffff;
 }
 
 .admin-piece-accent {
-  background: linear-gradient(155deg, #6283ff 0%, #2a4ef0 100%);
+  --disc: linear-gradient(180deg, #0b5ed6, #2a93ff);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 0 0 1px rgba(20, 40, 160, 0.35),
-    0 1px 2px rgba(16, 24, 80, 0.22);
 }
 
 .dark .admin-piece-ivory {
-  background: linear-gradient(155deg, #e6e6eb 0%, #b8b8c2 100%);
-  color: #16161a;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.dark .admin-piece-ebony {
-  background: linear-gradient(155deg, #33333b 0%, #16161a 100%);
-  color: #ededf0;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --disc: linear-gradient(180deg, #2b3038, #171a1f);
+  color: #cfe6ff;
 }
 
 /* The profile card's banner: a quiet run of board squares in the user's side. */
 .admin-board-ivory {
   background:
     linear-gradient(180deg, transparent 30%, var(--admin-float) 100%),
-    repeating-conic-gradient(#f3f3f6 0 25%, #e6e6eb 0 50%) 0 0 / 22px 22px;
+    repeating-conic-gradient(#eaf4ff 0 25%, #d9eaff 0 50%) 0 0 / 22px 22px;
 }
 
 .admin-board-ebony {
   background:
     linear-gradient(180deg, transparent 30%, var(--admin-float) 100%),
-    repeating-conic-gradient(#2c2c33 0 25%, #1b1b20 0 50%) 0 0 / 22px 22px;
+    repeating-conic-gradient(#164a8f 0 25%, #0e3a75 0 50%) 0 0 / 22px 22px;
 }
 
 .dark .admin-board-ivory {
   background:
     linear-gradient(180deg, transparent 30%, var(--admin-float) 100%),
-    repeating-conic-gradient(#3a3a42 0 25%, #2b2b31 0 50%) 0 0 / 22px 22px;
-}
-
-/* KPI tiles. A diagonal tone shift inside one neutral, a hairline edge lit
-   brighter along the top, and a disc as tall as the tile sitting flush on
-   its left edge (the tile's corner clips it). The lead tile -- the figure the
-   page is about -- takes a glow of its tint from the bottom left, a tinted
-   disc and a lit bottom edge. --kpi-tint is the accent unless the figure
-   carries a status. */
-.admin-theme {
-  --kpi-bg: linear-gradient(135deg, #ffffff 0%, #f7f7f8 100%);
-  --kpi-edge: linear-gradient(180deg, rgba(10, 10, 30, 0.06), rgba(10, 10, 30, 0.08) 50%, rgba(10, 10, 30, 0.12));
-  --kpi-disc: rgba(10, 10, 30, 0.04);
-  --kpi-shadow: 0 1px 2px rgba(10, 10, 30, 0.05);
-}
-
-.dark .admin-theme {
-  --kpi-bg: linear-gradient(135deg, #272727 0%, #202020 100%);
-  --kpi-edge: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.11));
-  --kpi-disc: rgba(255, 255, 255, 0.035);
-  --kpi-shadow: none;
-}
-
-/* The sidebar's ground: the page tone in light (see-through on desktop so
-   the canvas runs under it), a step darker than the page in dark. */
-.admin-theme {
-  --admin-sidebar: var(--admin-canvas);
-  --admin-sidebar-desktop: transparent;
-}
-
-.dark .admin-theme {
-  --admin-sidebar: #111111;
-  --admin-sidebar-desktop: #111111;
-}
-
-.admin-kpi {
-  --kpi-tint: var(--viz-1);
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--kpi-bg);
-  box-shadow: var(--kpi-shadow);
-}
-
-.admin-kpi::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--kpi-edge);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-.admin-kpi-lead {
-  background:
-    radial-gradient(140% 170% at 0% 100%, color-mix(in srgb, var(--kpi-tint) 22%, transparent), transparent 66%),
-    var(--kpi-bg);
-}
-
-.admin-kpi-lead::after {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.12),
-    rgba(255, 255, 255, 0.04) 50%,
-    color-mix(in srgb, var(--kpi-tint) 45%, transparent)
-  );
-}
-
-:root:not(.dark) .admin-kpi-lead::after {
-  background: linear-gradient(
-    180deg,
-    rgba(10, 10, 30, 0.06),
-    rgba(10, 10, 30, 0.07) 50%,
-    color-mix(in srgb, var(--kpi-tint) 50%, transparent)
-  );
-}
-
-.admin-kpi-disc {
-  background: var(--kpi-disc);
-}
-
-.admin-kpi-disc-tinted {
-  background: radial-gradient(circle at 55% 50%, color-mix(in srgb, var(--kpi-tint) 24%, transparent), color-mix(in srgb, var(--kpi-tint) 14%, transparent));
-  color: var(--kpi-tint);
-}
-
-/* KPI hover, choreographed. Three registered numbers drive every layer so
-   gradients animate instead of snapping, each on its own clock:
-     --kpi-glow   0..1    how strong the tint is (wash, edge, disc, icon)
-     --kpi-reach  0..1    how far the light has spread from the bottom-left
-     --kpi-sheen  -40..140%  where the one-off light band is
-   Entering is slow and eased out (the light blooms from the corner, runs
-   along the bottom edge, a band of light crosses once); leaving is quick and
-   the band resets out of sight. Plain tiles take their own hue by position
-   (blue, violet, cyan, pink -- never the status green/amber/red); every tile
-   gets the light band, the icon spring and the figure's lean. No loops, no
-   cursor tracking. */
-@property --kpi-glow {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --kpi-reach {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --kpi-sheen {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: -40%;
-}
-
-.admin-theme {
-  --kpi-hue-1: #1a4bff;
-  --kpi-hue-2: #7c3aed;
-  --kpi-hue-3: #0891b2;
-  --kpi-hue-4: #db2777;
-  --kpi-edge-low: rgba(10, 10, 30, 0.12);
-}
-
-.dark .admin-theme {
-  --kpi-hue-1: #5c7cff;
-  --kpi-hue-2: #9b7bff;
-  --kpi-hue-3: #22b8d6;
-  --kpi-hue-4: #ec5f9a;
-  --kpi-edge-low: rgba(255, 255, 255, 0.11);
-}
-
-.admin-kpi.admin-kpi-hover:nth-child(4n + 1) { --kpi-tint: var(--kpi-hue-1); }
-.admin-kpi.admin-kpi-hover:nth-child(4n + 2) { --kpi-tint: var(--kpi-hue-2); }
-.admin-kpi.admin-kpi-hover:nth-child(4n + 3) { --kpi-tint: var(--kpi-hue-3); }
-.admin-kpi.admin-kpi-hover:nth-child(4n + 4) { --kpi-tint: var(--kpi-hue-4); }
-
-/* Leaving: quick, and the light band jumps back out of sight. */
-.admin-kpi {
-  --kpi-sheen-color: rgba(255, 255, 255, 0.075);
-  transition:
-    --kpi-glow 260ms cubic-bezier(0.4, 0, 0.2, 1),
-    --kpi-reach 420ms cubic-bezier(0.4, 0, 0.2, 1),
-    --kpi-sheen 0s;
-}
-
-:root:not(.dark) .admin-kpi {
-  --kpi-sheen-color: color-mix(in srgb, var(--kpi-tint) 11%, transparent);
-}
-
-/* Entering: the tint arrives first, the light keeps spreading after it,
-   the band crosses once a beat later. */
-.admin-kpi:hover {
-  --kpi-glow: 1;
-  --kpi-reach: 1;
-  --kpi-sheen: 140%;
-  transition:
-    --kpi-glow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    --kpi-reach 950ms cubic-bezier(0.16, 1, 0.3, 1),
-    --kpi-sheen 1150ms cubic-bezier(0.45, 0, 0.15, 1) 60ms;
-}
-
-/* The light band: a soft diagonal sweep, once per hover. */
-.admin-kpi::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent calc(var(--kpi-sheen) - 22%),
-    var(--kpi-sheen-color) var(--kpi-sheen),
-    transparent calc(var(--kpi-sheen) + 22%)
-  );
-}
-
-/* The wash blooms out of the bottom-left corner as --kpi-reach grows. */
-.admin-kpi-hover {
-  background:
-    radial-gradient(
-      calc(140% * var(--kpi-reach) + 1%) calc(170% * var(--kpi-reach) + 1%) at 0% 100%,
-      color-mix(in srgb, var(--kpi-tint) calc(24% * var(--kpi-glow)), transparent),
-      transparent 66%
-    ),
-    var(--kpi-bg);
-}
-
-/* The edge lights from the same corner and runs along the bottom. */
-.admin-kpi-hover::after {
-  background:
-    radial-gradient(
-      calc(170% * var(--kpi-reach) + 1%) calc(260% * var(--kpi-reach) + 1%) at 0% 100%,
-      color-mix(in srgb, var(--kpi-tint) calc(75% * var(--kpi-glow)), transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.08) 50%, var(--kpi-edge-low));
-}
-
-:root:not(.dark) .admin-kpi-hover::after {
-  background:
-    radial-gradient(
-      calc(170% * var(--kpi-reach) + 1%) calc(260% * var(--kpi-reach) + 1%) at 0% 100%,
-      color-mix(in srgb, var(--kpi-tint) calc(70% * var(--kpi-glow)), transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, rgba(10, 10, 30, 0.06), rgba(10, 10, 30, 0.08) 50%, var(--kpi-edge-low));
-}
-
-.admin-kpi-hover .admin-kpi-disc {
-  background: radial-gradient(
-    circle at 55% 50%,
-    color-mix(in srgb, var(--kpi-tint) calc(26% * var(--kpi-glow)), var(--kpi-disc)),
-    color-mix(in srgb, var(--kpi-tint) calc(14% * var(--kpi-glow)), var(--kpi-disc))
-  );
-  color: color-mix(in srgb, var(--kpi-tint) calc(100% * var(--kpi-glow)), var(--color-subtle));
-}
-
-/* The icon springs a touch and settles; the figure leans in. */
-.admin-kpi-glyph,
-.admin-kpi-text {
-  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.admin-kpi:hover .admin-kpi-glyph {
-  transform: scale(1.1) rotate(-6deg);
-  transition: transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.admin-kpi:hover .admin-kpi-text {
-  transform: translateX(3px);
-  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-kpi,
-  .admin-kpi:hover {
-    transition: none;
-  }
-
-  .admin-kpi::before {
-    display: none;
-  }
-
-  .admin-kpi:hover .admin-kpi-glyph,
-  .admin-kpi:hover .admin-kpi-text {
-    transform: none;
-  }
-}
-
-/* A page's lead figure: the same tile, tinted with the accent. */
-.admin-tile-accent {
-  background: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent-line);
-  color: var(--color-primary);
+    repeating-conic-gradient(#1b3a61 0 25%, #142c4b 0 50%) 0 0 / 22px 22px;
 }
 
 /* Page entrance: each block of a page rises in, a beat after the one above.
@@ -2690,14 +2419,6 @@ html[data-scrolling="true"] *::after {
     opacity: 0;
     transform: translateY(8px);
   }
-}
-
-/* The sidebar's active pill glides between rows. */
-.admin-nav-pill {
-  transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease;
 }
 
 /* Floating layers -- dialogs, ⌘K, the profile card: the scrim fades, the
@@ -2728,10 +2449,6 @@ html[data-scrolling="true"] *::after {
   .admin-overlay-in,
   .admin-pop-in {
     animation: none;
-  }
-
-  .admin-nav-pill {
-    transition: none;
   }
 }
 
@@ -4985,12 +4702,13 @@ a.vs-edge {
   }
 }
 
-/* Admin figures: flat cards, the lead one in the brand's blue. */
+/* Admin figures. The page's lead one is lit from inside like the plan cards:
+   blue light pooling in from every edge. */
 .admin-figure {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--color-surface);
+  background: var(--admin-card-bg);
   box-shadow: inset 0 0 0 1px var(--color-hairline);
   transition: box-shadow 200ms ease;
 }
@@ -4999,9 +4717,59 @@ a.vs-edge {
 }
 .admin-figure-lead,
 .admin-figure-lead:hover {
-  color: #fff;
-  background: radial-gradient(120% 140% at 100% 0%, #5c8dff 0%, #2a5dff 38%, #1a3fe0 100%);
-  box-shadow: none;
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%),
+    linear-gradient(180deg, #0b55c4 0%, #1470e6 52%, #2a93ff 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(170, 215, 255, 0.35),
+    inset 0 0 26px rgba(130, 200, 255, 0.6),
+    inset 0 -2px 6px rgba(190, 226, 255, 0.55);
+}
+.admin-figure-lead * {
+  color: #fff !important;
+}
+.admin-figure-lead p:first-child,
+.admin-figure-lead p:last-child {
+  opacity: 0.86;
+}
+
+/* Bars and shares: a solid of the series colour with light along the top. */
+.admin-lit-bar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 70%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22);
+}
+
+/* The grey button in the admin: a soft slab with a lit edge. */
+.admin-theme .vs-btn-glass {
+  background: linear-gradient(180deg, #ffffff, #eff1f4);
+  box-shadow: inset 0 0 0 1px rgba(12, 18, 32, 0.09), 0 1px 2px rgba(12, 18, 32, 0.05);
+}
+.admin-theme .vs-btn-glass:hover {
+  background: linear-gradient(180deg, #f7f8fa, #e6e9ed);
+}
+.dark .admin-theme .vs-btn-glass {
+  background: linear-gradient(180deg, #2a2b2e, #35363a);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 -1px 3px rgba(255, 255, 255, 0.1);
+}
+.dark .admin-theme .vs-btn-glass:hover {
+  background: linear-gradient(180deg, #323337, #404146);
+}
+
+/* The card at the foot of the sidebar. */
+.admin-foot-card {
+  background: linear-gradient(180deg, #ffffff, #eef1f5);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
+}
+.dark .admin-foot-card {
+  background: linear-gradient(180deg, #1b1b1c, #2b2c2e);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* A switch that is on wears the brand button's light. */
+.admin-theme [role="switch"][aria-checked="true"] {
+  border-color: transparent;
+  background: linear-gradient(180deg, #0b5ed6, #2a93ff) border-box;
+  box-shadow: inset 0 0 6px rgba(143, 208, 255, 0.8);
 }
 
 /* A panel lit from inside, like the brand button: bright blue light pooling in
