@@ -123,7 +123,7 @@ export function VerlabProcess() {
 
         <div className="mt-8 flex flex-col items-center text-center sm:mt-10">
           <a
-            href="/pricing"
+            href="/signup"
             className="vs-btn h-12 rounded-xl! px-8 text-base"
           >
             Get Started

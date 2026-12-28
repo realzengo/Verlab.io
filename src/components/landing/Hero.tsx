@@ -106,7 +106,7 @@ export function Hero() {
         </Rise>
 
         <Rise delay={0.32} className="mt-5 flex w-full flex-col gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:gap-3">
-          <Link href="/pricing" className="vs-btn group h-12 gap-2 rounded-[12px]! text-[16px] font-medium! tracking-[-0.02em] sm:w-[200px]">
+          <Link href="/signup" className="vs-btn group h-12 gap-2 rounded-[12px]! text-[16px] font-medium! tracking-[-0.02em] sm:w-[200px]">
             Get Started
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
